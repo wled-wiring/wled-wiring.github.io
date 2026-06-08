@@ -297,6 +297,9 @@
   "sidebar": {
     "components": {
       "title": "Components",
+      "searchPlaceholder": "Search components...",
+      "allGroups": "All",
+      "noResults": "No components found",
       "popoverTitle": "Component info",
       "addButtonText": "Add to diagramm",
       "updateButtonText": "Update this component",

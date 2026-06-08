@@ -297,6 +297,9 @@
   "sidebar": {
     "components": {
       "title": "Komponenten",
+      "searchPlaceholder": "Komponenten suchen...",
+      "allGroups": "Alle",
+      "noResults": "Keine Komponente gefunden",
       "popoverTitle": "Komponenten-Info",
       "addButtonText": "Zum Diagramm zufügen",
       "updateButtonText": "Diese Komponente aktualisieren",

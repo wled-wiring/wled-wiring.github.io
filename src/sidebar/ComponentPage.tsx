@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Card, Divider, theme, Popover, Table, Button, message } from 'antd';
+import { useEffect, useState, useMemo, useDeferredValue } from 'react';
+import { Card, Popover, Table, Button, message, Input, Tag, Empty } from 'antd';
 
 import {ComponentList} from '../components/ComponentList';
 import {ComponentDataType} from '../types';
@@ -13,7 +13,7 @@ import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimul
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
 import SimulationIcon from '../icons/simulation.svg?react';
 
-const ComponentGroups=["controller", "led", "psu", "levelshifter", "electronics", "others"];
+const ComponentGroups=["controller", "led", "psu", "levelshifter", "electronics", "others", "special"];
 const touchCapablePointerQuery = '(hover: none), (pointer: coarse), (any-pointer: coarse)';
 const addComponentScreenMargin = 24;
 const addComponentScreenGap = 32;
@@ -28,7 +28,6 @@ const clampToRange = (value: number, min: number, max: number) => {
 
 export const ComponentPage = () => {
   const {t} = useTranslation(['main']);
-  const { token } = theme.useToken();
   const reactFlowInstance=useReactFlow();
   const [messageApi, messageContextHolder] = message.useMessage();
   const { takeSnapshot } = useUndoRedo();
@@ -38,6 +37,10 @@ export const ComponentPage = () => {
       ? 'click'
       : 'hover'
   ));
+
+  const [searchText, setSearchText] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState('all');
+  const debouncedSearchText = useDeferredValue(searchText);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(touchCapablePointerQuery);
@@ -49,6 +52,51 @@ export const ComponentPage = () => {
     mediaQuery.addEventListener('change', updateTrigger);
     return () => mediaQuery.removeEventListener('change', updateTrigger);
   }, []);
+
+  const nonEmptyGroups = useMemo(() => {
+    const groupHasItems = new Map<string, boolean>();
+    for (const group of ComponentGroups) {
+      groupHasItems.set(group, ComponentList.some(
+        (component) => (component.data as ComponentDataType).group === group,
+      ));
+    }
+    return ComponentGroups.filter((g) => groupHasItems.get(g));
+  }, []);
+
+  const groupOptions = useMemo(() => {
+    const options: { label: string; value: string }[] = [
+      { label: t('sidebar.components.allGroups'), value: 'all' },
+    ];
+    for (const group of nonEmptyGroups) {
+      options.push({ label: t('componentGroupTypes.' + group), value: group });
+    }
+    return options;
+  }, [nonEmptyGroups, t]);
+
+  const filteredComponents = useMemo(() => {
+    if (!debouncedSearchText) {
+      return null;
+    }
+    const query = debouncedSearchText.toLowerCase();
+    return ComponentList.filter((component) => {
+      const compData = component.data as ComponentDataType;
+      const name = t(compData.name).toLowerCase();
+      const desc = t(compData.description).toLowerCase();
+      return name.includes(query) || desc.includes(query);
+    });
+  }, [debouncedSearchText, t]);
+
+  const displayedComponents = useMemo(() => {
+    if (debouncedSearchText) {
+      return filteredComponents ?? [];
+    }
+    if (selectedGroup === 'all') {
+      return ComponentList;
+    }
+    return ComponentList.filter(
+      (component) => (component.data as ComponentDataType).group === selectedGroup,
+    );
+  }, [debouncedSearchText, filteredComponents, selectedGroup]);
 
   const getAddToDiagramPlacement = (compData: ComponentDataType) => {
     const componentWidth = compData.image?.width || 0;
@@ -164,149 +212,163 @@ export const ComponentPage = () => {
     }
   ];
 
+  const renderComponentCard = (component: typeof ComponentList[number], showGroupTag: boolean) => {
+    const compData=(component.data as ComponentDataType);
+    const connectionListData = compData.handles?.map((handle, index) => {
+      return {
+        key: `${compData.technicalID}_${handle.hid}_${index}`,
+        pinName: handle.name,
+        description: handle.description,
+      };
+    }
+    ) || [];
+
+    if(compData.image !== undefined) {
+      const showSimulationIcon = ENABLE_SIMULATION_CONTROLS && compData.simdata !== undefined;
+      return <Card
+          key={"Card_"+compData.technicalID}
+          hoverable
+          size='small'
+          title={<>{showGroupTag && <Tag style={{ marginRight: 4 }}>{t('componentGroupTypes.' + compData.group)}</Tag>}{t(compData.name)}<br/>{t(compData.description)}</>}
+          extra = {
+            <div className="component-card-extra">
+              {showSimulationIcon && (
+                <SimulationIcon
+                  className="component-card-simulation-icon"
+                  aria-hidden="true"
+                  focusable="false"
+                />
+              )}
+              <Popover
+                trigger={componentInfoTrigger}
+                title=<>
+                  <span>{t('sidebar.components.popoverTitle')}</span>&nbsp;&nbsp;&nbsp;
+                  <Button
+                    onClick={(_)=>{
+                      const {position, shouldCenterAfterAdd}=getAddToDiagramPlacement(compData);
+                      const type='general-component-type';
+                      const newNode = {
+                        id: String(Math.random()),
+                        type,
+                        position,
+                        data: initializeLedSimulationOptionValues(structuredClone(compData)),
+                      };
+                      takeSnapshot('add component');
+                      reactFlowInstance.setNodes((nds) => nds.concat(newNode));
+                      if(shouldCenterAfterAdd) {
+                        window.requestAnimationFrame(() => {
+                          reactFlowInstance.setCenter(
+                            position.x + (compData.image?.width || 0) / 2,
+                            position.y + (compData.image?.height || 0) / 2,
+                            {
+                              duration: 250,
+                              zoom: reactFlowInstance.getZoom(),
+                            },
+                          );
+                        });
+                      }
+                      messageApi.open({
+                        type: 'success',
+                        content:  t('message.compAddSuccess'),
+                      });
+                    }}
+                  >
+                  {t('sidebar.components.addButtonText')}
+                  </Button>
+                </>
+                content= {
+                  <div
+                    style={{
+                      maxWidth: 400,
+                      maxHeight: 600,
+                    }}
+                  >
+                    {compData.popover?.description && <p>{t(compData.popover.description)}</p>}
+                    {compData.popover?.buyLinks && compData.popover?.buyLinks.length>0 &&
+                      <div>
+                        <u>{t('sidebar.components.popoverContent.whereToBuy')}</u><ul>
+                        {compData.popover.buyLinks.map((link, index) => {
+                          return <li key={index}>
+                            <a href={link.url} target="_blank">{link.text}</a>
+                          </li>;
+                        })}
+                        </ul>
+                      </div>
+                    }
+                    {
+                      compData.handles && compData.handles.length>0 &&
+                      <div
+                        style={{
+                          maxWidth: 400,
+                          maxHeight: 400,
+                        }}
+                      >
+                        <u>{t('sidebar.components.popoverContent.listOfConnections')}</u>
+                        <Table
+                          columns={connectionListColumns}
+                          dataSource={connectionListData}
+                          rowKey="key"
+                          size='small'
+                          tableLayout='auto'
+                          pagination={{ position: ['topRight'], pageSize: 5 }}
+                        >
+                        </Table>
+                      </div>
+                    }
+                  </div>
+                }
+              
+              ><span style={{color: "blue", touchAction: "manipulation"}}><b>...</b></span></Popover>
+            </div>
+          }
+          style={{ 
+            fontSize: 12,
+          }}
+          >
+            <DragableComponent 
+              key={compData.technicalID}
+              data={compData}
+            />
+        </Card>
+    } else {
+      return <div key={"Card_"+compData.technicalID}></div>;
+    }
+  };
+
     return <div id="componentPageDiv">
       {messageContextHolder}
       <div id="componentPageFlexDiv">
-        {ComponentGroups.map((group) => {
-          const ComponentListForGroup=ComponentList.filter((component) => (component.data as ComponentDataType).group === group);
-          if(ComponentListForGroup.length>0) {
-            return <div key={"Group_"+group }>
-              <Divider key={"Divider_"+group }
-                style={{fontSize: token.fontSize}}
-              >
-                {t('componentGroupTypes.'+group)}
-              </Divider>
-            <div className="component-group-grid">
-            {ComponentListForGroup.map((component) => {
-              const compData=(component.data as ComponentDataType);
-              const connectionListData = compData.handles?.map((handle, index) => {
-                return {
-                  key: `${compData.technicalID}_${handle.hid}_${index}`,
-                  pinName: handle.name,
-                  description: handle.description,
-                };
-              }
-              ) || [];
-
-              if(compData.image !== undefined) {
-                const showSimulationIcon = ENABLE_SIMULATION_CONTROLS && compData.simdata !== undefined;
-                return <Card
-                    key={"Card_"+compData.technicalID}
-                    hoverable
-                    size='small'
-                    title=<>{t(compData.name)}<br/>{t(compData.description)}</>
-                    extra = {
-                      <div className="component-card-extra">
-                        {showSimulationIcon && (
-                          <SimulationIcon
-                            className="component-card-simulation-icon"
-                            aria-hidden="true"
-                            focusable="false"
-                          />
-                        )}
-                        <Popover
-                          trigger={componentInfoTrigger}
-                          title=<>
-                            <span>{t('sidebar.components.popoverTitle')}</span>&nbsp;&nbsp;&nbsp;
-                            <Button
-                              onClick={(_)=>{
-                                const {position, shouldCenterAfterAdd}=getAddToDiagramPlacement(compData);
-                                const type='general-component-type';
-                                const newNode = {
-                                  id: String(Math.random()),
-                                  type,
-                                  position,
-                                  data: initializeLedSimulationOptionValues(structuredClone(compData)),
-                                };
-                                takeSnapshot('add component');
-                                reactFlowInstance.setNodes((nds) => nds.concat(newNode));
-                                if(shouldCenterAfterAdd) {
-                                  window.requestAnimationFrame(() => {
-                                    reactFlowInstance.setCenter(
-                                      position.x + (compData.image?.width || 0) / 2,
-                                      position.y + (compData.image?.height || 0) / 2,
-                                      {
-                                        duration: 250,
-                                        zoom: reactFlowInstance.getZoom(),
-                                      },
-                                    );
-                                  });
-                                }
-                                messageApi.open({
-                                  type: 'success',
-                                  content:  t('message.compAddSuccess'),
-                                });
-                              }}
-                            >
-                            {t('sidebar.components.addButtonText')}
-                            </Button>
-                          </>
-                          content= {
-                            <div
-                              style={{
-                                maxWidth: 400,
-                                maxHeight: 600,
-                              }}
-                            >
-                              {compData.popover?.description && <p>{t(compData.popover.description)}</p>}
-                              {compData.popover?.buyLinks && compData.popover?.buyLinks.length>0 &&
-                                <div>
-                                  <u>{t('sidebar.components.popoverContent.whereToBuy')}</u><ul>
-                                  {compData.popover.buyLinks.map((link, index) => {
-                                    return <li key={index}>
-                                      <a href={link.url} target="_blank">{link.text}</a>
-                                    </li>;
-                                  })}
-                                  </ul>
-                                </div>
-                              }
-                              {
-                                compData.handles && compData.handles.length>0 &&
-                                <div
-                                  style={{
-                                    maxWidth: 400,
-                                    maxHeight: 400,
-                                  }}
-                                >
-                                  <u>{t('sidebar.components.popoverContent.listOfConnections')}</u>
-                                  <Table
-                                    columns={connectionListColumns}
-                                    dataSource={connectionListData}
-                                    rowKey="key"
-                                    size='small'
-                                    tableLayout='auto'
-                                    pagination={{ position: ['topRight'], pageSize: 5 }}
-                                  >
-                                  </Table>
-                                </div>
-                              }
-                            </div>
-                          }
-                        
-                        ><span style={{color: "blue", touchAction: "manipulation"}}><b>...</b></span></Popover>
-                      </div>
-                    }
-                    style={{ 
-                      fontSize: 12,
-                    }}
-                    >
-                      <DragableComponent 
-                        key={compData.technicalID}
-                        data={compData}
-                      />
-                  </Card>
-              } else {
-                return <div key={"Card_"+compData.technicalID}></div>;
-              }
-            })
-            }
+        <div className="component-page-toolbar">
+          <Input.Search
+            placeholder={t('sidebar.components.searchPlaceholder')}
+            allowClear
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+          />
+          {!debouncedSearchText && (
+            <div className="component-pills">
+              {groupOptions.map((opt) => (
+                <span
+                  key={opt.value}
+                  className={'component-pill' + (selectedGroup === opt.value ? ' component-pill--active' : '')}
+                  onClick={() => setSelectedGroup(opt.value)}
+                >
+                  {opt.label}
+                </span>
+              ))}
             </div>
-            </div>
-          } else {
-            return <div key={"Group_"+group }></div>;
-          }
-        })
-        }
+          )}
+        </div>
+        {debouncedSearchText && filteredComponents && filteredComponents.length === 0 ? (
+          <Empty
+            description={t('sidebar.components.noResults')}
+            style={{ marginTop: 24 }}
+          />
+        ) : (
+          <div className="component-group-grid">
+            {displayedComponents.map((component) => renderComponentCard(component, false))}
+          </div>
+        )}
       </div>
     </div>
 }
