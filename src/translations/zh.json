@@ -54,6 +54,7 @@
     "selectMulti": "多选",
     "deleteSelected": "删除选中项",
     "componentInfo": "组件信息",
+    "simulatable": "可模拟",
     "switchConnLineType": "更改连接类型",
     "ledSimulationOptions": "LED simulation settings"
   },

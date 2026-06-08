@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useDeferredValue } from 'react';
-import { Card, Popover, Table, Button, message, Input, Tag, Empty } from 'antd';
+import { Card, Popover, Table, Button, message, Input, Tag, Empty, Tooltip } from 'antd';
 
 import {ComponentList} from '../components/ComponentList';
 import {ComponentDataType} from '../types';
@@ -233,11 +233,13 @@ export const ComponentPage = () => {
           extra = {
             <div className="component-card-extra">
               {showSimulationIcon && (
-                <SimulationIcon
-                  className="component-card-simulation-icon"
-                  aria-hidden="true"
-                  focusable="false"
-                />
+                <Tooltip title={t('tooltip.simulatable')}>
+                  <SimulationIcon
+                    className="component-card-simulation-icon"
+                    aria-hidden="true"
+                    focusable="false"
+                  />
+                </Tooltip>
               )}
               <Popover
                 trigger={componentInfoTrigger}
@@ -318,7 +320,7 @@ export const ComponentPage = () => {
                   </div>
                 }
               
-              ><span style={{color: "blue", touchAction: "manipulation"}}><b>...</b></span></Popover>
+              ><span style={{color: "blue", touchAction: "manipulation"}} title={t('tooltip.componentInfo')}><b>...</b></span></Popover>
             </div>
           }
           style={{ 

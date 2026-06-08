@@ -54,6 +54,7 @@
     "selectMulti": "multiple select",
     "deleteSelected": "delete selected",
     "componentInfo": "Component info",
+    "simulatable": "Simulatable",
     "switchConnLineType": "change connection type",
     "ledSimulationOptions": "LED simulation settings"
   },
