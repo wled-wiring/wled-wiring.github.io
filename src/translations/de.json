@@ -258,6 +258,8 @@
     "messages": {
       "savedLocal": "Komponentenentwurf lokal gespeichert.",
       "savedLocalComponent": "Lokale Komponente gespeichert.",
+      "noDrafts": "Keine Entwürfe",
+      "deleteDraftConfirm": "Diesen Entwurf löschen?",
       "saveLocalComponentFailed": "Lokale Komponente konnte nicht gespeichert werden.",
       "saveLocalIdMissing": "Komponenten-ID darf nicht leer sein.",
       "saveLocalIdConflictCore": "Eine eingebaute Komponente mit dieser ID existiert bereits.",

@@ -21,8 +21,7 @@ Stand: 2026-06-09
 ## Prioritaet mittel
 
 - [x] `Lokal speichern` in `Lokal als Entwurf speichern` umbenennen und in `de/en/zh` konsistent uebersetzen.
-- [ ] Drafts im Editor loeschbar machen.
-- [ ] Invalide Drafts im Editor sichtbar und verstaendlich kennzeichnen: Entwurf gespeichert, aber nicht im Komponentenbereich verfuegbar.
+- [x] Drafts im Editor loeschbar machen.
 - [ ] Handle-ID-Aenderungen referenziell migrieren: `VoutDependency`, `relatedToHandle`, `controllableBy`, `internalConnections`, Simulation-Terminals.
 - [ ] Handle-Loeschen referenziell behandeln: abhaengige Referenzen entfernen oder als klare Validierungsfehler anzeigen.
 - [ ] Field-ID-Aenderungen referenziell migrieren: `hideConditions`, Simulation-Parameter `{field: ...}` und `{select: ...}`.

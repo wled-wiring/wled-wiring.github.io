@@ -229,6 +229,8 @@
     "messages": {
       "savedLocal": "组件草稿已保存到本地。",
       "savedLocalComponent": "本地组件已保存。",
+      "noDrafts": "没有草稿",
+      "deleteDraftConfirm": "删除此草稿？",
       "saveLocalComponentFailed": "无法保存本地组件。",
       "saveLocalIdMissing": "组件 ID 不能为空。",
       "saveLocalIdConflictCore": "已存在同 ID 的内置组件。",

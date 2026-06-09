@@ -11,6 +11,7 @@ import {
   Form,
   Input,
   InputNumber,
+  Popconfirm,
   Select,
   Space,
   Table,
@@ -1878,14 +1879,55 @@ const ComponentEditorContent = () => {
             <Select
               placeholder={t('componentEditor.actions.openLocal')}
               style={{minWidth: 220}}
-              options={drafts.map((draft) => ({
-                value: draft.id,
-                label: `${draft.componentPackage.component.id} (${new Date(draft.updatedAt).toLocaleString()})`,
-              }))}
-              onSelect={(draftId) => {
-                const draft = drafts.find((item) => item.id === draftId);
-                if (draft) replacePackage(structuredClone(draft.componentPackage));
-              }}
+              value={undefined}
+              dropdownRender={() => (
+                <div style={{ padding: 4 }}>
+                  {drafts.length === 0 && (
+                    <div style={{ padding: '8px 12px', color: '#999' }}>
+                      {t('componentEditor.messages.noDrafts')}
+                    </div>
+                  )}
+                  {drafts.map((draft) => (
+                    <div
+                      key={draft.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '6px 8px',
+                        cursor: 'pointer',
+                        borderRadius: 4,
+                      }}
+                      className="ant-select-item ant-select-item-option"
+                      onClick={() => replacePackage(structuredClone(draft.componentPackage))}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '')}
+                    >
+                      <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {draft.componentPackage.component.id} ({new Date(draft.updatedAt).toLocaleString()})
+                      </span>
+                      <Popconfirm
+                        title={t('componentEditor.messages.deleteDraftConfirm')}
+                        onConfirm={(e) => {
+                          e?.stopPropagation();
+                          const nextDrafts = drafts.filter((d) => d.id !== draft.id);
+                          setDrafts(nextDrafts);
+                          writeDrafts(nextDrafts);
+                        }}
+                        onCancel={(e) => e?.stopPropagation()}
+                      >
+                        <Button
+                          size="small"
+                          type="text"
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                      </Popconfirm>
+                    </div>
+                  ))}
+                </div>
+              )}
             />
             <Select
               placeholder={t('componentEditor.actions.openLocalComponent')}

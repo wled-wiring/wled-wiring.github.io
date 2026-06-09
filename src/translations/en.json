@@ -258,6 +258,8 @@
     "messages": {
       "savedLocal": "Component draft saved locally.",
       "savedLocalComponent": "Local component saved.",
+      "noDrafts": "No drafts",
+      "deleteDraftConfirm": "Delete this draft?",
       "saveLocalComponentFailed": "Local component could not be saved.",
       "saveLocalIdMissing": "Component ID must not be empty.",
       "saveLocalIdConflictCore": "A built-in component with this ID already exists.",
