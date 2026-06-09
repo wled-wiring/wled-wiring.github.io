@@ -20,6 +20,7 @@ import {
 } from './utils/pathfinder_functions.ts';
 import ConnectionLine from './wires/ConnectionLine.tsx';
 import { applyComponentTemplateUpdatesToNodes, findNodeComponentTemplateUpdates } from './utils/componentTemplateUpdates.ts';
+import { refreshComponentList } from './components/ComponentList';
 import { collapseMergeableSolderJoints, collapseMergeableSolderJointsAfterWireDelete } from './utils/wireMerge.ts';
 import {
   adjustOrthogonalWiresForMovedNodes,
@@ -533,6 +534,24 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [saveAutosaveNow]);
+
+  useEffect(() => {
+    const handleLocalComponentChange = () => {
+      refreshComponentList();
+      const currentNodes = reactFlow.getNodes();
+      if (currentNodes.length === 0) return;
+      askForComponentTemplateUpdates(currentNodes);
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key?.startsWith('wled-wiring-component-local-') || event.key === 'wled-wiring-local-components-v1') {
+        handleLocalComponentChange();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [askForComponentTemplateUpdates, reactFlow]);
 
   //const [{ canDrop, isOver }, drop] = useDrop(() => ({
   const [,drop] = useDrop(() => ({
