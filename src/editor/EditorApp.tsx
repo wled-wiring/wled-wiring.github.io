@@ -171,6 +171,49 @@ const clonePackageForLocalEdit = (componentPackage: ComponentPackage): Component
   source: {type: 'local', packageId: `local-${componentPackage.component.id}`},
 });
 
+const migrateHandleId = (
+  component: ComponentDefinition,
+  oldId: string,
+  newId: string,
+): ComponentDefinition => {
+  if (!oldId || !newId || oldId === newId) return component;
+
+  return {
+    ...component,
+    handles: component.handles.map((handle) => ({
+      ...handle,
+      voltage: handle.voltage ? {
+        ...handle.voltage,
+        outDependency: handle.voltage.outDependency === oldId ? newId : handle.voltage.outDependency,
+      } : undefined,
+      relatedToHandle: handle.relatedToHandle?.map((id) => id === oldId ? newId : id),
+      behavior: handle.behavior ? {
+        ...handle.behavior,
+        controllableBy: handle.behavior.controllableBy === oldId ? newId : handle.behavior.controllableBy,
+      } : undefined,
+    })),
+    internalConnections: component.internalConnections?.map((conn) => ({
+      ...conn,
+      fromHandle: conn.fromHandle === oldId ? newId : conn.fromHandle,
+      toHandle: conn.toHandle === oldId ? newId : conn.toHandle,
+    })),
+    simulation: component.simulation ? {
+      ...component.simulation,
+      elements: component.simulation.elements?.map((el) => ({
+        ...el,
+        terminals: Object.fromEntries(
+          Object.entries(el.terminals).map(([key, val]) => [key, val === oldId ? newId : val]),
+        ),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      })) as any,
+      ports: component.simulation.ports?.map((port) => ({
+        ...port,
+        handle: port.handle === oldId ? newId : port.handle,
+      })),
+    } : undefined,
+  };
+};
+
 const readDrafts = (): DraftEntry[] => {
   try {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -2307,7 +2350,18 @@ const ComponentEditorContent = () => {
                           selectedHandleId={selectedHandleId}
                           onSelectedHandleIdChange={setSelectedHandleId}
                           onChange={(handles) => {
-                            updateComponent((component) => ({...component, handles}));
+                            updateComponent((component) => {
+                              for (let i = 0; i < Math.min(component.handles.length, handles.length); i++) {
+                                if (component.handles[i].id !== handles[i].id) {
+                                  const oldId = component.handles[i].id;
+                                  const newId = handles[i].id;
+                                  if (oldId && newId) {
+                                    return migrateHandleId({...component, handles}, oldId, newId);
+                                  }
+                                }
+                              }
+                              return {...component, handles};
+                            });
                           }}
                         />
                       )}
