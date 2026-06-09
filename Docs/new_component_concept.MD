@@ -167,7 +167,14 @@ type ComponentAsset = {
 };
 ```
 
-Eingebaute Komponenten koennen Bilder weiter aus `public/` referenzieren. Store-Komponenten koennen entweder ein Store-gehostetes Asset, eine externe Bild-URL oder ein kleines eingebettetes `dataUrl` verwenden. Eingebettete Assets sind auf maximal 1 kB pro Asset begrenzt. Wenn eine Komponente auf eine externe Bild-URL verweist, muss der Editor vor dem Speichern oder Veroeffentlichen bestaetigen lassen, dass das Bild frei verwendet werden darf.
+Eingebaute Komponenten koennen Bilder weiter aus `public/` referenzieren. Lokale Benutzerkomponenten sollen Bilder bevorzugt als eingebettetes `dataUrl` in `assets` speichern, damit Komponente und Diagramm ohne externe Datei reproduzierbar bleiben. Store-Komponenten koennen entweder ein Store-gehostetes Asset, eine externe Bild-URL oder ein kleines eingebettetes `dataUrl` verwenden. Wenn eine Komponente auf eine externe Bild-URL verweist, muss der Editor vor dem Speichern oder Veroeffentlichen bestaetigen lassen, dass das Bild frei verwendet werden darf.
+
+Fuer eingebettete Assets gelten unterschiedliche Grenzen je nach Quelle:
+
+- Lokale Komponenten und Diagramm-Snapshots: bis ca. 256 kB pro Bild-Asset, nachdem der Editor das Bild auf eine sinnvolle Darstellungsaufloesung skaliert und komprimiert hat.
+- Store-Pakete und Store-Index-Metadaten: kleine eingebettete Assets bis 1 kB pro Asset; groessere Bilder muessen als Store-gehostetes Asset oder externe Bild-URL referenziert werden.
+
+Beim Speichern eines Diagramms mit lokalen oder Store-Komponenten muss die App sicherstellen, dass die konkret verwendete Darstellung reproduzierbar bleibt. Entweder werden die verwendeten Assets im Diagramm-Snapshot mitgespeichert, oder die normalisierte Node enthaelt eine eingebettete runtime-faehige Bild-URL.
 
 `geometry.nodeOrigin` beschreibt optional den ReactFlow-Origin der erzeugten Template-Node. Er wird nur fuer Komponenten benoetigt, deren Positionierung nicht dem Standard entspricht.
 
@@ -587,7 +594,7 @@ Der Editor sendet ein Komponentenpaket an eine Store-API. Die API validiert serv
 - Genau eine Komponente pro Paket.
 - Keine unbekannten Funktionen oder Simulationselemente.
 - Asset-Groessen und MIME-Typen erlaubt.
-- Eingebettete Assets maximal 1 kB pro Asset.
+- Eingebettete Store-Assets maximal 1 kB pro Asset; groessere Bilder muessen Store-gehostet oder extern referenziert werden.
 - Bei externen Bild-URLs liegt die Bestaetigung des Nutzers zur freien Verwendbarkeit vor.
 - Keine externen Script- oder HTML-Inhalte.
 - Package-ID eindeutig.
@@ -784,9 +791,9 @@ Meldungen sollen nicht automatisch Komponenten veraendern. Sie erzeugen Moderati
 
 ### Eingebettete Assets
 
-Eingebettete Assets in `dataUrl`-Form sind auf maximal 1 kB pro Asset begrenzt. Dadurch bleiben Komponentenpakete klein und der Store-Index bzw. Diagramm-Snapshots werden nicht mit grossen Bilddaten aufgeblasen.
+Eingebettete Assets in `dataUrl`-Form sind fuer Store-Pakete auf maximal 1 kB pro Asset begrenzt. Dadurch bleiben Store-Pakete und Store-Index-Metadaten klein. Groessere Store-Bilder muessen als externe Bild-URL oder als Store-gehostetes Asset referenziert werden.
 
-Groessere Bilder muessen als externe Bild-URL oder als Store-gehostetes Asset referenziert werden.
+Fuer lokale Komponenten und Diagramm-Snapshots gilt diese 1-kB-Grenze nicht, weil echte Komponentenbilder sonst praktisch nicht ohne externe Abhaengigkeit gespeichert werden koennen. Lokale eingebettete Bilder duerfen bis ca. 256 kB pro Asset enthalten, sofern der Editor sie vorher auf eine sinnvolle Darstellungsaufloesung skaliert und komprimiert. Beim Export eines Diagramms sollen nur tatsaechlich verwendete lokale Assets eingebettet werden.
 
 ### Paketumfang
 
