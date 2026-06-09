@@ -175,6 +175,8 @@
       "deleteConnection": "Verbindung loeschen",
       "addSimulationElement": "Simulationselement hinzufuegen",
       "deleteSimulationElement": "Simulationselement loeschen",
+      "addSimulationPort": "Simulationsport hinzufuegen",
+      "deleteSimulationPort": "Simulationsport loeschen",
       "uploadImage": "Bild hochladen",
       "removeEmbeddedImage": "Eingebettetes Bild entfernen"
     },
@@ -222,7 +224,12 @@
       "fromHandle": "Von Anschluss",
       "toHandle": "Zu Anschluss",
       "elementId": "Element-ID",
-      "elementType": "Elementtyp"
+      "elementType": "Elementtyp",
+      "portId": "Port-ID",
+      "portType": "Port-Typ",
+      "portHandleId": "Anschluss",
+      "portPositiveTerminal": "Positiver Terminal",
+      "portNegativeTerminal": "Negativer Terminal"
     },
     "editorModes": {
       "ui": "UI",
@@ -231,7 +238,8 @@
     "labels": {
       "unnamed": "Ohne Namen",
       "terminals": "Terminals",
-      "parameters": "Parameter"
+      "parameters": "Parameter",
+      "simulationPorts": "Ports"
     },
     "sections": {
       "applyHandles": "Anschluesse anwenden",
@@ -271,6 +279,7 @@
       "noFields": "Noch keine Felder vorhanden. Fuege ein Feld hinzu, um seine Eigenschaften zu bearbeiten.",
       "noConnections": "Noch keine Verbindungen vorhanden. Fuege eine Verbindung hinzu, um ihre Eigenschaften zu bearbeiten.",
       "noSimulationElements": "Noch keine Simulationselemente vorhanden. Fuege ein Simulationselement hinzu, um seine Eigenschaften zu bearbeiten.",
+      "noSimulationPorts": "Noch keine Simulationsports vorhanden.",
       "imageUploadFailed": "Bild konnte nicht geladen werden."
     }
   },

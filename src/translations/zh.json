@@ -175,6 +175,8 @@
       "deleteConnection": "删除连接",
       "addSimulationElement": "添加仿真元素",
       "deleteSimulationElement": "删除仿真元素",
+      "addSimulationPort": "添加仿真端口",
+      "deleteSimulationPort": "删除仿真端口",
       "uploadImage": "上传图片",
       "removeEmbeddedImage": "移除嵌入图片"
     },
@@ -205,7 +207,12 @@
       "resizableX": "可沿 X 调整",
       "resizableY": "可沿 Y 调整",
       "noBackgroundImage": "无背景图片",
-      "relatedToHandle": "相关连接点"
+      "relatedToHandle": "相关连接点",
+      "portId": "端口 ID",
+      "portType": "端口类型",
+      "portHandleId": "连接点",
+      "portPositiveTerminal": "正极端子",
+      "portNegativeTerminal": "负极端子"
     },
     "sections": {
       "applyHandles": "应用连接点",
@@ -226,6 +233,12 @@
       "title": "验证",
       "noIssues": "没有验证问题。"
     },
+    "labels": {
+      "unnamed": "未命名",
+      "terminals": "端子",
+      "parameters": "参数",
+      "simulationPorts": "端口"
+    },
     "messages": {
       "savedLocal": "组件草稿已保存到本地。",
       "savedLocalComponent": "本地组件已保存。",
@@ -242,7 +255,8 @@
       "noFields": "还没有字段。添加一个字段后即可编辑其属性。",
       "noConnections": "还没有连接。添加一个连接后即可编辑其属性。",
       "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
-      "imageUploadFailed": "图片上传失败。"
+      "imageUploadFailed": "图片上传失败。",
+      "noSimulationPorts": "还没有仿真端口。"
     }
   },
   "popover": {

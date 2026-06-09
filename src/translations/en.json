@@ -175,6 +175,8 @@
       "deleteConnection": "Delete connection",
       "addSimulationElement": "Add simulation element",
       "deleteSimulationElement": "Delete simulation element",
+      "addSimulationPort": "Add simulation port",
+      "deleteSimulationPort": "Delete simulation port",
       "uploadImage": "Upload image",
       "removeEmbeddedImage": "Remove embedded image"
     },
@@ -222,7 +224,12 @@
       "fromHandle": "From handle",
       "toHandle": "To handle",
       "elementId": "Element ID",
-      "elementType": "Element type"
+      "elementType": "Element type",
+      "portId": "Port ID",
+      "portType": "Port type",
+      "portHandleId": "Handle",
+      "portPositiveTerminal": "Positive terminal",
+      "portNegativeTerminal": "Negative terminal"
     },
     "editorModes": {
       "ui": "UI",
@@ -231,7 +238,8 @@
     "labels": {
       "unnamed": "Unnamed",
       "terminals": "Terminals",
-      "parameters": "Parameters"
+      "parameters": "Parameters",
+      "simulationPorts": "Ports"
     },
     "sections": {
       "applyHandles": "Apply handles",
@@ -271,6 +279,7 @@
       "noFields": "No fields yet. Add one to edit its properties.",
       "noConnections": "No connections yet. Add one to edit its properties.",
       "noSimulationElements": "No simulation elements yet. Add one to edit its properties.",
+      "noSimulationPorts": "No simulation ports yet.",
       "imageUploadFailed": "Failed to upload image."
     }
   },

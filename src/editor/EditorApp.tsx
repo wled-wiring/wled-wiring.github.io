@@ -71,6 +71,7 @@ import { loadLocalPackage, saveLocalPackage, listLocalPackages } from '../compon
 import type {
   ComponentSimulationElementType,
   ComponentSimulationElementUse,
+  ComponentSimulationPort,
   SimulationParameterPrimitive,
   SimulationParameterRef,
 } from '../simulation/simulationTypes';
@@ -1434,7 +1435,16 @@ const SimulationEditor = ({
 }: SimulationEditorProps) => {
   const {t} = useTranslation(['main']);
   const elements = simulation?.elements ?? [];
-  const handleSelectOptions = handleOptions(handles);
+  const ports = simulation?.ports ?? [];
+  const handleSelectOptions = useMemo(() => {
+    const baseOptions = handleOptions(handles);
+    if (ports.length === 0) return baseOptions;
+    const portTerminalOptions = ports.flatMap((port) => [
+      {value: port.positiveTerminal, label: `🔌 ${port.positiveTerminal} (${port.id})`},
+      {value: port.negativeTerminal, label: `🔌 ${port.negativeTerminal} (${port.id})`},
+    ]);
+    return [...baseOptions, ...portTerminalOptions];
+  }, [handles, ports]);
   const activeIndex = selectedElementIndex !== undefined && selectedElementIndex >= 0 && selectedElementIndex < elements.length
     ? selectedElementIndex
     : elements.length > 0 ? 0 : -1;
@@ -1451,7 +1461,19 @@ const SimulationEditor = ({
   }, [elements.length, onSelectedElementIndexChange, selectedElementIndex]);
 
   const setElements = (nextElements: ComponentSimulationElementUse[]) => {
-    onChange(nextElements.length > 0 ? {version: 1, elements: nextElements} : undefined);
+    if (nextElements.length === 0 && ports.length === 0) {
+      onChange(undefined);
+    } else {
+      onChange({...(simulation ?? {version: 1}), elements: nextElements});
+    }
+  };
+
+  const setPorts = (nextPorts: ComponentSimulationPort[]) => {
+    if (nextPorts.length === 0 && elements.length === 0) {
+      onChange(undefined);
+    } else {
+      onChange({...(simulation ?? {version: 1}), ports: nextPorts});
+    }
   };
 
   const updateActiveElement = (updater: (element: ComponentSimulationElementUse) => ComponentSimulationElementUse) => {
@@ -1471,35 +1493,48 @@ const SimulationEditor = ({
     label: `${index + 1}. ${element.id || t('componentEditor.labels.unnamed')}`,
   }));
 
-  if (!activeElement) {
-    return (
-      <Flex vertical gap={8}>
-        <Button
-          icon={<PlusOutlined />}
-          onClick={() => {
-            const newElement = createSimulationElement('resistor', elements.length, handles);
-            setElements(elements.concat(newElement));
-            onSelectedElementIndexChange(elements.length);
-          }}
-        >
-          {t('componentEditor.actions.addSimulationElement')}
-        </Button>
-        <Alert type="info" message={t('componentEditor.messages.noSimulationElements')} showIcon />
-      </Flex>
-    );
-  }
+  const [selectedPortIndex, setSelectedPortIndex] = useState<number | undefined>(
+    ports.length > 0 ? 0 : undefined
+  );
+
+  const updateActivePort = (updater: (port: ComponentSimulationPort) => ComponentSimulationPort) => {
+    if (selectedPortIndex === undefined || selectedPortIndex < 0 || selectedPortIndex >= ports.length) return;
+    setPorts(updateArrayItem(ports, selectedPortIndex, updater));
+  };
+
+  const deleteActivePort = () => {
+    if (selectedPortIndex === undefined) return;
+    const nextPorts = removeArrayItem(ports, selectedPortIndex);
+    setPorts(nextPorts);
+    setSelectedPortIndex(nextPorts.length > 0 ? Math.min(selectedPortIndex, nextPorts.length - 1) : undefined);
+  };
+
+  const portOptionsWithIndex = ports.map((port, index) => ({
+    value: index,
+    label: `${index + 1}. ${port.id || t('componentEditor.labels.unnamed')}`,
+  }));
+
+  const activePort = selectedPortIndex !== undefined && selectedPortIndex >= 0 && selectedPortIndex < ports.length
+    ? ports[selectedPortIndex]
+    : undefined;
 
   return (
     <Flex vertical gap={8}>
       <Flex gap={8} wrap="wrap" align="center">
-        <Select
-          showSearch
-          optionFilterProp="label"
-          value={activeIndex}
-          options={elementOptionsWithIndex}
-          style={{minWidth: 260, flex: '1 1 260px'}}
-          onChange={onSelectedElementIndexChange}
-        />
+        {elements.length > 0 ? (
+          <Select
+            showSearch
+            optionFilterProp="label"
+            value={activeIndex}
+            options={elementOptionsWithIndex}
+            style={{minWidth: 260, flex: '1 1 260px'}}
+            onChange={onSelectedElementIndexChange}
+          />
+        ) : (
+          <Typography.Text type="secondary" style={{flex: 1}}>
+            {t('componentEditor.messages.noSimulationElements')}
+          </Typography.Text>
+        )}
         <Button
           icon={<PlusOutlined />}
           onClick={() => {
@@ -1510,11 +1545,13 @@ const SimulationEditor = ({
         >
           {t('componentEditor.actions.addSimulationElement')}
         </Button>
-        <Button icon={<DeleteOutlined />} onClick={deleteActiveElement}>
-          {t('componentEditor.actions.deleteSimulationElement')}
-        </Button>
+        {elements.length > 0 && (
+          <Button icon={<DeleteOutlined />} onClick={deleteActiveElement}>
+            {t('componentEditor.actions.deleteSimulationElement')}
+          </Button>
+        )}
       </Flex>
-      {(() => {
+      {activeElement && (() => {
         const definition = SIMULATION_ELEMENT_DEFINITIONS[activeElement.type];
         const parameters = activeElement.parameters ?? {};
 
@@ -1585,6 +1622,91 @@ const SimulationEditor = ({
           </Card>
         );
       })()}
+      <Divider style={{margin: '4px 0'}} />
+      <Typography.Text strong>{t('componentEditor.labels.simulationPorts')}</Typography.Text>
+      <Flex gap={8} wrap="wrap" align="center">
+        {ports.length > 0 ? (
+          <Select
+            showSearch
+            optionFilterProp="label"
+            value={selectedPortIndex}
+            options={portOptionsWithIndex}
+            style={{minWidth: 260, flex: '1 1 260px'}}
+            onChange={setSelectedPortIndex}
+          />
+        ) : (
+          <Typography.Text type="secondary" style={{flex: 1}}>
+            {t('componentEditor.messages.noSimulationPorts')}
+          </Typography.Text>
+        )}
+        <Button
+          icon={<PlusOutlined />}
+          onClick={() => {
+            const newPort: ComponentSimulationPort = {
+              id: `port_${ports.length + 1}`,
+              type: 'usbPowerPair',
+              handle: handles[0]?.id ?? '',
+              positiveTerminal: '',
+              negativeTerminal: '',
+            };
+            setPorts([...ports, newPort]);
+            setSelectedPortIndex(ports.length);
+          }}
+        >
+          {t('componentEditor.actions.addSimulationPort')}
+        </Button>
+        {ports.length > 0 && (
+          <Button icon={<DeleteOutlined />} onClick={deleteActivePort}>
+            {t('componentEditor.actions.deleteSimulationPort')}
+          </Button>
+        )}
+      </Flex>
+      {activePort && (
+        <Card
+          key={`${activePort.id}-${selectedPortIndex}`}
+          size="small"
+          title={`${t('componentEditor.labels.simulationPorts')}: ${activePort.id || t('componentEditor.labels.unnamed')}`}
+        >
+          <Form layout="vertical">
+            <Flex gap={8} wrap="wrap">
+              <Form.Item label={t('componentEditor.fields.portId')} style={{flex: '1 1 180px'}}>
+                <Input
+                  value={activePort.id}
+                  onChange={(event) => updateActivePort((item) => ({...item, id: event.target.value}))}
+                />
+              </Form.Item>
+              <Form.Item label={t('componentEditor.fields.portType')} style={{width: 200}}>
+                <Select
+                  value={activePort.type}
+                  options={[{value: 'usbPowerPair', label: 'usbPowerPair'}]}
+                  onChange={(type) => updateActivePort((item) => ({...item, type} as ComponentSimulationPort))}
+                />
+              </Form.Item>
+            </Flex>
+            <Flex gap={8} wrap="wrap">
+              <Form.Item label={t('componentEditor.fields.portHandleId')} style={{width: 200}}>
+                <Select
+                  value={activePort.handle}
+                  options={handleOptions(handles)}
+                  onChange={(handle) => updateActivePort((item) => ({...item, handle}))}
+                />
+              </Form.Item>
+              <Form.Item label={t('componentEditor.fields.portPositiveTerminal')} style={{flex: '1 1 180px'}}>
+                <Input
+                  value={activePort.positiveTerminal}
+                  onChange={(event) => updateActivePort((item) => ({...item, positiveTerminal: event.target.value}))}
+                />
+              </Form.Item>
+              <Form.Item label={t('componentEditor.fields.portNegativeTerminal')} style={{flex: '1 1 180px'}}>
+                <Input
+                  value={activePort.negativeTerminal}
+                  onChange={(event) => updateActivePort((item) => ({...item, negativeTerminal: event.target.value}))}
+                />
+              </Form.Item>
+            </Flex>
+          </Form>
+        </Card>
+      )}
     </Flex>
   );
 };
