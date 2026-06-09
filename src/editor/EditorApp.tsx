@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   Checkbox,
+  ColorPicker,
   ConfigProvider,
   Divider,
   Flex,
@@ -50,6 +51,7 @@ import '@xyflow/react/dist/style.css';
 import i18n from '../i18n';
 import '../i18n';
 import LocaleSwitcher from '../utils/LocaleSwitcher';
+import { WIRE_COLOR_PICKER_PRESETS, customColorPanelRender } from '../utils/wireColors';
 import { edgeTypes } from '../wires';
 import { nodeTypes } from '../components';
 import type {
@@ -929,12 +931,14 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
             </Form.Item>
             <Flex gap={8} wrap="wrap">
               <Form.Item label={t('componentEditor.fields.borderColor')} style={{width: 128}}>
-                <Input
-                  type="color"
+                <ColorPicker
                   value={activeHandle.border?.color ?? '#000000'}
-                  onChange={(event) => updateActiveHandle((item) => ({
+                  presets={WIRE_COLOR_PICKER_PRESETS}
+                  panelRender={customColorPanelRender}
+                  size="small"
+                  onChange={(_, color) => updateActiveHandle((item) => ({
                     ...item,
-                    border: {...(item.border ?? {type: 'solid', lineWidth: 1, radius: '30%'}), color: event.target.value},
+                    border: {...(item.border ?? {type: 'solid', lineWidth: 1, radius: '30%'}), color},
                   }))}
                 />
               </Form.Item>

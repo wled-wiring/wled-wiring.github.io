@@ -29,8 +29,8 @@ import {
     type LedStripSimulationOptionKey,
 } from '../simulation/ledStripSimulationOptions.ts';
 
-import { InputNumber, ColorPicker, ColorPickerProps, Input, Popover, Tooltip, Select, Segmented, message, Button as AntButton, Table} from 'antd';
-import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
+import { InputNumber, ColorPicker, Input, Popover, Tooltip, Select, Segmented, message, Button as AntButton, Table} from 'antd';
+import { WIRE_COLOR_PICKER_PRESETS, customColorPanelRender } from '../utils/wireColors';
 import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 
 import ConnectionIcon from '../icons/connection.svg?react';
@@ -38,10 +38,6 @@ import StartConnectionIcon from '../icons/startconnection.svg?react';
 import SimulationIcon from '../icons/simulation.svg?react';
 
 const { TextArea } = Input;
-
-const customColorPanelRender: ColorPickerProps['panelRender'] = (_,{ components: { Presets } }) => (
-    <Presets />
-);
 
 type PinTooltipState = {
     text: string;
@@ -1378,12 +1374,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                 <ColorPicker
                   defaultValue={colorNameToRGBString(compData.handles[0].borderColor)}
                   //styles={{ popupOverlayInner: { width: 480 } }}
-                  presets={[
-                    {label: <span>Power wires (+V, +5V, +12V etc.)</span>, colors: [red[3], red[5], red[7]]},
-                    {label: <span>Ground wire (GND)</span>, colors: [gray[9]]},
-                    {label: <span>Data/Clock wire etc.</span>, colors: [green[5], green[7], blue[5], blue[7]]},
-                    {label: <span>Other</span>, colors: [cyan[5], magenta[5], purple[5], gold[5]]},
-                  ]}
+                  presets={WIRE_COLOR_PICKER_PRESETS}
                   panelRender={customColorPanelRender}
                   size={"small"}
                   //disabledAlpha={true}
@@ -1395,12 +1386,6 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                   //format={"rgb"}
                   onChange={(_,color)=>{
                     const newHandles=structuredClone(compData.handles);
-                    //console.log("Color changed to ", color);
-                    //if(newdata) {
-                    //  newdata.color=color;
-                    //  newdata.color_selected=color;
-                    //}
-                    //reactFlowInstance.updateEdgeData(id, {data: newdata});
                     newHandles[0].borderColor=color;
                     newHandles[0].changeColorAutomatically=false;
                     reactFlowInstance.updateNodeData(id, {handles: newHandles});

@@ -22,3 +22,10 @@
 - **Always do:** Keep concept files up to date
 - **Take care of:** Correct translations in src/translations/
 - **Always do:** For bigger task setup a detailed plan and after single step/substep is implemented, mark it as completed. Also mark what are you currently working on.
+
+## Farbschema / Wire Colors
+- Wire-Farben und Handle-Randfarben sind auf einen kanonischen Satz von Presets beschränkt.
+- Single source of truth: `src/utils/wireColors.tsx` exportiert `WIRE_COLOR_PICKER_PRESETS` (für AntD ColorPicker) und `customColorPanelRender` (blendet Farbverlauf aus, zeigt nur Presets).
+- `WIRE_COLOR_FLAT` enthält alle Farb-Hex-Werte als flaches Array.
+- Alle ColorPicker für Wire-Farbe und Handle-Randfarbe verwenden die shared Presets + panelRender → Benutzer können nur noch aus Presets wählen, nicht frei Farben mischen.
+- Editor für Handle-Randfarbe (EditorApp.tsx) verwendet ebenfalls ColorPicker mit Presets statt `<Input type="color">`.

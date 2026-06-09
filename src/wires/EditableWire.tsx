@@ -13,7 +13,7 @@ import {
 
 import { useTranslation } from "react-i18next";
 
-import {InputNumber, Flex, Tooltip, Popover, ColorPicker, ColorPickerProps, Radio, Select} from 'antd';
+import {InputNumber, Flex, Tooltip, Popover, ColorPicker, Radio, Select} from 'antd';
 
 import {DeleteOutlined, ColumnWidthOutlined, InfoCircleOutlined, ShareAltOutlined, BranchesOutlined} from '@ant-design/icons'
 import Icon from '@ant-design/icons';
@@ -21,7 +21,7 @@ import Icon from '@ant-design/icons';
 import LineWidthSvg from '../icons/linewidth.svg?react';
 import CrosssectionSvg from '../icons/crosssection.svg?react';
 
-import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
+import { WIRE_COLOR_PICKER_PRESETS, customColorPanelRender } from "../utils/wireColors";
 
 import "./EditableWire.css";
 import { WireInfoNode } from "../components/catalog/internalTemplates.ts";
@@ -1736,11 +1736,6 @@ export default function EditableWire ({
     </>
   );
 
-
-  const customColorPanelRender: ColorPickerProps['panelRender'] = (_,{ components: { Presets } }) => (
-        <Presets />
-  );
-
   useEffect(() => {
     setNotMooved(Boolean(selected));
   }, [selected]);
@@ -1940,12 +1935,7 @@ export default function EditableWire ({
             <ColorPicker
               defaultValue={colorNameToRGBString(edgeData.color as string)}
               //styles={{ popupOverlayInner: { width: 480 } }}
-              presets={[
-                {label: <span>Power wires (+V, +5V, +12V etc.)</span>, colors: [red[3], red[5], red[7]]},
-                {label: <span>Ground wire (GND)</span>, colors: [gray[9]]},
-                {label: <span>Data/Clock wire etc.</span>, colors: [green[5], green[7], blue[5], blue[7]]},
-                {label: <span>Other</span>, colors: [cyan[5], magenta[5], purple[5], gold[5], "#8c8c8c", "#ccff33", "#996600", "#005ce6"]},
-              ]}
+              presets={WIRE_COLOR_PICKER_PRESETS}
               panelRender={customColorPanelRender}
               size={"small"}
               //disabledAlpha={true}
