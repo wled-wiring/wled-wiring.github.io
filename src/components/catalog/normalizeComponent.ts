@@ -1,4 +1,5 @@
 import { Position } from '@xyflow/react';
+import i18n from '../../i18n';
 import type {
   CompInputFieldDataType,
   CompSelectFieldDataType,
@@ -17,6 +18,27 @@ import type {
 const localizedToRuntimeText = (text: LocalizedText | undefined): string => {
   if (typeof text === 'string') return text;
   return text?.default ?? '';
+};
+
+const registerCustomComponentTranslation = (
+  componentId: string,
+  field: string,
+  value: LocalizedText | undefined,
+): string => {
+  const key = `customComp.${componentId}.${field}`;
+
+  if (typeof value === 'object' && value) {
+    for (const locale of ['de', 'en', 'zh'] as const) {
+      if (value[locale]) {
+        i18n.addResource(locale, 'main', key, value[locale]!);
+      }
+    }
+    if (!value.en && value.default) {
+      i18n.addResource('en', 'main', key, value.default);
+    }
+  }
+
+  return key;
 };
 
 const positionToReactFlow = (position: ComponentHandleDefinition['position']): Position => {
@@ -148,9 +170,21 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
     ? componentPackage.assets?.find((a) => a.id === geometry.image?.assetId)?.dataUrl
     : geometry.image?.url;
 
+  const name = typeof display.name === 'object' && display.name
+    ? registerCustomComponentTranslation(definition.id, 'name', display.name)
+    : localizedToRuntimeText(display.name);
+
+  const description = typeof display.descriptionShort === 'object' && display.descriptionShort
+    ? registerCustomComponentTranslation(definition.id, 'descriptionShort', display.descriptionShort)
+    : localizedToRuntimeText(display.descriptionShort);
+
+  const popoverDescription = typeof display.description === 'object' && display.description
+    ? registerCustomComponentTranslation(definition.id, 'description', display.description)
+    : localizedToRuntimeText(display.description);
+
   return {
-    name: localizedToRuntimeText(display.name),
-    description: localizedToRuntimeText(display.descriptionShort),
+    name,
+    description,
     technicalID: definition.id,
     technicalVersion: definition.version,
     group: display.group,
@@ -175,7 +209,7 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
     simdata: definition.simulation,
     popover: {
       buyLinks: display.buyLinks,
-      description: localizedToRuntimeText(display.description),
+      description: popoverDescription,
     },
     showName: display.showName,
     componentRef: {

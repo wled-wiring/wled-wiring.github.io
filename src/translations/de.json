@@ -239,7 +239,9 @@
       "unnamed": "Ohne Namen",
       "terminals": "Terminals",
       "parameters": "Parameter",
-      "simulationPorts": "Ports"
+      "simulationPorts": "Ports",
+      "translations": "Uebersetzungen",
+      "done": "Fertig"
     },
     "sections": {
       "applyHandles": "Anschluesse anwenden",

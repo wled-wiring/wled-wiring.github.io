@@ -237,7 +237,9 @@
       "unnamed": "未命名",
       "terminals": "端子",
       "parameters": "参数",
-      "simulationPorts": "端口"
+      "simulationPorts": "端口",
+      "translations": "翻译",
+      "done": "完成"
     },
     "messages": {
       "savedLocal": "组件草稿已保存到本地。",

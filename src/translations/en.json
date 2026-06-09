@@ -239,7 +239,9 @@
       "unnamed": "Unnamed",
       "terminals": "Terminals",
       "parameters": "Parameters",
-      "simulationPorts": "Ports"
+      "simulationPorts": "Ports",
+      "translations": "Translations",
+      "done": "Done"
     },
     "sections": {
       "applyHandles": "Apply handles",

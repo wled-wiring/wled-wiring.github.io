@@ -11,6 +11,7 @@ import {
   Form,
   Input,
   InputNumber,
+  Modal,
   Popconfirm,
   Select,
   Space,
@@ -27,6 +28,7 @@ import {
   DeleteOutlined,
   DownloadOutlined,
   FolderOpenOutlined,
+  GlobalOutlined,
   LeftOutlined,
   PlusOutlined,
   RightOutlined,
@@ -45,6 +47,7 @@ import {
 } from '@xyflow/react';
 
 import '@xyflow/react/dist/style.css';
+import i18n from '../i18n';
 import '../i18n';
 import LocaleSwitcher from '../utils/LocaleSwitcher';
 import { edgeTypes } from '../wires';
@@ -57,6 +60,7 @@ import type {
   ComponentInternalConnectionDefinition,
   ComponentPackage,
   ComponentRuntimeDefinition,
+  LocalizedText,
 } from '../components/catalog/componentSchema';
 import { getAllComponentDefinitions, refreshLocalComponents } from '../components/catalog/componentRegistry';
 import { refreshComponentList } from '../components/ComponentList';
@@ -167,9 +171,31 @@ const createEmptyPackage = (): ComponentPackage => ({
   },
 });
 
+const resolveLocalizedText = (value: LocalizedText | undefined): LocalizedText | undefined => {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== 'string') return value;
+
+  const result: Record<string, string> = {};
+  for (const locale of SUPPORTED_LOCALES) {
+    const resolved: string = i18n.getFixedT(locale, 'main')(value);
+    if (resolved !== value) result[locale] = resolved;
+  }
+  result.default = result.en || result.de || result.zh || value;
+  return result as LocalizedText;
+};
+
 const clonePackageForLocalEdit = (componentPackage: ComponentPackage): ComponentPackage => ({
   ...structuredClone(componentPackage),
   source: {type: 'local', packageId: `local-${componentPackage.component.id}`},
+  component: {
+    ...componentPackage.component,
+    display: {
+      ...componentPackage.component.display,
+      name: resolveLocalizedText(componentPackage.component.display.name) ?? {default: ''},
+      descriptionShort: resolveLocalizedText(componentPackage.component.display.descriptionShort) ?? {default: ''},
+      description: resolveLocalizedText(componentPackage.component.display.description),
+    },
+  },
 });
 
 const migrateHandleId = (
@@ -312,6 +338,118 @@ const localizedTextToInput = (value: ComponentDefinition['display']['name'] | un
 };
 
 const inputToLocalizedText = (value: string) => ({default: value});
+
+const SUPPORTED_LOCALES = ['de', 'en', 'zh'] as const;
+
+type LocalizedTextEditorProps = {
+  value: LocalizedText | undefined;
+  onChange: (value: LocalizedText) => void;
+  multiline?: boolean;
+  placeholder?: string;
+  noLocaleToggle?: boolean;
+};
+
+const LocalizedTextEditor = ({value, onChange, multiline, placeholder, noLocaleToggle}: LocalizedTextEditorProps) => {
+  const {t, i18n} = useTranslation(['main']);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const currentLang = i18n.language?.split('-')[0] || 'en';
+  const editorLang = SUPPORTED_LOCALES.includes(currentLang as typeof SUPPORTED_LOCALES[number]) ? currentLang : undefined;
+
+  const parsed: Record<string, string> = useMemo(() => {
+    if (typeof value === 'string') return {default: value};
+    if (value) {
+      const result: Record<string, string> = {};
+      for (const key of ['default', ...SUPPORTED_LOCALES] as const) {
+        if (value[key]) result[key] = value[key];
+      }
+      return result.default !== undefined ? result : {...result, default: result.en ?? ''};
+    }
+    return {default: ''};
+  }, [value]);
+
+  const updateLocale = (locale: string, text: string) => {
+    const next = {...parsed, [locale]: text};
+    next.default = next.en || '';
+    const result: Record<string, string> = {};
+    for (const [key, val] of Object.entries(next)) {
+      if (val) result[key] = val;
+    }
+    onChange(result as LocalizedText);
+  };
+
+  if (noLocaleToggle) {
+    return (
+      <Input
+        value={parsed.default ?? ''}
+        placeholder={placeholder}
+        onChange={(event) => updateLocale('default', event.target.value)}
+      />
+    );
+  }
+
+  const displayValue = editorLang && parsed[editorLang] ? parsed[editorLang] : (parsed.en || parsed.default || '');
+
+  const renderLocaleField = (locale: string, label: string) => {
+    const shared = {
+      value: parsed[locale] ?? '',
+      onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        updateLocale(locale, event.target.value),
+    };
+    return (
+      <Form.Item key={locale} label={label}>
+        {multiline ? <TextArea {...shared} autoSize={{minRows: 2, maxRows: 6}} /> : <Input {...shared} />}
+      </Form.Item>
+    );
+  };
+
+  return (
+    <>
+      {multiline ? (
+        <Flex vertical gap={4}>
+          <TextArea
+            value={displayValue}
+            placeholder={placeholder}
+            autoSize={{minRows: 3, maxRows: 8}}
+            onChange={(event) => updateLocale(editorLang ?? 'en', event.target.value)}
+          />
+          <Button
+            type="text"
+            size="small"
+            icon={<GlobalOutlined />}
+            onClick={() => setModalOpen(true)}
+            style={{alignSelf: 'flex-end'}}
+          />
+        </Flex>
+      ) : (
+        <Input
+          value={displayValue}
+          placeholder={placeholder}
+          onChange={(event) => updateLocale(editorLang ?? 'en', event.target.value)}
+          addonAfter={
+            <GlobalOutlined
+              style={{cursor: 'pointer', color: '#666'}}
+              onClick={() => setModalOpen(true)}
+            />
+          }
+        />
+      )}
+      <Modal
+        title={t('componentEditor.labels.translations')}
+        open={modalOpen}
+        onCancel={() => setModalOpen(false)}
+        footer={<Button type="primary" onClick={() => setModalOpen(false)}>{t('componentEditor.labels.done')}</Button>}
+      >
+        <Form layout="vertical">
+          <Typography.Text type="secondary" style={{marginBottom: 16, display: 'block'}}>
+            {placeholder}
+          </Typography.Text>
+          {SUPPORTED_LOCALES.map((locale) => renderLocaleField(locale, locale.toUpperCase()))}
+        </Form>
+      </Modal>
+    </>
+  );
+};
 
 const safeJsonParse = <Value,>(value: string): {ok: true; value: Value} | {ok: false; message: string} => {
   try {
@@ -2280,40 +2418,40 @@ const ComponentEditorContent = () => {
                         />
                       </Form.Item>
                       <Form.Item label={t('componentEditor.fields.name')}>
-                        <Input
-                          value={localizedTextToInput(componentPackage.component.display.name)}
-                          onChange={(event) => {
+                        <LocalizedTextEditor
+                          value={componentPackage.component.display.name}
+                          onChange={(name) => {
                             updateComponent((component) => ({
                               ...component,
-                              display: {...component.display, name: inputToLocalizedText(event.target.value)},
+                              display: {...component.display, name},
                             }));
                           }}
                         />
                       </Form.Item>
                       <Form.Item label={t('componentEditor.fields.descriptionShort')}>
-                        <Input
-                          value={localizedTextToInput(componentPackage.component.display.descriptionShort)}
-                          onChange={(event) => {
+                        <LocalizedTextEditor
+                          value={componentPackage.component.display.descriptionShort}
+                          onChange={(descriptionShort) => {
                             updateComponent((component) => ({
                               ...component,
                               display: {
                                 ...component.display,
-                                descriptionShort: inputToLocalizedText(event.target.value),
+                                descriptionShort,
                               },
                             }));
                           }}
                         />
                       </Form.Item>
                       <Form.Item label={t('componentEditor.fields.description')}>
-                        <TextArea
-                          value={localizedTextToInput(componentPackage.component.display.description)}
-                          autoSize={{minRows: 3, maxRows: 8}}
-                          onChange={(event) => {
+                        <LocalizedTextEditor
+                          multiline
+                          value={componentPackage.component.display.description}
+                          onChange={(description) => {
                             updateComponent((component) => ({
                               ...component,
                               display: {
                                 ...component.display,
-                                description: inputToLocalizedText(event.target.value),
+                                description,
                               },
                             }));
                           }}
