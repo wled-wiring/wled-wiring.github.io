@@ -1286,7 +1286,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                 >
                     <button
                         onClick={() => {
-                            window.open(`./?componentEditor=1&localPackageId=${encodeURIComponent(compData.componentRef?.packageId ?? '')}`, '_blank');
+                            window.open(`./?componentEditor=1&mode=editLocalTemplate&localPackageId=${encodeURIComponent(compData.componentRef?.packageId ?? '')}`, '_blank');
                         }}
                     ><EditOutlined /></button>
                 </Tooltip>

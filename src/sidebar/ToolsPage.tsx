@@ -8,7 +8,6 @@ import { useZustandStore } from '../utils/pathfinder_functions';
 import { rerouteAllWiresWithPathfinder } from '../utils/rotateWireRouting';
 import { useUndoRedo } from '../utils/undoRedo';
 import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
-import { saveLocalPackage } from '../components/catalog/localComponentStorage';
 
 export const ToolsPage = () => {
   const {t} = useTranslation(['main']);
@@ -54,19 +53,12 @@ export const ToolsPage = () => {
     const pkgId = selectedCompDef.source.type === 'local' && 'packageId' in selectedCompDef.source
       ? selectedCompDef.source.packageId
       : selectedCompDef.componentId;
-    window.open(`./?componentEditor=1&localPackageId=${encodeURIComponent(pkgId ?? selectedCompDef.componentId)}`, '_blank');
+    window.open(`./?componentEditor=1&mode=editLocalTemplate&localPackageId=${encodeURIComponent(pkgId ?? selectedCompDef.componentId)}`, '_blank');
   };
 
   const handleCopyAsLocal = () => {
     if (!selectedCompDef) return;
-    const newPkg = structuredClone(selectedCompDef.package);
-    (newPkg.source as {type: 'local'; packageId?: string}) = {type: 'local', packageId: crypto.randomUUID()};
-    const id = saveLocalPackage(newPkg);
-    if (id) {
-      messageApi.success(t('sidebar.tools.copiedAsLocal'));
-    } else {
-      messageApi.error(t('sidebar.tools.copyAsLocalFailed'));
-    }
+    window.open(`./?componentEditor=1&mode=copyCoreAsLocal&coreComponentId=${encodeURIComponent(selectedCompDef.componentId)}`, '_blank');
   };
 
   return (

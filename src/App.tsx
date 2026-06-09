@@ -1222,7 +1222,7 @@ const FlowApp = () => {
               <Button
                 type="link"
                 onClick={() => {
-                  window.location.href = './?componentEditor=1';
+                  window.location.href = './?componentEditor=1&mode=new';
                 }}
               >{t('componentEditor.title')}</Button>
             )}

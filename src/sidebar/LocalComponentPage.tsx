@@ -33,11 +33,11 @@ export const LocalComponentPage = () => {
   }, [refreshList]);
 
   const handleNewComponent = useCallback(() => {
-    window.open('./?componentEditor=1', '_blank');
+    window.open('./?componentEditor=1&mode=new', '_blank');
   }, []);
 
   const handleEditLocal = useCallback((id: string) => {
-    window.open(`./?componentEditor=1&localPackageId=${encodeURIComponent(id)}`, '_blank');
+    window.open(`./?componentEditor=1&mode=editLocalTemplate&localPackageId=${encodeURIComponent(id)}`, '_blank');
   }, []);
 
   const handleDeleteLocal = useCallback((id: string) => {

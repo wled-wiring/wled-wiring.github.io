@@ -1553,12 +1553,31 @@ const ComponentEditorContent = () => {
 
   const [componentPackage, setComponentPackage] = useState<ComponentPackage>(() => {
     const urlParams = new URLSearchParams(window.location.search);
-    const localPackageId = urlParams.get('localPackageId');
-    if (localPackageId) {
-      const loaded = loadLocalPackage(localPackageId);
-      if (loaded) return loaded;
+    const mode = urlParams.get('mode') || 'new';
+
+    switch (mode) {
+      case 'editLocalTemplate': {
+        const localPackageId = urlParams.get('localPackageId');
+        if (localPackageId) {
+          const loaded = loadLocalPackage(localPackageId);
+          if (loaded) return loaded;
+        }
+        return createEmptyPackage();
+      }
+      case 'copyCoreAsLocal': {
+        const coreComponentId = urlParams.get('coreComponentId');
+        if (coreComponentId) {
+          const def = getAllComponentDefinitions().find(
+            (d) => d.componentId === coreComponentId && d.source.type === 'core'
+          );
+          if (def) return clonePackageForLocalEdit(def.package);
+        }
+        return createEmptyPackage();
+      }
+      case 'new':
+      default:
+        return createEmptyPackage();
     }
-    return createEmptyPackage();
   });
   const [drafts, setDrafts] = useState<DraftEntry[]>(readDrafts);
   const [localPkgList, setLocalPkgList] = useState(() => listLocalPackages());
