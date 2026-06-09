@@ -215,6 +215,33 @@ const migrateHandleId = (
   };
 };
 
+const cleanupDeletedHandleRefs = (
+  component: ComponentDefinition,
+  deletedId: string,
+): ComponentDefinition => {
+  return {
+    ...component,
+    handles: component.handles.map((handle) => ({
+      ...handle,
+      voltage: handle.voltage?.outDependency === deletedId ? undefined : handle.voltage,
+      relatedToHandle: handle.relatedToHandle?.filter((id) => id !== deletedId),
+      behavior: handle.behavior?.controllableBy === deletedId ? undefined : handle.behavior,
+    })),
+    internalConnections: component.internalConnections?.filter(
+      (conn) => conn.fromHandle !== deletedId && conn.toHandle !== deletedId,
+    ),
+    simulation: component.simulation ? {
+      ...component.simulation,
+      elements: component.simulation.elements?.filter(
+        (el) => !Object.values(el.terminals).includes(deletedId),
+      ),
+      ports: component.simulation.ports?.filter(
+        (port) => port.handle !== deletedId,
+      ),
+    } : undefined,
+  };
+};
+
 const readDrafts = (): DraftEntry[] => {
   try {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -2473,6 +2500,18 @@ const ComponentEditorContent = () => {
                           onSelectedHandleIdChange={setSelectedHandleId}
                           onChange={(handles) => {
                             updateComponent((component) => {
+                              const oldIds = new Set(component.handles.map((h) => h.id));
+                              const newIds = new Set(handles.map((h) => h.id));
+                              const deletedIds = [...oldIds].filter((id) => id && !newIds.has(id));
+
+                              if (deletedIds.length > 0) {
+                                let updated: ComponentDefinition = {...component, handles};
+                                for (const deletedId of deletedIds) {
+                                  updated = cleanupDeletedHandleRefs(updated, deletedId);
+                                }
+                                return updated;
+                              }
+
                               for (let i = 0; i < Math.min(component.handles.length, handles.length); i++) {
                                 if (component.handles[i].id !== handles[i].id) {
                                   const oldId = component.handles[i].id;
