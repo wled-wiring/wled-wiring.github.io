@@ -242,6 +242,51 @@ const cleanupDeletedHandleRefs = (
   };
 };
 
+const migrateFieldId = (
+  component: ComponentDefinition,
+  oldId: string,
+  newId: string,
+): ComponentDefinition => {
+  if (!oldId || !newId || oldId === newId) return component;
+
+  const migrateParamRef = (value: SimulationParameterRef): SimulationParameterRef => {
+    if (typeof value !== 'object' || value === null) return value;
+    if ('field' in value && value.field === oldId) return {...value, field: newId};
+    if ('select' in value && value.select === oldId) return {...value, select: newId};
+    if ('table' in value) return {...value, by: migrateParamRef(value.by)};
+    return value;
+  };
+
+  return {
+    ...component,
+    handles: component.handles.map((handle) => ({
+      ...handle,
+      behavior: handle.behavior ? {
+        ...handle.behavior,
+        hideConditions: handle.behavior.hideConditions?.map((condition) => ({
+          ...condition,
+          fieldId: condition.fieldId === oldId ? newId : condition.fieldId,
+        })),
+      } : undefined,
+    })),
+    internalConnections: component.internalConnections?.map((conn) => (
+      conn.kind === 'fuse' && conn.nominalCurrentField === oldId
+        ? {...conn, nominalCurrentField: newId}
+        : conn
+    )),
+    simulation: component.simulation ? {
+      ...component.simulation,
+      elements: component.simulation.elements?.map((el) => ({
+        ...el,
+        parameters: el.parameters ? Object.fromEntries(
+          Object.entries(el.parameters).map(([key, val]) => [key, migrateParamRef(val)]),
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ) as any : undefined,
+      })),
+    } : undefined,
+  };
+};
+
 const readDrafts = (): DraftEntry[] => {
   try {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -2550,10 +2595,23 @@ const ComponentEditorContent = () => {
                           selectedFieldIndex={selectedFieldIndex}
                           onSelectedFieldIndexChange={setSelectedFieldIndex}
                           onChange={(fields) => {
-                            updateComponent((component) => ({
-                              ...component,
-                              fields: fields.length > 0 ? fields : undefined,
-                            }));
+                            updateComponent((component) => {
+                              const oldFields = component.fields ?? [];
+                              for (let i = 0; i < Math.min(oldFields.length, fields.length); i++) {
+                                if (oldFields[i].id !== fields[i].id) {
+                                  const oldId = oldFields[i].id;
+                                  const newId = fields[i].id;
+                                  if (oldId && newId) {
+                                    return migrateFieldId(
+                                      {...component, fields: fields.length > 0 ? fields : undefined},
+                                      oldId,
+                                      newId,
+                                    );
+                                  }
+                                }
+                              }
+                              return {...component, fields: fields.length > 0 ? fields : undefined};
+                            });
                           }}
                         />
                       )}
