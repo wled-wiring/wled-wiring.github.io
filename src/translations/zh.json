@@ -160,7 +160,7 @@
       "new": "新建",
       "openCore": "打开内置组件",
       "openLocal": "打开本地草稿",
-      "saveLocal": "保存到本地",
+      "saveLocal": "保存为草稿",
       "importJson": "导入 JSON",
       "exportJson": "导出 JSON",
       "backToDesigner": "返回设计器",

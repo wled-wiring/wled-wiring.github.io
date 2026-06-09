@@ -57,7 +57,9 @@ export const ComponentPage = () => {
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
-  const componentList = useMemo(() => getComponentList(), [catalogVersion]);
+  const componentList = useMemo(() => (
+    getComponentList().filter((c) => (c.data as ComponentDataType).componentRef?.source !== 'local')
+  ), [catalogVersion]);
 
   const nonEmptyGroups = useMemo(() => {
     const groupHasItems = new Map<string, boolean>();
