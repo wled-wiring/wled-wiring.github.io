@@ -1,6 +1,6 @@
 # Konzept: Benutzerdefinierte Komponenten (Custom Components)
 
-Stand: 2026-06-09
+Stand: 2026-06-09, implementiert, ggf mit Abweichungen
 
 ## Ziel
 
@@ -29,15 +29,15 @@ Custom Components sollen daher nicht als Sonderformat neben dem Katalog entstehe
 
 ## Benutzerfluss
 
-### 1. Einstieg im Komponentenbereich
+### 1. Einstieg im Bereich Lokale Komponenten
 
-Im Komponentenbereich sollte es einen klaren Einstieg fuer lokale Komponenten geben, z.B.:
+Im separaten Bereich `Lokale Komponenten` sollte es einen klaren Einstieg fuer lokale Komponenten geben, z.B.:
 
 - Button `Neue eigene Komponente`
 - Bereich `Meine Komponenten`
 - Import von `.component.json`
 
-Ein dauerhaft sichtbarer Platzhalter als normale Katalogkarte ist optional, aber nicht der bevorzugte Kernpfad. Wenn ein Platzhalter verwendet wird, muss er ebenfalls ein gueltiges `ComponentPackage` sein und ueber die Registry kommen. Er soll nicht als manuell angehaengter Spezialfall in `ComponentList.ts` gepflegt werden, weil `ComponentList.ts` aktuell nur die Registry exportiert.
+Ein dauerhaft sichtbarer Platzhalter als lokale Katalogkarte ist optional, aber nicht der bevorzugte Kernpfad. Wenn ein Platzhalter verwendet wird, muss er ebenfalls ein gueltiges `ComponentPackage` sein und ueber die lokale Registry kommen. Er soll nicht als manuell angehaengter Spezialfall in der normalen Komponentenliste gepflegt werden.
 
 Empfohlene technische ID fuer eine neue lokale Komponente:
 
@@ -109,12 +109,17 @@ Fuer eine Node mit `data.componentRef?.source === "local"` soll ein Bearbeiten-E
 
 Nicht-lokale Komponenten bleiben standardmaessig nicht direkt editierbar. Fuer Core- oder Store-Komponenten sollte stattdessen `Als eigene Komponente kopieren` angeboten werden.
 
-Beim Bearbeiten einer platzierten lokalen Komponente gibt es zwei saubere Speicherwege:
+Beim Bearbeiten einer platzierten lokalen Komponente wird immer die lokale Vorlage bearbeitet. Es gibt keinen Modus "nur diese Node aktualisieren".
 
-- `Nur diese Node aktualisieren`: Editor-Ergebnis wird normalisiert und direkt in `node.data` geschrieben. Das lokale Paket bleibt unveraendert.
-- `Lokale Vorlage speichern`: Editor-Ergebnis ersetzt das lokale Paket. Andere Instanzen werden nicht automatisch geaendert; ihnen kann ein Update angeboten werden.
+Der Ablauf ist:
 
-Automatische Massenupdates sind nicht vorgesehen. Updates duerfen nur nach expliziter Nutzeraktion passieren, analog zu Template-Updates bei anderen Komponenten.
+1. Die Node liefert ueber `componentRef.packageId` die lokale Vorlage.
+2. Der Editor oeffnet genau dieses lokale Paket.
+3. Beim Speichern ersetzt das Editor-Ergebnis die lokale Vorlage.
+4. Die lokale Komponentenliste aktualisiert sich, so dass neu eingefuegte Komponenten die geaenderte Vorlage verwenden.
+5. Bereits platzierte Instanzen werden als updatefaehig markiert und koennen nach Nutzerbestaetigung aktualisiert werden.
+
+Automatische Massenupdates ohne Bestaetigung sind nicht vorgesehen. Updates duerfen nur nach expliziter Nutzeraktion passieren, analog zu Template-Updates bei anderen Komponenten.
 
 ## Datenmodell
 
@@ -224,7 +229,7 @@ type LocalComponentEntry = {
 };
 ```
 
-Nur `status: "valid"` wird in `componentCatalog.local` aufgenommen. Drafts koennen im Editor sichtbar bleiben, aber nicht als elektrische Bauteile in den normalen Katalog gelangen.
+Nur `status: "valid"` wird in `componentCatalog.local` aufgenommen. Drafts und invalid gespeicherte Pakete duerfen im Editor existieren und wieder geoeffnet werden, erscheinen aber nicht als elektrische Bauteile in der Sidebar. Die UI muss diesen Unterschied klar benennen, z.B. "Lokaler Entwurf: nicht im Komponentenbereich verfuegbar, solange ungueltig".
 
 ## Registry-Integration
 
@@ -244,6 +249,7 @@ Wichtig:
 - Bei Validierungsfehlern wird das Paket nicht als normale Komponente angeboten.
 - Doppelte IDs zwischen Quellen duerfen nicht still zusammenfallen. Fuer lokale Komponenten muss deshalb ein stabiler Namespace oder eine eindeutige lokale ID verwendet werden.
 - `ComponentList.ts` bleibt eine Kompatibilitaetsschicht und sollte nicht wieder zur manuellen Quelle werden.
+- Lokale Komponenten erscheinen ausschliesslich im Bereich `Lokale Komponenten` / `Meine Komponenten`, nicht in der normalen Komponentenliste.
 
 ## Checks und Simulation
 
@@ -277,9 +283,10 @@ Moegliche Dateien und Aufgaben:
 | --- | --- |
 | `src/components/catalog/componentRegistry.ts` | Lokale Komponenten aus Browser-Speicher laden und validiert in `componentCatalog.local` aufnehmen |
 | `src/components/catalog/localComponentStorage.ts` (neu) | Lesen, Schreiben, Validieren und Migrieren lokaler Komponenten |
-| `src/sidebar/ComponentPage.tsx` | Bereich/Button fuer `Meine Komponenten`, `Neue eigene Komponente`, Import |
+| `src/sidebar/ComponentPage.tsx` | Normale Komponentenliste bleibt ohne lokale Komponenten |
+| `src/sidebar/LocalComponentPage.tsx` | Bereich fuer `Meine Komponenten`, `Neue eigene Komponente`, Import, Loeschen und Bearbeiten lokaler Komponenten |
 | `src/sidebar/ToolsPage.tsx` | Bearbeiten/Kopieren fuer selektierte lokale bzw. nicht-lokale Komponenten |
-| `src/editor/EditorApp.tsx` | Optional gezieltes Oeffnen eines vorhandenen lokalen Pakets oder einer Node-Snapshot-Kopie |
+| `src/editor/EditorApp.tsx` | Gezieltes Oeffnen eines vorhandenen lokalen Pakets; Bearbeiten einer platzierten Node fuehrt immer zur lokalen Vorlage |
 | `src/components/GeneralComponent.tsx` | Optionaler Bearbeiten-Hinweis fuer lokale Draft-/Platzhalter-Nodes |
 | `src/translations/de.json` | Neue allgemeine UI-Texte |
 | `src/translations/en.json` | Neue allgemeine UI-Texte |
@@ -305,7 +312,8 @@ Die eigentlichen Namen und Beschreibungen lokaler Komponenten bleiben im `Compon
 - Kein Store-Mechanismus in dieser Phase. Store-Anbindung bleibt Phase 5 aus `Docs/new_component_concept.MD`.
 - Keine automatische Konvertierung lokaler Komponenten in Core-Komponenten.
 - Keine Heuristiken fuer Handle-Funktionen, Simulation, Spannungen oder interne Verbindungen.
-- Keine automatische Aktualisierung aller bestehenden Node-Instanzen.
+- Keine automatische Aktualisierung aller bestehenden Node-Instanzen ohne Nutzerbestaetigung.
+- Kein Speicherweg "nur diese platzierte Node bearbeiten" fuer lokale Komponenten; der Editor bearbeitet immer die lokale Vorlage.
 - Keine neuen Handle-Funktionen oder Simulationselemente ohne Anpassung von Schema, Validator, Checks, Simulation und Docs.
 - Runtime-Sonderfeatures wie LED-Resize, wiederholte Handles oder spezielle Simulationen sind nur nutzbar, wenn der Editor die dafuer notwendigen schema-konformen Daten explizit speichert.
 
@@ -313,10 +321,11 @@ Die eigentlichen Namen und Beschreibungen lokaler Komponenten bleiben im `Compon
 
 1. Lokalen Komponenten-Speicher definieren (`LocalComponentEntry`) und vorhandene Editor-Drafts bewusst davon abgrenzen.
 2. Registry um lokale, valide Pakete erweitern.
-3. Komponentenbereich um `Meine Komponenten`, `Neue eigene Komponente` und Import ergaenzen.
+3. Bereich `Lokale Komponenten` um `Meine Komponenten`, `Neue eigene Komponente` und Import ergaenzen.
 4. Editor gezielt mit lokalem Paket oder kopierter Vorlage oeffnen.
 5. Einfuegen lokaler Komponenten aus der Registry verifizieren: Snapshot plus `componentRef`.
-6. Node-/Tools-Bearbeiten fuer `componentRef.source === "local"` ergaenzen.
-7. Update-Entscheidung umsetzen: nur Node oder lokale Vorlage speichern.
-8. i18n-Texte in `de`, `en`, `zh` pflegen.
-9. Regression pruefen: Drag/Add, Persistenz, Export/Import, Diagramm-Checks, Simulation mit und ohne `simdata`.
+6. Node-/Tools-Bearbeiten fuer `componentRef.source === "local"` ergaenzen und immer per `packageId` die lokale Vorlage oeffnen.
+7. Nach Speichern einer lokalen Vorlage neue Sidebar-Eintraege aktualisieren und bereits platzierte Instanzen als updatefaehig markieren.
+8. Nutzerbestaetigte Aktualisierung bereits platzierter Instanzen umsetzen.
+9. i18n-Texte in `de`, `en`, `zh` pflegen.
+10. Regression pruefen: Drag/Add, Persistenz, Export/Import, Diagramm-Checks, Simulation mit und ohne `simdata`.
