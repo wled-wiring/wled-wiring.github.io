@@ -703,7 +703,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
         </Button>
       </Flex>
         <Card
-          key={`${activeHandle.id}-${activeIndex}`}
+          key={activeIndex}
           size="small"
           title={activeHandle.id || t('componentEditor.labels.unnamed')}
         >
@@ -1088,7 +1088,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
         </Button>
       </Flex>
         <Card
-          key={`${activeField.id}-${activeIndex}`}
+          key={activeIndex}
           size="small"
           title={activeField.id || t('componentEditor.labels.unnamed')}
         >
@@ -1629,7 +1629,7 @@ const SimulationEditor = ({
 
         return (
           <Card
-            key={`${activeElement.id}-${activeIndex}`}
+            key={activeIndex}
             size="small"
             title={activeElement.id || t('componentEditor.labels.unnamed')}
           >
@@ -1735,7 +1735,7 @@ const SimulationEditor = ({
       </Flex>
       {activePort && (
         <Card
-          key={`${activePort.id}-${selectedPortIndex}`}
+          key={selectedPortIndex}
           size="small"
           title={`${t('componentEditor.labels.simulationPorts')}: ${activePort.id || t('componentEditor.labels.unnamed')}`}
         >
