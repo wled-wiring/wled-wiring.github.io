@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useMemo } from 'react';
 import { Button, Card, message, Tooltip, Space, Popover, Table } from 'antd';
 import { PlusOutlined, UploadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { useReactFlow } from '@xyflow/react';
 
 import { ComponentDataType } from '../types';
 import { DragableComponent } from './DragableComponent';
@@ -9,10 +10,16 @@ import { listLocalPackages, loadLocalPackage, deleteLocalPackage, saveLocalPacka
 import { refreshLocalComponents, getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 import { createReactFlowTemplate, normalizeComponentPackage } from '../components/catalog/normalizeComponent';
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
+import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimulationOptions';
+import { useUndoRedo } from '../utils/undoRedo';
+import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
+import { refreshComponentList } from '../components/ComponentList';
 import SimulationIcon from '../icons/simulation.svg?react';
 
 export const LocalComponentPage = () => {
   const { t } = useTranslation(['main']);
+  const reactFlowInstance = useReactFlow();
+  const { takeSnapshot } = useUndoRedo();
   const [messageApi, messageContextHolder] = message.useMessage();
   const [localPackages, setLocalPackages] = useState(() => listLocalPackages());
   const [componentInfoTrigger] = useState<'hover' | 'click'>('click');
@@ -20,6 +27,7 @@ export const LocalComponentPage = () => {
   const refreshList = useCallback(() => {
     setLocalPackages(listLocalPackages());
     refreshLocalComponents();
+    refreshComponentList();
   }, []);
 
   useEffect(() => {
@@ -152,7 +160,41 @@ export const LocalComponentPage = () => {
                     )}
                     <Popover
                       trigger={componentInfoTrigger}
-                      title={<span>{t('sidebar.components.popoverTitle')}</span>}
+                      title={<>
+                        <span>{t('sidebar.components.popoverTitle')}</span>&nbsp;&nbsp;&nbsp;
+                        <Button
+                          onClick={() => {
+                            const {position, shouldCenterAfterAdd}=getAddToDiagramPlacement(reactFlowInstance, compData);
+                            const type='general-component-type';
+                            const newNode = {
+                              id: String(Math.random()),
+                              type,
+                              position,
+                              data: initializeLedSimulationOptionValues(structuredClone(compData)),
+                            };
+                            takeSnapshot('add component');
+                            reactFlowInstance.setNodes((nds) => nds.concat(newNode));
+                            if(shouldCenterAfterAdd) {
+                              window.requestAnimationFrame(() => {
+                                reactFlowInstance.setCenter(
+                                  position.x + (compData.image?.width || 0) / 2,
+                                  position.y + (compData.image?.height || 0) / 2,
+                                  {
+                                    duration: 250,
+                                    zoom: reactFlowInstance.getZoom(),
+                                  },
+                                );
+                              });
+                            }
+                            messageApi.open({
+                              type: 'success',
+                              content: t('message.compAddSuccess'),
+                            });
+                          }}
+                        >
+                          {t('sidebar.components.addButtonText')}
+                        </Button>
+                      </>}
                       content={
                         <div style={{ maxWidth: 400, maxHeight: 600 }}>
                           {compData.popover?.description && <p>{t(compData.popover.description)}</p>}

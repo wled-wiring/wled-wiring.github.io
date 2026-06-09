@@ -58,6 +58,7 @@ import type {
   ComponentRuntimeDefinition,
 } from '../components/catalog/componentSchema';
 import { getAllComponentDefinitions, refreshLocalComponents } from '../components/catalog/componentRegistry';
+import { refreshComponentList } from '../components/ComponentList';
 import { createReactFlowTemplate, normalizeComponentPackage } from '../components/catalog/normalizeComponent';
 import {
   KNOWN_COMPONENT_GROUPS,
@@ -1933,6 +1934,7 @@ const ComponentEditorContent = () => {
                 if (id) {
                   setLocalPkgList(listLocalPackages());
                   refreshLocalComponents();
+                  refreshComponentList();
                   messageApi.success(t('componentEditor.messages.savedLocalComponent'));
                 } else {
                   messageApi.error(t('componentEditor.messages.saveLocalComponentFailed'));

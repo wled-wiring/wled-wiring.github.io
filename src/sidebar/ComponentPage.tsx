@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo, useDeferredValue } from 'react';
 import { Card, Popover, Table, Button, message, Input, Empty, Tooltip } from 'antd';
 
-import {ComponentList} from '../components/ComponentList';
+import { getComponentList, refreshComponentList } from '../components/ComponentList';
 import {ComponentDataType} from '../types';
 
 import { DragableComponent } from './DragableComponent';
@@ -13,18 +13,10 @@ import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimul
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
 import SimulationIcon from '../icons/simulation.svg?react';
 
+import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
+
 const ComponentGroups=["controller", "led", "psu", "levelshifter", "electronics", "others", "special"];
 const touchCapablePointerQuery = '(hover: none), (pointer: coarse), (any-pointer: coarse)';
-const addComponentScreenMargin = 24;
-const addComponentScreenGap = 32;
-
-const clampToRange = (value: number, min: number, max: number) => {
-  if(max < min) {
-    return (min + max) / 2;
-  }
-
-  return Math.min(Math.max(value, min), max);
-};
 
 export const ComponentPage = () => {
   const {t} = useTranslation(['main']);
@@ -40,6 +32,7 @@ export const ComponentPage = () => {
 
   const [searchText, setSearchText] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('all');
+  const [catalogVersion, setCatalogVersion] = useState(0);
   const debouncedSearchText = useDeferredValue(searchText);
 
   useEffect(() => {
@@ -53,15 +46,28 @@ export const ComponentPage = () => {
     return () => mediaQuery.removeEventListener('change', updateTrigger);
   }, []);
 
+  useEffect(() => {
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key?.startsWith('wled-wiring-component-local-') || event.key === 'wled-wiring-local-components-v1') {
+        refreshComponentList();
+        setCatalogVersion((v) => v + 1);
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const componentList = useMemo(() => getComponentList(), [catalogVersion]);
+
   const nonEmptyGroups = useMemo(() => {
     const groupHasItems = new Map<string, boolean>();
     for (const group of ComponentGroups) {
-      groupHasItems.set(group, ComponentList.some(
+      groupHasItems.set(group, componentList.some(
         (component) => (component.data as ComponentDataType).group === group,
       ));
     }
     return ComponentGroups.filter((g) => groupHasItems.get(g));
-  }, []);
+  }, [componentList]);
 
   const groupOptions = useMemo(() => {
     const options: { label: string; value: string }[] = [
@@ -78,124 +84,25 @@ export const ComponentPage = () => {
       return null;
     }
     const query = debouncedSearchText.toLowerCase();
-    return ComponentList.filter((component) => {
+    return componentList.filter((component) => {
       const compData = component.data as ComponentDataType;
       const name = t(compData.name).toLowerCase();
       const desc = t(compData.description).toLowerCase();
       return name.includes(query) || desc.includes(query);
     });
-  }, [debouncedSearchText, t]);
+  }, [debouncedSearchText, t, componentList]);
 
   const displayedComponents = useMemo(() => {
     if (debouncedSearchText) {
       return filteredComponents ?? [];
     }
     if (selectedGroup === 'all') {
-      return ComponentList;
+      return componentList;
     }
-    return ComponentList.filter(
+    return componentList.filter(
       (component) => (component.data as ComponentDataType).group === selectedGroup,
     );
-  }, [debouncedSearchText, filteredComponents, selectedGroup]);
-
-  const getAddToDiagramPlacement = (compData: ComponentDataType) => {
-    const componentWidth = compData.image?.width || 0;
-    const componentHeight = compData.image?.height || 0;
-    const flowElement = document.querySelector('#reactflowDiv .react-flow');
-    const flowBounds = flowElement?.getBoundingClientRect();
-
-    if(!flowBounds || flowBounds.width <= 0 || flowBounds.height <= 0) {
-      const fallbackPosition = reactFlowInstance.screenToFlowPosition({
-        x: window.innerWidth / 2,
-        y: window.innerHeight / 2,
-      });
-
-      return {
-        position: {
-          x: fallbackPosition.x - componentWidth / 2,
-          y: fallbackPosition.y - componentHeight / 2,
-        },
-        shouldCenterAfterAdd: false,
-      };
-    }
-
-    const screenMargin = Math.min(
-      addComponentScreenMargin,
-      Math.max(0, flowBounds.width / 2 - 1),
-      Math.max(0, flowBounds.height / 2 - 1),
-    );
-    const visibleTopLeft = reactFlowInstance.screenToFlowPosition({
-      x: flowBounds.left + screenMargin,
-      y: flowBounds.top + screenMargin,
-    });
-    const visibleBottomRight = reactFlowInstance.screenToFlowPosition({
-      x: flowBounds.right - screenMargin,
-      y: flowBounds.bottom - screenMargin,
-    });
-    const visibleLeft = Math.min(visibleTopLeft.x, visibleBottomRight.x);
-    const visibleRight = Math.max(visibleTopLeft.x, visibleBottomRight.x);
-    const visibleTop = Math.min(visibleTopLeft.y, visibleBottomRight.y);
-    const visibleBottom = Math.max(visibleTopLeft.y, visibleBottomRight.y);
-    const visibleCenter = reactFlowInstance.screenToFlowPosition({
-      x: flowBounds.left + flowBounds.width / 2,
-      y: flowBounds.top + flowBounds.height / 2,
-    });
-    const nodes = reactFlowInstance.getNodes();
-    const flowGap = addComponentScreenGap / Math.max(reactFlowInstance.getZoom(), 0.01);
-    const nodeBounds = nodes.map((node) => {
-      const nodeData = node.data as ComponentDataType;
-      const width = node.measured?.width || node.width || nodeData.image?.width || 0;
-      const height = node.measured?.height || node.height || nodeData.image?.height || 0;
-
-      return {
-        left: node.position.x,
-        top: node.position.y,
-        right: node.position.x + width,
-        bottom: node.position.y + height,
-        width,
-        height,
-      };
-    });
-    if(nodeBounds.length > 0) {
-      const anchorBottom = Math.max(...nodeBounds.map((bounds) => bounds.bottom));
-      const lowestAnchors = nodeBounds.filter((bounds) => Math.abs(bounds.bottom - anchorBottom) < 1);
-      const anchor = lowestAnchors.reduce((closest, bounds) => {
-        const closestDistance = Math.abs((closest.left + closest.width / 2) - visibleCenter.x);
-        const boundsDistance = Math.abs((bounds.left + bounds.width / 2) - visibleCenter.x);
-
-        return boundsDistance < closestDistance ? bounds : closest;
-      });
-      const position = {
-        x: anchor.left + (anchor.width - componentWidth) / 2,
-        y: anchor.bottom + flowGap,
-      };
-
-      return {
-        position,
-        shouldCenterAfterAdd:
-          position.x < visibleLeft ||
-          position.x + componentWidth > visibleRight ||
-          position.y < visibleTop ||
-          position.y + componentHeight > visibleBottom,
-      };
-    }
-
-    return {
-      position: {
-        x: clampToRange(
-          visibleCenter.x - componentWidth / 2,
-          visibleLeft,
-          visibleRight - componentWidth,
-        ),
-        y: clampToRange(
-          visibleCenter.y - componentHeight / 2,
-          visibleTop,
-          visibleBottom - componentHeight,
-        ),
-      },
-      shouldCenterAfterAdd: false,
-    };
-  };
+  }, [debouncedSearchText, filteredComponents, selectedGroup, componentList]);
 
   const connectionListColumns=[
     {
@@ -212,7 +119,7 @@ export const ComponentPage = () => {
     }
   ];
 
-  const renderComponentCard = (component: typeof ComponentList[number]) => {
+  const renderComponentCard = (component: ReturnType<typeof getComponentList>[number]) => {
     const compData=(component.data as ComponentDataType);
     const connectionListData = compData.handles?.map((handle, index) => {
       return {
@@ -247,7 +154,7 @@ export const ComponentPage = () => {
                   <span>{t('sidebar.components.popoverTitle')}</span>&nbsp;&nbsp;&nbsp;
                   <Button
                     onClick={(_)=>{
-                      const {position, shouldCenterAfterAdd}=getAddToDiagramPlacement(compData);
+                      const {position, shouldCenterAfterAdd}=getAddToDiagramPlacement(reactFlowInstance, compData);
                       const type='general-component-type';
                       const newNode = {
                         id: String(Math.random()),

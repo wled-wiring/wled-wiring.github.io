@@ -1,6 +1,6 @@
 import type { Node } from '@xyflow/react';
 
-import { ComponentList } from '../components/ComponentList.ts';
+import { getComponentList } from '../components/ComponentList.ts';
 import { ComponentDataType } from '../types';
 import { withUpdatedLedSimulationOptionDefaults } from '../simulation/ledStripSimulationOptions';
 
@@ -215,7 +215,7 @@ const buildUpdateChanges = (
 };
 
 export const getComponentTemplateData = (technicalID: string) => (
-    ComponentList.find((component) => (
+    getComponentList().find((component) => (
         (component.data as ComponentDataType).technicalID === technicalID
     ))?.data as ComponentDataType | undefined
 );
