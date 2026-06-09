@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {    RotateLeftOutlined, RotateRightOutlined,
             ArrowsAltOutlined, ShrinkOutlined,
             DeleteOutlined, CopyOutlined, BorderOutlined, XFilled,
-            InfoCircleOutlined, BoldOutlined,
+            InfoCircleOutlined, BoldOutlined, EditOutlined,
             AlignLeftOutlined, AlignCenterOutlined, AlignRightOutlined} from '@ant-design/icons';
 
 import Icon from '@ant-design/icons';
@@ -31,6 +31,7 @@ import {
 
 import { InputNumber, ColorPicker, ColorPickerProps, Input, Popover, Tooltip, Select, Segmented, message, Button as AntButton, Table} from 'antd';
 import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
+import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 
 import ConnectionIcon from '../icons/connection.svg?react';
 import StartConnectionIcon from '../icons/startconnection.svg?react';
@@ -116,6 +117,11 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
     const resizeAutopanFrameRef = useRef<number | null>(null);
     //const { x, y, zoom } = useViewport();
     //const nodeRect = reactFlowInstance.getNodesBounds([id]);
+
+    const isLocalComponent = useMemo(() => {
+      const def = getAllComponentDefinitions().find((d) => d.componentId === compData.technicalID);
+      return def?.source.type === 'local';
+    }, [compData.technicalID]);
 
     const rotatable=compData.rotatable;
     const rotation=rotatable?compData.rotation:0;
@@ -1273,6 +1279,18 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     <button><InfoCircleOutlined /></button>
                 </Tooltip>
             </Popover>
+            {isLocalComponent &&
+                <Tooltip
+                    title={t('tooltip.editComponent')}
+                    placement="bottom"
+                >
+                    <button
+                        onClick={() => {
+                            window.open(`./?componentEditor=1`, '_blank');
+                        }}
+                    ><EditOutlined /></button>
+                </Tooltip>
+            }
             {showLedSimulationOptions &&
                 <Popover
                     content={ledSimulationOptionsContent}

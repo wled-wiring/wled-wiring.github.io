@@ -97,7 +97,16 @@ const normalizeNumberField = (
 
 const normalizeSelectField = (
   field: Extract<ComponentFieldDefinition, {type: 'select'}>,
+  assets: ComponentPackage['assets'],
 ): CompSelectFieldDataType => {
+  const resolveOptionImage = (option: Extract<ComponentFieldDefinition, {type: 'select'}>['options'][number]) => {
+    if (!option.image) return undefined;
+    const url = option.image.assetId
+      ? assets?.find((a) => a.id === option.image!.assetId)?.dataUrl
+      : option.image.url;
+    return url ? { url, width: option.image.width ?? 0, height: option.image.height ?? 0 } : undefined;
+  };
+
   const runtimeField: CompSelectFieldDataType = {
     technicalID: field.id,
     name: localizedToRuntimeText(field.name),
@@ -110,13 +119,7 @@ const normalizeSelectField = (
     options: field.options.map((option) => ({
       value: option.value,
       label: localizedToRuntimeText(option.label),
-      img: option.image
-        ? {
-            url: option.image.url ?? '',
-            width: option.image.width ?? 0,
-            height: option.image.height ?? 0,
-          }
-        : undefined,
+      img: resolveOptionImage(option),
       x: option.x,
       y: option.y,
     })),
@@ -139,7 +142,11 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
     .map(normalizeNumberField);
   const selectFields = definition.fields
     ?.filter((field): field is Extract<ComponentFieldDefinition, {type: 'select'}> => field.type === 'select')
-    .map(normalizeSelectField);
+    .map((field) => normalizeSelectField(field, componentPackage.assets));
+
+  const imageUrl = geometry.image?.assetId
+    ? componentPackage.assets?.find((a) => a.id === geometry.image?.assetId)?.dataUrl
+    : geometry.image?.url;
 
   return {
     name: localizedToRuntimeText(display.name),
@@ -147,11 +154,11 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
     technicalID: definition.id,
     technicalVersion: definition.version,
     group: display.group,
-    image: geometry.image?.url
+    image: imageUrl
       ? {
-          url: geometry.image.url,
-          width: geometry.image.width,
-          height: geometry.image.height,
+          url: imageUrl,
+          width: geometry.image!.width,
+          height: geometry.image!.height,
         }
       : undefined,
     noBackgroundImage: geometry.noBackgroundImage,

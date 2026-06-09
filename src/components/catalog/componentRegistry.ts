@@ -2,6 +2,7 @@ import type { ComponentCatalog, ComponentPackage, NormalizedComponentDefinition 
 import { createReactFlowTemplate } from './normalizeComponent';
 import { normalizeComponentPackage } from './normalizeComponent';
 import { validateComponentPackage, type ComponentValidationIssue } from './validateComponent';
+import { getAllLocalPackages } from './localComponentStorage';
 
 type ComponentModule = {
   default: ComponentPackage;
@@ -96,6 +97,13 @@ const normalizePackages = (packages: ComponentPackage[]): NormalizedComponentDef
 
 const corePackages = Object.values(modules).map((module) => module.default);
 
+const loadLocalComponents = () => {
+  const localPackages = getAllLocalPackages();
+  const normalized = normalizePackages(localPackages);
+  normalized.sort((a, b) => a.componentId.localeCompare(b.componentId));
+  return normalized;
+};
+
 export const componentCatalog: ComponentCatalog = {
   core: normalizePackages(corePackages).sort((a, b) => {
     const orderA = coreOrderIndex.get(a.componentId) ?? Number.MAX_SAFE_INTEGER;
@@ -103,7 +111,7 @@ export const componentCatalog: ComponentCatalog = {
     if (orderA !== orderB) return orderA - orderB;
     return a.componentId.localeCompare(b.componentId);
   }),
-  local: [],
+  local: loadLocalComponents(),
   store: [],
 };
 
@@ -118,4 +126,11 @@ export const getComponentTemplate = (componentId: string) => {
   return definition ? createReactFlowTemplate(definition) : undefined;
 };
 
-export const createComponentList = () => componentCatalog.core.map(createReactFlowTemplate);
+export const refreshLocalComponents = () => {
+  componentCatalog.local = loadLocalComponents();
+};
+
+export const createComponentList = () => [
+  ...componentCatalog.core.map(createReactFlowTemplate),
+  ...componentCatalog.local.map(createReactFlowTemplate),
+];

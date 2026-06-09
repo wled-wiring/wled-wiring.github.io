@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useDeferredValue } from 'react';
-import { Card, Popover, Table, Button, message, Input, Tag, Empty, Tooltip } from 'antd';
+import { Card, Popover, Table, Button, message, Input, Empty, Tooltip } from 'antd';
 
 import {ComponentList} from '../components/ComponentList';
 import {ComponentDataType} from '../types';
@@ -212,7 +212,7 @@ export const ComponentPage = () => {
     }
   ];
 
-  const renderComponentCard = (component: typeof ComponentList[number], showGroupTag: boolean) => {
+  const renderComponentCard = (component: typeof ComponentList[number]) => {
     const compData=(component.data as ComponentDataType);
     const connectionListData = compData.handles?.map((handle, index) => {
       return {
@@ -229,7 +229,7 @@ export const ComponentPage = () => {
           key={"Card_"+compData.technicalID}
           hoverable
           size='small'
-          title={<>{showGroupTag && <Tag style={{ marginRight: 4 }}>{t('componentGroupTypes.' + compData.group)}</Tag>}{t(compData.name)}<br/>{t(compData.description)}</>}
+          title={<>{t(compData.name)}<br/>{t(compData.description)}</>}
           extra = {
             <div className="component-card-extra">
               {showSimulationIcon && (
@@ -368,7 +368,7 @@ export const ComponentPage = () => {
           />
         ) : (
           <div className="component-group-grid">
-            {displayedComponents.map((component) => renderComponentCard(component, false))}
+            {displayedComponents.map((component) => renderComponentCard(component))}
           </div>
         )}
       </div>

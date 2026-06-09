@@ -9,9 +9,9 @@ export default defineComponent({
     "id": "MHC_Relay24V",
     "version": 1,
     "display": {
-      "name": "compData.MHC_Relay5V.name",
-      "descriptionShort": "compData.MHC_Relay5V.descriptionShort",
-      "description": "compData.MHC_Relay5V.description",
+      "name": "compData.MHC_Relay24V.name",
+      "descriptionShort": "compData.MHC_Relay24V.descriptionShort",
+      "description": "compData.MHC_Relay24V.description",
       "group": "electronics",
       "buyLinks": [
         {

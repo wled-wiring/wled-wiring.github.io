@@ -6,12 +6,14 @@ import type { CollapseProps } from 'antd';
 import { Alert, Collapse, theme } from 'antd';
 
 import {ComponentPage} from './ComponentPage';
+import {LocalComponentPage} from './LocalComponentPage';
 import {ImportExportPage} from './ImportExportPage';
 import {DiagramCheckPage} from './DiagramCheckPage';
 import {ToolsPage} from './ToolsPage';
 import {AdvancedSettingsPage} from './AdvancedSettingsPage';
 import { SimulationPage } from '../simulation/SimulationPage';
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
+import { ENABLE_COMPONENT_EDITOR } from '../editor/componentEditorFeatureFlags';
 
 const Sidebar = () => {
   const {t} = useTranslation(['main']);
@@ -19,11 +21,11 @@ const Sidebar = () => {
 
   const { token } = theme.useToken();
   const isDiagramCheckOpen = Array.isArray(activePanelKeys)
-    ? activePanelKeys.includes('3')
-    : activePanelKeys === '3';
-  const isSimulationOpen = Array.isArray(activePanelKeys)
     ? activePanelKeys.includes('4')
     : activePanelKeys === '4';
+  const isSimulationOpen = Array.isArray(activePanelKeys)
+    ? activePanelKeys.includes('5')
+    : activePanelKeys === '5';
 
   const panelStyle: React.CSSProperties = {
     border: 'none',
@@ -57,26 +59,32 @@ const Sidebar = () => {
     children: <ComponentPage />,
     style: panelStyle,
   },
-  {
+  ...(ENABLE_COMPONENT_EDITOR ? [{
     key: '3',
+    label: <span>{t('sidebar.localComponents.title')}</span>,
+    children: <LocalComponentPage />,
+    style: panelStyle,
+  }] : []),
+  {
+    key: '4',
     label: <span>{t('sidebar.check.title')}</span>,
     children: <DiagramCheckPage isOpen={isDiagramCheckOpen} />,
     style: panelStyle,
   },
   {
-    key: '4',
+    key: '5',
     label: <span>{t('sidebar.simulation.title')}</span>,
     children: simulationPanel,
     style: panelStyle,
   },
   {
-    key: '5',
+    key: '6',
     label: <span>{t('sidebar.tools.title')}</span>,
     children: <ToolsPage />,
     style: panelStyle,
   },
   {
-    key: '6',
+    key: '7',
     label: <span>{t('sidebar.advancedSettings.title')}</span>,
     children: <AdvancedSettingsPage />,
     style: panelStyle,

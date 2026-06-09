@@ -78,7 +78,7 @@ import {initialNodes, nodeTypes } from './components';
 import {edgeTypes} from './wires';
 import { SimulationOverlay } from './simulation/SimulationOverlay.tsx';
 import { initializeLedSimulationOptionValues } from './simulation/ledStripSimulationOptions.ts';
-import { ENABLE_COMPONENT_EDITOR_FOOTER_LINK } from './editor/componentEditorFeatureFlags.ts';
+import { ENABLE_COMPONENT_EDITOR } from './editor/componentEditorFeatureFlags.ts';
 import { wirePhysicalDefaultsForConnection } from './wires/wireDefaults.ts';
 import { useDiagramCheckSettingsStore } from './check/checkSettingsStore.ts';
 import { useDiagramCheckResultStore } from './check/diagramCheckResultStore.ts';
@@ -1218,7 +1218,7 @@ const FlowApp = () => {
                 setIsLinksModalOpen(true);
               }}
             >{t('footRow.links.title')}</Button>
-            {ENABLE_COMPONENT_EDITOR_FOOTER_LINK && (
+            {ENABLE_COMPONENT_EDITOR && (
               <Button
                 type="link"
                 onClick={() => {

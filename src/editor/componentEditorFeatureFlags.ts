@@ -1,1 +1,1 @@
-export const ENABLE_COMPONENT_EDITOR_FOOTER_LINK = true;
+export const ENABLE_COMPONENT_EDITOR = true;

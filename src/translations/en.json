@@ -56,7 +56,8 @@
     "componentInfo": "Component info",
     "simulatable": "Simulatable",
     "switchConnLineType": "change connection type",
-    "ledSimulationOptions": "LED simulation settings"
+    "ledSimulationOptions": "LED simulation settings",
+    "editComponent": "Open component editor"
   },
   "ledSimulationOptions": {
     "title": "LED simulation",
@@ -163,6 +164,8 @@
       "importJson": "Import JSON",
       "exportJson": "Export JSON",
       "backToDesigner": "Back to designer",
+      "saveLocalComponent": "Save as Local Component",
+      "openLocalComponent": "Open local component",
       "addHandle": "Add handle",
       "deleteHandle": "Delete handle",
       "addField": "Add field",
@@ -171,7 +174,9 @@
       "addConnection": "Add connection",
       "deleteConnection": "Delete connection",
       "addSimulationElement": "Add simulation element",
-      "deleteSimulationElement": "Delete simulation element"
+      "deleteSimulationElement": "Delete simulation element",
+      "uploadImage": "Upload image",
+      "removeEmbeddedImage": "Remove embedded image"
     },
     "tabs": {
       "basics": "Basics",
@@ -252,13 +257,19 @@
     },
     "messages": {
       "savedLocal": "Component draft saved locally.",
+      "savedLocalComponent": "Local component saved.",
+      "saveLocalComponentFailed": "Local component could not be saved.",
+      "saveLocalIdMissing": "Component ID must not be empty.",
+      "saveLocalIdConflictCore": "A built-in component with this ID already exists.",
+      "saveLocalIdConflictLocal": "Another local component with this ID already exists.",
       "imported": "Component package imported.",
       "importFailed": "Component package could not be imported.",
       "invalidJson": "Invalid JSON",
       "noHandles": "No handles yet. Add one to edit its properties.",
       "noFields": "No fields yet. Add one to edit its properties.",
       "noConnections": "No connections yet. Add one to edit its properties.",
-      "noSimulationElements": "No simulation elements yet. Add one to edit its properties."
+      "noSimulationElements": "No simulation elements yet. Add one to edit its properties.",
+      "imageUploadFailed": "Failed to upload image."
     }
   },
   "popover": {
@@ -318,6 +329,15 @@
         "listOfConnectionsHeading1": "Pin / Terminal",
         "listOfConnectionsHeading2": "Description"
       }
+    },
+    "localComponents": {
+      "title": "Custom Components",
+      "edit": "Edit",
+      "delete": "Delete",
+      "empty": "No local components yet.",
+      "deleted": "Local component deleted.",
+      "imported": "Local component imported.",
+      "importFailed": "Import failed."
     },
     "check": {
       "title": "Check wiring diagramm",
@@ -989,7 +1009,12 @@
       "rerouteAllDisabledPF": "Only available in Auto/PF connection mode",
       "rerouteAllDisabledEmpty": "There are no wires in the diagram",
       "rerouteAllDescription": "Routes short component pairs first and keeps wire IDs, connections, and properties.",
-      "rerouteAllSuccess": "All wires were re-routed."
+      "rerouteAllSuccess": "All wires were re-routed.",
+      "selectedComponent": "Selected Component",
+      "editLocalComponent": "Edit Component",
+      "copyAsLocalComponent": "Copy as Local Component",
+      "copiedAsLocal": "Copied as local component.",
+      "copyAsLocalFailed": "Copy failed."
     },
     "advancedSettings": {
       "title": "Advanced settings",

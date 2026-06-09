@@ -16,6 +16,7 @@ import {
   Table,
   Tabs,
   Tag,
+  Tooltip,
   Typography,
   message,
   theme,
@@ -48,6 +49,7 @@ import LocaleSwitcher from '../utils/LocaleSwitcher';
 import { edgeTypes } from '../wires';
 import { nodeTypes } from '../components';
 import type {
+  ComponentAsset,
   ComponentDefinition,
   ComponentFieldDefinition,
   ComponentHandleDefinition,
@@ -55,7 +57,7 @@ import type {
   ComponentPackage,
   ComponentRuntimeDefinition,
 } from '../components/catalog/componentSchema';
-import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
+import { getAllComponentDefinitions, refreshLocalComponents } from '../components/catalog/componentRegistry';
 import { createReactFlowTemplate, normalizeComponentPackage } from '../components/catalog/normalizeComponent';
 import {
   KNOWN_COMPONENT_GROUPS,
@@ -63,6 +65,7 @@ import {
   validateComponentPackage,
   type ComponentValidationIssue,
 } from '../components/catalog/validateComponent';
+import { loadLocalPackage, saveLocalPackage, listLocalPackages } from '../components/catalog/localComponentStorage';
 import type {
   ComponentSimulationElementType,
   ComponentSimulationElementUse,
@@ -1548,8 +1551,17 @@ const ComponentEditorContent = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewFlowRef = useRef<PreviewFlowControls | null>(null);
 
-  const [componentPackage, setComponentPackage] = useState<ComponentPackage>(createEmptyPackage());
+  const [componentPackage, setComponentPackage] = useState<ComponentPackage>(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const localPackageId = urlParams.get('localPackageId');
+    if (localPackageId) {
+      const loaded = loadLocalPackage(localPackageId);
+      if (loaded) return loaded;
+    }
+    return createEmptyPackage();
+  });
   const [drafts, setDrafts] = useState<DraftEntry[]>(readDrafts);
+  const [localPkgList, setLocalPkgList] = useState(() => listLocalPackages());
   const [activeEditorTab, setActiveEditorTab] = useState('basics');
   const [previewFitNonce, setPreviewFitNonce] = useState(0);
   const [selectedHandleId, setSelectedHandleId] = useState<string | undefined>(
@@ -1676,6 +1688,71 @@ const ComponentEditorContent = () => {
       .catch(() => messageApi.error(t('componentEditor.messages.importFailed')));
   };
 
+  const handleImageUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsDataURL(file);
+        });
+        const assetId = `img-${Date.now()}`;
+        const mimeType = file.type as ComponentAsset['mimeType'];
+        const asset: ComponentAsset = {
+          id: assetId,
+          kind: 'image',
+          mimeType,
+          dataUrl,
+          fileName: file.name,
+        };
+        setComponentPackage((current) => ({
+          ...current,
+          assets: [...(current.assets ?? []), asset],
+          component: {
+            ...current.component,
+            geometry: {
+              ...current.component.geometry,
+              image: {
+                assetId,
+                width: current.component.geometry.image?.width ?? 120,
+                height: current.component.geometry.image?.height ?? 80,
+              },
+            },
+          },
+        }));
+      } catch {
+        messageApi.error(t('componentEditor.messages.imageUploadFailed'));
+      }
+    };
+    input.click();
+  };
+
+  const handleRemoveEmbeddedImage = () => {
+    const currentAssetId = componentPackage.component.geometry.image?.assetId;
+    if (!currentAssetId) return;
+    setComponentPackage((current) => ({
+      ...current,
+      assets: (current.assets ?? []).filter((a) => a.id !== currentAssetId),
+      component: {
+        ...current.component,
+        geometry: {
+          ...current.component.geometry,
+          image: {
+            url: '',
+            width: current.component.geometry.image?.width ?? 120,
+            height: current.component.geometry.image?.height ?? 80,
+          },
+        },
+      },
+    }));
+  };
+
   const validationRows = validation.issues.map((issue, index) => ({...issue, key: String(index)}));
   const selectedHandleIndex = componentPackage.component.handles.findIndex((handle) => handle.id === selectedHandleId);
   const selectedHandle = selectedHandleIndex >= 0 ? componentPackage.component.handles[selectedHandleIndex] : undefined;
@@ -1732,6 +1809,16 @@ const ComponentEditorContent = () => {
     });
   }, [previewFitNonce, previewNodes.length]);
 
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key?.startsWith('wled-wiring-component-local-') || event.key === 'wled-wiring-local-components-v1') {
+        setLocalPkgList(listLocalPackages());
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
   return (
     <ConfigProvider
       theme={{
@@ -1780,6 +1867,61 @@ const ComponentEditorContent = () => {
                 if (draft) replacePackage(structuredClone(draft.componentPackage));
               }}
             />
+            <Select
+              placeholder={t('componentEditor.actions.openLocalComponent')}
+              style={{minWidth: 220}}
+              allowClear
+              options={localPkgList.map((pkg) => ({
+                value: pkg.id,
+                label: `${pkg.name}${pkg.descriptionShort ? ` (${pkg.descriptionShort})` : ''}`,
+              }))}
+              onSelect={(pkgId) => {
+                const loaded = loadLocalPackage(pkgId);
+                if (loaded) replacePackage(loaded);
+              }}
+              onClear={() => {}}
+            />
+            <Button
+              icon={<SaveOutlined />}
+              onClick={() => {
+                const componentId = componentPackage.component.id?.trim();
+                if (!componentId) {
+                  messageApi.error(t('componentEditor.messages.saveLocalIdMissing'));
+                  return;
+                }
+                const allDefs = getAllComponentDefinitions();
+                const coreExists = allDefs.some(
+                  (d) => d.source.type === 'core' && d.componentId === componentId,
+                );
+                if (coreExists) {
+                  messageApi.error(t('componentEditor.messages.saveLocalIdConflictCore'));
+                  return;
+                }
+                const currentPkgId = componentPackage.source.type === 'local' && 'packageId' in componentPackage.source
+                  ? componentPackage.source.packageId
+                  : undefined;
+                const localExists = allDefs.some(
+                  (d) =>
+                    d.source.type === 'local' &&
+                    d.componentId === componentId &&
+                    (!currentPkgId || ('packageId' in d.source && d.source.packageId !== currentPkgId)),
+                );
+                if (localExists) {
+                  messageApi.error(t('componentEditor.messages.saveLocalIdConflictLocal'));
+                  return;
+                }
+                const id = saveLocalPackage(componentPackage);
+                if (id) {
+                  setLocalPkgList(listLocalPackages());
+                  refreshLocalComponents();
+                  messageApi.success(t('componentEditor.messages.savedLocalComponent'));
+                } else {
+                  messageApi.error(t('componentEditor.messages.saveLocalComponentFailed'));
+                }
+              }}
+            >
+              {t('componentEditor.actions.saveLocalComponent')}
+            </Button>
             <Button icon={<SaveOutlined />} onClick={saveDraft}>
               {t('componentEditor.actions.saveLocal')}
             </Button>
@@ -1909,22 +2051,51 @@ const ComponentEditorContent = () => {
                   children: (
                     <Form layout="vertical">
                       <Form.Item label={t('componentEditor.fields.imageUrl')}>
-                        <Input
-                          value={componentPackage.component.geometry.image?.url}
-                          onChange={(event) => {
-                            updateComponent((component) => ({
-                              ...component,
-                              geometry: {
-                                ...component.geometry,
-                                image: {
-                                  url: event.target.value,
-                                  width: component.geometry.image?.width ?? 120,
-                                  height: component.geometry.image?.height ?? 80,
-                                },
-                              },
-                            }));
-                          }}
-                        />
+                        {componentPackage.component.geometry.image?.assetId ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            {(() => {
+                              const asset = componentPackage.assets?.find(
+                                (a) => a.id === componentPackage.component.geometry.image?.assetId,
+                              );
+                              return asset?.dataUrl ? (
+                                <img
+                                  src={asset.dataUrl}
+                                  alt={asset.fileName ?? 'embedded'}
+                                  style={{ maxWidth: 120, maxHeight: 80, objectFit: 'contain', border: '1px solid #d9d9d9', borderRadius: 4 }}
+                                />
+                              ) : null;
+                            })()}
+                            <Space>
+                              <Tag>{componentPackage.component.geometry.image.assetId}</Tag>
+                              <Button size="small" danger onClick={handleRemoveEmbeddedImage}>
+                                {t('componentEditor.actions.removeEmbeddedImage')}
+                              </Button>
+                            </Space>
+                          </div>
+                        ) : (
+                          <Flex gap={6}>
+                            <Input
+                              value={componentPackage.component.geometry.image?.url ?? ''}
+                              onChange={(event) => {
+                                updateComponent((component) => ({
+                                  ...component,
+                                  geometry: {
+                                    ...component.geometry,
+                                    image: {
+                                      url: event.target.value,
+                                      width: component.geometry.image?.width ?? 120,
+                                      height: component.geometry.image?.height ?? 80,
+                                    },
+                                  },
+                                }));
+                              }}
+                              style={{ flex: 1 }}
+                            />
+                            <Tooltip title={t('componentEditor.actions.uploadImage')}>
+                              <Button icon={<UploadOutlined />} onClick={handleImageUpload} />
+                            </Tooltip>
+                          </Flex>
+                        )}
                       </Form.Item>
                       <Flex gap={8}>
                         <Form.Item label={t('componentEditor.fields.imageWidth')} style={{flex: 1}}>
@@ -1932,14 +2103,16 @@ const ComponentEditorContent = () => {
                             min={1}
                             value={componentPackage.component.geometry.image?.width}
                             onChange={(value) => {
+                              const prev = componentPackage.component.geometry.image;
                               updateComponent((component) => ({
                                 ...component,
                                 geometry: {
                                   ...component.geometry,
                                   image: {
-                                    url: component.geometry.image?.url ?? '',
+                                    url: prev?.url ?? '',
+                                    assetId: prev?.assetId,
                                     width: value ?? 1,
-                                    height: component.geometry.image?.height ?? 80,
+                                    height: prev?.height ?? 80,
                                   },
                                 },
                               }));
@@ -1952,13 +2125,15 @@ const ComponentEditorContent = () => {
                             min={1}
                             value={componentPackage.component.geometry.image?.height}
                             onChange={(value) => {
+                              const prev = componentPackage.component.geometry.image;
                               updateComponent((component) => ({
                                 ...component,
                                 geometry: {
                                   ...component.geometry,
                                   image: {
-                                    url: component.geometry.image?.url ?? '',
-                                    width: component.geometry.image?.width ?? 120,
+                                    url: prev?.url ?? '',
+                                    assetId: prev?.assetId,
+                                    width: prev?.width ?? 120,
                                     height: value ?? 1,
                                   },
                                 },

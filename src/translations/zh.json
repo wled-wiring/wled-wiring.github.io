@@ -56,7 +56,8 @@
     "componentInfo": "组件信息",
     "simulatable": "可模拟",
     "switchConnLineType": "更改连接类型",
-    "ledSimulationOptions": "LED simulation settings"
+    "ledSimulationOptions": "LED simulation settings",
+    "editComponent": "打开组件编辑器"
   },
   "ledSimulationOptions": {
     "title": "LED simulation",
@@ -163,6 +164,8 @@
       "importJson": "导入 JSON",
       "exportJson": "导出 JSON",
       "backToDesigner": "返回设计器",
+      "saveLocalComponent": "保存为本地组件",
+      "openLocalComponent": "打开本地组件",
       "addHandle": "添加连接点",
       "deleteHandle": "删除连接点",
       "addField": "添加字段",
@@ -171,7 +174,9 @@
       "addConnection": "添加连接",
       "deleteConnection": "删除连接",
       "addSimulationElement": "添加仿真元素",
-      "deleteSimulationElement": "删除仿真元素"
+      "deleteSimulationElement": "删除仿真元素",
+      "uploadImage": "上传图片",
+      "removeEmbeddedImage": "移除嵌入图片"
     },
     "tabs": {
       "basics": "基础",
@@ -223,13 +228,19 @@
     },
     "messages": {
       "savedLocal": "组件草稿已保存到本地。",
+      "savedLocalComponent": "本地组件已保存。",
+      "saveLocalComponentFailed": "无法保存本地组件。",
+      "saveLocalIdMissing": "组件 ID 不能为空。",
+      "saveLocalIdConflictCore": "已存在同 ID 的内置组件。",
+      "saveLocalIdConflictLocal": "已存在同 ID 的其他本地组件。",
       "imported": "组件包已导入。",
       "importFailed": "无法导入组件包。",
       "invalidJson": "JSON 无效",
       "noHandles": "还没有连接点。添加一个连接点后即可编辑其属性。",
       "noFields": "还没有字段。添加一个字段后即可编辑其属性。",
       "noConnections": "还没有连接。添加一个连接后即可编辑其属性。",
-      "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。"
+      "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
+      "imageUploadFailed": "图片上传失败。"
     }
   },
   "popover": {
@@ -289,6 +300,15 @@
         "listOfConnectionsHeading1": "引脚 / 端子",
         "listOfConnectionsHeading2": "描述"
       }
+    },
+    "localComponents": {
+      "title": "自定义组件",
+      "edit": "编辑",
+      "delete": "删除",
+      "empty": "暂无本地组件。",
+      "deleted": "本地组件已删除。",
+      "imported": "本地组件已导入。",
+      "importFailed": "导入失败。"
     },
     "check": {
       "title": "检查布线图",
@@ -960,7 +980,12 @@
       "rerouteAllDisabledPF": "仅在 Auto/PF 连接模式下可用",
       "rerouteAllDisabledEmpty": "图中没有导线",
       "rerouteAllDescription": "优先布线距离较短的组件对，并保留导线 ID、连接和属性。",
-      "rerouteAllSuccess": "所有导线已重新布线。"
+      "rerouteAllSuccess": "所有导线已重新布线。",
+      "selectedComponent": "已选组件",
+      "editLocalComponent": "编辑组件",
+      "copyAsLocalComponent": "复制为本地组件",
+      "copiedAsLocal": "已复制为本地组件。",
+      "copyAsLocalFailed": "复制失败。"
     },
     "advancedSettings": {
       "title": "高级设置",

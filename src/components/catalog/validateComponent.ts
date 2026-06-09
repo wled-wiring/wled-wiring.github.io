@@ -139,6 +139,12 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
     }
   }
 
+  const assetIdSet = new Set(componentPackage.assets?.map((a) => a.id) ?? []);
+
+  if (definition.geometry.image?.assetId && !assetIdSet.has(definition.geometry.image.assetId)) {
+    addIssue(issues, 'error', 'component.geometry.image.assetId', `Referenced asset "${definition.geometry.image.assetId}" not found in assets.`);
+  }
+
   const handleIds = definition.handles.map((handle) => handle.id);
   const handleIdSet = new Set(handleIds);
   hasUniqueId(handleIds, issues, 'component.handles', 'handle');
@@ -210,6 +216,11 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
       if (!field.options.some((option) => option.value === field.selectedValue)) {
         addIssue(issues, 'error', `component.fields[${index}].selectedValue`, 'Selected value must exist in options.');
       }
+      field.options.forEach((option, optIndex) => {
+        if (option.image?.assetId && !assetIdSet.has(option.image.assetId)) {
+          addIssue(issues, 'error', `component.fields[${index}].options[${optIndex}].image.assetId`, `Referenced asset "${option.image.assetId}" not found in assets.`);
+        }
+      });
     }
   });
 
@@ -269,8 +280,8 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
   });
 
   componentPackage.assets?.forEach((asset, index) => {
-    if (asset.dataUrl && asset.dataUrl.length > 1024) {
-      addIssue(issues, 'error', `assets[${index}].dataUrl`, 'Embedded assets are limited to 1 kB.');
+    if (asset.dataUrl && asset.dataUrl.length > 262144) {
+      addIssue(issues, 'error', `assets[${index}].dataUrl`, 'Embedded assets are limited to 256 kB.');
     }
   });
 
