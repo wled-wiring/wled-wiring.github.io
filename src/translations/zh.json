@@ -212,7 +212,47 @@
       "portType": "端口类型",
       "portHandleId": "连接点",
       "portPositiveTerminal": "正极端子",
-      "portNegativeTerminal": "负极端子"
+      "portNegativeTerminal": "负极端子",
+      "applyNodeResizer": "启用节点缩放器",
+      "putToBackground": "置于背景",
+      "onlyBorder": "仅显示边框",
+      "changableColor": "允许更改颜色",
+      "color": "颜色",
+      "changableTextColor": "允许更改文本颜色",
+      "textColor": "文本颜色",
+      "infoText": "信息文本",
+      "infoTextSize": "信息文本大小",
+      "infoTextFontFamily": "字体",
+      "infoTextBold": "粗体信息文本",
+      "infoTextAlign": "文本对齐",
+      "inputFieldsBox": "输入框",
+      "noBackgroundImageURL": "无背景图 (运行时)",
+      "wireInfoForNodeId": "导线信息节点 ID",
+      "correspondingWireSelected": "高亮对应导线",
+      "ledSimulationOptions": "LED 仿真选项",
+      "ledSimulationOptionValues": "LED 仿真值"
+    },
+    "tooltips": {
+      "vout": "此连接点的标称电压（伏特）。",
+      "voutDependency": "此连接点继承电压的来源连接点。",
+      "toleranceMin": "最小电压容差（百分比）。",
+      "toleranceMax": "最大电压容差（百分比）。",
+      "imax": "最大持续电流（安培）。",
+      "crossSectionAbsolute": "允许的最大电缆截面积（mm²）。",
+      "crossSectionWarning": "触发警告的电缆截面积（mm²）。",
+      "repeated": "此连接点按物理段重复。",
+      "repeatAtFirst": "仅在第一段中重复连接点。",
+      "mustBeConnected": "此连接点必须连接。",
+      "changeColorAutomatically": "此连接点的边框颜色自动从导线继承。",
+      "internallyProtected": "此连接点具有内部保护（例如防短路）。",
+      "controllableBy": "此连接点的可见性或激活状态由另一连接点控制。",
+      "preferredLineWidth": "连接导线的首选线宽。",
+      "preferredLineDirection": "导线连接的首选方向。",
+      "hideConditions": "隐藏此连接点的条件。",
+      "hide": "在非编辑模式下隐藏字段。",
+      "showNameIfSelected": "仅在选定字段时显示字段名称。",
+      "displayName": "在组件标签中显示字段名称。",
+      "customImage": "使用自定义图像代替默认控件。"
     },
     "sections": {
       "applyHandles": "应用连接点",
@@ -258,7 +298,8 @@
       "noConnections": "还没有连接。添加一个连接后即可编辑其属性。",
       "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
       "imageUploadFailed": "图片上传失败。",
-      "noSimulationPorts": "还没有仿真端口。"
+      "noSimulationPorts": "还没有仿真端口。",
+      "complexRuntimeHint": "复杂的运行时选项（LED 仿真、输入框）可在 JSON 标签页中编辑。"
     }
   },
   "popover": {

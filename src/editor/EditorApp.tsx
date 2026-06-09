@@ -64,6 +64,7 @@ import type {
   ComponentRuntimeDefinition,
   LocalizedText,
 } from '../components/catalog/componentSchema';
+import type { TextAlignType } from '../types';
 import { getAllComponentDefinitions, refreshLocalComponents } from '../components/catalog/componentRegistry';
 import { refreshComponentList } from '../components/ComponentList';
 import { createReactFlowTemplate, normalizeComponentPackage } from '../components/catalog/normalizeComponent';
@@ -973,7 +974,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
               </Form.Item>
             </Flex>
             <Flex gap={8} wrap="wrap">
-              <Form.Item label="Vout" style={{width: 120}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.vout')}>Vout</Tooltip>} style={{width: 120}}>
                 <InputNumber
                   value={activeHandle.voltage?.out}
                   onChange={(out) => updateActiveHandle((item) => ({
@@ -983,7 +984,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="Vout dependency" style={{width: 180}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.voutDependency')}>Vout dependency</Tooltip>} style={{width: 180}}>
                 <Select
                   allowClear
                   value={activeHandle.voltage?.outDependency}
@@ -994,7 +995,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   }))}
                 />
               </Form.Item>
-              <Form.Item label="Tol min" style={{width: 120}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.toleranceMin')}>Tol min</Tooltip>} style={{width: 120}}>
                 <InputNumber
                   value={activeHandle.voltage?.toleranceMin}
                   onChange={(toleranceMin) => updateActiveHandle((item) => ({
@@ -1004,7 +1005,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="Tol max" style={{width: 120}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.toleranceMax')}>Tol max</Tooltip>} style={{width: 120}}>
                 <InputNumber
                   value={activeHandle.voltage?.toleranceMax}
                   onChange={(toleranceMax) => updateActiveHandle((item) => ({
@@ -1014,7 +1015,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="Imax" style={{width: 120}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.imax')}>Imax</Tooltip>} style={{width: 120}}>
                 <InputNumber
                   min={0}
                   addonAfter="A"
@@ -1026,7 +1027,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="Cross abs" style={{width: 140}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.crossSectionAbsolute')}>Cross abs</Tooltip>} style={{width: 140}}>
                 <InputNumber
                   min={0}
                   addonAfter="mm2"
@@ -1038,7 +1039,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="Cross warn" style={{width: 140}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.crossSectionWarning')}>Cross warn</Tooltip>} style={{width: 140}}>
                 <InputNumber
                   min={0}
                   addonAfter="mm2"
@@ -1066,20 +1067,21 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
             </Form.Item>
             <Space wrap>
               {(['repeated', 'repeatAtFirst', 'mustBeConnected', 'changeColorAutomatically', 'internallyProtected'] as const).map((key) => (
-                <Checkbox
-                  key={key}
-                  checked={Boolean(activeHandle.behavior?.[key])}
-                  onChange={(event) => updateActiveHandle((item) => ({
-                    ...item,
-                    behavior: {...(item.behavior ?? {}), [key]: event.target.checked},
-                  }))}
-                >
-                  {key}
-                </Checkbox>
+                <Tooltip key={key} title={t(`componentEditor.tooltips.${key}`)}>
+                  <Checkbox
+                    checked={Boolean(activeHandle.behavior?.[key])}
+                    onChange={(event) => updateActiveHandle((item) => ({
+                      ...item,
+                      behavior: {...(item.behavior ?? {}), [key]: event.target.checked},
+                    }))}
+                  >
+                    {key}
+                  </Checkbox>
+                </Tooltip>
               ))}
             </Space>
             <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
-              <Form.Item label="controllableBy" style={{width: 180}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.controllableBy')}>controllableBy</Tooltip>} style={{width: 180}}>
                 <Select
                   allowClear
                   value={activeHandle.behavior?.controllableBy}
@@ -1090,7 +1092,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   }))}
                 />
               </Form.Item>
-              <Form.Item label="preferredLineWidth" style={{width: 160}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.preferredLineWidth')}>preferredLineWidth</Tooltip>} style={{width: 160}}>
                 <InputNumber
                   value={activeHandle.behavior?.preferredLineWidth}
                   onChange={(preferredLineWidth) => updateActiveHandle((item) => ({
@@ -1100,7 +1102,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="preferredLineDirection" style={{width: 180}}>
+              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.preferredLineDirection')}>preferredLineDirection</Tooltip>} style={{width: 180}}>
                 <Select
                   allowClear
                   value={activeHandle.behavior?.preferredLineDirection}
@@ -1112,7 +1114,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 />
               </Form.Item>
             </Flex>
-            <Form.Item label={t('componentEditor.fields.hideConditions')}>
+            <Form.Item label={<Tooltip title={t('componentEditor.tooltips.hideConditions')}>{t('componentEditor.fields.hideConditions')}</Tooltip>}>
               <Select
                 mode="multiple"
                 value={(activeHandle.behavior?.hideConditions ?? []).map((condition) => condition.fieldId)}
@@ -1402,21 +1404,124 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
             <Divider style={{margin: '8px 0'}} />
             <Space wrap>
               {(['displayName', 'hide', 'showNameIfSelected', 'customImage'] as const).map((key) => (
-                <Checkbox
-                  key={key}
-                  checked={Boolean(activeField.ui?.[key])}
-                  onChange={(event) => updateActiveField((item) => ({
-                    ...item,
-                    ui: {...(item.ui ?? {}), [key]: event.target.checked},
-                  }))}
-                >
-                  {key}
-                </Checkbox>
+                <Tooltip key={key} title={t(`componentEditor.tooltips.${key}`)}>
+                  <Checkbox
+                    checked={Boolean(activeField.ui?.[key])}
+                    onChange={(event) => updateActiveField((item) => ({
+                      ...item,
+                      ui: {...(item.ui ?? {}), [key]: event.target.checked},
+                    }))}
+                  >
+                    {key}
+                  </Checkbox>
+                </Tooltip>
               ))}
             </Space>
           </Form>
         </Card>
     </Flex>
+  );
+};
+
+const TEXT_ALIGN_OPTIONS: {value: TextAlignType; label: TextAlignType}[] = [
+  {value: 'left', label: 'left'},
+  {value: 'center', label: 'center'},
+  {value: 'right', label: 'right'},
+];
+
+type RuntimeEditorProps = {
+  runtime: ComponentRuntimeDefinition | undefined;
+  onChange: (runtime: ComponentRuntimeDefinition | undefined) => void;
+};
+
+const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
+  const {t} = useTranslation(['main']);
+  const data = runtime ?? {};
+
+  const update = (partial: Partial<ComponentRuntimeDefinition>) => {
+    const next = {...data, ...partial};
+    if (Object.keys(next).length === 0) {
+      onChange(undefined);
+    } else {
+      onChange(next);
+    }
+  };
+
+  return (
+    <Form layout="vertical">
+      <Flex gap={8} wrap="wrap">
+        <Form.Item label={t('componentEditor.fields.color')} style={{width: 140}}>
+          <ColorPicker
+            value={data.color ?? '#000000'}
+            presets={WIRE_COLOR_PICKER_PRESETS}
+            panelRender={customColorPanelRender}
+            size="small"
+            onChange={(_, color) => update({color})}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.textColor')} style={{width: 140}}>
+          <ColorPicker
+            value={data.textColor ?? '#000000'}
+            presets={WIRE_COLOR_PICKER_PRESETS}
+            panelRender={customColorPanelRender}
+            size="small"
+            onChange={(_, textColor) => update({textColor})}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.infoTextSize')} style={{width: 140}}>
+          <InputNumber
+            min={0}
+            value={data.infoTextSize}
+            onChange={(infoTextSize) => update({infoTextSize: infoTextSize ?? undefined})}
+            style={{width: '100%'}}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.infoTextAlign')} style={{width: 140}}>
+          <Select
+            allowClear
+            value={data.infoTextAlign}
+            options={TEXT_ALIGN_OPTIONS}
+            onChange={(infoTextAlign) => update({infoTextAlign})}
+            style={{width: '100%'}}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.infoTextFontFamily')} style={{flex: '1 1 180px'}}>
+          <Input
+            value={data.infoTextFontFamily ?? ''}
+            onChange={(event) => update({infoTextFontFamily: event.target.value || undefined})}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.wireInfoForNodeId')} style={{flex: '1 1 180px'}}>
+          <Input
+            value={data.wireInfoForNodeId ?? ''}
+            onChange={(event) => update({wireInfoForNodeId: event.target.value || undefined})}
+          />
+        </Form.Item>
+      </Flex>
+      <Form.Item label={t('componentEditor.fields.infoText')}>
+        <Input
+          value={data.infoText ?? ''}
+          onChange={(event) => update({infoText: event.target.value || undefined})}
+        />
+      </Form.Item>
+      <Alert
+        type="info"
+        message={t('componentEditor.messages.complexRuntimeHint') || 'Complex LED simulation options and input fields box are editable in the JSON tab.'}
+        showIcon
+        style={{marginBottom: 8}}
+      />
+      <Space wrap>
+        {(['applyNodeResizer', 'putToBackground', 'onlyBorder', 'changableColor', 'changableTextColor', 'infoTextBold', 'noBackgroundImageURL', 'correspondingWireSelected'] as const).map((key) => (
+          <Checkbox
+            key={key}
+            checked={Boolean(data[key])}
+            onChange={(event) => update({[key]: event.target.checked || undefined})}
+          >
+            {t(`componentEditor.fields.${key}`)}
+          </Checkbox>
+        ))}
+      </Space>
+    </Form>
   );
 };
 
@@ -2837,13 +2942,25 @@ const ComponentEditorContent = () => {
                   key: 'runtime',
                   label: t('componentEditor.tabs.runtime'),
                   children: (
-                    <JsonSection
-                      title={t('componentEditor.sections.applyRuntime')}
-                      description={t('componentEditor.sections.runtimeDescription')}
-                      text={runtimeJson.text}
-                      error={runtimeJson.error}
-                      onChange={runtimeJson.setText}
-                      onApply={runtimeJson.apply}
+                    <StructuredSection
+                      ui={(
+                        <RuntimeEditor
+                          runtime={componentPackage.component.runtime}
+                          onChange={(runtime) => {
+                            updateComponent((component) => ({...component, runtime: runtime ?? undefined}));
+                          }}
+                        />
+                      )}
+                      json={(
+                        <JsonSection
+                          title={t('componentEditor.sections.applyRuntime')}
+                          description={t('componentEditor.sections.runtimeDescription')}
+                          text={runtimeJson.text}
+                          error={runtimeJson.error}
+                          onChange={runtimeJson.setText}
+                          onApply={runtimeJson.apply}
+                        />
+                      )}
                     />
                   ),
                 },

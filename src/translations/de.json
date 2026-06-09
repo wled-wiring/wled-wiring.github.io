@@ -229,7 +229,47 @@
       "portType": "Port-Typ",
       "portHandleId": "Anschluss",
       "portPositiveTerminal": "Positiver Terminal",
-      "portNegativeTerminal": "Negativer Terminal"
+      "portNegativeTerminal": "Negativer Terminal",
+      "applyNodeResizer": "Node-Resizer aktivieren",
+      "putToBackground": "In den Hintergrund",
+      "onlyBorder": "Nur Rand",
+      "changableColor": "Farbe aenderbar",
+      "color": "Farbe",
+      "changableTextColor": "Textfarbe aenderbar",
+      "textColor": "Textfarbe",
+      "infoText": "Infotext",
+      "infoTextSize": "Infotext-Groesse",
+      "infoTextFontFamily": "Schriftart",
+      "infoTextBold": "Fetter Infotext",
+      "infoTextAlign": "Textausrichtung",
+      "inputFieldsBox": "Eingabefelder-Box",
+      "noBackgroundImageURL": "Kein Hintergrundbild (Runtime)",
+      "wireInfoForNodeId": "Kabelinfo-Knoten-ID",
+      "correspondingWireSelected": "Entsprechende Leitung markieren",
+      "ledSimulationOptions": "LED-Simulationsoptionen",
+      "ledSimulationOptionValues": "LED-Simulationswerte"
+    },
+    "tooltips": {
+      "vout": "Nennspannung an diesem Anschluss in Volt.",
+      "voutDependency": "Anschluss, von dem dieser Anschluss die Spannung erbt.",
+      "toleranceMin": "Minimale Spannungstoleranz in Prozent.",
+      "toleranceMax": "Maximale Spannungstoleranz in Prozent.",
+      "imax": "Maximaler Dauerstrom in Ampere.",
+      "crossSectionAbsolute": "Maximal zulaessiger Kabelquerschnitt in mm².",
+      "crossSectionWarning": "Kabelquerschnitt, ab dem eine Warnung gezeigt wird, in mm².",
+      "repeated": "Dieser Anschluss wird pro physikalischem Segment wiederholt.",
+      "repeatAtFirst": "Anschluss nur im ersten Segment wiederholen.",
+      "mustBeConnected": "Dieser Anschluss muss zwingend verbunden werden.",
+      "changeColorAutomatically": "Die Randfarbe dieses Anschlusses wird automatisch von der Leitung uebernommen.",
+      "internallyProtected": "Dieser Anschluss ist intern abgesichert (z. B. kurzschlussfest).",
+      "controllableBy": "Die Sichtbarkeit oder Aktivierung dieses Anschlusses wird durch einen anderen Anschluss gesteuert.",
+      "preferredLineWidth": "Bevorzugte Linienbreite fuer angeschlossene Leitungen.",
+      "preferredLineDirection": "Bevorzugte Richtung, aus der eine Leitung angeschlossen werden soll.",
+      "hideConditions": "Bedingungen, unter denen dieser Anschluss ausgeblendet wird.",
+      "hide": "Feld im Nicht-Bearbeitungs-Modus verstecken.",
+      "showNameIfSelected": "Feldnamen nur anzeigen, wenn das Feld ausgewaehlt ist.",
+      "displayName": "Feldnamen im Komponenten-Label anzeigen.",
+      "customImage": "Benutzerdefiniertes Bild anstelle des Standard-Steuerelements verwenden."
     },
     "editorModes": {
       "ui": "UI",
@@ -282,7 +322,8 @@
       "noConnections": "Noch keine Verbindungen vorhanden. Fuege eine Verbindung hinzu, um ihre Eigenschaften zu bearbeiten.",
       "noSimulationElements": "Noch keine Simulationselemente vorhanden. Fuege ein Simulationselement hinzu, um seine Eigenschaften zu bearbeiten.",
       "noSimulationPorts": "Noch keine Simulationsports vorhanden.",
-      "imageUploadFailed": "Bild konnte nicht geladen werden."
+      "imageUploadFailed": "Bild konnte nicht geladen werden.",
+      "complexRuntimeHint": "Komplexe Runtime-Optionen (LED-Simulation, Eingabefelder-Box) sind im JSON-Tab editierbar."
     }
   },
   "popover": {
