@@ -72,17 +72,17 @@
       "currentCurve": "LED-Stromkennlinie"
     },
     "resistance": {
-      "typical_5mm": {
-        "name": "Typischer Streifen 5 mm Breite",
-        "description": "Typischer Kupferpfad fuer einen 5-mm-LED-Streifen: 0,12 Ohm pro Meter."
+      "typical_10mm": {
+        "name": "Typischer Streifen 10 mm Breite",
+        "description": "Typischer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,12 Ohm pro Meter."
       },
-      "good_5mm": {
-        "name": "Guter Streifen 5 mm Breite",
-        "description": "Besserer Kupferpfad fuer einen 5-mm-LED-Streifen: 0,09 Ohm pro Meter."
+      "good_10mm": {
+        "name": "Guter Streifen 10 mm Breite",
+        "description": "Besserer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,09 Ohm pro Meter."
       },
-      "poor_5mm": {
-        "name": "Schlechter Streifen 5 mm Breite",
-        "description": "Hoeherer Widerstand fuer einen schwachen 5-mm-LED-Streifen: 0,24 Ohm pro Meter."
+      "poor_10mm": {
+        "name": "Schlechter Streifen 10 mm Breite",
+        "description": "Hoeherer Widerstand fuer einen schwachen 10-mm-LED-Streifen: 0,24 Ohm pro Meter."
       },
       "narrow_fcob_path_good": {
         "name": "Guter schmaler FCOB-Pfad",

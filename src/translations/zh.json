@@ -72,17 +72,17 @@
       "currentCurve": "LED current curve"
     },
     "resistance": {
-      "typical_5mm": {
-        "name": "Typical 5 mm strip",
-        "description": "Typical copper path for a 5 mm LED strip: 0.12 Ohm per meter."
+      "typical_10mm": {
+        "name": "Typical 10 mm strip",
+        "description": "Typical copper path for a 10 mm LED strip: 0.12 Ohm per meter."
       },
-      "good_5mm": {
-        "name": "Good 5 mm strip",
-        "description": "Better copper path for a 5 mm LED strip: 0.09 Ohm per meter."
+      "good_10mm": {
+        "name": "Good 10 mm strip",
+        "description": "Better copper path for a 10 mm LED strip: 0.09 Ohm per meter."
       },
-      "poor_5mm": {
-        "name": "Poor 5 mm strip",
-        "description": "Higher-resistance copper path for a weak 5 mm LED strip: 0.24 Ohm per meter."
+      "poor_10mm": {
+        "name": "Poor 10 mm strip",
+        "description": "Higher-resistance copper path for a weak 10 mm LED strip: 0.24 Ohm per meter."
       },
       "narrow_fcob_path_good": {
         "name": "优质窄 FCOB 铜箔路径",

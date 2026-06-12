@@ -45,22 +45,22 @@ export type LedStripSimulationOptionSelection = {
 export type LedStripSimulationOptionValues = Record<LedStripSimulationOptionKey, string>;
 
 export const LED_STRIP_RESISTANCE_OPTIONS: Record<string, LedStripResistanceOption> = {
-  typical_5mm: {
-    id: "typical_5mm",
-    name: "ledSimulationOptions.resistance.typical_5mm.name",
-    description: "ledSimulationOptions.resistance.typical_5mm.description",
+  typical_10mm: {
+    id: "typical_10mm",
+    name: "ledSimulationOptions.resistance.typical_10mm.name",
+    description: "ledSimulationOptions.resistance.typical_10mm.description",
     resistanceOhm: 0.115,
   },
-  good_5mm: {
-    id: "good_5mm",
-    name: "ledSimulationOptions.resistance.good_5mm.name",
-    description: "ledSimulationOptions.resistance.good_5mm.description",
+  good_10mm: {
+    id: "good_10mm",
+    name: "ledSimulationOptions.resistance.good_10mm.name",
+    description: "ledSimulationOptions.resistance.good_10mm.description",
     resistanceOhm: 0.08,
   },
-  poor_5mm: {
-    id: "poor_5mm",
-    name: "ledSimulationOptions.resistance.poor_5mm.name",
-    description: "ledSimulationOptions.resistance.poor_5mm.description",
+  poor_10mm: {
+    id: "poor_10mm",
+    name: "ledSimulationOptions.resistance.poor_10mm.name",
+    description: "ledSimulationOptions.resistance.poor_10mm.description",
     resistanceOhm: 0.24,
   },
   narrow_fcob_path_good: {

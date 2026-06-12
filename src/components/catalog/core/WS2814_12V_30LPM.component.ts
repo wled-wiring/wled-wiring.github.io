@@ -358,19 +358,19 @@ export default defineComponent({
       "ledSimulationOptions": {
         "supplyResistance": {
           "options": [
-            "typical_5mm",
-            "good_5mm",
-            "poor_5mm"
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm"
           ],
-          "recommended": "typical_5mm"
+          "recommended": "typical_10mm"
         },
         "gndResistance": {
           "options": [
-            "typical_5mm",
-            "good_5mm",
-            "poor_5mm"
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm"
           ],
-          "recommended": "typical_5mm"
+          "recommended": "typical_10mm"
         },
         "currentCurve": {
           "options": [
@@ -380,8 +380,8 @@ export default defineComponent({
         }
       },
       "ledSimulationOptionValues": {
-        "supplyResistance": "typical_5mm",
-        "gndResistance": "typical_5mm",
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
         "currentCurve": "ws2814_12v_typical"
       }
     }
