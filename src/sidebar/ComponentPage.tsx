@@ -5,6 +5,7 @@ import { getComponentList, refreshComponentList } from '../components/ComponentL
 import {ComponentDataType} from '../types';
 
 import { DragableComponent } from './DragableComponent';
+import { InfoCircleOutlined } from '@ant-design/icons';
 import { useReactFlow} from '@xyflow/react';
 
 import { useTranslation } from "react-i18next";
@@ -229,7 +230,7 @@ export const ComponentPage = () => {
                   </div>
                 }
               
-              ><span style={{color: "blue", touchAction: "manipulation"}} title={t('tooltip.componentInfo')}><b>...</b></span></Popover>
+              ><InfoCircleOutlined style={{color: "blue", touchAction: "manipulation"}} title={t('tooltip.componentInfo')} /></Popover>
             </div>
           }
           style={{ 

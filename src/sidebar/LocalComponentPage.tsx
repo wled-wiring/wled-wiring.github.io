@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { Button, Card, message, Tooltip, Space, Popover, Table } from 'antd';
-import { PlusOutlined, UploadOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, UploadOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useReactFlow } from '@xyflow/react';
 
@@ -226,7 +226,7 @@ export const LocalComponentPage = () => {
                         </div>
                       }
                     >
-                      <span style={{ color: "blue", touchAction: "manipulation" }} title={t('tooltip.componentInfo')}><b>...</b></span>
+                      <InfoCircleOutlined style={{ color: "blue", touchAction: "manipulation" }} title={t('tooltip.componentInfo')} />
                     </Popover>
                   </div>
                 }
