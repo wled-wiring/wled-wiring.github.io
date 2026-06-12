@@ -423,6 +423,68 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "digitalLed",
+          "terminals": {
+            "supplyIn": "5V_start",
+            "supplyOut": "5V_end",
+            "gndIn": "GND_start",
+            "gndOut": "GND_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {
+              "ledSimulationOption": "supplyResistance"
+            },
+            "gndResistanceOhm": {
+              "ledSimulationOption": "gndResistance"
+            },
+            "ledType": "APA102_5V",
+            "ledsPerMeter": 30,
+            "physLedsPerLogicLed": 1,
+            "currentCurve": {
+              "ledSimulationOption": "currentCurve"
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "ledSimulationOptions": {
+        "supplyResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "gndResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "currentCurve": {
+          "options": [
+            "apa102_5v_typical"
+          ],
+          "recommended": "apa102_5v_typical"
+        }
+      },
+      "ledSimulationOptionValues": {
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
+        "currentCurve": "apa102_5v_typical"
+      }
+    }
   }
 });

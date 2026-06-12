@@ -84,6 +84,14 @@
         "name": "Schlechter Streifen 10 mm Breite",
         "description": "Hoeherer Widerstand fuer einen schwachen 10-mm-LED-Streifen: 0,24 Ohm pro Meter."
       },
+      "medium_10mm": {
+        "name": "Mittlerer Streifen 10 mm Breite",
+        "description": "Mittlerer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,18 Ohm pro Meter."
+      },
+      "typical_3mm": {
+        "name": "Typischer Streifen 3 mm Breite",
+        "description": "Typischer Kupferpfad fuer einen 3-mm-LED-Streifen: 0,39 Ohm pro Meter."
+      },
       "narrow_fcob_path_good": {
         "name": "Guter schmaler FCOB-Pfad",
         "description": "Guter Kupferpfad fuer einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,12 Ohm pro Meter."
@@ -149,6 +157,22 @@
       "sk6812_fcob_rgb_5v_240lpm_typical": {
         "name": "SK6812 FCOB RGB 5 V, 240 LEDs/m (typisch)",
         "description": "SK6812 FCOB RGB 5 V, 240 LEDs/m, 80 logische LEDs/m, typische Version."
+      },
+      "apa102_5v_typical": {
+        "name": "APA102 5 V (typisch)",
+        "description": "APA102 RGB 5 V, LED-Groesse 5050, typische Version."
+      },
+      "ws2818_12v_typical": {
+        "name": "WS2818 12 V (typisch)",
+        "description": "WS2818 RGB 12 V, LED-Groesse 5050, typische Version."
+      },
+      "ws2805_12v_typical": {
+        "name": "WS2805 12 V (typisch)",
+        "description": "WS2805 RGBW 12 V, LED-Groesse 5050, typische Version."
+      },
+      "ws2805_24v_typical": {
+        "name": "WS2805 24 V (typisch)",
+        "description": "WS2805 RGBW 24 V, LED-Groesse 5050, typische Version."
       }
     }
   },

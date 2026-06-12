@@ -423,6 +423,68 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "digitalLed",
+          "terminals": {
+            "supplyIn": "24V_start",
+            "supplyOut": "24V_end",
+            "gndIn": "GND_start",
+            "gndOut": "GND_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {
+              "ledSimulationOption": "supplyResistance"
+            },
+            "gndResistanceOhm": {
+              "ledSimulationOption": "gndResistance"
+            },
+            "ledType": "WS2805_24V",
+            "ledsPerMeter": 60,
+            "physLedsPerLogicLed": 6,
+            "currentCurve": {
+              "ledSimulationOption": "currentCurve"
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "ledSimulationOptions": {
+        "supplyResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "gndResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "currentCurve": {
+          "options": [
+            "ws2805_24v_typical"
+          ],
+          "recommended": "ws2805_24v_typical"
+        }
+      },
+      "ledSimulationOptionValues": {
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
+        "currentCurve": "ws2805_24v_typical"
+      }
+    }
   }
 });

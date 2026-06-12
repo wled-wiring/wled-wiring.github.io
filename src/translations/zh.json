@@ -84,6 +84,14 @@
         "name": "Poor 10 mm strip",
         "description": "Higher-resistance copper path for a weak 10 mm LED strip: 0.24 Ohm per meter."
       },
+      "medium_10mm": {
+        "name": "中等 10 mm 灯带",
+        "description": "10 mm LED 灯带的中等铜箔路径：每米 0.18 欧姆。"
+      },
+      "typical_3mm": {
+        "name": "典型 3 mm 灯带",
+        "description": "3 mm LED 灯带的典型铜箔路径：每米 0.39 欧姆。"
+      },
       "narrow_fcob_path_good": {
         "name": "优质窄 FCOB 铜箔路径",
         "description": "FCOB 灯带的优质铜箔路径（窄边，与数据路径共用）：每米 0.12 欧姆。"
@@ -149,6 +157,22 @@
       "sk6812_fcob_rgb_5v_240lpm_typical": {
         "name": "SK6812 FCOB RGB 5 V，240 LEDs/m（典型）",
         "description": "SK6812 FCOB RGB 5 V，240 LEDs/m，80 个逻辑 LED/m，典型版本。"
+      },
+      "apa102_5v_typical": {
+        "name": "APA102 5 V（典型）",
+        "description": "APA102 RGB 5 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2818_12v_typical": {
+        "name": "WS2818 12 V（典型）",
+        "description": "WS2818 RGB 12 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2805_12v_typical": {
+        "name": "WS2805 12 V（典型）",
+        "description": "WS2805 RGBW 12 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2805_24v_typical": {
+        "name": "WS2805 24 V（典型）",
+        "description": "WS2805 RGBW 24 V，5050 LED 尺寸，典型版本。"
       }
     }
   },

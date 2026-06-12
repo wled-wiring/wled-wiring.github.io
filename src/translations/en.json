@@ -84,6 +84,14 @@
         "name": "Poor 10 mm strip",
         "description": "Higher-resistance copper path for a weak 10 mm LED strip: 0.24 Ohm per meter."
       },
+      "medium_10mm": {
+        "name": "Medium 10 mm strip",
+        "description": "Medium copper path for a 10 mm LED strip: 0.18 Ohm per meter."
+      },
+      "typical_3mm": {
+        "name": "Typical 3 mm strip",
+        "description": "Typical copper path for a 3 mm LED strip: 0.39 Ohm per meter."
+      },
       "narrow_fcob_path_good": {
         "name": "Good narrow FCOB path",
         "description": "Good copper path for an FCOB strip (narrow side, shared with the data path): 0.12 Ohm per meter."
@@ -149,6 +157,22 @@
       "sk6812_fcob_rgb_5v_240lpm_typical": {
         "name": "SK6812 FCOB RGB 5 V, 240 LEDs/m (typical)",
         "description": "SK6812 FCOB RGB 5 V, 240 LEDs/m, 80 logical LEDs/m, typical version."
+      },
+      "apa102_5v_typical": {
+        "name": "APA102 5 V (typical)",
+        "description": "APA102 RGB 5 V, 5050 LED size, typical version."
+      },
+      "ws2818_12v_typical": {
+        "name": "WS2818 12 V (typical)",
+        "description": "WS2818 RGB 12 V, 5050 LED size, typical version."
+      },
+      "ws2805_12v_typical": {
+        "name": "WS2805 12 V (typical)",
+        "description": "WS2805 RGBW 12 V, 5050 LED size, typical version."
+      },
+      "ws2805_24v_typical": {
+        "name": "WS2805 24 V (typical)",
+        "description": "WS2805 RGBW 24 V, 5050 LED size, typical version."
       }
     }
   },
