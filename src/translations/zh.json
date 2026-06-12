@@ -232,6 +232,37 @@
       "resizableX": "可沿 X 调整",
       "resizableY": "可沿 Y 调整",
       "noBackgroundImage": "无背景图片",
+      "handleId": "引脚 ID",
+      "handleType": "引脚类型",
+      "functions": "功能",
+      "fieldId": "字段 ID",
+      "fieldType": "字段类型",
+      "fieldTypes": {
+        "number": "数字",
+        "select": "选择"
+      },
+      "fieldValue": "值",
+      "fieldMin": "最小值",
+      "fieldMax": "最大值",
+      "fieldStep": "步长",
+      "selectedValue": "选中值",
+      "optionValue": "值",
+      "optionLabel": "标签",
+      "optionX": "位置 X",
+      "optionY": "位置 Y",
+      "optionImage": "图片",
+      "connectionKind": "连接类型",
+      "connectionKinds": {
+        "short": "短接",
+        "fuse": "保险丝"
+      },
+      "fuseId": "保险丝 ID",
+      "nominalCurrent": "额定电流 (A)",
+      "nominalCurrentField": "额定电流字段",
+      "fromHandle": "起始引脚",
+      "toHandle": "目标引脚",
+      "elementId": "元素 ID",
+      "elementType": "元素类型",
       "borderColor": "边框颜色",
       "borderType": "边框样式",
       "borderLineWidth": "边框线宽",
@@ -283,15 +314,15 @@
       "toleranceMin": "最小输入电压",
       "toleranceMax": "最大输入电压",
       "imax": "最大持续电流",
-      "crossSectionAbsolute": "允许的最大电缆截面积（mm²）。",
-      "crossSectionWarning": "触发警告的电缆截面积（mm²）。",
+      "crossSectionAbsolute": "最大截面积",
+      "crossSectionWarning": "截面积警告",
       "repeated": "此引脚按物理段重复。",
       "repeatAtFirst": "仅在第一段中重复引脚。",
       "mustBeConnected": "必须始终连接",
       "changeColorAutomatically": "此引脚的边框颜色自动从导线继承。",
       "internallyProtected": "此引脚具有内部保护（例如防短路）。",
       "controllableBy": "此引脚的可见性或激活状态由另一引脚控制。",
-      "preferredLineWidth": "连接导线的首选线宽。",
+      "preferredLineWidth": "首选线宽",
       "preferredLineDirection": "连接输出方向",
       "preferredLineDirections": {
         "up": "上",
@@ -304,6 +335,12 @@
       "showNameIfSelected": "仅在选定字段时显示字段名称。",
       "displayName": "在组件标签中显示字段名称。",
       "customImage": "使用自定义图像代替默认控件。"
+    },
+    "fieldUi": {
+      "displayName": "显示名称",
+      "hide": "隐藏",
+      "showNameIfSelected": "选中时显示名称",
+      "customImage": "自定义图片"
     },
     "sections": {
       "applyHandles": "应用引脚",
@@ -346,8 +383,61 @@
       "audio_in": "音频输入",
       "audio_out": "音频输出"
     },
+    "simulationElementTypes": {
+      "resistor": "电阻",
+      "shortBridge": "短接桥",
+      "voltageSource": "电压源",
+      "currentSource": "电流源",
+      "constantPowerSink": "恒功率负载",
+      "fuse": "保险丝",
+      "digitalLed": "数字 LED",
+      "dcdcConverter": "DC/DC 转换器",
+      "diode": "二极管"
+    },
+    "simulationTerminals": {
+      "a": "A",
+      "b": "B",
+      "positive": "正极",
+      "negative": "负极",
+      "supplyIn": "V+ 入",
+      "supplyOut": "V+ 出",
+      "gndIn": "GND 入",
+      "gndOut": "GND 出",
+      "inPositive": "输入 +",
+      "inNegative": "输入 -",
+      "outPositive": "输出 +",
+      "outNegative": "输出 -",
+      "anode": "阳极",
+      "cathode": "阴极"
+    },
+    "simulationParameters": {
+      "resistanceOhm": "电阻 (Ω)",
+      "voltageV": "电压 (V)",
+      "currentLimitA": "电流限制 (A)",
+      "voltageDropPctAt150Current": "150% 时压降 %",
+      "currentA": "电流 (A)",
+      "powerW": "功率 (W)",
+      "minVoltageV": "最小电压 (V)",
+      "nominalCurrentA": "额定电流 (A)",
+      "supplyResistanceOhm": "V+ 电阻 (Ω)",
+      "gndResistanceOhm": "GND 电阻 (Ω)",
+      "ledType": "LED 类型",
+      "ledsPerMeter": "每米 LED 数",
+      "physLedsPerLogicLed": "物理 LED / 逻辑 LED",
+      "currentCurve": "电流曲线",
+      "outputVoltageV": "输出电压 (V)",
+      "efficiency": "效率",
+      "outputCurrentLimitA": "输出电流限制 (A)",
+      "forwardVoltageV": "正向电压 (V)"
+    },
+    "portTypes": {
+      "usbPowerPair": "USB 供电对"
+    },
     "preview": {
-      "title": "预览"
+      "title": "预览",
+      "selectedHandle": "已选引脚",
+      "selectHandle": "选择引脚",
+      "nudge": "移动 1 px"
     },
     "validation": {
       "title": "验证",

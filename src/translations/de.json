@@ -259,9 +259,29 @@
       "position": "Seite",
       "fieldId": "Feld-ID",
       "fieldType": "Feldtyp",
+      "fieldTypes": {
+        "number": "Nummer",
+        "select": "Optionswahl"
+      },
+      "fieldValue": "Wert",
+      "fieldMin": "Minimum",
+      "fieldMax": "Maximum",
+      "fieldStep": "Schrittweite",
       "unit": "Einheit",
       "selectedValue": "Ausgewaehlter Wert",
+      "optionValue": "Wert",
+      "optionLabel": "Bezeichnung",
+      "optionX": "Position X",
+      "optionY": "Position Y",
+      "optionImage": "Bild",
       "connectionKind": "Verbindungsart",
+      "connectionKinds": {
+        "short": "Kurzschluss",
+        "fuse": "Sicherung"
+      },
+      "fuseId": "Sicherungs-ID",
+      "nominalCurrent": "Nennstrom (A)",
+      "nominalCurrentField": "Nennstrom-Feld",
       "fromHandle": "Von Anschluss",
       "toHandle": "Zu Anschluss",
       "elementId": "Element-ID",
@@ -296,15 +316,15 @@
       "toleranceMin": "Min. anliegende Spannung",
       "toleranceMax": "Max. anliegende Spannung",
       "imax": "Max. Dauerstrom",
-      "crossSectionAbsolute": "Maximal zulaessiger Kabelquerschnitt in mm².",
-      "crossSectionWarning": "Kabelquerschnitt, ab dem eine Warnung gezeigt wird, in mm².",
+      "crossSectionAbsolute": "Max. Querschnitt",
+      "crossSectionWarning": "Querschnitt Warnung",
       "repeated": "Dieser Pin wird pro physikalischem Segment wiederholt.",
       "repeatAtFirst": "Pin nur im ersten Segment wiederholen.",
       "mustBeConnected": "Muss immer verbunden sein",
       "changeColorAutomatically": "Die Randfarbe dieses Pins wird automatisch von der Leitung uebernommen.",
       "internallyProtected": "Dieser Pin ist intern abgesichert (z. B. kurzschlussfest).",
       "controllableBy": "Die Sichtbarkeit oder Aktivierung dieses Pins wird durch einen anderen Pin gesteuert.",
-      "preferredLineWidth": "Bevorzugte Linienbreite fuer angeschlossene Leitungen.",
+      "preferredLineWidth": "Bevorzugte Linienbreite",
       "preferredLineDirection": "Ausgangsrichtung der Verbindung",
       "preferredLineDirections": {
         "up": "Oben",
@@ -317,6 +337,12 @@
       "showNameIfSelected": "Feldnamen nur anzeigen, wenn das Feld ausgewaehlt ist.",
       "displayName": "Feldnamen im Komponenten-Label anzeigen.",
       "customImage": "Benutzerdefiniertes Bild anstelle des Standard-Steuerelements verwenden."
+    },
+    "fieldUi": {
+      "displayName": "Name anzeigen",
+      "hide": "Ausblenden",
+      "showNameIfSelected": "Name nur wenn ausgewählt",
+      "customImage": "Eigenes Bild"
     },
     "editorModes": {
       "ui": "UI",
@@ -375,6 +401,56 @@
       "an_common": "Analog Common",
       "audio_in": "Audio-Eingang",
       "audio_out": "Audio-Ausgang"
+    },
+    "simulationElementTypes": {
+      "resistor": "Widerstand",
+      "shortBridge": "Kurzschlussbrücke",
+      "voltageSource": "Spannungsquelle",
+      "currentSource": "Stromquelle",
+      "constantPowerSink": "Konstantlast",
+      "fuse": "Sicherung",
+      "digitalLed": "Digitale LED",
+      "dcdcConverter": "DC/DC-Wandler",
+      "diode": "Diode"
+    },
+    "simulationTerminals": {
+      "a": "A",
+      "b": "B",
+      "positive": "Positiv",
+      "negative": "Negativ",
+      "supplyIn": "V+ Eingang",
+      "supplyOut": "V+ Ausgang",
+      "gndIn": "GND Eingang",
+      "gndOut": "GND Ausgang",
+      "inPositive": "Eingang +",
+      "inNegative": "Eingang -",
+      "outPositive": "Ausgang +",
+      "outNegative": "Ausgang -",
+      "anode": "Anode",
+      "cathode": "Kathode"
+    },
+    "simulationParameters": {
+      "resistanceOhm": "Widerstand (Ohm)",
+      "voltageV": "Spannung (V)",
+      "currentLimitA": "Stromgrenze (A)",
+      "voltageDropPctAt150Current": "Spannungsabfall % bei 150%",
+      "currentA": "Strom (A)",
+      "powerW": "Leistung (W)",
+      "minVoltageV": "Min. Spannung (V)",
+      "nominalCurrentA": "Nennstrom (A)",
+      "supplyResistanceOhm": "V+ Widerstand (Ohm)",
+      "gndResistanceOhm": "GND Widerstand (Ohm)",
+      "ledType": "LED-Typ",
+      "ledsPerMeter": "LEDs pro Meter",
+      "physLedsPerLogicLed": "Phys. LEDs pro log. LED",
+      "currentCurve": "Stromkennlinie",
+      "outputVoltageV": "Ausgangsspannung (V)",
+      "efficiency": "Wirkungsgrad",
+      "outputCurrentLimitA": "Ausgangsstromgrenze (A)",
+      "forwardVoltageV": "Vorwärtsspannung (V)"
+    },
+    "portTypes": {
+      "usbPowerPair": "USB-Strompaar"
     },
     "preview": {
       "title": "Vorschau",

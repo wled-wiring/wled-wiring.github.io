@@ -103,8 +103,6 @@ const HANDLE_TYPE_OPTIONS = ['source', 'target'].map((value) => ({value, label: 
 const HANDLE_ALIGN_OPTIONS = ['start', 'end'].map((value) => ({value, label: value}));
 const HANDLE_POSTYPE_OPTIONS = ['centered', 'top', 'bottom', 'left', 'right'].map((value) => ({value, label: value}));
 const HANDLE_POSITION_OPTIONS = ['left', 'right', 'top', 'bottom'].map((value) => ({value, label: value}));
-const CONNECTION_KIND_OPTIONS = ['short', 'fuse'].map((value) => ({value, label: value}));
-const FIELD_TYPE_OPTIONS = ['number', 'select'].map((value) => ({value, label: value}));
 const SIMULATION_ELEMENT_TYPES: ComponentSimulationElementType[] = [
   'resistor',
   'shortBridge',
@@ -934,7 +932,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 />
               </Form.Item>
               {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label="xalign" style={{width: 112}}>
+                <Form.Item label={t('componentEditor.fields.xalign')} style={{width: 112}}>
                   <Select
                     value={activeHandle.xalign}
                     options={HANDLE_ALIGN_OPTIONS}
@@ -943,7 +941,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Form.Item>
               )}
               {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label="yalign" style={{width: 112}}>
+                <Form.Item label={t('componentEditor.fields.yalign')} style={{width: 112}}>
                   <Select
                     value={activeHandle.yalign}
                     options={HANDLE_ALIGN_OPTIONS}
@@ -952,7 +950,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Form.Item>
               )}
               {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label="postype" style={{width: 132}}>
+                <Form.Item label={t('componentEditor.fields.postype')} style={{width: 132}}>
                   <Select
                     value={activeHandle.postype}
                     options={HANDLE_POSTYPE_OPTIONS}
@@ -961,7 +959,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Form.Item>
               )}
               {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label="position" style={{width: 132}}>
+                <Form.Item label={t('componentEditor.fields.position')} style={{width: 132}}>
                   <Select
                     value={activeHandle.position}
                     options={HANDLE_POSITION_OPTIONS}
@@ -1089,7 +1087,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
               </Form.Item>
               {isEditorModeAtLeast(editorMode, 'advanced') && (
                 <>
-                  <Form.Item label={<Tooltip title={t('componentEditor.tooltips.crossSectionAbsolute')}>Cross abs</Tooltip>} style={{width: 140}}>
+                  <Form.Item label={t('componentEditor.tooltips.crossSectionAbsolute')} style={{width: 180}}>
                     <InputNumber
                       min={0}
                       addonAfter="mm2"
@@ -1101,7 +1099,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                       style={{width: '100%'}}
                     />
                   </Form.Item>
-                  <Form.Item label={<Tooltip title={t('componentEditor.tooltips.crossSectionWarning')}>Cross warn</Tooltip>} style={{width: 140}}>
+                  <Form.Item label={t('componentEditor.tooltips.crossSectionWarning')} style={{width: 180}}>
                     <InputNumber
                       min={0}
                       addonAfter="mm2"
@@ -1209,7 +1207,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Form.Item>
               )}
               {isEditorModeAtLeast(editorMode, 'advanced') && (
-                <Form.Item label={<Tooltip title={t('componentEditor.tooltips.preferredLineWidth')}>preferredLineWidth</Tooltip>} style={{width: 160}}>
+                <Form.Item label={t('componentEditor.tooltips.preferredLineWidth')} style={{width: 180}}>
                   <InputNumber
                     value={activeHandle.behavior?.preferredLineWidth}
                     onChange={(preferredLineWidth) => updateActiveHandle((item) => ({
@@ -1376,7 +1374,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
               <Form.Item label={t('componentEditor.fields.fieldType')} style={{width: 132}}>
                 <Select
                   value={activeField.type}
-                  options={FIELD_TYPE_OPTIONS}
+                  options={['number', 'select'].map((value) => ({value, label: t(`componentEditor.fields.fieldTypes.${value}`)}))}
                   onChange={(type) => updateActiveField((item) => (
                     type === 'number'
                       ? {
@@ -1415,7 +1413,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
             {activeField.type === 'number' ? (
               <Flex gap={8} wrap="wrap">
                 {(['value', 'min', 'max', 'step'] as const).map((key) => (
-                  <Form.Item key={key} label={key} style={{width: 120}}>
+                  <Form.Item key={key} label={t(`componentEditor.fields.field${key.charAt(0).toUpperCase() + key.slice(1)}`)} style={{width: 120}}>
                     <InputNumber
                       value={activeField[key]}
                       onChange={(value) => updateActiveField((item) => (
@@ -1453,6 +1451,15 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                 >
                   {t('componentEditor.actions.addOption')}
                 </Button>
+                {activeField.options.length > 0 && (
+                  <Flex gap={8} wrap="wrap" align="center" style={{fontWeight: 500, fontSize: 12, color: '#888'}}>
+                    <span style={{width: 96}}>{t('componentEditor.fields.optionValue')}</span>
+                    <span style={{width: 220}}>{t('componentEditor.fields.optionLabel')}</span>
+                    <span style={{width: 96}}>{t('componentEditor.fields.optionX')}</span>
+                    <span style={{width: 96}}>{t('componentEditor.fields.optionY')}</span>
+                    <span style={{width: 200}}>{t('componentEditor.fields.optionImage')}</span>
+                  </Flex>
+                )}
                 {activeField.options.map((option, optionIndex) => (
                   <Flex key={`${option.value}-${optionIndex}`} gap={8} wrap="wrap" align="center">
                     <InputNumber
@@ -1511,6 +1518,27 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                       ))}
                       style={{width: 96}}
                     />
+                    <Input
+                      placeholder={t('componentEditor.fields.optionImage')}
+                      value={option.image?.url ?? ''}
+                      onChange={(event) => updateActiveField((item) => (
+                        item.type === 'select'
+                          ? {
+                              ...item,
+                              options: updateArrayItem(item.options, optionIndex, (current) => ({
+                                ...current,
+                                image: {
+                                  ...current.image,
+                                  url: event.target.value,
+                                  width: current.image?.width ?? 32,
+                                  height: current.image?.height ?? 32,
+                                },
+                              })),
+                            }
+                          : item
+                      ))}
+                      style={{width: 200}}
+                    />
                     <Button
                       icon={<DeleteOutlined />}
                       onClick={() => updateActiveField((item) => (
@@ -1532,7 +1560,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                       ui: {...(item.ui ?? {}), [key]: event.target.checked},
                     }))}
                   >
-                    {key}
+                    {t(`componentEditor.fieldUi.${key}`)}
                   </Checkbox>
                 </Tooltip>
               ))}
@@ -1767,7 +1795,7 @@ const ConnectionsEditor = ({
             <Form.Item label={t('componentEditor.fields.connectionKind')} style={{width: 132}}>
               <Select
                 value={activeConnection.kind}
-                options={CONNECTION_KIND_OPTIONS}
+                options={['short', 'fuse'].map((value) => ({value, label: t(`componentEditor.fields.connectionKinds.${value}`)}))}
                 onChange={(kind) => updateActiveConnection((item) => (
                   kind === 'fuse'
                     ? {
@@ -1796,7 +1824,7 @@ const ConnectionsEditor = ({
             </Form.Item>
             {activeConnection.kind === 'fuse' && (
               <>
-                <Form.Item label="fuseId" style={{width: 160}}>
+                <Form.Item label={t('componentEditor.fields.fuseId')} style={{width: 160}}>
                   <Input
                     value={activeConnection.fuseId}
                     onChange={(event) => updateActiveConnection((item) => (
@@ -1804,16 +1832,17 @@ const ConnectionsEditor = ({
                     ))}
                   />
                 </Form.Item>
-                <Form.Item label="nominalCurrent" style={{width: 160}}>
+                <Form.Item label={t('componentEditor.fields.nominalCurrent')} style={{width: 160}}>
                   <InputNumber
                     value={activeConnection.nominalCurrent}
                     onChange={(nominalCurrent) => updateActiveConnection((item) => (
                       item.kind === 'fuse' ? {...item, nominalCurrent: nominalCurrent ?? undefined} : item
                     ))}
+                    addonAfter="A"
                     style={{width: '100%'}}
                   />
                 </Form.Item>
-                <Form.Item label="nominalCurrentField" style={{width: 200}}>
+                <Form.Item label={t('componentEditor.fields.nominalCurrentField')} style={{width: 200}}>
                   <Select
                     allowClear
                     value={activeConnection.nominalCurrentField}
@@ -2014,7 +2043,7 @@ const SimulationEditor = ({
                 <Form.Item label={t('componentEditor.fields.elementType')} style={{width: 220}}>
                   <Select
                     value={activeElement.type}
-                    options={SIMULATION_ELEMENT_TYPES.map((value) => ({value, label: value}))}
+                    options={SIMULATION_ELEMENT_TYPES.map((value) => ({value, label: t(`componentEditor.simulationElementTypes.${value}`)}))}
                     onChange={(type) => updateActiveElement((item) => ({
                       ...createSimulationElement(type, activeIndex, handles),
                       id: item.id,
@@ -2025,7 +2054,7 @@ const SimulationEditor = ({
               <Typography.Text strong>{t('componentEditor.labels.terminals')}</Typography.Text>
               <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
                 {definition.terminals.map((terminal) => (
-                  <Form.Item key={terminal} label={terminal} style={{width: 200}}>
+                  <Form.Item key={terminal} label={t(`componentEditor.simulationTerminals.${terminal}`, terminal)} style={{width: 200}}>
                     <Select
                       value={(activeElement.terminals as Record<string, string>)[terminal]}
                       options={handleSelectOptions}
@@ -2043,7 +2072,7 @@ const SimulationEditor = ({
                   <Flex vertical gap={8} style={{marginTop: 8}}>
                     {definition.parameters.map((parameter) => (
                       <Flex key={parameter} gap={8} align="center" wrap="wrap">
-                        <Typography.Text style={{width: 180}}>{parameter}</Typography.Text>
+                        <Typography.Text style={{width: 220}}>{t(`componentEditor.simulationParameters.${parameter}`, parameter)}</Typography.Text>
                         <ParameterRefEditor
                           value={(parameters as Record<string, SimulationParameterRef>)[parameter] ?? defaultParameterValue(parameter)}
                           fields={fields}
@@ -2117,7 +2146,7 @@ const SimulationEditor = ({
               <Form.Item label={t('componentEditor.fields.portType')} style={{width: 200}}>
                 <Select
                   value={activePort.type}
-                  options={[{value: 'usbPowerPair', label: 'usbPowerPair'}]}
+                  options={[{value: 'usbPowerPair', label: t('componentEditor.portTypes.usbPowerPair')}]}
                   onChange={(type) => updateActivePort((item) => ({...item, type} as ComponentSimulationPort))}
                 />
               </Form.Item>
