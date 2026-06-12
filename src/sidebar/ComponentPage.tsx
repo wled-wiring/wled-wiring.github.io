@@ -18,6 +18,9 @@ import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
 
 const ComponentGroups=["controller", "led", "psu", "levelshifter", "electronics", "others", "special"];
 const touchCapablePointerQuery = '(hover: none), (pointer: coarse), (any-pointer: coarse)';
+const getCoreComponentList = () => (
+  getComponentList().filter((c) => (c.data as ComponentDataType).componentRef?.source !== 'local')
+);
 
 export const ComponentPage = () => {
   const {t} = useTranslation(['main']);
@@ -33,7 +36,7 @@ export const ComponentPage = () => {
 
   const [searchText, setSearchText] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('all');
-  const [catalogVersion, setCatalogVersion] = useState(0);
+  const [componentList, setComponentList] = useState(getCoreComponentList);
   const debouncedSearchText = useDeferredValue(searchText);
 
   useEffect(() => {
@@ -51,16 +54,12 @@ export const ComponentPage = () => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key?.startsWith('wled-wiring-component-local-') || event.key === 'wled-wiring-local-components-v1') {
         refreshComponentList();
-        setCatalogVersion((v) => v + 1);
+        setComponentList(getCoreComponentList());
       }
     };
     window.addEventListener('storage', handleStorage);
     return () => window.removeEventListener('storage', handleStorage);
   }, []);
-
-  const componentList = useMemo(() => (
-    getComponentList().filter((c) => (c.data as ComponentDataType).componentRef?.source !== 'local')
-  ), [catalogVersion]);
 
   const nonEmptyGroups = useMemo(() => {
     const groupHasItems = new Map<string, boolean>();

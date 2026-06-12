@@ -17,8 +17,11 @@ Die Modi werden über einen Code-Schalter gesteuert und können bei Bedarf kompl
 In einer zentralen Konfigurationsdatei (z. B. `src/editor/editorModeFlags.ts`):
 
 ```ts
+export type EditorMode = 'simple' | 'advanced' | 'full';
+
 export const ENABLE_EDITOR_MODE_SWITCH = true; // false = immer einfacher Modus
-export const DEFAULT_EDITOR_MODE: 'simple' | 'advanced' | 'full' = 'simple';
+export const DEFAULT_EDITOR_MODE: EditorMode = 'simple';
+export const EDITOR_MODE_STORAGE_KEY = 'wled-wiring-component-editor-mode-v1';
 ```
 
 - `ENABLE_EDITOR_MODE_SWITCH = false`: Modus-Schalter wird nicht angezeigt, Editor ist immer im einfachen Modus.
@@ -47,11 +50,12 @@ Im einfachen und erweiterten Modus bleiben nur die grundlegenden Geometrie- und 
 - `image.url` / eingebettetes Bild
 - `image.width`
 - `image.height`
-- `rotation`
-- `borderWidth`
 
 **Nur im vollständigen Modus editierbar:**
 
+- `rotation` – Rotation (Default 0)
+- `geometry.rotatable` – Drehbar (Default true)
+- `geometry.borderWidth` – Randbreite (Default 2)
 - `physical.lengthStep` – Längenraster für skalierbare Komponenten
 - `geometry.resizableX` – horizontale Skalierbarkeit
 - `geometry.resizableY` – vertikale Skalierbarkeit
@@ -61,18 +65,24 @@ Im einfachen und erweiterten Modus bleiben nur die grundlegenden Geometrie- und 
 
 Im einfachen Modus werden folgende Handle-Properties **ausgeblendet**:
 
+- `handleType` – Immer automatisch auf `"source"` gesetzt
+- `xalign` – Immer `"start"`, nur bei Spezialfällen relevant
+- `yalign` – Immer `"start"`, nur bei Spezialfällen relevant
+- `postype` – Positionstyp
+- `position` – Position (left/right/top/bottom)
 - `hideConditions` – Bedingungen zum Ausblenden
 - `controllableBy` – Steuerung durch anderen Handle
 - `relatedToHandle` – Verwandte Handles
 - `behavior.repeated` / `behavior.repeatAtFirst` – Wiederhol-Logik
 - `behavior.internallyProtected` – Interne Schutzmarkierung
-- `postype` – Positionstyp
+- `voltage.outDependency` – Spannungsabhängigkeit
 - `maxCrossSectionAbsolute` – Max. Querschnitt (nur im erweiterten/vollständigen Modus)
+- `behavior.changeColorAutomatically` – Automatische Farbanpassung
+- `behavior.preferredLineWidth` – Bevorzugte Linienbreite
 
 Im einfachen Modus sind nur editierbar:
 - `id`, `name`, `description`
-- `x`, `y`, `xalign`, `width`, `height`
-- `position` (left/right/top/bottom)
+- `x`, `y`, `width`, `height`
 - `functions` (Grundfunktionen: gnd, suppl_in, suppl_out, dig_in, dig_out, etc.)
 - `voltage` (toleranceMin, toleranceMax, out)
 - `Imax`
@@ -84,7 +94,10 @@ Im einfachen Modus sind nur editierbar:
 - `behavior.preferredLineDirection`
 
 **Nur im vollständigen Modus editierbar:**
+- `xalign` – Immer `"start"`, nur bei Spezialfällen relevant. Im einfachen/erweiterten Modus automatisch `"start"`.
 - `yalign` – Immer `"start"`, nur bei Spezialfällen relevant. Im einfachen/erweiterten Modus automatisch `"start"`.
+- `postype` – Immer `"centered"`, nur bei Spezialfällen relevant.
+- `position` – Immer `"left"`, nur bei Spezialfällen relevant.
 
 **Ignoriert in allen Modi:**
 - `type` – Immer automatisch auf `"source"` gesetzt. Verbindungsrichtung wird über `functions` bestimmt (dig_in/suppl_in = Eingang, dig_out/suppl_out = Ausgang).
@@ -239,21 +252,31 @@ Komplexe Komponenten mit Runtime-Options, hideConditions, controllableBy, intern
 ### Sichtbarkeits-Logik im Editor
 
 ```ts
-function isTabVisible(tab: string, editorMode: 'simple' | 'advanced' | 'full'): boolean {
-  const modeOrder = { simple: 0, advanced: 1, full: 2 };
-  const tabRequirements = {
-    basics: 'simple',
-    geometry: 'simple',
-    handles: 'simple',
-    fields: 'advanced',
-    connections: 'full',
-    simulation: 'advanced',
-    runtime: 'full',
-  };
-  
-  const requiredMode = tabRequirements[tab];
-  return modeOrder[editorMode] >= modeOrder[requiredMode];
-}
+// src/editor/editorModeVisibility.ts
+export const EDITOR_MODE_ORDER: Record<EditorMode, number> = {
+  simple: 0,
+  advanced: 1,
+  full: 2,
+};
+
+const TAB_MODE_REQUIREMENTS: Record<EditorTabKey, EditorMode> = {
+  basics: 'simple',
+  geometry: 'simple',
+  handles: 'simple',
+  fields: 'advanced',
+  connections: 'full',
+  simulation: 'advanced',
+  runtime: 'full',
+};
+
+export const isEditorModeAtLeast = (mode: EditorMode, requiredMode: EditorMode): boolean =>
+  EDITOR_MODE_ORDER[mode] >= EDITOR_MODE_ORDER[requiredMode];
+
+export const isEditorTabVisible = (tabKey: string, mode: EditorMode): boolean => {
+  const requiredMode = TAB_MODE_REQUIREMENTS[tabKey as EditorTabKey];
+  if (!requiredMode) return true;
+  return isEditorModeAtLeast(mode, requiredMode);
+};
 ```
 
 ### Handle-Properties im einfachen Modus
@@ -261,16 +284,26 @@ function isTabVisible(tab: string, editorMode: 'simple' | 'advanced' | 'full'): 
 Im einfachen Modus werden nur die folgenden Handle-Properties im UI angezeigt:
 
 ```ts
-const SIMPLE_HANDLE_PROPERTIES = [
+// src/editor/editorModeVisibility.ts
+export const SIMPLE_HANDLE_PROPERTIES = [
   'id', 'name', 'description',
-  'x', 'y', 'xalign', 'width', 'height',
-  'position', // left/right/top/bottom
+  'x', 'y', 'width', 'height',
   'functions', // Grundfunktionen
-  'voltage', // toleranceMin, toleranceMax, out
+  'voltage.out', 'voltage.toleranceMin', 'voltage.toleranceMax',
   'Imax',
   'border.color', 'border.type', 'border.lineWidth', 'border.radius',
   'behavior.mustBeConnected',
   'behavior.preferredLineDirection',
+];
+
+export const ADVANCED_HANDLE_PROPERTIES = [
+  ...SIMPLE_HANDLE_PROPERTIES,
+  'voltage.outDependency',
+  'maxCrossSectionAbsolute',
+  'maxCrossSectionWarning',
+  'relatedToHandle',
+  'behavior.changeColorAutomatically',
+  'behavior.preferredLineWidth',
 ];
 ```
 
@@ -279,16 +312,18 @@ const SIMPLE_HANDLE_PROPERTIES = [
 ### Geometry-Properties nach Modus
 
 ```ts
-const SIMPLE_GEOMETRY_PROPERTIES = [
+// src/editor/editorModeVisibility.ts
+export const SIMPLE_GEOMETRY_PROPERTIES = [
   'geometry.image.url',
   'geometry.image.assetId',
   'geometry.image.width',
   'geometry.image.height',
-  'geometry.rotation',
-  'geometry.borderWidth',
 ];
 
-const FULL_ONLY_GEOMETRY_PROPERTIES = [
+export const FULL_ONLY_GEOMETRY_PROPERTIES = [
+  'geometry.rotation',
+  'geometry.rotatable',
+  'geometry.borderWidth',
   'physical.lengthStep',
   'geometry.resizableX',
   'geometry.resizableY',
@@ -296,80 +331,83 @@ const FULL_ONLY_GEOMETRY_PROPERTIES = [
 ];
 ```
 
+Hinweis: `rotation` (Default 0), `rotatable` (Default true) und `borderWidth` (Default 2) sind nur im Vollmodus editierbar.
+
 ---
 
 ## Detaillierter Implementierungsplan
 
 ### Status
 
-- [ ] Phase 1: Modus-Grundlage und Konfiguration
-- [ ] Phase 2: Editor-UI an Modi anbinden
-- [ ] Phase 2a: Geometry-Tab vereinfachen
-- [ ] Phase 3: Handles-Tab vereinfachen
-- [ ] Phase 4: JSON-Editor und versteckte Eigenschaften absichern
-- [ ] Phase 5: Übersetzungen ergänzen
-- [ ] Phase 6: Tests, Build und Dokumentationsabgleich
+- [x] Phase 1: Modus-Grundlage und Konfiguration
+- [x] Phase 2: Editor-UI an Modi anbinden
+- [x] Phase 2a: Geometry-Tab vereinfachen
+- [x] Phase 3: Handles-Tab vereinfachen
+- [x] Phase 4: JSON-Editor und versteckte Eigenschaften absichern
+- [x] Phase 5: Übersetzungen ergänzen
+- [x] Phase 6: Tests, Build und Dokumentationsabgleich
 
 ### Phase 1: Modus-Grundlage und Konfiguration
 
-- [ ] Datei `src/editor/editorModeFlags.ts` anlegen.
+- [x] Datei `src/editor/editorModeFlags.ts` anlegen.
   - Exportiert `EditorMode = 'simple' | 'advanced' | 'full'`.
   - Exportiert `ENABLE_EDITOR_MODE_SWITCH`.
   - Exportiert `DEFAULT_EDITOR_MODE`.
   - Exportiert `EDITOR_MODE_STORAGE_KEY`, z. B. `wled-wiring-component-editor-mode-v1`.
-- [ ] Datei `src/editor/editorModeVisibility.ts` anlegen.
+- [x] Datei `src/editor/editorModeVisibility.ts` anlegen.
   - Enthält `EDITOR_MODE_ORDER`.
   - Enthält `TAB_MODE_REQUIREMENTS`.
   - Enthält `isEditorModeAtLeast(mode, requiredMode)`.
   - Enthält `isEditorTabVisible(tabKey, mode)`.
   - Enthält zentrale Konstanten für Handle-Feldsichtbarkeit, damit die Logik nicht direkt im JSX verteilt wird.
-- [ ] Entscheidung beim Laden treffen:
+- [x] Entscheidung beim Laden treffen:
   - Wenn `ENABLE_EDITOR_MODE_SWITCH === false`, wird immer `DEFAULT_EDITOR_MODE` oder fest `simple` verwendet.
   - Wenn `ENABLE_EDITOR_MODE_SWITCH === true`, wird zuerst `localStorage`, danach `DEFAULT_EDITOR_MODE`, danach `simple` verwendet.
   - Ungültige gespeicherte Werte werden ignoriert und durch den Default ersetzt.
 
 ### Phase 2: Editor-UI an Modi anbinden
 
-- [ ] In `src/editor/EditorApp.tsx` `editorMode` als State in `ComponentEditorContent` ergänzen.
-- [ ] Einen Modus-Schalter im Header einbauen.
+- [x] In `src/editor/EditorApp.tsx` `editorMode` als State in `ComponentEditorContent` ergänzen.
+- [x] Einen Modus-Schalter im Header einbauen.
   - AntD `Segmented` oder `Select` verwenden.
   - Nur anzeigen, wenn `ENABLE_EDITOR_MODE_SWITCH === true`.
   - Labels über Übersetzungen laden, keine fest verdrahteten UI-Texte.
   - Änderung direkt in `localStorage` speichern.
-- [ ] Tab-Liste vor Übergabe an `<Tabs>` filtern.
+- [x] Tab-Liste vor Übergabe an `<Tabs>` filtern.
   - Aktuell wird das `items`-Array direkt inline erzeugt.
   - Neuer Schritt: `const editorTabs = [...]` bauen, dann `.filter((tab) => isEditorTabVisible(tab.key, editorMode))`.
-- [ ] Aktiven Tab stabil halten.
+- [x] Aktiven Tab stabil halten.
   - Wenn der aktuelle Tab im neuen Modus nicht sichtbar ist, automatisch auf `basics` wechseln.
   - Dafür `useEffect` auf `editorMode` und sichtbare Tab-Keys setzen.
-- [ ] Vorschau unverändert lassen.
+- [x] Vorschau unverändert lassen.
   - Die Preview soll weiterhin die gesamte aktuelle Komponente anzeigen, auch wenn bestimmte Bearbeitungsfelder im aktuellen Modus ausgeblendet sind.
 
 ### Phase 2a: Geometry-Tab vereinfachen
 
-- [ ] Im Geometry-Tab die folgenden Felder nur im vollständigen Modus anzeigen:
+- [x] Im Geometry-Tab die folgenden Felder nur im vollständigen Modus anzeigen:
+  - `rotation` (Default 0)
+  - `geometry.rotatable` (Default true)
+  - `geometry.borderWidth` (Default 2)
   - `physical.lengthStep`
   - `geometry.resizableX`
   - `geometry.resizableY`
   - `geometry.noBackgroundImage`
-- [ ] Im einfachen und erweiterten Modus sichtbar lassen:
+- [x] Im einfachen und erweiterten Modus sichtbar lassen:
   - Bild-URL / eingebettetes Bild
   - Bildbreite
   - Bildhöhe
-  - Rotation
-  - Border Width
-- [ ] Bestehende Werte nicht entfernen.
+- [x] Bestehende Werte nicht entfernen.
   - Wenn eine Komponente bereits `resizableX`, `resizableY`, `lengthStep` oder `noBackgroundImage` gesetzt hat, bleiben diese Werte beim Moduswechsel erhalten.
   - Export, Import, lokale Speicherung und Drafts arbeiten weiterhin mit dem vollständigen `componentPackage`.
 
 ### Phase 3: Handles-Tab vereinfachen
 
-- [ ] `HandlesEditorProps` um `editorMode: EditorMode` erweitern.
-- [ ] Sichtbarkeits-Helfer innerhalb oder neben `HandlesEditor` nutzen:
+- [x] `HandlesEditorProps` um `editorMode: EditorMode` erweitern.
+- [x] Sichtbarkeits-Helfer innerhalb oder neben `HandlesEditor` nutzen:
   - `isSimpleMode = editorMode === 'simple'`
   - `isFullMode = editorMode === 'full'`
   - `showAdvancedHandleFields = editorMode !== 'simple'`
-- [ ] Im einfachen Modus ausblenden:
+- [x] Im einfachen Modus ausblenden:
   - `handleType`
   - `yalign`
   - `postype`
@@ -384,78 +422,81 @@ const FULL_ONLY_GEOMETRY_PROPERTIES = [
   - `behavior.controllableBy`
   - `behavior.preferredLineWidth`
   - `behavior.hideConditions`
-- [ ] Im einfachen Modus sichtbar lassen:
+- [x] Im einfachen Modus sichtbar lassen:
   - `id`, `name`, `description`
-  - `x`, `y`, `xalign`, `width`, `height`
-  - `position`
+  - `x`, `y`, `width`, `height`
   - `functions`
   - `border.color`, `border.type`, `border.lineWidth`, `border.radius`
   - `voltage.out`, `voltage.toleranceMin`, `voltage.toleranceMax`
   - `Imax`
   - `behavior.mustBeConnected`
   - `behavior.preferredLineDirection`
-- [ ] Im erweiterten Modus zusätzlich sichtbar machen:
+- [x] Im erweiterten Modus zusätzlich sichtbar machen:
   - `voltage.outDependency`
   - `maxCrossSectionAbsolute`
   - `maxCrossSectionWarning`
   - `relatedToHandle`
   - `behavior.changeColorAutomatically`
   - `behavior.preferredLineWidth`
-- [ ] Nur im vollständigen Modus sichtbar machen:
+- [x] Nur im vollständigen Modus sichtbar machen:
   - `handleType`
+  - `xalign`
   - `yalign`
   - `postype`
+  - `position`
   - `behavior.repeated`
   - `behavior.repeatAtFirst`
   - `behavior.internallyProtected`
   - `behavior.controllableBy`
   - `behavior.hideConditions`
-- [ ] Neue Handles mit einfachen, sicheren Defaults erzeugen:
+- [x] Neue Handles mit einfachen, sicheren Defaults erzeugen:
   - `type: 'source'`
+  - `xalign: 'start'`
   - `yalign: 'start'`
   - `postype: 'centered'`
+  - `position: 'left'`
   - Keine komplexen `behavior`-Einträge vorbelegen.
-- [ ] Handle-Beschreibung ergänzen.
+- [x] Handle-Beschreibung ergänzen.
   - `description` wird im `HandlesEditor` als mehrzeiliges LocalizedText-Feld ergänzt.
   - Das Feld ist in allen Modi sichtbar, weil es zu den Basisinformationen eines Handles gehört.
   - Eingabe und Ausgabe verwenden dieselben Hilfsfunktionen wie andere LocalizedText-Felder (`localizedTextToInput` / `inputToLocalizedText`).
 
 ### Phase 4: JSON-Editor und versteckte Eigenschaften absichern
 
-- [ ] JSON-Untertabs nur im vollständigen Modus anzeigen.
+- [x] JSON-Untertabs nur im vollständigen Modus anzeigen.
   - In `simple` und `advanced` wird nur die UI-Ansicht der sichtbaren Haupt-Tabs angeboten.
   - Direkte JSON-Bearbeitung ist damit bewusst eine vollständige Experten-Funktion.
-- [ ] Keine versteckten Daten löschen.
+- [x] Keine versteckten Daten löschen.
   - Das Ausblenden im UI darf bestehende Felder wie `hideConditions`, `internalConnections`, `runtime` oder Simulation nicht entfernen.
   - Beim Speichern, Importieren und Exportieren wird weiterhin das vollständige `componentPackage` verwendet.
-- [ ] Tab-Wechsel und Modus-Wechsel dürfen keine `resetJsonSections` auslösen.
+- [x] Tab-Wechsel und Modus-Wechsel dürfen keine `resetJsonSections` auslösen.
   - JSON-Texte werden nur bei Paketwechsel, Import, Neu, Öffnen oder explizitem Apply synchronisiert.
-- [ ] Validierung bleibt global.
+- [x] Validierung bleibt global.
   - `validateComponentPackage(componentPackage)` prüft weiterhin die gesamte Komponente.
   - Validierungsfehler zu ausgeblendeten Eigenschaften werden in der rechten Validierungsliste weiterhin angezeigt.
 
 ### Phase 5: Übersetzungen ergänzen
 
-- [ ] In `src/translations/de.json`, `src/translations/en.json`, `src/translations/zh.json` ergänzen:
+- [x] In `src/translations/de.json`, `src/translations/en.json`, `src/translations/zh.json` ergänzen:
   - `componentEditor.editorMode.label`
   - `componentEditor.editorMode.simple`
   - `componentEditor.editorMode.advanced`
   - `componentEditor.editorMode.full`
   - Optional: `componentEditor.messages.modeHiddenJsonHint`
-- [ ] Deutsche Begriffe:
+- [x] Deutsche Begriffe:
   - Einfach
   - Erweitert
   - Vollständig
-- [ ] Englische Begriffe:
+- [x] Englische Begriffe:
   - Simple
   - Advanced
   - Full
-- [ ] Chinesische Begriffe mit bestehendem Stil der Datei abgleichen.
+- [x] Chinesische Begriffe mit bestehendem Stil der Datei abgleichen.
 
 ### Phase 6: Tests, Build und Dokumentationsabgleich
 
-- [ ] TypeScript-Build ausführen, z. B. `npm run build`.
-- [ ] Falls Test-Skripte vorhanden sind, relevante Tests ausführen.
+- [x] TypeScript-Build ausführen, z. B. `npm run build`.
+- [x] Falls Test-Skripte vorhanden sind, relevante Tests ausführen.
 - [ ] Manuell im Component Editor prüfen:
   - Default-Modus ist einfach.
   - Modus-Schalter erscheint nur bei aktivem Flag.
@@ -464,7 +505,7 @@ const FULL_ONLY_GEOMETRY_PROPERTIES = [
   - Bestehende komplexe Komponenten wie `MHC_V43`, `MHC_V57`, `DC_JACK_FEMALE` öffnen ohne Datenverlust.
   - Import/Export enthält weiterhin versteckte Eigenschaften.
   - Handle-Farbpicker nutzt weiterhin `WIRE_COLOR_PICKER_PRESETS` und `customColorPanelRender`.
-- [ ] Diese Datei nach Umsetzung aktualisieren:
+- [x] Diese Datei nach Umsetzung aktualisieren:
   - Abgehakte Phasen markieren.
   - Abweichungen von der Empfehlung im Abschnitt Entscheidungen dokumentieren.
   - Falls neue Grenzen entstehen, unter "Offene Punkte" ergänzen.
@@ -482,6 +523,8 @@ Keine offenen Punkte für die aktuelle Modus-Definition.
 1. **Persistenz:** Modus-Schalter wird persistent in `localStorage` gespeichert.
 2. **Gültigkeit:** Modus gilt global (nicht pro Komponente).
 3. **Komplexe Komponenten:** Im erweiterten Modus werden nur komplexe Features ausgeblendet, nicht die Bearbeitung der Komponente gesperrt.
-4. **JSON-Untertab:** Nur im vollständigen Modus verfügbar.
-5. **Geometry-Vereinfachung:** `physical.lengthStep`, `geometry.resizableX`, `geometry.resizableY` und `geometry.noBackgroundImage` sind nur im vollständigen Modus editierbar.
+4. **JSON-Untertab:** Nur im vollständigen Modus verfügbar. In einfachem und erweitertem Modus wird nur die UI-Ansicht angezeigt.
+5. **Geometry-Vereinfachung:** `rotation`, `geometry.rotatable`, `geometry.borderWidth`, `physical.lengthStep`, `geometry.resizableX`, `geometry.resizableY` und `geometry.noBackgroundImage` sind nur im vollständigen Modus editierbar.
 6. **Handle-Beschreibung:** `description` wird im `HandlesEditor` ergänzt und ist in allen Modi sichtbar.
+7. **rotatable:** `geometry.rotatable` bleibt in allen Modi sichtbar (nicht im Konzept explizit als vollständig-markiert).
+8. **Handle-Positionierung:** `xalign`, `yalign`, `postype` und `position` sind nur im Vollmodus editierbar. Defaults: `xalign: 'start'`, `position: 'left'`.
