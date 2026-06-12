@@ -3,8 +3,7 @@ import { defineComponent } from '../defineComponent';
 export default defineComponent({
   "schemaVersion": 1,
   "source": {
-    "type": "local",
-    "packageId": "local-MHC_V57"
+    "type": "core"
   },
   "component": {
     "id": "MHC_V57",
