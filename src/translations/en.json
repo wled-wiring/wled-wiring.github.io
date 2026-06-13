@@ -994,6 +994,12 @@
               "description": "{{handle}} has these functions: {{functions}}.",
               "recommendation": "Check whether this function combination is intentional and unambiguous for checks."
             },
+            "customComponentUsed": {
+              "title": "Custom component used",
+              "shortDescription": "The diagram uses at least one custom component.",
+              "description": "The diagram uses the custom component {{component}}. This may affect check results if the component is not correctly or sufficiently defined.",
+              "recommendation": "Use built-in components whenever possible."
+            },
             "sn74Ahct125nUsedChannelInputMissing": {
               "title": "SN74AHCT125N channel input is not driven",
               "shortDescription": "A used buffer output has an input without a digital output source or an /OE pin that is neither digitally driven nor tied to GND.",
@@ -1187,6 +1193,11 @@
         "solverNotConverged": {
           "title": "Simulation solver did not converge",
           "description": "Voltage-dependent LED currents did not converge within the iteration limit."
+        },
+        "customComponentUsed": {
+          "title": "Custom component used",
+          "description": "The diagram uses at least one custom component. This may affect simulation results if the component is not correctly or sufficiently defined.",
+          "recommendation": "Use built-in components whenever possible."
         }
       },
       "severity": {

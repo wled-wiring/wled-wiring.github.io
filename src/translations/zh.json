@@ -992,6 +992,12 @@
               "description": "{{handle}} 具有这些功能：{{functions}}。",
               "recommendation": "检查连接，或选择更明确的引脚功能。"
             },
+            "customComponentUsed": {
+              "title": "使用了自定义组件",
+              "shortDescription": "图表中使用了至少一个自定义组件。",
+              "description": "图表中使用了自定义组件 {{component}}。如果该组件定义不正确或不完整，可能会影响检查结果。",
+              "recommendation": "请尽量使用内置组件。"
+            },
             "sn74Ahct125nUsedChannelInputMissing": {
               "title": "SN74AHCT125N 通道输入未被驱动",
               "shortDescription": "已使用的缓冲器输出存在未连接到数字输出源的输入，或 /OE 引脚既未由数字信号驱动也未接到 GND。",
@@ -1185,6 +1191,11 @@
         "solverNotConverged": {
           "title": "模拟求解器未收敛",
           "description": "电压相关的 LED 电流在迭代限制内未收敛。"
+        },
+        "customComponentUsed": {
+          "title": "使用了自定义组件",
+          "description": "图表中使用了至少一个自定义组件。如果该组件定义不正确或不完整，可能会影响仿真结果。",
+          "recommendation": "请尽量使用内置组件。"
         }
       },
       "severity": {

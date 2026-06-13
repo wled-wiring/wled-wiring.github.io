@@ -1718,6 +1718,19 @@ export const runSimulation = (
     };
   }
 
+  const customComponentIssues: SimulationCheckIssue[] = [];
+  const customNodes = nodes.filter((node) => node.data?.componentRef?.source === 'local');
+  if (customNodes.length > 0) {
+    const componentNames = customNodes.map((node) => node.data?.componentRef?.componentId ?? 'unknown').join(', ');
+    customComponentIssues.push(issue(
+      "simulation:custom-component-used",
+      simulationIssueText("customComponentUsed.title"),
+      simulationIssueText("customComponentUsed.description", { component: componentNames }),
+      undefined,
+      "warning",
+    ));
+  }
+
   let ledCurrentByElementId = createInitialLedCurrents(modelResult.model);
   let constantPowerCurrentByElementId = createInitialConstantPowerCurrents(modelResult.model);
   let voltageSourceStates = createInitialVoltageSourceStates(modelResult.model);
@@ -1872,6 +1885,6 @@ export const runSimulation = (
     ok: true,
     model: modelResult.model,
     result,
-    issues: result.checkIssues,
+    issues: [...customComponentIssues, ...result.checkIssues],
   };
 };

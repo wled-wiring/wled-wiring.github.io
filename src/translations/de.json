@@ -989,10 +989,16 @@
               "recommendation": "Ergaenze functions, Spannungsgrenzen oder Ausgangsspannungen in der Komponentendefinition."
             },
             "ambiguousMultiFunctionHandle": {
-              "title": "Mehrdeutige Pin-Funktionen",
-              "shortDescription": "Ein Pin hat mehrere checkrelevante Funktionen.",
+              "title": "Mehrdeutiger multifunktionaler Pin",
+              "shortDescription": "Ein multifunktionaler Pin kann nicht eindeutig zugeordnet werden.",
               "description": "{{handle}} hat diese Funktionen: {{functions}}.",
-              "recommendation": "Pruefe, ob diese Funktionskombination bewusst und fuer Checks eindeutig ist."
+              "recommendation": "Pruefe die Verbindung oder waehle eine eindeutigere Pin-Funktion."
+            },
+            "customComponentUsed": {
+              "title": "Benutzerdefinierte Komponente verwendet",
+              "shortDescription": "Das Diagramm verwendet mindestens eine benutzerdefinierte Komponente.",
+              "description": "Im Diagramm wird die benutzerdefinierte Komponente {{component}} verwendet. Das kann die Ergebnisse der Pruefung verfaelschen, wenn die Komponente nicht korrekt oder nicht ausreichend vollstaendig definiert ist.",
+              "recommendation": "Verwenden Sie moeglichst eingebaute Komponenten."
             },
             "sn74Ahct125nUsedChannelInputMissing": {
               "title": "SN74AHCT125N-Kanal-Eingang wird nicht angesteuert",
@@ -1187,6 +1193,11 @@
         "solverNotConverged": {
           "title": "Simulationssolver konvergiert nicht",
           "description": "Spannungsabhaengige LED-Stroeme sind innerhalb des Iterationslimits nicht konvergiert."
+        },
+        "customComponentUsed": {
+          "title": "Benutzerdefinierte Komponente verwendet",
+          "description": "Das Diagramm verwendet mindestens eine benutzerdefinierte Komponente. Das kann die Ergebnisse der Simulation verfaelschen, wenn die Komponente nicht korrekt oder nicht ausreichend vollstaendig definiert ist.",
+          "recommendation": "Verwenden Sie moeglichst eingebaute Komponenten."
         }
       },
       "severity": {
