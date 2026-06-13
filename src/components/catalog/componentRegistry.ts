@@ -50,6 +50,7 @@ export const CORE_COMPONENT_ORDER = [
   'MHC_Relay5V',
   'MHC_Relay24V',
   'MHC_RS485_R',
+  'MHC_RS485_T',
   'WS2812B_5V_30LPM',
   'WS2813_5V_60LPM',
   'WS2814_12V_30LPM',
