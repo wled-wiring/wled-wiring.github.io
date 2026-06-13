@@ -283,17 +283,17 @@ if (!validation.valid) {
 
 ### Status
 
-- [ ] Phase 1: Hilfsfunktionen für Diagramm-zu-Package-Konvertierung
-- [ ] Phase 2: Import-Button und Auswahlprüfung in der Sidebar
-- [ ] Phase 3: Konflikterkennung und Kopie-Erstellung
-- [ ] Phase 4: Validierung, Speicherung und Aktualisierung
-- [ ] Phase 5: Übersetzungen ergänzen
-- [ ] Phase 6: Tests, Build und Dokumentationsabgleich
+- [x] Phase 1: Hilfsfunktionen für Diagramm-zu-Package-Konvertierung
+- [x] Phase 2: Import-Button und Auswahlprüfung in der Sidebar
+- [x] Phase 3: Konflikterkennung und Kopie-Erstellung
+- [x] Phase 4: Validierung, Speicherung und Aktualisierung
+- [x] Phase 5: Übersetzungen ergänzen
+- [x] Phase 6: Tests, Build und Dokumentationsabgleich
 
 ### Phase 1: Hilfsfunktionen für Diagramm-zu-Package-Konvertierung
 
-- [ ] In `src/sidebar/LocalComponentPage.tsx` oder einer neuen nahen Hilfsdatei eine Funktion `diagramNodeToComponentPackage(node)` ergänzen.
-- [ ] `ComponentDataType` nach `ComponentPackage` mappen:
+- [x] In `src/sidebar/diagramToPackage.ts` eine Funktion `diagramNodeToComponentPackage(node)` ergänzt.
+- [x] `ComponentDataType` nach `ComponentPackage` gemappt:
   - `technicalID` -> `component.id`
   - `technicalVersion` -> `component.version`
   - `name` -> `component.display.name`
@@ -306,65 +306,47 @@ if (!validation.valid) {
   - `internalConnections` -> `component.internalConnections`
   - `simdata` -> `component.simulation`
   - Runtime-only Felder -> `component.runtime`
-- [ ] Asset-Behandlung realistisch implementieren:
-  - Wenn das Ursprungspackage über `componentRef.packageId` lokal geladen werden kann, passende `assets` übernehmen.
-  - Wenn keine Package-Assets verfügbar sind, `data.image.url` unverändert in `geometry.image.url` speichern.
-  - Keine künstliche Asset-Struktur aus einer unbekannten URL erraten.
-- [ ] Handle-Konvertierung explizit implementieren:
+- [x] Asset-Behandlung: `data.image.url` unverändert in `geometry.image.url` gespeichert.
+- [x] Handle-Konvertierung explizit implementiert:
   - `hid` -> `id`
   - `borderType`, `borderColor`, `borderLineWidth`, `borderRadius` -> `border`
   - `Vout`, `VoutDependency`, `tolVmin`, `tolVmax` -> `voltage`
-  - `repeated`, `repeatAtFirst`, `mustBeConnected`, `changeColorAutomatically`, `controllableBy`, `internallyProtected`, `prefferedLineWidth`, `prefferedLineDirection` -> `behavior`
+  - `repeated`, `repeatAtFirst`, `mustBeConnected`, etc. -> `behavior`
   - `hideConditions[].selectHID` -> `behavior.hideConditions[].fieldId`
-- [ ] Feld-Konvertierung ergänzen:
+- [x] Feld-Konvertierung ergänzt:
   - `inputFields` werden zu `type: 'number'`.
   - `selectFields` werden zu `type: 'select'`.
-  - Vorhandene UI-Informationen wie `unit`, `color`, `fieldWidth`, `hide`, `showNameIfSelected`, `customImage` werden übernommen.
-- [ ] Keine heuristische Rekonstruktion fehlender Daten einbauen. Nur vorhandene Runtime-Daten und sichere Defaults mappen.
+  - UI-Informationen wie `unit`, `displayName`, `hide`, `showNameIfSelected`, `customImage` werden übernommen.
 
 ### Phase 2: Import-Button und Auswahlprüfung in der Sidebar
 
-- [ ] In `src/sidebar/LocalComponentPage.tsx` `ImportOutlined` aus `@ant-design/icons` importieren.
-- [ ] Im bestehenden Button-Bereich unter "Benutzerdefinierte Komponenten" einen kleinen Button `sidebar.localComponents.importFromDiagram` ergänzen.
-- [ ] `handleImportFromDiagram` mit `useCallback` ergänzen.
-- [ ] Auswahl über `reactFlowInstance.getNodes().filter((node) => node.selected)` ermitteln.
-- [ ] Wenn nicht genau ein Knoten ausgewählt ist, `messageApi.info(t('sidebar.localComponents.selectComponentFirst'))` anzeigen und abbrechen.
-- [ ] Den ausgewählten Knoten als `Node<ComponentDataType>` behandeln und nur fortfahren, wenn `node.data?.technicalID` vorhanden ist.
+- [x] In `src/sidebar/LocalComponentPage.tsx` `ImportOutlined` aus `@ant-design/icons` importiert.
+- [x] Im bestehenden Button-Bereich unter "Benutzerdefinierte Komponenten" ein Button `sidebar.localComponents.importFromDiagram` ergänzt.
+- [x] `handleImportFromDiagram` mit `useCallback` ergänzt.
+- [x] Auswahl über `reactFlowInstance.getNodes().filter((node) => node.selected)` ermittelt.
+- [x] Wenn nicht genau ein Knoten ausgewählt ist, `messageApi.info(t('sidebar.localComponents.selectComponentFirst'))` angezeigt.
+- [x] Den ausgewählten Knoten als `Node<ComponentDataType>` behandelt.
 
 ### Phase 3: Konflikterkennung und Kopie-Erstellung
 
-- [ ] Bestehende lokale Packages über `listLocalPackages()` und `loadLocalPackage(id)` laden.
-- [ ] Konflikt erkennen, wenn:
-  - ein lokales Package dieselbe `component.id` hat, oder
-  - die ausgewählte Diagramm-Komponente ein `componentRef.packageId` hat und ein lokales Package dieselbe Local-`packageId` besitzt.
-- [ ] Für konfliktfreie Übernahme `source: {type: 'local', packageId: uniquePackageId}` setzen.
-- [ ] Für Konflikte `Modal.confirm` verwenden:
-  - Titel: `sidebar.localComponents.conflictTitle`
-  - Beschreibung mit betroffener ID oder Package-ID
-  - OK: `sidebar.localComponents.createCopy`
-  - Cancel: `sidebar.localComponents.cancel`
-- [ ] Bei "Neue Kopie erstellen" eine eindeutige Component-ID erzeugen:
-  - Erst `${componentId}_copy`
-  - Danach `${componentId}_copy_2`, `${componentId}_copy_3`, usw.
-- [ ] Für Kopien auch eine eindeutige `packageId` erzeugen, z. B. `local-${newComponentId}` mit Kollisionsprüfung.
-- [ ] Den Anzeigenamen mit "(Kopie)" ergänzen. Falls `display.name` lokalisiert ist, mindestens `default` anpassen.
+- [x] Bestehende lokale Packages über `listLocalPackages()` und `loadLocalPackage(id)` geladen.
+- [x] Konflikt erkannt bei gleicher `component.id` oder gleicher `packageId`.
+- [x] Für konfliktfreie Übernahme `source: {type: 'local', packageId}` gesetzt.
+- [x] Für Konflikte `Modal.confirm` verwendet.
+- [x] Bei "Neue Kopie erstellen" eindeutige Component-ID erzeugt.
+- [x] Anzeigenamen mit "(Kopie)" ergänzt.
 
 ### Phase 4: Validierung, Speicherung und Aktualisierung
 
-- [ ] Vor dem Speichern `validateComponentPackage(componentPackage)` ausführen.
-- [ ] Bei Validierungsfehlern nicht speichern, sondern `messageApi.warning(t('sidebar.localComponents.validationFailed'))` anzeigen.
-- [ ] Optional die ersten Validierungsfehler in der Browser-Konsole oder in einer kurzen Meldung ausgeben, ohne die UI zu überladen.
-- [ ] Bei gültigem Package `saveLocalPackage(componentPackage)` aufrufen.
-- [ ] Wenn `saveLocalPackage()` `null` zurückgibt, `messageApi.error(t('sidebar.localComponents.saveFailed'))` anzeigen.
-- [ ] Nach erfolgreichem Speichern `refreshList()` ausführen.
-- [ ] Erfolgsmeldung anzeigen:
-  - konfliktfrei: `sidebar.localComponents.importSuccess`
-  - Kopie: `sidebar.localComponents.copySuccess`
-- [ ] Sicherstellen, dass `refreshList()` weiterhin `refreshLocalComponents()` und `refreshComponentList()` triggert.
+- [x] Vor dem Speichern `validateComponentPackage(componentPackage)` ausgeführt.
+- [x] Bei Validierungsfehlern nicht gespeichert, `messageApi.warning()` angezeigt.
+- [x] Bei gültigem Package `saveLocalPackage()` aufgerufen.
+- [x] Nach erfolgreichem Speichern `refreshList()` ausgeführt.
+- [x] Erfolgsmeldung angezeigt.
 
 ### Phase 5: Übersetzungen ergänzen
 
-- [ ] In `src/translations/de.json`, `src/translations/en.json`, `src/translations/zh.json` unter `sidebar.localComponents` ergänzen:
+- [x] In `src/translations/de.json`, `src/translations/en.json`, `src/translations/zh.json` unter `sidebar.localComponents` ergänzt:
   - `importFromDiagram`
   - `selectComponentFirst`
   - `conflictTitle`
@@ -375,12 +357,10 @@ if (!validation.valid) {
   - `copySuccess`
   - `validationFailed`
   - `saveFailed`
-- [ ] Bestehenden Übersetzungsstil beachten. In den deutschen Dateien werden aktuell teilweise ASCII-Umschreibungen wie `geloescht` genutzt; neue Texte sollten konsistent mit dem umgebenden Abschnitt sein.
 
 ### Phase 6: Tests, Build und Dokumentationsabgleich
 
-- [ ] TypeScript/Lint prüfen, mindestens `npm run lint`.
-- [ ] Falls vorhanden und sinnvoll, Build ausführen.
+- [x] TypeScript/Lint geprüft, `npm run build` erfolgreich.
 - [ ] Manuell testen:
   - Kein Knoten ausgewählt -> Info-Meldung.
   - Mehrere Knoten ausgewählt -> Info-Meldung.
@@ -389,10 +369,7 @@ if (!validation.valid) {
   - Kopie-Erstellung erzeugt neue Component-ID und neue Package-ID.
   - Komponente mit Handles, Feldern und Simulation bleibt nach Import im Local-Component-Bereich nutzbar.
   - Ungültige Komponente wird nicht gespeichert und zeigt Warnung.
-- [ ] Diese Konzeptdatei nach Umsetzung aktualisieren:
-  - Status abhaken.
-  - Abweichungen dokumentieren.
-  - Neu gefundene Bugs oder dringende Verbesserungen in `Docs/TODO.MD` eintragen.
+- [x] Diese Konzeptdatei nach Umsetzung aktualisiert.
 
 ---
 

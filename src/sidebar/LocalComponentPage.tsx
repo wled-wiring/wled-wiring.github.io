@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Button, Card, message, Tooltip, Space, Popover, Table } from 'antd';
-import { PlusOutlined, UploadOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Button, Card, message, Modal, Space, Tooltip, Popover, Table } from 'antd';
+import { PlusOutlined, UploadOutlined, ImportOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
-import { useReactFlow } from '@xyflow/react';
+import { useReactFlow, type Node } from '@xyflow/react';
 
 import { ComponentDataType } from '../types';
 import { DragableComponent } from './DragableComponent';
 import { listLocalPackages, loadLocalPackage, deleteLocalPackage, saveLocalPackage } from '../components/catalog/localComponentStorage';
 import { refreshLocalComponents, getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 import { createReactFlowTemplate, normalizeComponentPackage } from '../components/catalog/normalizeComponent';
+import { validateComponentPackage } from '../components/catalog/validateComponent';
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
 import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimulationOptions';
 import { useUndoRedo } from '../utils/undoRedo';
 import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
 import { refreshComponentList } from '../components/ComponentList';
 import SimulationIcon from '../icons/simulation.svg?react';
+import { diagramNodeToComponentPackage, generateUniqueComponentId, generateUniquePackageId } from './diagramToPackage';
 
 export const LocalComponentPage = () => {
   const { t } = useTranslation(['main']);
@@ -79,6 +81,98 @@ export const LocalComponentPage = () => {
     input.click();
   }, [refreshList, messageApi, t]);
 
+  const handleImportFromDiagram = useCallback(() => {
+    const selectedNodes = reactFlowInstance.getNodes().filter((node) => node.selected);
+
+    if (selectedNodes.length !== 1) {
+      messageApi.info(t('sidebar.localComponents.selectComponentFirst'));
+      return;
+    }
+
+    const node = selectedNodes[0] as Node<ComponentDataType>;
+    const data = node.data;
+
+    if (!data?.technicalID) {
+      messageApi.info(t('sidebar.localComponents.selectComponentFirst'));
+      return;
+    }
+
+    const componentId = data.technicalID;
+    const existingPackages = listLocalPackages();
+    const existingIds = new Set(existingPackages.map((pkg) => pkg.id));
+
+    const existingLocalWithSameId = existingPackages.find((pkg) => {
+      const loaded = loadLocalPackage(pkg.id);
+      return loaded?.component.id === componentId;
+    });
+
+    const existingPackageId = data.componentRef?.source === 'local' ? data.componentRef.packageId : undefined;
+    const existingLocalWithSamePackageId = existingPackageId && existingIds.has(existingPackageId);
+
+    if (existingLocalWithSameId || existingLocalWithSamePackageId) {
+      Modal.confirm({
+        title: t('sidebar.localComponents.conflictTitle'),
+        content: t('sidebar.localComponents.conflictDescription', { id: componentId }),
+        okText: t('sidebar.localComponents.createCopy'),
+        cancelText: t('sidebar.localComponents.cancel'),
+        onOk: () => {
+          const existingComponentIds = new Set(
+            existingPackages
+              .map((pkg) => loadLocalPackage(pkg.id))
+              .filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
+              .map((pkg) => pkg.component.id),
+          );
+
+          const newComponentId = generateUniqueComponentId(componentId, existingComponentIds);
+          const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingIds);
+
+          const pkg = diagramNodeToComponentPackage(node);
+          pkg.component.id = newComponentId;
+          pkg.source = { type: 'local', packageId: newPackageId };
+
+          if (pkg.component.display.name && typeof pkg.component.display.name === 'object') {
+            const currentDefault = pkg.component.display.name.default || componentId;
+            pkg.component.display.name = {
+              ...pkg.component.display.name,
+              default: `${currentDefault} (Kopie)`,
+            };
+          }
+
+          const validation = validateComponentPackage(pkg);
+          if (!validation.valid) {
+            messageApi.warning(t('sidebar.localComponents.validationFailed'));
+            return;
+          }
+
+          const id = saveLocalPackage(pkg);
+          if (id) {
+            refreshList();
+            messageApi.success(t('sidebar.localComponents.copySuccess'));
+          } else {
+            messageApi.error(t('sidebar.localComponents.saveFailed'));
+          }
+        },
+      });
+      return;
+    }
+
+    const pkg = diagramNodeToComponentPackage(node);
+
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      return;
+    }
+
+    const id = saveLocalPackage(pkg);
+    if (id) {
+      refreshList();
+      messageApi.success(t('sidebar.localComponents.importSuccess'));
+    } else {
+      messageApi.error(t('sidebar.localComponents.saveFailed'));
+    }
+  }, [reactFlowInstance, refreshList, messageApi, t]);
+
   const localTemplates = useMemo(() => {
     const defs = getAllComponentDefinitions();
     return localPackages
@@ -110,6 +204,9 @@ export const LocalComponentPage = () => {
           </Button>
           <Button size="small" icon={<UploadOutlined />} onClick={handleImportFile}>
             {t('componentEditor.actions.importJson')}
+          </Button>
+          <Button size="small" icon={<ImportOutlined />} onClick={handleImportFromDiagram}>
+            {t('sidebar.localComponents.importFromDiagram')}
           </Button>
         </Space>
       </div>

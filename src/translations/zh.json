@@ -546,7 +546,17 @@
       "empty": "暂无本地组件。",
       "deleted": "本地组件已删除。",
       "imported": "本地组件已导入。",
-      "importFailed": "导入失败。"
+      "importFailed": "导入失败。",
+      "importFromDiagram": "从图表导入",
+      "selectComponentFirst": "请在图表中选择一个组件，然后再次点击此按钮。",
+      "conflictTitle": "组件已存在",
+      "conflictDescription": "ID 为 \"{{id}}\" 的自定义组件已存在。是否要创建新副本？",
+      "createCopy": "创建新副本",
+      "cancel": "取消",
+      "importSuccess": "组件已保存为自定义组件。",
+      "copySuccess": "副本已保存为自定义组件。",
+      "validationFailed": "组件存在验证错误。请在组件编辑器中手动修正。",
+      "saveFailed": "组件无法保存。"
     },
     "check": {
       "title": "检查布线图",

@@ -548,7 +548,17 @@
       "empty": "No local components yet.",
       "deleted": "Local component deleted.",
       "imported": "Local component imported.",
-      "importFailed": "Import failed."
+      "importFailed": "Import failed.",
+      "importFromDiagram": "Import from diagram",
+      "selectComponentFirst": "Please select exactly one component in the diagram and then click this button again.",
+      "conflictTitle": "Component already exists",
+      "conflictDescription": "A custom component with the ID \"{{id}}\" already exists. Do you want to create a new copy?",
+      "createCopy": "Create new copy",
+      "cancel": "Cancel",
+      "importSuccess": "Component saved as custom component.",
+      "copySuccess": "Copy saved as custom component.",
+      "validationFailed": "The component has validation errors. Please correct them manually in the component editor.",
+      "saveFailed": "Component could not be saved."
     },
     "check": {
       "title": "Check wiring diagramm",
