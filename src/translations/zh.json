@@ -592,8 +592,8 @@
         "audio_net_type": "音频",
         "eth_net_type": "以太网",
         "usb_net_type": "USB",
-        "rs485_a_net_type": "RS485 A",
-        "rs485_b_net_type": "RS485 B",
+        "rs485_a_net_type": "RS-485 A",
+        "rs485_b_net_type": "RS-485 B",
         "N_net_type": "零线",
         "L_net_type": "火线",
         "PE_net_type": "保护接地"
@@ -664,9 +664,9 @@
               "recommendation": "将 PE 与带电导体和信号连接分开。"
             },
             "rs485Mixed": {
-              "title": "RS485 A 和 B 被连接在一起",
-              "shortDescription": "一个网络将 RS485_A 与 RS485_B 相连。",
-              "description": "差分 RS485 线路 A 和 B 不得相互连接。",
+              "title": "RS-485 A 和 B 被连接在一起",
+              "shortDescription": "一个网络将 RS-485_A 与 RS-485_B 连接在一起。",
+              "description": "差分 RS-485 线路 A 和 B 不得相互连接。",
               "recommendation": "将 RS485_A 和 RS485_B 分成两个独立网络。"
             },
             "mixedClassifications": {
@@ -1494,6 +1494,11 @@
       "name": "RS-485 接收器",
       "description": "RS-485 接收器，用作 RS-485 适配器的范围扩展器接收器。",
       "descriptionShort": "RS-485 接收器"
+    },
+    "MHC_RS485_T": {
+      "name": "RS-485 发送器",
+      "description": "RS-485 发送器，例如可与 RS-485 接收器配合作为范围扩展器使用。",
+      "descriptionShort": "RS-485 发送器"
     },
     "MHC_Relay5V": {
       "name": "5V 继电器板",

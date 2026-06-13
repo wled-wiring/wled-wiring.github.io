@@ -594,8 +594,8 @@
         "audio_net_type": "audio",
         "eth_net_type": "Ethernet",
         "usb_net_type": "USB",
-        "rs485_a_net_type": "RS485 A",
-        "rs485_b_net_type": "RS485 B",
+        "rs485_a_net_type": "RS-485 A",
+        "rs485_b_net_type": "RS-485 B",
         "N_net_type": "neutral",
         "L_net_type": "line",
         "PE_net_type": "protective earth"
@@ -666,9 +666,9 @@
               "recommendation": "Separate PE from active conductors and signal connections."
             },
             "rs485Mixed": {
-              "title": "RS485 A and B are connected",
-              "shortDescription": "A net connects RS485_A to RS485_B.",
-              "description": "The differential RS485 lines A and B must not be connected to each other.",
+              "title": "RS-485 A and B are connected",
+              "shortDescription": "A net connects RS-485_A with RS-485_B.",
+              "description": "The differential RS-485 lines A and B must not be connected to each other.",
               "recommendation": "Separate RS485_A and RS485_B into two distinct nets."
             },
             "mixedClassifications": {
@@ -1496,6 +1496,11 @@
       "name": "RS-485 receiver",
       "description": "RS-485 receiver for use as a range extender receiver with the RS-485 adapter.",
       "descriptionShort": "RS-485 receiver"
+    },
+    "MHC_RS485_T": {
+      "name": "RS-485 transmitter",
+      "description": "RS-485 transmitter for use e.g. as a range extender in combination with the RS-485 receiver.",
+      "descriptionShort": "RS-485 transmitter"
     },
     "MHC_Relay5V": {
       "name": "5V Relay Board",
