@@ -25,6 +25,9 @@ export const LocalComponentPage = () => {
   const [messageApi, messageContextHolder] = message.useMessage();
   const [localPackages, setLocalPackages] = useState(() => listLocalPackages());
   const [componentInfoTrigger] = useState<'hover' | 'click'>('click');
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [conflictComponentId, setConflictComponentId] = useState('');
+  const [conflictNode, setConflictNode] = useState<Node<ComponentDataType> | null>(null);
 
   const refreshList = useCallback(() => {
     setLocalPackages(listLocalPackages());
@@ -56,6 +59,55 @@ export const LocalComponentPage = () => {
       messageApi.success(t('sidebar.localComponents.deleted'));
     }
   }, [refreshList, messageApi, t]);
+
+  const handleCreateCopy = useCallback(() => {
+    if (!conflictNode) return;
+
+    const componentId = conflictComponentId;
+    const existingPackages = listLocalPackages();
+    const existingIds = new Set(existingPackages.map((pkg) => pkg.id));
+
+    const existingComponentIds = new Set(
+      existingPackages
+        .map((pkg) => loadLocalPackage(pkg.id))
+        .filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
+        .map((pkg) => pkg.component.id),
+    );
+
+    const newComponentId = generateUniqueComponentId(componentId, existingComponentIds);
+    const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingIds);
+
+    const pkg = diagramNodeToComponentPackage(conflictNode);
+    pkg.component.id = newComponentId;
+    pkg.source = { type: 'local', packageId: newPackageId };
+
+    if (pkg.component.display.name && typeof pkg.component.display.name === 'object') {
+      const currentDefault = pkg.component.display.name.default || componentId;
+      pkg.component.display.name = {
+        ...pkg.component.display.name,
+        default: `${currentDefault} (Kopie)`,
+      };
+    }
+
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setConflictModalOpen(false);
+      setConflictNode(null);
+      return;
+    }
+
+    const id = saveLocalPackage(pkg);
+    if (id) {
+      refreshList();
+      messageApi.success(t('sidebar.localComponents.copySuccess'));
+    } else {
+      messageApi.error(t('sidebar.localComponents.saveFailed'));
+    }
+
+    setConflictModalOpen(false);
+    setConflictNode(null);
+  }, [conflictNode, conflictComponentId, refreshList, messageApi, t]);
 
   const handleImportFile = useCallback(() => {
     const input = document.createElement('input');
@@ -102,57 +154,23 @@ export const LocalComponentPage = () => {
     const existingIds = new Set(existingPackages.map((pkg) => pkg.id));
 
     const existingLocalWithSameId = existingPackages.find((pkg) => {
-      const loaded = loadLocalPackage(pkg.id);
-      return loaded?.component.id === componentId;
+      try {
+        const raw = localStorage.getItem(`wled-wiring-component-local-${pkg.id}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return parsed?.component?.id === componentId;
+      } catch {
+        return false;
+      }
     });
 
     const existingPackageId = data.componentRef?.source === 'local' ? data.componentRef.packageId : undefined;
     const existingLocalWithSamePackageId = existingPackageId && existingIds.has(existingPackageId);
 
     if (existingLocalWithSameId || existingLocalWithSamePackageId) {
-      Modal.confirm({
-        title: t('sidebar.localComponents.conflictTitle'),
-        content: t('sidebar.localComponents.conflictDescription', { id: componentId }),
-        okText: t('sidebar.localComponents.createCopy'),
-        cancelText: t('sidebar.localComponents.cancel'),
-        onOk: () => {
-          const existingComponentIds = new Set(
-            existingPackages
-              .map((pkg) => loadLocalPackage(pkg.id))
-              .filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
-              .map((pkg) => pkg.component.id),
-          );
-
-          const newComponentId = generateUniqueComponentId(componentId, existingComponentIds);
-          const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingIds);
-
-          const pkg = diagramNodeToComponentPackage(node);
-          pkg.component.id = newComponentId;
-          pkg.source = { type: 'local', packageId: newPackageId };
-
-          if (pkg.component.display.name && typeof pkg.component.display.name === 'object') {
-            const currentDefault = pkg.component.display.name.default || componentId;
-            pkg.component.display.name = {
-              ...pkg.component.display.name,
-              default: `${currentDefault} (Kopie)`,
-            };
-          }
-
-          const validation = validateComponentPackage(pkg);
-          if (!validation.valid) {
-            messageApi.warning(t('sidebar.localComponents.validationFailed'));
-            return;
-          }
-
-          const id = saveLocalPackage(pkg);
-          if (id) {
-            refreshList();
-            messageApi.success(t('sidebar.localComponents.copySuccess'));
-          } else {
-            messageApi.error(t('sidebar.localComponents.saveFailed'));
-          }
-        },
-      });
+      setConflictComponentId(componentId);
+      setConflictNode(node);
+      setConflictModalOpen(true);
       return;
     }
 
@@ -197,6 +215,16 @@ export const LocalComponentPage = () => {
   return (
     <div id="localComponentPageDiv">
       {messageContextHolder}
+      <Modal
+        title={t('sidebar.localComponents.conflictTitle')}
+        open={conflictModalOpen}
+        onOk={handleCreateCopy}
+        onCancel={() => { setConflictModalOpen(false); setConflictNode(null); }}
+        okText={t('sidebar.localComponents.createCopy')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('sidebar.localComponents.conflictDescription', { id: conflictComponentId })}</p>
+      </Modal>
       <div style={{ marginBottom: 12 }}>
         <Space wrap>
           <Button size="small" icon={<PlusOutlined />} onClick={handleNewComponent}>

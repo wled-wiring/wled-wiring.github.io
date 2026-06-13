@@ -208,9 +208,9 @@
       "basics": "Basics",
       "geometry": "Geometry",
       "handles": "Pins",
-      "fields": "Fields",
+      "fields": "Input parameters",
       "connections": "Connections",
-      "simulation": "Simulation",
+      "simulation": "Simulation settings",
       "runtime": "Runtime"
     },
     "fields": {
@@ -267,6 +267,7 @@
       "fieldMin": "Minimum",
       "fieldMax": "Maximum",
       "fieldStep": "Step",
+      "fieldWidth": "Field width",
       "unit": "Unit",
       "selectedValue": "Selected value",
       "optionValue": "Value",
@@ -400,7 +401,16 @@
       "line_out": "Line out",
       "an_common": "Analog common",
       "audio_in": "Audio input",
-      "audio_out": "Audio output"
+      "audio_out": "Audio output",
+      "eth": "Ethernet connection",
+      "rs485_A": "RS-485 line A",
+      "rs485_B": "RS-485 line B",
+      "pwm_in_R": "Analog LED PWM red",
+      "pwm_in_G": "Analog LED PWM green",
+      "pwm_in_B": "Analog LED PWM blue",
+      "pwm_in_W": "Analog LED PWM white",
+      "pwm_in_WW": "Analog LED PWM warm white",
+      "pwm_out": "PWM output"
     },
     "simulationElementTypes": {
       "resistor": "Resistor",
@@ -433,7 +443,7 @@
       "resistanceOhm": "Resistance (Ohm)",
       "voltageV": "Voltage (V)",
       "currentLimitA": "Current limit (A)",
-      "voltageDropPctAt150Current": "Voltage drop % at 150%",
+      "voltageDropPctAt150Current": "Voltage drop in % at 150% overcurrent",
       "currentA": "Current (A)",
       "powerW": "Power (W)",
       "minVoltageV": "Min. voltage (V)",

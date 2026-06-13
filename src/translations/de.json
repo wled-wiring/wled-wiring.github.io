@@ -208,9 +208,9 @@
       "basics": "Stammdaten",
       "geometry": "Geometrie",
       "handles": "Anschluesse",
-      "fields": "Felder",
+      "fields": "Parameter-Eingabefelder",
       "connections": "Verbindungen",
-      "simulation": "Simulation",
+      "simulation": "Simulationseinstellungen",
       "runtime": "Runtime"
     },
     "fields": {
@@ -267,6 +267,7 @@
       "fieldMin": "Minimum",
       "fieldMax": "Maximum",
       "fieldStep": "Schrittweite",
+      "fieldWidth": "Feldbreite",
       "unit": "Einheit",
       "selectedValue": "Ausgewaehlter Wert",
       "optionValue": "Wert",
@@ -400,7 +401,16 @@
       "line_out": "Phase Ausgang",
       "an_common": "Analog Common",
       "audio_in": "Audio-Eingang",
-      "audio_out": "Audio-Ausgang"
+      "audio_out": "Audio-Ausgang",
+      "eth": "Ethernet-Verbindung",
+      "rs485_A": "RS-485 Linie A",
+      "rs485_B": "RS-485 Linie B",
+      "pwm_in_R": "Analoges LED PWM Rot",
+      "pwm_in_G": "Analoges LED PWM Grün",
+      "pwm_in_B": "Analoges LED PWM Blau",
+      "pwm_in_W": "Analoges LED PWM Weiß",
+      "pwm_in_WW": "Analoges LED PWM Warmweiß",
+      "pwm_out": "PWM Ausgang"
     },
     "simulationElementTypes": {
       "resistor": "Widerstand",
@@ -433,7 +443,7 @@
       "resistanceOhm": "Widerstand (Ohm)",
       "voltageV": "Spannung (V)",
       "currentLimitA": "Stromgrenze (A)",
-      "voltageDropPctAt150Current": "Spannungsabfall % bei 150%",
+      "voltageDropPctAt150Current": "Spannungsabfall in % bei 150% Überstrom",
       "currentA": "Strom (A)",
       "powerW": "Leistung (W)",
       "minVoltageV": "Min. Spannung (V)",

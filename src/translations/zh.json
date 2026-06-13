@@ -208,9 +208,9 @@
       "basics": "基础",
       "geometry": "几何",
       "handles": "引脚",
-      "fields": "字段",
+      "fields": "输入参数",
       "connections": "内部连接",
-      "simulation": "仿真",
+      "simulation": "仿真设置",
       "runtime": "运行时"
     },
     "fields": {
@@ -245,6 +245,7 @@
       "fieldMin": "最小值",
       "fieldMax": "最大值",
       "fieldStep": "步长",
+      "fieldWidth": "字段宽度",
       "selectedValue": "选中值",
       "optionValue": "值",
       "optionLabel": "标签",
@@ -381,7 +382,16 @@
       "line_out": "相线出",
       "an_common": "模拟公共端",
       "audio_in": "音频输入",
-      "audio_out": "音频输出"
+      "audio_out": "音频输出",
+      "eth": "以太网连接",
+      "rs485_A": "RS-485 线路 A",
+      "rs485_B": "RS-485 线路 B",
+      "pwm_in_R": "模拟 LED PWM 红",
+      "pwm_in_G": "模拟 LED PWM 绿",
+      "pwm_in_B": "模拟 LED PWM 蓝",
+      "pwm_in_W": "模拟 LED PWM 白",
+      "pwm_in_WW": "模拟 LED PWM 暖白",
+      "pwm_out": "PWM 输出"
     },
     "simulationElementTypes": {
       "resistor": "电阻",
@@ -414,7 +424,7 @@
       "resistanceOhm": "电阻 (Ω)",
       "voltageV": "电压 (V)",
       "currentLimitA": "电流限制 (A)",
-      "voltageDropPctAt150Current": "150% 时压降 %",
+      "voltageDropPctAt150Current": "150% 过流时压降 (%)",
       "currentA": "电流 (A)",
       "powerW": "功率 (W)",
       "minVoltageV": "最小电压 (V)",

@@ -1260,9 +1260,10 @@ type FieldsEditorProps = {
   selectedFieldIndex: number | undefined;
   onSelectedFieldIndexChange: (index: number | undefined) => void;
   onChange: (fields: ComponentFieldDefinition[]) => void;
+  editorMode: EditorMode;
 };
 
-const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, onChange}: FieldsEditorProps) => {
+const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, onChange, editorMode}: FieldsEditorProps) => {
   const {t} = useTranslation(['main']);
   const activeIndex = selectedFieldIndex !== undefined && selectedFieldIndex >= 0 && selectedFieldIndex < fields.length
     ? selectedFieldIndex
@@ -1549,22 +1550,51 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                 ))}
               </Flex>
             )}
-            <Divider style={{margin: '8px 0'}} />
-            <Space wrap>
-              {(['displayName', 'hide', 'showNameIfSelected', 'customImage'] as const).map((key) => (
-                <Tooltip key={key} title={t(`componentEditor.tooltips.${key}`)}>
-                  <Checkbox
-                    checked={Boolean(activeField.ui?.[key])}
-                    onChange={(event) => updateActiveField((item) => ({
-                      ...item,
-                      ui: {...(item.ui ?? {}), [key]: event.target.checked},
-                    }))}
-                  >
-                    {t(`componentEditor.fieldUi.${key}`)}
-                  </Checkbox>
-                </Tooltip>
-              ))}
-            </Space>
+            {isEditorModeAtLeast(editorMode, 'advanced') && (
+              <>
+                <Divider style={{margin: '8px 0'}} />
+                <Space wrap>
+                  {(['displayName', 'hide', 'showNameIfSelected', 'customImage'] as const).map((key) => (
+                    <Tooltip key={key} title={t(`componentEditor.tooltips.${key}`)}>
+                      <Checkbox
+                        checked={Boolean(activeField.ui?.[key])}
+                        onChange={(event) => updateActiveField((item) => ({
+                          ...item,
+                          ui: {...(item.ui ?? {}), [key]: event.target.checked},
+                        }))}
+                      >
+                        {t(`componentEditor.fieldUi.${key}`)}
+                      </Checkbox>
+                    </Tooltip>
+                  ))}
+                </Space>
+                <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
+                  <Form.Item label={t('componentEditor.fields.fieldWidth')} style={{width: 120}}>
+                    <InputNumber
+                      min={0}
+                      value={activeField.ui?.fieldWidth}
+                      onChange={(value) => updateActiveField((item) => ({
+                        ...item,
+                        ui: {...(item.ui ?? {}), fieldWidth: value ?? undefined},
+                      }))}
+                      style={{width: '100%'}}
+                    />
+                  </Form.Item>
+                  <Form.Item label={t('componentEditor.fields.color')} style={{width: 128}}>
+                    <ColorPicker
+                      value={activeField.ui?.color ?? '#000000'}
+                      presets={WIRE_COLOR_PICKER_PRESETS}
+                      panelRender={customColorPanelRender}
+                      size="small"
+                      onChange={(_, color) => updateActiveField((item) => ({
+                        ...item,
+                        ui: {...(item.ui ?? {}), color},
+                      }))}
+                    />
+                  </Form.Item>
+                </Flex>
+              </>
+            )}
           </Form>
         </Card>
     </Flex>
@@ -3038,6 +3068,7 @@ const ComponentEditorContent = () => {
                           fields={componentPackage.component.fields ?? []}
                           selectedFieldIndex={selectedFieldIndex}
                           onSelectedFieldIndexChange={setSelectedFieldIndex}
+                          editorMode={editorMode}
                           onChange={(fields) => {
                             updateComponent((component) => {
                               const oldFields = component.fields ?? [];
