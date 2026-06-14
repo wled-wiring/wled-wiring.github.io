@@ -2055,7 +2055,7 @@ const SimulationEditor = ({
 
         return (
           <Card
-            key={activeIndex}
+            key={`sim-element-${activeIndex}`}
             size="small"
             title={activeElement.id || t('componentEditor.labels.unnamed')}
           >
@@ -2161,7 +2161,7 @@ const SimulationEditor = ({
       </Flex>
       {activePort && (
         <Card
-          key={selectedPortIndex}
+          key={`sim-port-${selectedPortIndex}`}
           size="small"
           title={`${t('componentEditor.labels.simulationPorts')}: ${activePort.id || t('componentEditor.labels.unnamed')}`}
         >
