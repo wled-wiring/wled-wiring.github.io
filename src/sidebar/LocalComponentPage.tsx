@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Button, Card, message, Modal, Space, Tooltip, Popover, Table } from 'antd';
-import { PlusOutlined, UploadOutlined, ImportOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { Button, Card, Input, message, Modal, Space, Tooltip, Popover, Table } from 'antd';
+import { PlusOutlined, UploadOutlined, ImportOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined, ShareAltOutlined, CopyOutlined, CloudDownloadOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useReactFlow, type Node } from '@xyflow/react';
 
 import { ComponentDataType } from '../types';
 import { DragableComponent } from './DragableComponent';
-import { listLocalPackages, loadLocalPackage, deleteLocalPackage, saveLocalPackage } from '../components/catalog/localComponentStorage';
+import { listLocalPackages, loadLocalPackage, deleteLocalPackage, saveLocalPackage, LOCAL_COMPONENTS_CHANGED_EVENT } from '../components/catalog/localComponentStorage';
 import { refreshLocalComponents, getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 import { createReactFlowTemplate, normalizeComponentPackage } from '../components/catalog/normalizeComponent';
 import { validateComponentPackage } from '../components/catalog/validateComponent';
@@ -17,6 +17,9 @@ import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
 import { refreshComponentList } from '../components/ComponentList';
 import SimulationIcon from '../icons/simulation.svg?react';
 import { diagramNodeToComponentPackage, generateUniqueComponentId, generateUniquePackageId } from './diagramToPackage';
+import { SHARE_STORE_POST_URL, isShareStoreId, getShareStoreRawUrl } from '../utils/shareStore';
+import { SHARED_COMPONENT_APPLICATION_NAME, SHARED_COMPONENT_APPLICATION_VERSION, isSharedComponentPackagePayload, type SharedComponentPackagePayload } from '../components/catalog/sharedComponentPackage';
+import { getCurrentURL } from '../utils/utils_functions';
 
 export const LocalComponentPage = () => {
   const { t } = useTranslation(['main']);
@@ -28,6 +31,18 @@ export const LocalComponentPage = () => {
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflictComponentId, setConflictComponentId] = useState('');
   const [conflictNode, setConflictNode] = useState<Node<ComponentDataType> | null>(null);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [sharePackageId, setSharePackageId] = useState<string | null>(null);
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareLink, setShareLink] = useState('');
+  const [addSharedModalOpen, setAddSharedModalOpen] = useState(false);
+  const [addSharedInput, setAddSharedInput] = useState('');
+  const [addSharedLoading, setAddSharedLoading] = useState(false);
+  const [pendingSharedPackage, setPendingSharedPackage] = useState<SharedComponentPackagePayload | null>(null);
+  const [sharedImportModalOpen, setSharedImportModalOpen] = useState(false);
+  const [sharedConflictModalOpen, setSharedConflictModalOpen] = useState(false);
+  const [sharedConflictPackage, setSharedConflictPackage] = useState<SharedComponentPackagePayload | null>(null);
+  const [sharedConflictId, setSharedConflictId] = useState('');
 
   const refreshList = useCallback(() => {
     setLocalPackages(listLocalPackages());
@@ -41,8 +56,13 @@ export const LocalComponentPage = () => {
         refreshList();
       }
     };
+    const handleLocalComponentsChanged = () => refreshList();
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener(LOCAL_COMPONENTS_CHANGED_EVENT, handleLocalComponentsChanged);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener(LOCAL_COMPONENTS_CHANGED_EVENT, handleLocalComponentsChanged);
+    };
   }, [refreshList]);
 
   const handleNewComponent = useCallback(() => {
@@ -108,6 +128,178 @@ export const LocalComponentPage = () => {
     setConflictModalOpen(false);
     setConflictNode(null);
   }, [conflictNode, conflictComponentId, refreshList, messageApi, t]);
+
+  const openShareModal = useCallback((packageId: string) => {
+    setSharePackageId(packageId);
+    setShareLink('');
+    setShareModalOpen(true);
+  }, []);
+
+  const handleShareConfirm = useCallback(async () => {
+    if (!sharePackageId) return;
+
+    setShareLoading(true);
+    setShareLink('');
+    try {
+      const pkg = loadLocalPackage(sharePackageId);
+      if (!pkg) {
+        messageApi.error(t('sidebar.localComponents.shareFailed'));
+        return;
+      }
+
+      const exportData = {
+        application: {
+          version: SHARED_COMPONENT_APPLICATION_VERSION,
+          name: SHARED_COMPONENT_APPLICATION_NAME,
+          url: getCurrentURL(),
+        },
+        componentPackage: pkg,
+      };
+
+      const response = await fetch(SHARE_STORE_POST_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(exportData),
+      });
+
+      const data = await response.text();
+      if (isShareStoreId(data)) {
+        setShareLink(`${getCurrentURL()}?component=${data}`);
+      } else {
+        messageApi.error(t('sidebar.localComponents.shareFailed'));
+      }
+    } catch {
+      messageApi.error(t('sidebar.localComponents.shareFailed'));
+    } finally {
+      setShareLoading(false);
+    }
+  }, [sharePackageId, messageApi, t]);
+
+  const handleCopyShareLink = useCallback(() => {
+    if (!shareLink) return;
+    navigator.clipboard.writeText(shareLink).then(() => {
+      messageApi.success(t('sidebar.localComponents.shareCopied'));
+    });
+  }, [shareLink, messageApi, t]);
+
+  const parseSharedComponentInput = (input: string): string | null => {
+    const trimmed = input.trim();
+    if (!trimmed) return null;
+    try {
+      const url = new URL(trimmed);
+      const id = url.searchParams.get('component') ?? url.searchParams.get('link');
+      return id && isShareStoreId(id) ? id : null;
+    } catch {
+      return isShareStoreId(trimmed) ? trimmed : null;
+    }
+  };
+
+  const isLikelyDiagramPayload = (data: unknown): boolean => {
+    if (typeof data !== 'object' || data === null) return false;
+    const obj = data as Record<string, unknown>;
+    return Array.isArray(obj.nodes) && Array.isArray(obj.edges);
+  };
+
+  const handleLoadSharedComponentInput = useCallback(async () => {
+    const id = parseSharedComponentInput(addSharedInput);
+    if (!id) {
+      messageApi.error(t('sidebar.localComponents.addSharedInvalidLink'));
+      return;
+    }
+    setAddSharedLoading(true);
+    try {
+      const response = await fetch(getShareStoreRawUrl(id));
+      if (!response.ok) throw new Error('Shared component could not be loaded');
+      const data = await response.json();
+      if (isSharedComponentPackagePayload(data)) {
+        setPendingSharedPackage(data);
+        setSharedImportModalOpen(true);
+        setAddSharedModalOpen(false);
+        setAddSharedInput('');
+        return;
+      }
+      if (isLikelyDiagramPayload(data)) {
+        messageApi.info(t('sidebar.localComponents.addSharedIsDiagram'));
+        return;
+      }
+      messageApi.error(t('sidebar.localComponents.addSharedInvalidComponent'));
+    } catch {
+      messageApi.error(t('sidebar.localComponents.addSharedLoadFailed'));
+    } finally {
+      setAddSharedLoading(false);
+    }
+  }, [addSharedInput, messageApi, t]);
+
+  const handleConfirmSharedImport = useCallback(() => {
+    if (!pendingSharedPackage) return;
+    const pkg = pendingSharedPackage.componentPackage;
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setPendingSharedPackage(null);
+      setSharedImportModalOpen(false);
+      return;
+    }
+    const existingPackages = listLocalPackages();
+    const existingLocalWithSameId = existingPackages
+      .map((entry) => loadLocalPackage(entry.id))
+      .some((existing) => existing?.component.id === pkg.component.id);
+    if (existingLocalWithSameId) {
+      setSharedConflictId(pkg.component.id);
+      setSharedConflictPackage(pendingSharedPackage);
+      setSharedImportModalOpen(false);
+      setSharedConflictModalOpen(true);
+      return;
+    }
+    const savedId = saveLocalPackage(pkg);
+    if (savedId) {
+      refreshList();
+      messageApi.success(t('sidebar.localComponents.importSuccess'));
+    } else {
+      messageApi.error(t('sidebar.localComponents.saveFailed'));
+    }
+    setPendingSharedPackage(null);
+    setSharedImportModalOpen(false);
+  }, [pendingSharedPackage, refreshList, messageApi, t]);
+
+  const handleCreateSharedCopy = useCallback(() => {
+    if (!sharedConflictPackage) return;
+    const pkg = structuredClone(sharedConflictPackage.componentPackage);
+    const existingPackages = listLocalPackages();
+    const existingPackageIds = new Set(existingPackages.map((entry) => entry.id));
+    const existingComponentIds = new Set(
+      existingPackages
+        .map((entry) => loadLocalPackage(entry.id)?.component.id)
+        .filter((id): id is string => Boolean(id)),
+    );
+    const newComponentId = generateUniqueComponentId(pkg.component.id, existingComponentIds);
+    const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingPackageIds);
+    pkg.component.id = newComponentId;
+    pkg.source = { type: 'local', packageId: newPackageId };
+    if (pkg.component.display.name && typeof pkg.component.display.name === 'object') {
+      const currentDefault = pkg.component.display.name.default || sharedConflictId;
+      pkg.component.display.name = {
+        ...pkg.component.display.name,
+        default: `${currentDefault} (Kopie)`,
+      };
+    }
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setSharedConflictPackage(null);
+      setSharedConflictModalOpen(false);
+      return;
+    }
+    const savedId = saveLocalPackage(pkg);
+    if (savedId) {
+      refreshList();
+      messageApi.success(t('sidebar.localComponents.copySuccess'));
+    } else {
+      messageApi.error(t('sidebar.localComponents.saveFailed'));
+    }
+    setSharedConflictPackage(null);
+    setSharedConflictModalOpen(false);
+  }, [sharedConflictPackage, sharedConflictId, refreshList, messageApi, t]);
 
   const handleImportFile = useCallback(() => {
     const input = document.createElement('input');
@@ -225,6 +417,72 @@ export const LocalComponentPage = () => {
       >
         <p>{t('sidebar.localComponents.conflictDescription', { id: conflictComponentId })}</p>
       </Modal>
+      <Modal
+        title={t('sidebar.localComponents.shareTitle')}
+        open={shareModalOpen}
+        onOk={handleShareConfirm}
+        onCancel={() => { setShareModalOpen(false); setSharePackageId(null); setShareLink(''); }}
+        okText={shareLink ? undefined : t('sidebar.localComponents.shareConfirm')}
+        okButtonProps={{ disabled: !!shareLink, loading: shareLoading }}
+        cancelButtonProps={{ children: shareLink ? t('sidebar.localComponents.close') : t('sidebar.localComponents.cancel') }}
+        closable={false}
+        maskClosable={false}
+      >
+        {!shareLink ? (
+          <p>{t('sidebar.export.share.modalAttentionText')}</p>
+        ) : (
+          <div>
+            <p>{t('sidebar.localComponents.shareLink')}</p>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <Input value={shareLink} readOnly />
+              <Button icon={<CopyOutlined />} onClick={handleCopyShareLink} />
+            </div>
+          </div>
+        )}
+      </Modal>
+      <Modal
+        title={t('sidebar.localComponents.addSharedTitle')}
+        open={addSharedModalOpen}
+        onOk={handleLoadSharedComponentInput}
+        onCancel={() => { setAddSharedModalOpen(false); setAddSharedInput(''); }}
+        okText={t('sidebar.localComponents.addSharedConfirm')}
+        cancelText={t('sidebar.localComponents.cancel')}
+        okButtonProps={{ loading: addSharedLoading }}
+        confirmLoading={addSharedLoading}
+      >
+        <p>{t('sidebar.localComponents.addSharedDescription')}</p>
+        <p>{t('sidebar.localComponents.addSharedInput')}</p>
+        <Input
+          value={addSharedInput}
+          onChange={(e) => setAddSharedInput(e.target.value)}
+          placeholder="https://wled-wiring.github.io/?component=..."
+          onPressEnter={handleLoadSharedComponentInput}
+        />
+      </Modal>
+      <Modal
+        title={t('message.componentImportTitle')}
+        open={sharedImportModalOpen}
+        onOk={handleConfirmSharedImport}
+        onCancel={() => { setSharedImportModalOpen(false); setPendingSharedPackage(null); }}
+        okText={t('message.componentImportAdd')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('message.componentImportDescription')}</p>
+        {pendingSharedPackage && (
+          <p><strong>{pendingSharedPackage.componentPackage.component.id}</strong></p>
+        )}
+        <p>{t('message.componentImportQuestion')}</p>
+      </Modal>
+      <Modal
+        title={t('sidebar.localComponents.conflictTitle')}
+        open={sharedConflictModalOpen}
+        onOk={handleCreateSharedCopy}
+        onCancel={() => { setSharedConflictModalOpen(false); setSharedConflictPackage(null); }}
+        okText={t('sidebar.localComponents.createCopy')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('sidebar.localComponents.conflictDescription', { id: sharedConflictId })}</p>
+      </Modal>
       <div style={{ marginBottom: 12 }}>
         <Space wrap>
           <Button size="small" icon={<PlusOutlined />} onClick={handleNewComponent}>
@@ -235,6 +493,9 @@ export const LocalComponentPage = () => {
           </Button>
           <Button size="small" icon={<ImportOutlined />} onClick={handleImportFromDiagram}>
             {t('sidebar.localComponents.importFromDiagram')}
+          </Button>
+          <Button size="small" icon={<CloudDownloadOutlined />} onClick={() => { setAddSharedModalOpen(true); setAddSharedInput(''); }}>
+            {t('sidebar.localComponents.addShared')}
           </Button>
         </Space>
       </div>
@@ -365,6 +626,9 @@ export const LocalComponentPage = () => {
                     </Tooltip>
                     <Tooltip title={t('sidebar.localComponents.delete')}>
                       <Button type="link" size="small" danger icon={<DeleteOutlined />} onClick={() => handleDeleteLocal(entry.id)} />
+                    </Tooltip>
+                    <Tooltip title={t('sidebar.localComponents.share')}>
+                      <Button type="link" size="small" icon={<ShareAltOutlined />} onClick={() => openShareModal(entry.id)} />
                     </Tooltip>
                   </div>
                 </div>

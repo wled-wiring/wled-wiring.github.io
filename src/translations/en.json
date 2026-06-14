@@ -525,7 +525,16 @@
     "componentUpdatesAvailableDescription": "{{count}} component(s) in this diagram can be updated to the current template. Update all components now?",
     "componentUpdatesApplyAll": "Update all",
     "componentUpdatesSkip": "Do not update",
-    "componentUpdatesAllApplied": "{{count}} component update(s) were applied."
+    "componentUpdatesAllApplied": "{{count}} component update(s) were applied.",
+    "componentImportTitle": "Component model",
+    "componentImportDescription": "The link contains a component model:",
+    "componentImportQuestion": "Do you want to add this component to your custom components?",
+    "componentImportAdd": "Add",
+    "componentImportSuccess": "Component added to custom components.",
+    "componentImportValidationFailed": "The component model is invalid and was not saved.",
+    "componentImportSaveFailed": "The component model could not be saved.",
+    "componentImportConflictTitle": "Component already exists",
+    "componentImportConflictDescription": "A custom component with the ID \"{{id}}\" already exists. Do you want to create a new copy?"
   },
   "sidebar": {
     "components": {
@@ -568,7 +577,23 @@
       "importSuccess": "Component saved as custom component.",
       "copySuccess": "Copy saved as custom component.",
       "validationFailed": "The component has validation errors. Please correct them manually in the component editor.",
-      "saveFailed": "Component could not be saved."
+      "saveFailed": "Component could not be saved.",
+      "share": "Share",
+      "shareTitle": "Share component",
+      "shareConfirm": "Generate link",
+      "shareLink": "Your link to share:",
+      "shareFailed": "Link could not be generated.",
+      "shareCopied": "Link copied to clipboard.",
+      "close": "Close",
+      "addShared": "Add shared component",
+      "addSharedTitle": "Add shared component",
+      "addSharedDescription": "Another user can create a custom component and share it with you. Paste the link or ID they created:",
+      "addSharedInput": "Paste link or ID",
+      "addSharedConfirm": "Add",
+      "addSharedInvalidLink": "Invalid link or ID. Please check your input.",
+      "addSharedInvalidComponent": "The link does not contain a valid component.",
+      "addSharedLoadFailed": "Component could not be loaded.",
+      "addSharedIsDiagram": "The link contains a diagram, not a component."
     },
     "check": {
       "title": "Check wiring diagramm",

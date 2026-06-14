@@ -92,6 +92,13 @@ import {
 import { useAutosaveSettingsStore } from './utils/autosaveSettingsStore.ts';
 import { useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
 import { ENABLE_DIAGRAM_AUTOSAVE } from './utils/autosaveFeatureFlags.ts';
+import { getShareStoreRawUrl, isShareStoreId } from './utils/shareStore.ts';
+import { isSharedComponentPackagePayload, type SharedComponentPackagePayload } from './components/catalog/sharedComponentPackage.ts';
+import { saveLocalPackage, listLocalPackages } from './components/catalog/localComponentStorage.ts';
+import { refreshLocalComponents } from './components/catalog/componentRegistry.ts';
+import { validateComponentPackage } from './components/catalog/validateComponent.ts';
+import { generateUniqueComponentId, generateUniquePackageId } from './sidebar/diagramToPackage.ts';
+import { dispatchOpenLocalComponents, cleanupComponentLinkFromUrl } from './utils/sidebarEvents.ts';
 
 const defaultEdgeOptions = {
   type: "editable-wire-type",
@@ -269,6 +276,13 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
   const url_params_object = new URLSearchParams( window.location.search );
   const link=url_params_object.get("link");
+  const componentLink=url_params_object.get("component");
+
+  const [pendingSharedComponent, setPendingSharedComponent] = useState<SharedComponentPackagePayload | null>(null);
+  const [componentImportModalOpen, setComponentImportModalOpen] = useState(false);
+  const [componentConflictModalOpen, setComponentConflictModalOpen] = useState(false);
+  const [componentConflictPackage, setComponentConflictPackage] = useState<SharedComponentPackagePayload | null>(null);
+  const [componentConflictId, setComponentConflictId] = useState('');
 
   const askForComponentTemplateUpdates = useCallback((loadedNodes: Node[]) => {
     const updateInfos = findNodeComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
@@ -399,11 +413,144 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     }
   }, [applyImportedFlow, askForComponentTemplateUpdates, messageApi, notificationApi, reactFlow, t]);
 
-  const onInit:OnInit = useCallback((rflow) => {
-    if(link) {
-      loadModelFromLink(link, rflow);
+  const loadSharedStorePayload = useCallback((idOrPath: string, requestedKind: 'diagram' | 'component', rflow: ReactFlowInstance = reactFlow) => {
+    const url = getShareStoreRawUrl(idOrPath);
+    messageApi.open({
+      type: 'loading',
+      content: t('message.loadingModel'),
+      duration: 0,
+    });
+    fetch(url)
+      .then((response) => {
+        if (response.ok) return response.json();
+        throw new Error('Model file could not be loaded');
+      })
+      .then((data) => {
+        messageApi.destroy();
+        if (isSharedComponentPackagePayload(data)) {
+          setPendingSharedComponent(data);
+          setComponentImportModalOpen(true);
+          setAutosaveReady(true);
+        } else if (requestedKind === 'component') {
+          notificationApi['error']({
+            message: t('message.loadModelErrorShort'),
+            description: t('message.loadModelError'),
+          });
+          setAutosaveReady(true);
+        } else {
+          const flow = parseImportedFlowObject(data);
+          applyImportedFlow(flow, { askForUpdates: false, markSaved: true, rflow });
+          notificationApi['success']({
+            message: t('message.loadModelSuccessShort'),
+            description: t('message.loadModelSuccess'),
+          });
+          setTimeout(() => askForComponentTemplateUpdates(flow.nodes), 0);
+          setAutosaveReady(true);
+        }
+      })
+      .catch(() => {
+        messageApi.destroy();
+        notificationApi['error']({
+          message: t('message.loadModelErrorShort'),
+          description: t('message.loadModelError'),
+        });
+        setAutosaveReady(true);
+      });
+  }, [applyImportedFlow, askForComponentTemplateUpdates, messageApi, notificationApi, reactFlow, t]);
+
+  const handleImportSharedComponent = useCallback(() => {
+    if (!pendingSharedComponent) return;
+    const pkg = pendingSharedComponent.componentPackage;
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setPendingSharedComponent(null);
+      setComponentImportModalOpen(false);
+      cleanupComponentLinkFromUrl();
+      return;
     }
-  }, [link, loadModelFromLink]);
+    const componentId = pkg.component.id;
+    const existingPackages = listLocalPackages();
+    const existingLocalWithSameId = existingPackages.find((p) => {
+      try {
+        const raw = localStorage.getItem(`wled-wiring-component-local-${p.id}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return parsed?.component?.id === componentId;
+      } catch { return false; }
+    });
+    if (existingLocalWithSameId) {
+      setComponentConflictId(componentId);
+      setComponentConflictPackage(pendingSharedComponent);
+      setComponentImportModalOpen(false);
+      setComponentConflictModalOpen(true);
+    } else {
+      const id = saveLocalPackage(pkg);
+      if (id) {
+        refreshLocalComponents();
+        dispatchOpenLocalComponents();
+        messageApi.success(t('sidebar.localComponents.importSuccess'));
+      } else {
+        messageApi.error(t('sidebar.localComponents.saveFailed'));
+      }
+      setPendingSharedComponent(null);
+      setComponentImportModalOpen(false);
+      cleanupComponentLinkFromUrl();
+    }
+  }, [pendingSharedComponent, messageApi, t]);
+
+  const handleCreateSharedComponentCopy = useCallback(() => {
+    if (!componentConflictPackage) return;
+    const pkg = structuredClone(componentConflictPackage.componentPackage);
+    const existingPackages = listLocalPackages();
+    const existingIds = new Set(existingPackages.map((p) => p.id));
+    const existingComponentIds = new Set(
+      existingPackages.map((p) => {
+        try {
+          const raw = localStorage.getItem(`wled-wiring-component-local-${p.id}`);
+          if (!raw) return null;
+          return JSON.parse(raw)?.component?.id;
+        } catch { return null; }
+      }).filter(Boolean),
+    );
+    const newComponentId = generateUniqueComponentId(pkg.component.id, existingComponentIds);
+    const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingIds);
+    pkg.component.id = newComponentId;
+    pkg.source = { type: 'local', packageId: newPackageId };
+    if (pkg.component.display.name && typeof pkg.component.display.name === 'object') {
+      const currentDefault = pkg.component.display.name.default || componentConflictId;
+      pkg.component.display.name = { ...pkg.component.display.name, default: `${currentDefault} (Kopie)` };
+    }
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setComponentConflictModalOpen(false);
+      setComponentConflictPackage(null);
+      return;
+    }
+    const id = saveLocalPackage(pkg);
+    if (id) {
+      refreshLocalComponents();
+      dispatchOpenLocalComponents();
+      messageApi.success(t('sidebar.localComponents.copySuccess'));
+    } else {
+      messageApi.error(t('sidebar.localComponents.saveFailed'));
+    }
+    setComponentConflictModalOpen(false);
+    setComponentConflictPackage(null);
+    cleanupComponentLinkFromUrl();
+  }, [componentConflictPackage, componentConflictId, messageApi, t]);
+
+  const onInit:OnInit = useCallback((rflow) => {
+    const activeLink = componentLink || link;
+    if(activeLink) {
+      if (isShareStoreId(activeLink)) {
+        loadSharedStorePayload(activeLink, componentLink ? 'component' : 'diagram', rflow);
+      } else {
+        loadModelFromLink(activeLink, rflow);
+      }
+    }
+  }, [link, componentLink, loadModelFromLink, loadSharedStorePayload]);
 
   useEffect(() => {
     if(autosaveRestoreCheckedRef.current) return;
@@ -414,7 +561,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       return;
     }
 
-    if(link) return;
+    if(link || componentLink) return;
 
     if(!autosaveEnabled) {
       setAutosaveReady(true);
@@ -1137,6 +1284,30 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           </Panel>
         }
       </ReactFlow>
+      <Modal
+        title={t('message.componentImportTitle')}
+        open={componentImportModalOpen}
+        onOk={handleImportSharedComponent}
+        onCancel={() => { setComponentImportModalOpen(false); setPendingSharedComponent(null); cleanupComponentLinkFromUrl(); }}
+        okText={t('message.componentImportAdd')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('message.componentImportDescription')}</p>
+        {pendingSharedComponent && (
+          <p><strong>{pendingSharedComponent.componentPackage.component.id}</strong></p>
+        )}
+        <p>{t('message.componentImportQuestion')}</p>
+      </Modal>
+      <Modal
+        title={t('message.componentImportConflictTitle')}
+        open={componentConflictModalOpen}
+        onOk={handleCreateSharedComponentCopy}
+        onCancel={() => { setComponentConflictModalOpen(false); setComponentConflictPackage(null); cleanupComponentLinkFromUrl(); }}
+        okText={t('sidebar.localComponents.createCopy')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('message.componentImportConflictDescription', { id: componentConflictId })}</p>
+      </Modal>
     </div>
   );
 });

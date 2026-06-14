@@ -525,7 +525,16 @@
     "componentUpdatesAvailableDescription": "{{count}} Komponente(n) in diesem Diagramm können auf die aktuelle Vorlage aktualisiert werden. Jetzt alle Komponenten aktualisieren?",
     "componentUpdatesApplyAll": "Alle aktualisieren",
     "componentUpdatesSkip": "Nicht aktualisieren",
-    "componentUpdatesAllApplied": "{{count}} Komponenten-Update(s) wurden angewendet."
+    "componentUpdatesAllApplied": "{{count}} Komponenten-Update(s) wurden angewendet.",
+    "componentImportTitle": "Komponentenmodell",
+    "componentImportDescription": "Der Link enthält ein Komponentenmodell:",
+    "componentImportQuestion": "Möchten Sie diese Komponente zu Ihren benutzerdefinierten Komponenten hinzufügen?",
+    "componentImportAdd": "Hinzufügen",
+    "componentImportSuccess": "Komponente zu benutzerdefinierten Komponenten hinzugefügt.",
+    "componentImportValidationFailed": "Das Komponentenmodell ist ungültig und wurde nicht gespeichert.",
+    "componentImportSaveFailed": "Das Komponentenmodell konnte nicht gespeichert werden.",
+    "componentImportConflictTitle": "Komponente existiert bereits",
+    "componentImportConflictDescription": "Eine benutzerdefinierte Komponente mit der ID \"{{id}}\" existiert bereits. Möchten Sie eine neue Kopie erstellen?"
   },
   "sidebar": {
     "components": {
@@ -568,7 +577,23 @@
       "importSuccess": "Komponente als benutzerdefinierte Komponente gespeichert.",
       "copySuccess": "Kopie als benutzerdefinierte Komponente gespeichert.",
       "validationFailed": "Die Komponente hat Validierungsfehler. Bitte korrigieren Sie diese manuell im Komponenten-Editor.",
-      "saveFailed": "Komponente konnte nicht gespeichert werden."
+      "saveFailed": "Komponente konnte nicht gespeichert werden.",
+      "share": "Teilen",
+      "shareTitle": "Komponente teilen",
+      "shareConfirm": "Link generieren",
+      "shareLink": "Ihr Link zum Teilen:",
+      "shareFailed": "Link konnte nicht generiert werden.",
+      "shareCopied": "Link in Zwischenablage kopiert.",
+      "close": "Schließen",
+      "addShared": "Geteilte Komponente hinzufügen",
+      "addSharedTitle": "Geteilte Komponente hinzufügen",
+      "addSharedDescription": "Ein anderer Nutzer kann eine eigene Komponente erstellen und diese mit Ihnen teilen. Fügen Sie den von ihm erstellten Link oder die ID ein:",
+      "addSharedInput": "Link oder ID einfügen",
+      "addSharedConfirm": "Hinzufügen",
+      "addSharedInvalidLink": "Ungültiger Link oder ID. Bitte prüfen Sie die Eingabe.",
+      "addSharedInvalidComponent": "Der Link enthält keine gültige Komponente.",
+      "addSharedLoadFailed": "Komponente konnte nicht geladen werden.",
+      "addSharedIsDiagram": "Der Link enthält ein Diagramm, keine Komponente."
     },
     "check": {
       "title": "Diagramm überprüfen",

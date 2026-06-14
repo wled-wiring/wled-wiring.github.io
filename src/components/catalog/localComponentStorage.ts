@@ -4,6 +4,12 @@ import { validateComponentPackage } from './validateComponent';
 const STORAGE_INDEX_KEY = 'wled-wiring-local-components-v1';
 const STORAGE_PREFIX = 'wled-wiring-component-local-';
 
+export const LOCAL_COMPONENTS_CHANGED_EVENT = 'wled-wiring-local-components-changed';
+
+export const notifyLocalComponentsChanged = () => {
+  window.dispatchEvent(new Event(LOCAL_COMPONENTS_CHANGED_EVENT));
+};
+
 const getIndex = (): string[] => {
   try {
     const raw = localStorage.getItem(STORAGE_INDEX_KEY);
@@ -78,6 +84,7 @@ export const saveLocalPackage = (pkg: ComponentPackage): string | null => {
     return null;
   }
 
+  notifyLocalComponentsChanged();
   return id;
 };
 
@@ -86,6 +93,7 @@ export const deleteLocalPackage = (id: string): boolean => {
     localStorage.removeItem(packageKey(id));
     const index = getIndex().filter((i) => i !== id);
     setIndex(index);
+    notifyLocalComponentsChanged();
     return true;
   } catch {
     return false;
