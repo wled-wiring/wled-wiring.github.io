@@ -28,3 +28,6 @@ ltspice-regression-tmp
 
 # Token usage output
 token-usage-output.txt
+
+# api scripts
+api/*
