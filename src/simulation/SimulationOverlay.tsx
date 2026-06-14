@@ -1152,7 +1152,7 @@ const createLedVoltagePlotData = (
       points,
       sectionMarkersM: ledStripSectionMarkersM(node),
       minPoint,
-      logicalLedCount: points.length,
+      logicalLedCount: points.filter((p) => p.logicLedIndex !== undefined).length,
       physicalLedCount,
     });
   });
@@ -1174,9 +1174,11 @@ const niceTicks = (min: number, max: number, count: number) => {
 const LedVoltagePlot = ({
   data,
   t,
+  locale,
 }: {
   data: LedVoltagePlotData;
   t: (key: string, options?: Record<string, unknown>) => string;
+  locale: string;
 }) => {
   const width = 760;
   const height = 380;
@@ -1264,8 +1266,7 @@ const LedVoltagePlot = ({
               cy={yScale(point.deltaVoltageV)}
               r={isMin ? 4.5 : 2.6}
               fill={isMin ? "#fa541c" : "#1677ff"}
-              stroke="#fff"
-              strokeWidth={1.5}
+              strokeWidth={0}
             >
               <title>
                 {t("sidebar.simulation.ledVoltagePlot.pointTooltip", {
@@ -1308,10 +1309,13 @@ const LedVoltagePlot = ({
           logical: data.logicalLedCount,
           physical: data.physicalLedCount,
         })}</span>
-        <span>{t("sidebar.simulation.ledVoltagePlot.minVoltage", {
-          voltage: data.minPoint.deltaVoltageV.toFixed(3),
-          distance: data.minPoint.distanceM.toFixed(3),
-        })}</span>
+        <span style={{display: "inline-flex", alignItems: "center", gap: 4}}>
+          <span style={{display: "inline-block", width: 8, height: 8, borderRadius: "50%", backgroundColor: "#fa541c"}} />
+          {t("sidebar.simulation.ledVoltagePlot.minVoltage", {
+            voltage: data.minPoint.deltaVoltageV.toLocaleString(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+            distance: data.minPoint.distanceM.toLocaleString(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+          })}
+        </span>
       </div>
     </div>
   );
@@ -1322,7 +1326,7 @@ const ActiveSimulationOverlay = ({
 }: {
   simulationResult: SimulationResult;
 }) => {
-  const {t} = useTranslation(["main"]);
+  const {t, i18n} = useTranslation(["main"]);
   const displayMode = useSimulationResultStore((state) => state.displayMode);
   const wireHover = useSimulationResultStore((state) => state.wireHover);
   const nodes = useNodes<Node<ComponentDataType>>();
@@ -1749,7 +1753,7 @@ const ActiveSimulationOverlay = ({
           : t("sidebar.simulation.ledVoltagePlot.title")}
         width={860}
       >
-        {activePlotData && <LedVoltagePlot data={activePlotData} t={t} />}
+        {activePlotData && <LedVoltagePlot data={activePlotData} t={t} locale={i18n.language} />}
       </Modal>
     </>
   );
