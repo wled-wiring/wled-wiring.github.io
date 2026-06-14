@@ -2579,7 +2579,7 @@ const ComponentEditorContent = () => {
               placeholder={t('componentEditor.actions.openLocal')}
               style={{minWidth: 220}}
               value={undefined}
-              dropdownRender={() => (
+              popupRender={() => (
                 <div style={{ padding: 4 }}>
                   {drafts.length === 0 && (
                     <div style={{ padding: '8px 12px', color: '#999' }}>
