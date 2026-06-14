@@ -1,7 +1,7 @@
 
 import { useReactFlow, useUpdateNodeInternals, getViewportForBounds, Rect, type Node} from '@xyflow/react';
 import { Flex, Button, Divider, theme, Modal, Tooltip, message, Select, Input, Typography } from 'antd';
-import {CopyOutlined} from '@ant-design/icons'
+import {CopyOutlined, SaveOutlined, FileAddOutlined, FolderOpenOutlined, DownloadOutlined, LinkOutlined} from '@ant-design/icons'
 import { useState } from 'react';
 
 import { useTranslation } from "react-i18next";
@@ -523,13 +523,16 @@ export const ImportExportPage = () => {
           {t('sidebar.export.currentFile', { name: documentFileName })}
         </Typography.Text>
         <Button
+          icon={<SaveOutlined />}
           onClick={handleSave}
         >{t('sidebar.export.buttonSave')}</Button>
         <Button
+          icon={<FileAddOutlined />}
           onClick={handleSaveAs}
         >{t('sidebar.export.buttonSaveAs')}</Button>
         <Button
-           onClick={handleOpenFile}
+          icon={<FolderOpenOutlined />}
+          onClick={handleOpenFile}
         >{t('sidebar.export.buttonOpen')}</Button>
         <Divider key={"Divider2" }
             style={{fontSize: token.fontSize}}
@@ -537,12 +540,15 @@ export const ImportExportPage = () => {
             {t('sidebar.export.dividerExport')}
         </Divider>
         <Button
+           icon={<DownloadOutlined />}
            onClick={() => { void exportDiagramImage('png', toPng); }}
         >{t('sidebar.export.buttonExportPNG')}</Button>
         <Button
+           icon={<DownloadOutlined />}
            onClick={() => { void exportDiagramImage('jpg', toJpeg); }}
         >{t('sidebar.export.buttonExportJPEG')}</Button>
         <Button
+           icon={<DownloadOutlined />}
            onClick={() => { void exportDiagramImage('svg', toSvg); }}
         >{t('sidebar.export.buttonExportSVG')}</Button>
         
@@ -553,6 +559,7 @@ export const ImportExportPage = () => {
         {t('sidebar.export.dividerShare')}
       </Divider>
       <Button
+          icon={<LinkOutlined />}
           onClick={() => {
             setShareLink("");
             setOpen(true);
