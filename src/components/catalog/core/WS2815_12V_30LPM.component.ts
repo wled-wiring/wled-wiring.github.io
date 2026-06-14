@@ -57,7 +57,7 @@ export default defineComponent({
           "suppl_in"
         ],
         "voltage": {
-          "toleranceMin": 10,
+          "toleranceMin": 8,
           "toleranceMax": 12
         },
         "Imax": 10,
@@ -186,7 +186,7 @@ export default defineComponent({
           "suppl_in"
         ],
         "voltage": {
-          "toleranceMin": 10,
+          "toleranceMin": 8,
           "toleranceMax": 12
         },
         "Imax": 10,
@@ -315,7 +315,7 @@ export default defineComponent({
           "suppl_in"
         ],
         "voltage": {
-          "toleranceMin": 10,
+          "toleranceMin": 8,
           "toleranceMax": 12
         },
         "Imax": 10,
@@ -423,6 +423,68 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "digitalLed",
+          "terminals": {
+            "supplyIn": "12V_start",
+            "supplyOut": "12V_end",
+            "gndIn": "GND_start",
+            "gndOut": "GND_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {
+              "ledSimulationOption": "supplyResistance"
+            },
+            "gndResistanceOhm": {
+              "ledSimulationOption": "gndResistance"
+            },
+            "ledType": "WS2815_12V",
+            "ledsPerMeter": 30,
+            "physLedsPerLogicLed": 1,
+            "currentCurve": {
+              "ledSimulationOption": "currentCurve"
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "ledSimulationOptions": {
+        "supplyResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "gndResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "currentCurve": {
+          "options": [
+            "ws2815_12v_typical"
+          ],
+          "recommended": "ws2815_12v_typical"
+        }
+      },
+      "ledSimulationOptionValues": {
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
+        "currentCurve": "ws2815_12v_typical"
+      }
+    }
   }
 });

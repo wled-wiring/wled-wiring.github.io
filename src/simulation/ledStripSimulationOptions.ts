@@ -296,6 +296,32 @@ export const LED_STRIP_CURRENT_CURVE_OPTIONS: Record<string, LedStripCurrentCurv
       SEPARATE_AND_RGB_WHITE: {i0A: 0.0000900, iLimitA: 0.01022, k: 0.574, v0: 17.860, kUI: 0.0000000},
     },
   },
+  ws2813_5v_typical: {
+    id: "ws2813_5v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2813_5v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2813_5v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.01392, k: 2.008, v0: 3.470, kUI: 0.0000000},
+      G: {i0A: 0.0000000, iLimitA: 0.01360, k: 2.047, v0: 3.490, kUI: 0.0000000},
+      B: {i0A: 0.0000000, iLimitA: 0.01376, k: 2.033, v0: 3.510, kUI: 0.0000000},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.04079, k: 1.821, v0: 3.600, kUI: 0.0000000},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.04079, k: 1.821, v0: 3.600, kUI: 0.0000000},
+    },
+  },
+  ws2815_12v_typical: {
+    id: "ws2815_12v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2815_12v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2815_12v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00817, k: 3.592, v0: 4.020, kUI: 0.0002361},
+      G: {i0A: 0.0000000, iLimitA: 0.00850, k: 2.576, v0: 4.640, kUI: 0.0001981},
+      B: {i0A: 0.0000000, iLimitA: 0.00807, k: 3.169, v0: 3.660, kUI: 0.0002311},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00926, k: 2.529, v0: 7.560, kUI: 0.0001346},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00926, k: 2.529, v0: 7.560, kUI: 0.0001346},
+    },
+  },
 };
 
 const optionKeys: LedStripSimulationOptionKey[] = ["supplyResistance", "gndResistance", "currentCurve"];

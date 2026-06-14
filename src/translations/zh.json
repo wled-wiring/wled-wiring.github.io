@@ -173,6 +173,14 @@
       "ws2805_24v_typical": {
         "name": "WS2805 24 V（典型）",
         "description": "WS2805 RGBW 24 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2813_5v_typical": {
+        "name": "WS2813 5 V（典型）",
+        "description": "WS2813 RGB 5 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2815_12v_typical": {
+        "name": "WS2815 12 V（典型）",
+        "description": "WS2815 RGB 12 V，5050 LED 尺寸，典型版本。"
       }
     }
   },

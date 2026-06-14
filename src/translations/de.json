@@ -173,6 +173,14 @@
       "ws2805_24v_typical": {
         "name": "WS2805 24 V (typisch)",
         "description": "WS2805 RGBW 24 V, LED-Groesse 5050, typische Version."
+      },
+      "ws2813_5v_typical": {
+        "name": "WS2813 5 V (typisch)",
+        "description": "WS2813 RGB 5 V, LED-Groesse 5050, typische Version."
+      },
+      "ws2815_12v_typical": {
+        "name": "WS2815 12 V (typisch)",
+        "description": "WS2815 RGB 12 V, LED-Groesse 5050, typische Version."
       }
     }
   },
