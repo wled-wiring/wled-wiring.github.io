@@ -56,33 +56,33 @@
     "componentInfo": "组件信息",
     "simulatable": "可模拟",
     "switchConnLineType": "更改连接类型",
-    "ledSimulationOptions": "LED simulation settings",
+    "ledSimulationOptions": "LED 仿真设置",
     "editComponent": "打开组件编辑器"
   },
   "ledSimulationOptions": {
-    "title": "LED simulation",
-    "recommended": "recommended",
+    "title": "LED 仿真",
+    "recommended": "推荐",
     "whyButton": "为什么？",
     "whyTitle": "为什么有这些选项？",
     "whyExplanation": "市面上有非常多种 LED 灯带。有些灯带使用相同的型号名称，甚至可能来自同一家制造商，但它们的电气特性仍然可能明显不同。为了建立模型，我们测量了许多灯带，并基于这些数据引入了不同的选项。如果你不确定自己使用的是哪一种灯带，请先使用推荐设置。你也可以用最差值进行计算，以检查你的方案是否足够稳健。",
-    "unknownOption": "Unknown option. Update this component from the current template.",
+    "unknownOption": "未知选项。请从当前模板更新此组件。",
     "fields": {
-      "supplyResistance": "Positive path / V+ resistance",
-      "gndResistance": "Negative path / GND resistance",
-      "currentCurve": "LED current curve"
+      "supplyResistance": "正极路径 / V+ 电阻",
+      "gndResistance": "负极路径 / GND 电阻",
+      "currentCurve": "LED 电流曲线"
     },
     "resistance": {
       "typical_10mm": {
-        "name": "Typical 10 mm strip",
-        "description": "Typical copper path for a 10 mm LED strip: 0.12 Ohm per meter."
+        "name": "典型 10 mm 灯带",
+        "description": "10 mm LED 灯带的典型铜箔路径：每米 0.12 欧姆。"
       },
       "good_10mm": {
-        "name": "Good 10 mm strip",
-        "description": "Better copper path for a 10 mm LED strip: 0.09 Ohm per meter."
+        "name": "优质 10 mm 灯带",
+        "description": "10 mm LED 灯带的优质铜箔路径：每米 0.09 欧姆。"
       },
       "poor_10mm": {
-        "name": "Poor 10 mm strip",
-        "description": "Higher-resistance copper path for a weak 10 mm LED strip: 0.24 Ohm per meter."
+        "name": "较差 10 mm 灯带",
+        "description": "10 mm LED 灯带中电阻较高的铜箔路径：每米 0.24 欧姆。"
       },
       "medium_10mm": {
         "name": "中等 10 mm 灯带",
@@ -119,8 +119,8 @@
     },
     "currentCurve": {
       "ws2814_24v_typical": {
-        "name": "Typical WS2814 24 V",
-        "description": "Typical voltage-dependent WS2814 24 V current curve."
+        "name": "WS2814 24 V（典型）",
+        "description": "WS2814 24 V 典型电压相关电流曲线。"
       },
       "ws2812b_5v_typical": {
         "name": "WS2812B 5 V（典型）",
@@ -254,6 +254,7 @@
       "fieldMax": "最大值",
       "fieldStep": "步长",
       "fieldWidth": "字段宽度",
+      "unit": "单位",
       "selectedValue": "选中值",
       "optionValue": "值",
       "optionLabel": "标签",
@@ -284,6 +285,7 @@
         "none": "无边框",
         "transparent": "透明"
       },
+      "hideConditions": "隐藏条件",
       "relatedToHandle": "相关引脚",
       "portId": "端口 ID",
       "portType": "端口类型",
@@ -1127,29 +1129,29 @@
       "notRun": "尚未运行模拟。",
       "running": "正在运行模拟...",
       "invalidated": "图纸已更改，模拟结果已移除。",
-      "blockedTitle": "Simulation not started",
-      "blockedDescription": "Run a current diagram check without errors before starting the simulation.",
-      "diagramCheckDebugBypass": "Debug mode: simulation starts without diagram-check gating.",
+      "blockedTitle": "模拟未启动",
+      "blockedDescription": "请先运行布线图检查且无错误，然后再启动模拟。",
+      "diagramCheckDebugBypass": "调试模式：模拟无需布线图检查即可启动。",
       "diagramCheckSettingsBypass": "已启用高级设置：即使布线图检查存在错误，也会启动模拟。",
       "diagramCheckGate": {
         "not-checked": {
-          "title": "Diagram check required",
-          "description": "Run the diagram check before starting the simulation."
+          "title": "需要运行布线图检查",
+          "description": "请在启动模拟之前运行布线图检查。"
         },
         "stale": {
-          "title": "Diagram check is outdated",
-          "description": "The diagram changed after the last check. Run the diagram check again."
+          "title": "布线图检查已过时",
+          "description": "上次检查后图纸已更改。请重新运行布线图检查。"
         },
         "has-errors": {
-          "title": "Diagram check has {{count}} error(s)",
-          "description": "Fix the diagram-check errors before starting the simulation. Warnings do not block simulation."
+          "title": "布线图检查有 {{count}} 个错误",
+          "description": "请先修复布线图检查错误，然后再启动模拟。警告不会阻止模拟。"
         }
       },
       "modelReadyTitle": "模拟模型已创建",
       "modelReadyDescription": "{{components}} 个已模拟组件，{{wires}} 条已模拟导线。",
       "failedTitle": "模拟失败",
       "failedDescription": "无法创建模拟模型。请检查下面的消息。",
-      "workerFailedTitle": "Simulation worker failed",
+      "workerFailedTitle": "模拟工作线程失败",
       "noIssues": "没有模拟消息。",
       "issueCount": "{{count}} 条模拟消息",
       "affectedElements": "受影响的元素",
