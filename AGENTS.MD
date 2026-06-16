@@ -22,6 +22,7 @@
 - **Always do:** Keep concept files up to date
 - **Take care of:** Correct translations in src/translations/
 - **Always do:** For bigger task setup a detailed plan and after single step/substep is implemented, mark it as completed. Also mark what are you currently working on.
+- Files in src/translations have UTF-8 coding. Take care of that.
 
 ## Farbschema / Wire Colors
 - Wire-Farben und Handle-Randfarben sind auf einen kanonischen Satz von Presets beschränkt.

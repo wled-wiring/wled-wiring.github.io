@@ -78,6 +78,10 @@ Wichtig: Browser begrenzen Arbeit in `beforeunload`; deshalb nicht nur darauf ve
 
 Zusaetzlich zur Wiederherstellung ueber Autosave soll die App bei aktivem Tab-/Browser-Schliessen warnen, wenn seit dem letzten manuellen Speichern, Laden oder Restore ungesicherte Diagrammaenderungen vorhanden sind. Dafuer wird ein Dirty-Status gefuehrt und per `beforeunload` an den Browser gemeldet. Der konkrete Dialogtext ist browserseitig vorgegeben; eigene Texte werden von modernen Browsern in der Regel ignoriert.
 
+Der Dirty-Status darf nicht allein daraus abgeleitet werden, dass ReactFlow `nodes` oder `edges` neu liefert. Nach dem Laden koennen interne Messwerte, Node-Internals oder Selektions-/Highlight-Zustaende aktualisiert werden, ohne dass fachlich etwas zu speichern ist. Stattdessen wird beim Laden, Restore und manuellen Speichern ein Save-Fingerprint als Baseline gesetzt. Die Warnung wird nur aktiviert, wenn der aktuelle Save-Fingerprint von dieser Baseline abweicht. Der Save-Fingerprint enthaelt speicherbare Diagrammdaten und Check-Einstellungen, ignoriert aber transiente UI-Daten wie Check-/Simulation-Highlights, Selektion und ReactFlow-Messwerte (`width`, `height`, `measured`).
+
+Nach einem Import kann die Baseline noch bis zur naechsten echten Benutzerinteraktion nachgefuehrt werden. Das deckt automatische Normalisierungen nach dem Rendern ab, z.B. InfoNode-Auto-Resize nach dem Laden aelterer Beispiele. Sobald der Benutzer per Pointer, Tastatur oder Mausrad interagiert, endet diese Import-Stabilisierungsphase; danach fuehren speicherbare Aenderungen wieder unmittelbar zu `hasUnsavedChanges`.
+
 ## Restore-Flow beim App-Start
 
 1. App startet mit dem normalen leeren Startdiagramm.

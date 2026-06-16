@@ -8,6 +8,7 @@ import { useDrop } from 'react-dnd';
 import { type HandleDataType, PhysLengthType, ItemTypes, ComponentDataType, EdgeDataType} from './types';
 import "./i18n"
 import LocaleSwitcher from "./utils/LocaleSwitcher";
+import { triggerWiringDesignerOpenCounter } from './utils/openCounter.ts';
 import Sidebar from './sidebar/Sidebar';
 import { ComponentDragPreviewLayer } from './sidebar/ComponentDragPreviewLayer.tsx';
 import type { SidebarComponentDragItem } from './sidebar/dragTypes.ts';
@@ -92,6 +93,7 @@ import {
 import { useAutosaveSettingsStore } from './utils/autosaveSettingsStore.ts';
 import { useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
 import { ENABLE_DIAGRAM_AUTOSAVE } from './utils/autosaveFeatureFlags.ts';
+import { createDiagramSaveFingerprint } from './utils/diagramSaveFingerprint.ts';
 import { getShareStoreRawUrl, isShareStoreId } from './utils/shareStore.ts';
 import { isSharedComponentPackagePayload, type SharedComponentPackagePayload } from './components/catalog/sharedComponentPackage.ts';
 import { saveLocalPackage, listLocalPackages } from './components/catalog/localComponentStorage.ts';
@@ -228,6 +230,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const autosaveRestoreCheckedRef = useRef(false);
   const diagramDirtyTrackingReadyRef = useRef(false);
   const skipNextDirtyMarkRef = useRef(false);
+  const importedFlowBaselineSettlingRef = useRef(false);
 
   const [panOnDrag, setPanOnDrag] = useState(true);
   const [autosaveReady, setAutosaveReady] = useState(false);
@@ -251,8 +254,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const clearDiagramCheckResult = useDiagramCheckResultStore((state) => state.clearResult);
   const autosaveEnabled = useAutosaveSettingsStore((state) => state.autosaveEnabled);
   const hasUnsavedChanges = useDiagramSaveStatusStore((state) => state.hasUnsavedChanges);
-  const markDiagramUnsaved = useDiagramSaveStatusStore((state) => state.markUnsaved);
   const markDiagramSaved = useDiagramSaveStatusStore((state) => state.markSaved);
+  const updateDiagramDirtyStatus = useDiagramSaveStatusStore((state) => state.updateDirtyStatus);
 
   const getDiagramSnapshot = useCallback((): DiagramSnapshot => ({
     nodes: reactFlow.getNodes(),
@@ -323,6 +326,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   ) => {
     if(options?.markSaved) {
       skipNextDirtyMarkRef.current = true;
+      importedFlowBaselineSettlingRef.current = true;
     }
 
     const targetFlow = options?.rflow ?? reactFlow;
@@ -348,7 +352,11 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     }
 
     if(options?.markSaved) {
-      markDiagramSaved();
+      markDiagramSaved(createDiagramSaveFingerprint(
+        flow.nodes as Node<ComponentDataType>[],
+        flow.edges as Edge<EdgeDataType>[],
+        flow.checkSettings,
+      ));
     }
   }, [
     askForComponentTemplateUpdates,
@@ -604,12 +612,16 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       },
       onCancel: () => {
         clearAutosave();
-        markDiagramSaved();
+        markDiagramSaved(createDiagramSaveFingerprint(
+          nodes as Node<ComponentDataType>[],
+          edges as Edge<EdgeDataType>[],
+          diagramCheckSettings,
+        ));
         setAutosaveReady(true);
       },
     });
 
-  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t]);
+  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t, componentLink, diagramCheckSettings, edges, nodes]);
 
   const saveAutosaveNow = useCallback(() => {
     if(!ENABLE_DIAGRAM_AUTOSAVE) return;
@@ -636,20 +648,47 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   useEffect(() => {
     if(!autosaveReady) return;
 
+    const currentFingerprint = createDiagramSaveFingerprint(
+      nodes as Node<ComponentDataType>[],
+      edges as Edge<EdgeDataType>[],
+      diagramCheckSettings,
+    );
+
     if(!diagramDirtyTrackingReadyRef.current) {
       diagramDirtyTrackingReadyRef.current = true;
-      markDiagramSaved();
+      markDiagramSaved(currentFingerprint);
       return;
     }
 
     if(skipNextDirtyMarkRef.current) {
       skipNextDirtyMarkRef.current = false;
-      markDiagramSaved();
+      markDiagramSaved(currentFingerprint);
       return;
     }
 
-    markDiagramUnsaved();
-  }, [autosaveReady, diagramCheckSettings, edges, markDiagramSaved, markDiagramUnsaved, nodes]);
+    if(importedFlowBaselineSettlingRef.current) {
+      markDiagramSaved(currentFingerprint);
+      return;
+    }
+
+    updateDiagramDirtyStatus(currentFingerprint);
+  }, [autosaveReady, diagramCheckSettings, edges, markDiagramSaved, nodes, updateDiagramDirtyStatus]);
+
+  useEffect(() => {
+    const finishImportedFlowBaselineSettling = () => {
+      importedFlowBaselineSettlingRef.current = false;
+    };
+
+    window.addEventListener('pointerdown', finishImportedFlowBaselineSettling, {capture: true});
+    window.addEventListener('keydown', finishImportedFlowBaselineSettling, {capture: true});
+    window.addEventListener('wheel', finishImportedFlowBaselineSettling, {capture: true});
+
+    return () => {
+      window.removeEventListener('pointerdown', finishImportedFlowBaselineSettling, {capture: true});
+      window.removeEventListener('keydown', finishImportedFlowBaselineSettling, {capture: true});
+      window.removeEventListener('wheel', finishImportedFlowBaselineSettling, {capture: true});
+    };
+  }, []);
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -1465,6 +1504,7 @@ const FlowApp = () => {
             >
             {t('footRow.dataPrivacy.text1')}&nbsp;<a target="_blank" rel="noopener noreferrer" href='https://docs.github.com/en/github/site-policy/github-privacy-statement'>https://docs.github.com/en/github/site-policy/github-privacy-statement</a><br/><br/>
             {t('footRow.dataPrivacy.text2')}&nbsp;<a target="_blank" rel="noopener noreferrer" href='https://shop.myhome-control.de/Information/Datenschutz/'>https://shop.myhome-control.de/Information/Datenschutz/</a><br/><br/>
+            {t('footRow.dataPrivacy.text4')}<br/><br/>
             {t('footRow.dataPrivacy.text3')}<br/><br/>
             </div>
           </div>
@@ -1530,7 +1570,14 @@ const FlowApp = () => {
 
 const App = () => {
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('componentEditor') === '1') {
+  const isComponentEditor = urlParams.get('componentEditor') === '1';
+
+  useEffect(() => {
+    if(isComponentEditor) return;
+    triggerWiringDesignerOpenCounter();
+  }, [isComponentEditor]);
+
+  if (isComponentEditor) {
     return (
       <Suspense fallback={null}>
         <ComponentEditorApp />

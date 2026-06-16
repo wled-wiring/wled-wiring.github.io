@@ -1,5 +1,5 @@
 
-import { useReactFlow, useUpdateNodeInternals, getViewportForBounds, Rect, type Node} from '@xyflow/react';
+import { useReactFlow, useUpdateNodeInternals, getViewportForBounds, Rect, type Edge, type Node} from '@xyflow/react';
 import { Flex, Button, Divider, theme, Modal, Tooltip, message, Select, Input, Typography } from 'antd';
 import {CopyOutlined, SaveOutlined, FileAddOutlined, FolderOpenOutlined, DownloadOutlined, LinkOutlined} from '@ant-design/icons'
 import { useState } from 'react';
@@ -20,6 +20,8 @@ import { parseImportedFlow, type ImportedFlow } from '../utils/diagramModel';
 import { markAutosaveManuallySaved } from '../utils/autosaveStorage';
 import { useAutosaveSettingsStore } from '../utils/autosaveSettingsStore';
 import { useDiagramSaveStatusStore } from '../utils/diagramSaveStatusStore';
+import { createDiagramSaveFingerprint } from '../utils/diagramSaveFingerprint';
+import type { ComponentDataType, EdgeDataType } from '../types';
 
 type WritableFileHandle = {
   name: string;
@@ -296,6 +298,22 @@ export const ImportExportPage = () => {
     new Blob([createDiagramExportJson(reactFlow)], { type: 'application/json' })
   );
 
+  const markCurrentDiagramSaved = () => {
+    markDiagramSaved(createDiagramSaveFingerprint(
+      reactFlow.getNodes() as Node<ComponentDataType>[],
+      reactFlow.getEdges() as Edge<EdgeDataType>[],
+      useDiagramCheckSettingsStore.getState().settings,
+    ));
+  };
+
+  const markImportedDiagramSaved = (flow: ImportedFlow) => {
+    markDiagramSaved(createDiagramSaveFingerprint(
+      flow.nodes as Node<ComponentDataType>[],
+      flow.edges as Edge<EdgeDataType>[],
+      flow.checkSettings,
+    ));
+  };
+
   const markCurrentModelAsManuallySaved = (fileName: string) => {
     if(!autosaveEnabled) return;
 
@@ -317,7 +335,7 @@ export const ImportExportPage = () => {
     downloadBlob(createModelBlob(), nextFileName);
     setDocumentFileName(nextFileName);
     markCurrentModelAsManuallySaved(nextFileName);
-    markDiagramSaved();
+    markCurrentDiagramSaved();
     messageApi.open({
       type: 'success',
       content: t('message.saveModelDownloadStarted'),
@@ -332,7 +350,7 @@ export const ImportExportPage = () => {
         const nextFileName = sanitizeModelFileName(modelFileHandle.name);
         setDocumentFileName(nextFileName);
         markCurrentModelAsManuallySaved(nextFileName);
-        markDiagramSaved();
+        markCurrentDiagramSaved();
         messageApi.open({
           type: 'success',
           content: t('message.saveModelSuccess'),
@@ -360,7 +378,7 @@ export const ImportExportPage = () => {
         const nextFileName = sanitizeModelFileName(fileHandle.name);
         setDocumentFileName(nextFileName);
         markCurrentModelAsManuallySaved(nextFileName);
-        markDiagramSaved();
+        markCurrentDiagramSaved();
         messageApi.open({
           type: 'success',
           content: t('message.saveModelSuccess'),
@@ -390,7 +408,7 @@ export const ImportExportPage = () => {
     clearHistory();
     setDocumentFileName(sanitizeModelFileName(fileName));
     setModelFileHandle(fileHandle);
-    markDiagramSaved();
+    markImportedDiagramSaved(flow);
     messageApi.open({
       type: 'success',
       content: t('message.loadModelSuccess'),

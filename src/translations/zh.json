@@ -1343,6 +1343,7 @@
       "title": "数据隐私",
       "text1": "此页面作为 'Github Pages' 的一部分托管和运营。Github 可能收集和处理个人数据，这也可能影响 wled-compile.github.io 网页的访问者。但是，我们对此没有影响。请阅读 Github 隐私声明：",
       "text2": "此外，一旦您使用'分享'功能，您的 IP 地址、您创建的模型以及您输入的所有数据将被转发到 https://myhome-control.de 和 https://github.com/wled-development/wled-wiring-store。这对于此功能是绝对必要的。https://myhome-control.de 的数据保护声明可在以下位置找到",
+      "text4": "打开 Wiring Designer 时，会一次性调用 https://wled-api.myhome-control.de/counter-api/counter.php 来统计应用使用情况。不会设置 Cookie 或本地标识符。此服务的错误、不可用情况和返回值都会被忽略。",
       "text3": "我们的网站包含指向我们无法控制的外部网站的链接。我们不能对此第三方内容承担任何责任。相应页面的提供者或运营商始终对链接页面的内容负责。链接页面在链接时已检查可能的法律违规行为。当时无法识别非法内容。如果我们发现任何法律违规行为，我们将立即删除相关链接。"
     },
     "links": {
