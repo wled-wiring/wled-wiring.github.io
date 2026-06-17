@@ -31,9 +31,6 @@ export default defineComponent({
       "resizableX": false,
       "borderWidth": 2
     },
-    "physical": {
-      "lengthStep": 0.016667
-    },
     "handles": [
       {
         "id": "1",

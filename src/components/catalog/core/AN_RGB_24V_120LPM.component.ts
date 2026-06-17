@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.125
     },
     "handles": [
       {

@@ -41,3 +41,22 @@ Stand: 2026-06-14
 - [x] Runtime-/Expertenoptionen im UI-Mode besser abdecken oder mit Hilfetexten versehen.
 - [x] Farbmodell fuer Handle-Randfarbe und Wire-Farbe klaeren: beliebige Farben auf Wire-Presets begrenzen.
 - [ ] Regression pruefen: neue lokale Komponente, lokale Vorlage bearbeiten, neue Instanz ziehen, platzierte Instanz bestaetigt aktualisieren, Draft invalid speichern, Draft loeschen, Export/Import, Checks, Simulation.
+
+## Simulation analoger LED-Streifen
+
+Konzept: `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`
+
+- [ ] Typen fuer `analogLed` in `simulationTypes.ts` definieren (`AnalogLedSimulationElementUse`, `AnalogLedCurrentCurveParameters`)
+- [ ] `ComponentSimulationElementType` um `"analogLed"` erweitern
+- [ ] `SimulationParameterRef` um `{ analogLedSimulationOptions: string }` erweitern (nur fuer Current Curves)
+- [ ] `analogLedSimulationOptions.ts` erstellen (Current-Curve-Optionen, Widerstands-Bereiche, Resolver)
+- [ ] `buildSimulationModel.ts` um analoge LED-Segmentierung erweitern
+- [ ] `runSimulation.ts` um nichtlineare analoge LED-Stromberechnung (Newton-Raphson) erweitern
+- [ ] Simdata fuer `AN_RGB_24V_120LPM` erstellen
+- [ ] Simdata fuer `AN_RGB_CCT_48V_90LPM` erstellen
+- [ ] Simdata fuer `AN_WHITE_24V_240LPM` erstellen
+- [ ] PWM-Duty-Cycle-Skalierung (Brightness -> RMS) implementieren
+- [ ] Ergebnisdarstellung fuer analoge LED-Kanaele implementieren
+- [ ] Uebersetzungen ergaenzen (`en.json`, `de.json`, `zh.json`)
+- [ ] LTspice-Referenzfaelle fuer analoge LED-Streifen erstellen
+- [ ] Dokumentation in `SIMUL_CONCEPT.MD` und `SOLVER.MD` aktualisieren

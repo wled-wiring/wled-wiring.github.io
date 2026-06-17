@@ -440,9 +440,9 @@ parameters: {
 
 ### PWM-DC-Netzelemente
 
-PWM-Netze werden in der ersten Version als DC-Netze behandelt. Analoge LED-Streifen werden in der ersten Simulation noch nicht umgesetzt, sondern spaeter ergaenzt. Das Konzept bereitet sie aber vor: Analoge LED-Streifen haben pro Kanal einen eigenen PWM-Eingang, zum Beispiel `pwm_in_R`, `pwm_in_G`, `pwm_in_B` oder `pwm_in_W`. Diese Eingangsnetze duerfen Strom und Spannung haben und werden nicht nur als reine Steuersignale betrachtet.
+PWM-Netze werden als DC-Netze behandelt. Analoge LED-Streifen haben pro Kanal einen eigenen PWM-Eingang, zum Beispiel `pwm_in_R`, `pwm_in_G`, `pwm_in_B`, `pwm_in_W` oder `pwm_in_WW`. Diese Eingangsnetze duerfen Strom und Spannung haben und werden nicht nur als reine Steuersignale betrachtet. Die konkrete Zuordnung eines PWM-Netzes zu einem LED-Streifen-Kanal kommt aus `simdata`. Die Umrechnung von Brightness auf PWM-Duty-Cycle und die Skalierung auf RMS-Werte ist im Analog-LED-Konzept dokumentiert.
 
-Die konkrete Zuordnung eines PWM-Netzes zu einem LED-Streifen-Kanal kommt aus `simdata`.
+Das detaillierte Konzept fuer die Simulation analoger LED-Streifen steht in `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
 
 ## Komponentenbeispiele fuer die erste Version
 
@@ -1567,7 +1567,7 @@ Optional:
 36. `physLedsPerLogicLed` beschreibt, wie viele physikalische RGB/RGBW-LED-Pakete zu einer logischen LED gruppiert sind; beim `WS2814_24V_60LPM` sind es `6`, beim `FCOB_24V_784LPM` sind es `14` bei `196` RGBW-LED-Paketen pro Meter, und bei `FCOB_12V_720LPM`/`FCOB_24V_720LPM` sind es `12` bei `240` RGB-LED-Paketen pro Meter.
 37. Serienwiderstaende digitaler LED-Streifen werden pro Meter angegeben und fuer das logische LED-Netzelement mit `resistanceOhmPerMeter * physLedsPerLogicLed / ledsPerMeter` umgerechnet. LED-Kennlinien-Stroeme bleiben pro physikalischem RGB/RGBW-LED-Paket angegeben und werden fuer das logische LED-Netzelement mit `physLedsPerLogicLed` multipliziert.
 38. LED-Stromkennlinien liefern pro LED-Typ und Farbmodus den Strom in Abhaengigkeit von der lokalen LED-Spannung. Sie werden als auswaehlbare Varianten in `src/simulation/ledStripSimulationOptions.ts` zentral gepflegt; `currentCurve` wird beim Modellaufbau aus `ledSimulationOptionValues.currentCurve` zu einer Kennlinien-ID aufgeloest.
-39. Analoge LED-Streifen werden in der ersten Simulation noch nicht umgesetzt, sondern spaeter ergaenzt.
+39. Analoge LED-Streifen werden als eigener Elementtyp `analogLed` modelliert. Das detaillierte Konzept steht in `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
 40. Eine Komponente ohne `simdata` gilt als im relevanten Pfad, sobald mindestens ein Pin an einem `gnd`-, `supply`- oder `pwm`-Netz angeschlossen ist.
 41. Pins, die durch Komponentenoptionen aktuell unsichtbar sind, werden ignoriert; elementare `simdata`-Elemente mit mindestens einem unsichtbaren Terminal werden fuer diese Konfiguration uebersprungen.
 42. Die Wire-Toolbar speichert AWG als Zahlenwert in `physCrosssection` und die Einheit als `"AWG"` in `physCrosssectionUnit`.

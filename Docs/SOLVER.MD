@@ -131,6 +131,10 @@ Implementierungsstand: Der Ausgang wird als MNA-Spannungsquelle gestempelt. Nach
 
 Eine einzelne digitale LED im Solver entspricht einer logischen LED des Streifens, nicht zwingend einer physikalischen LED. Je nach Streifen werden mehrere physikalische LEDs zu einer logischen LED gruppiert; die Gruppengroesse kommt aus `physLedsPerLogicLed`.
 
+### Analoge LED
+
+Analoge LED-Streifen werden als `analogLed`-Element modelliert. Das Element wird im Modellaufbau in atomare Bestandteile zerlegt: pro Segment einen Versorgungswiderstand `Rplus` und pro Farbe einen Gesamtwiderstand `R_total = N*Rs + Rv` (linear) sowie eine Shockley-Dioden-Stromsenke `I = Is * (exp(k*V_diode) - 1)` (iterativ). Die urspruengliche Gleichung `U = I*Rs + (1/k)*ln(I/Is+1)` wird dafuer in Rs (linear) + Shockley-Diode zerlegt. Die PWM-Helligkeit wird als Duty-Cycle-Faktor auf die DC-Ergebnisse angewendet. Details im Konzeptdokument `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
+
 Eine logische digitale LED besteht aus:
 
 - Supply-Serienwiderstand
