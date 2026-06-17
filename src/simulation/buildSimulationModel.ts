@@ -1181,6 +1181,20 @@ const collectAnalogLedElementPlans = (
             intermediatePinIdsMap.set(ch.color, midPins);
           });
 
+          // Merge all color channel output nodes with the final color channel pin
+          // (which connects to wire -> fuse -> GND). This provides a conductance
+          // path for the LED current to return to GND without creating a parallel
+          // path through the supply rail.
+          colorChannels.forEach((ch) => {
+            const lastColorPin = colorPinIdsMap.get(ch.color)![segmentCount];
+            for(let segIdx = 0; segIdx < segmentCount; segIdx++) {
+              const colorPinId = colorPinIdsMap.get(ch.color)![segIdx + 1];
+              if(lastColorPin && colorPinId && lastColorPin !== colorPinId) {
+                unionFind.union(lastColorPin, colorPinId);
+              }
+            }
+          });
+
           const segments: AnalogLedSegmentPlan[] = Array.from({length: segmentCount}, (_unused, segIdx) => ({
             segmentIndex: segIdx,
             supplyInPinId: supplyPinIds[segIdx],
@@ -1798,40 +1812,27 @@ export const buildSimulationModel = (
               const seriesR = Number(analogLedElementPlan.parameters?.[ch.seriesResistanceParam]) || 0;
               const currentCurveId = String(analogLedElementPlan.parameters?.[ch.currentCurveParam] || "");
               const curveParams = getAnalogLedCurrentCurveParameters(currentCurveId);
-              const Rs = curveParams?.rs ?? 0;
-              const Rtotal = N * Rs + seriesR;
 
-              const inNode = pinToCircuitNodeId.get(colorSeg.inPinId);
-              const outNode = pinToCircuitNodeId.get(colorSeg.outPinId);
-              const midNode = pinToCircuitNodeId.get(colorSeg.intermediatePinId);
+              // LED current source: injects into the supply rail node at this boundary.
+              // With the union-find merge, supply and color channel nodes are the same.
+              const supplyNode = pinToCircuitNodeId.get(seg.supplyInPinId);
+              const colorOutNode = pinToCircuitNodeId.get(colorSeg.outPinId);
 
-              if(inNode && midNode) {
-                const resistorId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:resistor`;
-                elements.push({
-                  id: resistorId,
-                  componentId: node.id,
-                  sourceElementId: element.id,
-                  type: "resistor",
-                  terminals: {a: inNode, b: midNode},
-                  parameters: {resistanceOhm: Rtotal},
-                  analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: ch.color},
-                });
-                elementIds.push(resistorId);
-              }
-
-              if(midNode && outNode) {
+              if(supplyNode && colorOutNode) {
                 const diodeId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:diode`;
                 elements.push({
                   id: diodeId,
                   componentId: node.id,
                   sourceElementId: element.id,
                   type: "currentSource",
-                  terminals: {positive: midNode, negative: outNode},
+                  terminals: {positive: supplyNode, negative: colorOutNode},
                   parameters: {
                     currentA: 0,
                     _analogLedRs: curveParams?.rs ?? 0,
                     _analogLedK: curveParams?.k ?? 0,
                     _analogLedIs: curveParams?.is ?? 0,
+                    _analogLedSeriesR: seriesR,
+                    _analogLedN: N,
                   },
                   analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: ch.color},
                 });

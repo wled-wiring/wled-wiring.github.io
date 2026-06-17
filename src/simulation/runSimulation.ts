@@ -443,6 +443,7 @@ const createInitialAnalogLedCurrents = (model: SimulationModel): AnalogLedCurren
 const computeAnalogLedCurrentsFromVoltages = (
   model: SimulationModel,
   circuitVoltages: Map<string, number>,
+  _previousCurrents: AnalogLedCurrentByElementId = new Map(),
 ): AnalogLedCurrentByElementId => {
   const currents = new Map<string, number>();
 
@@ -453,14 +454,49 @@ const computeAnalogLedCurrentsFromVoltages = (
     const negativeVoltage = circuitVoltages.get(element.terminals.negative);
     if(positiveVoltage === undefined || negativeVoltage === undefined) return;
 
-    const V = positiveVoltage - negativeVoltage;
+    const Vtotal = positiveVoltage - negativeVoltage;
     const is = numberParameter(element.parameters, "_analogLedIs") ?? 0;
     const k = numberParameter(element.parameters, "_analogLedK") ?? 0;
+    const Rs = numberParameter(element.parameters, "_analogLedRs") ?? 0;
+    const seriesR = numberParameter(element.parameters, "_analogLedSeriesR") ?? 0;
+    const N = Math.max(1, numberParameter(element.parameters, "_analogLedN") ?? 1);
 
-    if(is <= 0 || k <= 0) return;
+    if(is <= 0 || k <= 0 || Vtotal <= 0) {
+      currents.set(element.id, 0);
+      return;
+    }
 
-    const I = is * (Math.exp(k * V) - 1);
-    currents.set(element.id, Math.max(0, I));
+    // Find I such that: I = Is * (exp(k * V_led(I)) - 1)
+    // where V_led(I) = (Vtotal - I*seriesR)/N - I*Rs
+    // Use bisection for guaranteed convergence.
+    const f = (I: number): number => {
+      const Vled = Math.max(0, (Vtotal - I * seriesR) / N - I * Rs);
+      if(Vled > 5) return I - is * 1e200;
+      return I - is * (Math.exp(k * Vled) - 1);
+    };
+
+    // Find upper bound where f(I) > 0 (LED current is less than I)
+    let Ilo = 0;
+    let Ihi = Vtotal / (seriesR + Rs * N + 0.001);
+    while(f(Ihi) < 0 && Ihi < 1e6) Ihi *= 2;
+
+    if(f(Ihi) < 0) {
+      currents.set(element.id, Ihi);
+      return;
+    }
+
+    // Bisection
+    for(let iter = 0; iter < 60; iter++) {
+      const Imid = (Ilo + Ihi) / 2;
+      if(Ihi - Ilo < 1e-15) break;
+      if(f(Imid) < 0) {
+        Ilo = Imid;
+      } else {
+        Ihi = Imid;
+      }
+    }
+
+    currents.set(element.id, Math.max(0, (Ilo + Ihi) / 2));
   });
 
   return currents;
@@ -1867,7 +1903,7 @@ export const runSimulation = (
       diodeStates,
       iteration,
     );
-    const rawNextAnalogLedCurrentByElementId = computeAnalogLedCurrentsFromVoltages(modelResult.model, circuitVoltages);
+    const rawNextAnalogLedCurrentByElementId = computeAnalogLedCurrentsFromVoltages(modelResult.model, circuitVoltages, analogLedCurrentByElementId);
     const nextAnalogLedCurrentByElementId = relaxedCurrents(
       analogLedCurrentByElementId,
       rawNextAnalogLedCurrentByElementId,
