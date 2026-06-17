@@ -440,7 +440,7 @@ parameters: {
 
 ### PWM-DC-Netzelemente
 
-PWM-Netze werden als DC-Netze behandelt. Analoge LED-Streifen haben pro Kanal einen eigenen PWM-Eingang, zum Beispiel `pwm_in_R`, `pwm_in_G`, `pwm_in_B`, `pwm_in_W` oder `pwm_in_WW`. Diese Eingangsnetze duerfen Strom und Spannung haben und werden nicht nur als reine Steuersignale betrachtet. Die konkrete Zuordnung eines PWM-Netzes zu einem LED-Streifen-Kanal kommt aus `simdata`. Die Umrechnung von Brightness auf PWM-Duty-Cycle und die Skalierung auf RMS-Werte ist im Analog-LED-Konzept dokumentiert.
+PWM-Netze werden als DC-Netze behandelt. Analoge LED-Streifen haben pro Kanal einen eigenen PWM-Eingang, zum Beispiel `pwm_in_R`, `pwm_in_G`, `pwm_in_B`, `pwm_in_W` oder `pwm_in_WW`. Diese Eingangsnetze duerfen Strom und Spannung haben und werden nicht nur als reine Steuersignale betrachtet. Die konkrete Zuordnung eines PWM-Netzes zu einem LED-Streifen-Kanal kommt aus `simdata`. Die Umrechnung von Brightness auf PWM-Duty-Cycle und die getrennte Ableitung von Mittelwerten und RMS-Werten ist im Analog-LED-Konzept dokumentiert.
 
 Das detaillierte Konzept fuer die Simulation analoger LED-Streifen steht in `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
 

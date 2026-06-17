@@ -133,7 +133,17 @@ Eine einzelne digitale LED im Solver entspricht einer logischen LED des Streifen
 
 ### Analoge LED
 
-Analoge LED-Streifen werden als `analogLed`-Element modelliert. Das Element wird im Modellaufbau in atomare Bestandteile zerlegt: pro Segment einen Versorgungswiderstand `Rplus` und pro Farbe einen Gesamtwiderstand `R_total = N*Rs + Rv` (linear) sowie eine Shockley-Dioden-Stromsenke `I = Is * (exp(k*V_diode) - 1)` (iterativ). Die urspruengliche Gleichung `U = I*Rs + (1/k)*ln(I/Is+1)` wird dafuer in Rs (linear) + Shockley-Diode zerlegt. Die PWM-Helligkeit wird als Duty-Cycle-Faktor auf die DC-Ergebnisse angewendet. Details im Konzeptdokument `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
+Analoge LED-Streifen werden als `analogLed`-Element modelliert. Das Element wird im Modellaufbau segmentweise in Plus-Leiterwiderstand, farbbezogene Rueckleiterwiderstaende und pro aktivem Farbkanal einen LED-Zweig zerlegt. Der LED-Zweig besteht aus `R_linear = Rv + N*Rs` und einer Shockley-Diode. Fuer `N` LEDs in Reihe gilt `k_eff = k / N` und `Is_eff = Is`, also `I = Is_eff * (exp(k_eff * V_diode) - 1)`.
+
+Die Shockley-Diode soll nicht als dauerhaft feste Stromsenke, sondern je Iteration als linearisierter Leitwert plus aequivalente Stromquelle gestempelt werden:
+
+```text
+I(V) = Is * (exp(kEff * V) - 1)
+Gd = dI/dV = Is * kEff * exp(kEff * V)
+Ieq = I(Vold) - Gd * Vold
+```
+
+Die Simulation loest den On-Arbeitspunkt waehrend der PWM-Einschaltzeit. Danach werden Mittelwerte und RMS-Werte getrennt abgeleitet: Quellenstrom und Leistung verwenden Mittelwerte, thermische Leiter-/Sicherungschecks fuer PWM-Kanaele verwenden RMS-Stroeme. Details im Konzeptdokument `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
 
 Eine logische digitale LED besteht aus:
 

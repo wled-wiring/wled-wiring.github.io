@@ -1,6 +1,6 @@
 # TODO: Komponenteneditor und lokale Komponenten
 
-Stand: 2026-06-14
+Stand: 2026-06-17
 
 ## API Sicherheit
 
@@ -46,17 +46,23 @@ Stand: 2026-06-14
 
 Konzept: `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`
 
-- [ ] Typen fuer `analogLed` in `simulationTypes.ts` definieren (`AnalogLedSimulationElementUse`, `AnalogLedCurrentCurveParameters`)
-- [ ] `ComponentSimulationElementType` um `"analogLed"` erweitern
-- [ ] `SimulationParameterRef` um `{ analogLedSimulationOptions: string }` erweitern (nur fuer Current Curves)
-- [ ] `analogLedSimulationOptions.ts` erstellen (Current-Curve-Optionen, Widerstands-Bereiche, Resolver)
-- [ ] `buildSimulationModel.ts` um analoge LED-Segmentierung erweitern
-- [ ] `runSimulation.ts` um nichtlineare analoge LED-Stromberechnung (Newton-Raphson) erweitern
-- [ ] Simdata fuer `AN_RGB_24V_120LPM` erstellen
-- [ ] Simdata fuer `AN_RGB_CCT_48V_90LPM` erstellen
-- [ ] Simdata fuer `AN_WHITE_24V_240LPM` erstellen
-- [ ] PWM-Duty-Cycle-Skalierung (Brightness -> RMS) implementieren
-- [ ] Ergebnisdarstellung fuer analoge LED-Kanaele implementieren
-- [ ] Uebersetzungen ergaenzen (`en.json`, `de.json`, `zh.json`)
-- [ ] LTspice-Referenzfaelle fuer analoge LED-Streifen erstellen
-- [ ] Dokumentation in `SIMUL_CONCEPT.MD` und `SOLVER.MD` aktualisieren
+- [ ] Typen fuer `analogLed` in `simulationTypes.ts` definieren (`AnalogLedSimulationElementUse`, `AnalogLedColorChannel`, `AnalogLedCurrentCurveParameters`).
+- [ ] `ComponentSimulationElementType` und `elementaryElements.ts` um `"analogLed"` erweitern.
+- [ ] `SimulationParameterRef` um `{analogLedSimulationValue: string}` erweitern; der Ref liest frei gesetzte Widerstandswerte oder Current-Curve-IDs.
+- [ ] Komponenten-Datentypen und Katalogvalidierung um `analogLedSimulationInputs` und `analogLedSimulationValues` erweitern.
+- [ ] `analogLedSimulationInputs.ts` erstellen (Current-Curve-Optionen, Widerstandsbereiche, Default-Erzeugung, Resolver, Validierungs-Issues).
+- [ ] Toolbox-Dialog `LED Simulation einstellen` um analoge Streifen erweitern: Zahlenfelder fuer Widerstaende, Selects nur fuer Kennlinien.
+- [ ] Komponenteneditor erweitern: `analogLed`-Elemente, `{analogLedSimulationValue: ...}` Parameter-Refs und Runtime-JSON fuer analoge Simulationsdaten.
+- [ ] `diagramToPackage.ts`/`Aus Diagramm uebernehmen` um `analogLedSimulationInputs` und `analogLedSimulationValues` erweitern.
+- [ ] Template-Update lokaler Komponenten: vorhandene analoge Simulationswerte bei Vorlage-Update mit neuen Inputs mergen.
+- [ ] `buildSimulationModel.ts` um analoge LED-Segmentierung erweitern: Plus-Leiter, Rueckleiter, interne Diodenknoten und VirtualPins.
+- [ ] `runSimulation.ts` um Shockley-Dioden mit linearisierter MNA-Stempelung erweitern.
+- [ ] PWM-Ableitung implementieren: On-Spannung, Mittelstrom, RMS-Strom und Durchschnittsleistung getrennt speichern.
+- [ ] Ergebnisdarstellung und Simulation-Checks fuer analoge LED-Kanaele implementieren.
+- [ ] Ampacity-Checks fuer PWM-Kanaele auf RMS-Strom stuetzen.
+- [ ] `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` fuer `AN_RGB_24V_120LPM` erstellen; `simdata` entsteht daraus bei der Normalisierung.
+- [ ] `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` fuer `AN_RGB_CCT_48V_90LPM` erstellen; `simdata` entsteht daraus bei der Normalisierung.
+- [ ] `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` fuer `AN_WHITE_24V_240LPM` erstellen; `simdata` entsteht daraus bei der Normalisierung.
+- [ ] Uebersetzungen ergaenzen (`en.json`, `de.json`, `zh.json`).
+- [ ] Analytische Solver-Tests und LTspice-Referenzfaelle fuer analoge LED-Streifen erstellen.
+- [x] Dokumentation in `ANALOG_LED_SIMULATION_CONCEPT.MD`, `SIMUL_CONCEPT.MD` und `SOLVER.MD` aktualisieren.

@@ -2,229 +2,180 @@
 
 ## Zielbild
 
-Analoge LED-Streifen sollen in die bestehende DC-Simulation integriert werden, ohne die bereits implementierte Simulation digitaler LED-Streifen zu beeinflussen. Analoge LED-Streifen unterscheiden sich fundamental von digitalen: Sie haben keine integrierten Controller-ICs, sondern bestehen aus LED-Dioden in Reihenschaltung mit Vorwiderstaenden, gesteuert ueber Low-Side-Switch PWM-Controller.
+Analoge LED-Streifen sollen als eigener Simulationselementtyp in die bestehende DC-Simulation integriert werden, ohne das Modell digitaler LED-Streifen zu veraendern.
 
-Die Simulation berechnet DC-Mittelwertstroeme und -spannungen, wobei PWM ueber einen Duty-Cycle-Faktor in RMS-Werte umgerechnet wird.
+Analoge Streifen besitzen keine integrierten Pixel-Controller. Sie bestehen aus wiederholten Segmenten mit gemeinsamer Plus-Schiene und einem getrennten, PWM-geschalteten Low-Side-Rueckleiter pro Farbkanal. Die Simulation berechnet den elektrischen Arbeitspunkt waehrend der PWM-On-Zeit und leitet daraus Mittelwerte und thermisch relevante RMS-Werte ab.
+
+Wichtig: Die erste Version bleibt eine DC-Arbeitspunkt-Simulation. Sie simuliert keine PWM-Zeitverlaeufe, keine Schaltflanken, keine MOSFET-Gates und keine Temperaturdrift.
 
 ## Abgrenzung zu digitalen LED-Streifen
 
 | Aspekt | Digital | Analog |
-|--------|---------|--------|
-| Elementtyp | `digitalLed` | `analogLed` (neu) |
-| Strommodell | Sigmoid-Kennlinie pro logischer LED | Shockley-Diode + Rs pro LED |
-| Kanäle | Ein Strompfad (alle Farben intern) | Separater Strompfad pro Farbe |
-| Terminals | 4 (`supplyIn`, `supplyOut`, `gndIn`, `gndOut`) | 2 + 2*C (C = Anzahl Farben) |
-| Segmentierung | `physLengths` + `ledsPerMeter` / `physLedsPerLogicLed` | `physLengths` + `segmentsPerMeter` |
-| Steuerung | Integrierte ICs (Datenleitung) | Externe PWM-Controller (Low-Side-Switch) |
-| Simulationsoptionen | `ledSimulationOptions` (Dropdown-Auswahl) | `analogLedSimulationOptions`: Widerstände = Zahlenfeld mit Bereich, Kennlinien = Dropdown-Auswahl. Alles ueber Simulations-Dialog. |
+|---|---|---|
+| Elementtyp | `digitalLed` | `analogLed` |
+| Strommodell | Kennlinie pro logischer LED-Gruppe | Shockley-Diode plus Serienwiderstand pro Segment und Farbe |
+| Kanaele | Ein simulierter Lastpfad je aktivem Farbmodus | Separater Lastpfad pro aktivem Farbkanal |
+| Terminals | `supplyIn`, `supplyOut`, `gndIn`, `gndOut` | `supplyIn`, `supplyOut`, je Farbe `{color}In`, `{color}Out` |
+| Segmentierung | `physLengths`, `ledsPerMeter`, `physLedsPerLogicLed` | `physLengths`, `segmentsPerMeter` |
+| Steuerung | Pixel-ICs, Datenleitung wird elektrisch nicht simuliert | Externe Low-Side-PWM-Kanaele |
+| Simulationseinstellung | `ledSimulationOptions` mit Preset-Auswahl | LED-Kennlinien als Preset-Auswahl, Widerstaende als freie Zahlenwerte mit min/max/recommended |
 
-## Elektrisches Modell eines Analog-LED-Segments
+## Begriffe
 
-### Aufbau
+- **Segment:** Wiederholungseinheit eines analogen Streifens, z.B. 6 Segmente pro Meter bei 24 V.
+- **Farbkanal:** Rueckleiterpfad fuer `R`, `G`, `B`, `W` oder `WW`.
+- **On-Arbeitspunkt:** DC-Zustand waehrend der PWM eingeschaltet ist.
+- **Mittelwert:** Zeitlicher Durchschnitt ueber den PWM-Zyklus, z.B. Quellstrom und LED-Leistung.
+- **RMS-Wert:** Effektivwert fuer Leiter- und Widerstandserwaermung, z.B. PWM-gepulster Kanalstrom.
 
-Ein Segment eines analogen LED-Streifens enthaelt:
-- Einen gemeinsamen +V-Pfad (z.B. 12V, 24V, 48V) mit Leitungswiderstand `Rplus`
-- Pro Farbe (R, G, B, W, WW) einen Rueckleitungspfad mit:
-  - Vorwiderstand `Rv` (z.B. 240 Ohm, kann pro Farbe unterschiedlich sein)
-  - N LEDs in Reihenschaltung (N ist gleich fuer alle Farben)
-  - Separate GND-Leitung, die ueber einen Low-Side-Switch PWM-gesteuert wird
+## Elektrisches Segmentmodell
 
-### Diodengleichung
+Ein analoges Segment besteht aus:
 
-Jede LED wird durch folgende nichtlineare Gleichung beschrieben:
+- einem Plus-Leiterwiderstand `RplusSegment` zwischen `supplyIn` und `supplyOut`
+- pro Farbkanal einem Rueckleiterwiderstand `RreturnSegment_c` zwischen `{color}In` und `{color}Out`
+- pro aktivem Farbkanal einem LED-Zweig zwischen `supplyOut` und `{color}Out`
 
-```
-U = I * Rs + (1/k) * ln(I/Is + 1)
-```
+Der LED-Zweig eines Farbkanals enthaelt:
 
-Wobei:
-- `U` = Spannung ueber die LED (in Volt)
-- `I` = Strom durch die LED (in Ampere)
-- `Rs` = Serienwiderstand der LED (in Ohm), z.B. 7 Ohm
-- `k` = Steilheitsparameter (in 1/V), z.B. 18 1/V
-- `Is` = Sattigungsstrom (in Ampere), z.B. 6E-25 A
+- Vorwiderstand `Rv_c`
+- `N` LEDs in Reihe
+- pro LED einen linearen Serienwiderstand `Rs_c`
+- pro LED eine Shockley-Diode mit `k_c` und `Is_c`
 
-### Vereinfachte Modellierung: Rs + Shockley-Diode
+Als MNA-taugliches Ersatzmodell pro Segment und Farbe:
 
-Die Gleichung laesst sich elegant in zwei Teile zerlegen:
-
-```
-U = I * Rs  +  (1/k) * ln(I/Is + 1)
-    ^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^
-    Teil 1              Teil 2
+```text
+supplyOut --[ Rv_c + N*Rs_c ]-- diodeNode --[ Shockley-Diode ]-- {color}Out
 ```
 
-**Teil 1** ist ein linearer Serienwiderstand `Rs`. Er wird direkt in die MNA-Matrix gestempelt — keine Iteration noetig.
+Der Rueckleiterwiderstand des Kupferpfads ist nicht Teil dieses LED-Zweigs, sondern liegt entlang des Streifens:
 
-**Teil 2** ist die ideale Dioden-Spannung. Umgestellt nach `I` ergibt sich die Shockley-Diodengleichung:
-
-```
-V_diode = (1/k) * ln(I/Is + 1)
-k * V_diode = ln(I/Is + 1)
-exp(k * V_diode) = I/Is + 1
-
-=> I = Is * (exp(k * V_diode) - 1)
+```text
+{color}In --[ RreturnSegment_c ]-- {color}Out
 ```
 
-**Modell pro LED:** Serienwiderstand `Rs` (linear) + Shockley-Diode in Reihe (nichtlinear).
+Damit bleiben Leiterverlust und LED-/Vorwiderstandsverlust getrennt auswertbar.
 
-```
-        Rs (linear)       Diode (Shockley)
-  +--[VVVVVVVV]--+--[>|]--- -
-                  |
-            V_diode
-```
+## Diodenmodell
 
-Dieses Zerlegen hat mehrere Vorteile:
-- Der Widerstand `Rs` ist linear und wird direkt gestempelt (keine Iteration)
-- Die Diodengleichung `I = Is * (exp(k*V) - 1)` ist nach `I` direkt aufloesbar
-- Fuer N LEDs in Reihe: N mal `Rs` als ein Gesamtwiderstand `N*Rs` + eine Diode mit `k_eff = k/N` und angepasstem `Is`
-- Das bestehende Dioden-Modell im Solver (fuer USB-Dioden) kann wiederverwendet werden
+Fuer eine einzelne LED gilt:
 
-### Solver-Integration der vereinfachten Modellierung
-
-Fuer N LEDs in Reihenschaltung pro Farbkanal:
-
-1. **Serienwiderstand:** `R_leds = N * Rs` wird als einzelner linearer Widerstand gestempelt
-2. **Diode:** Eine Shockley-Diode mit Parametern:
-   - `Is_eff = Is` (bleibt gleich)
-   - `k_eff = k` (bleibt gleich)
-   - Die Spannung ueber die Diode ist: `V_diode = V_total - I * R_leds - I * Rv`
-
-Alternativ, wenn der Solver die Diode als Stromquelle `I = f(V)` behandelt:
-
-```
-V_diode = V(supplyOut) - V({color}Out) - I * (N*Rs + Rv)
-I = Is * (exp(k * V_diode) - 1)
+```text
+U_led = I * Rs + (1 / k) * ln(I / Is + 1)
 ```
 
-Da `I` auf beiden Seiten vorkommt, wird iterativ geloest:
-1. Startwert: `I_0 = 0`
-2. `V_diode_n = V_total - I_n * (N*Rs + Rv)`
-3. `I_{n+1} = Is * (exp(k * V_diode_n) - 1)`
-4. Konvergenz bei `|I_{n+1} - I_n| < 0.000005 A`
+Fuer `N` identische LEDs in Reihe:
 
-Diese Iteration konvergiert typisch in 3-5 Schritten, da die Exponentialfunktion bei realen LED-Spannungen schnell steigt.
-
-**Praktisch:** Der Solver stempelt pro Farbkanal und Segment:
-- Einen Widerstand `R_total = N * Rs + Rv` (linear, direkt gestempelt)
-- Eine nichtlineare Stromsenke `I = Is * (exp(k * V_diode) - 1)` (iterativ)
-
-Wobei `V_diode = V(supplyOut) - V({color}Out) - I * R_total` jeweils nach der linearen Loesung aktualisiert wird.
-
-### Segmentmodell als Mehrtor
-
-Ein Segment wird als Mehrtor mit folgenden Anschlüssen modelliert:
-
-```
-Vin+  ----[Rplus]---- Vout+
-                        |
-                [N*Rs + Rv] (linear) + [Shockley-Diode] (pro Farbe)
-                        |
-Vout- (pro Farbe) ------+
+```text
+U_diode_stack = N * (1 / k) * ln(I / Is + 1)
+I = Is * (exp((k / N) * U_diode_stack) - 1)
 ```
 
-**Terminals pro Segment:**
-- `supplyIn` (+V Eingang)
-- `supplyOut` (+V Ausgang)
-- Pro Farbe `c` (R, G, B, W, WW):
-  - `{color}In` (GND/Rueckleitung Eingang)
-  - `{color}Out` (GND/Rueckleitung Ausgang)
+Daraus folgt fuer den Solver:
 
-**Interne Struktur pro Segment:**
-- Widerstand `Rplus` zwischen `supplyIn` und `supplyOut`
-- Pro Farbe `c`:
-  - Zwischen `supplyOut` und `{color}Out`: linearer Widerstand `R_total = N * Rs_c + Rv_c` + Shockley-Diode `I = Is * (exp(k*V) - 1)`
-  - Der Widerstand ist linear und wird direkt gestempelt
-  - Die Diode wird iterativ als nichtlineare Stromsenke behandelt
+- `R_linear_c = Rv_c + N * Rs_c`
+- `k_eff_c = k_c / N`
+- `Is_eff_c = Is_c`
+- `I_diode = Is_eff_c * (exp(k_eff_c * V_diode) - 1)`
 
-**Beispiel RGB-Streifen (8-Tor):**
-```
-Terminals: supplyIn, supplyOut, R_In, R_Out, G_In, G_Out, B_In, B_Out
-Interne Elemente:
-  - Rplus: Widerstand supplyIn -> supplyOut
-  - R-Pfad: (N*Rs_R + Rv_R) als Widerstand + Shockley-Diode (zwischen supplyOut und R_Out), Serienwiderstand R_In -> R_Out
-  - G-Pfad: (N*Rs_G + Rv_G) als Widerstand + Shockley-Diode (zwischen supplyOut und G_Out), Serienwiderstand G_In -> G_Out
-  - B-Pfad: (N*Rs_B + Rv_B) als Widerstand + Shockley-Diode (zwischen supplyOut und B_Out), Serienwiderstand B_In -> B_Out
-```
+Die Diodenspannung ist die Spannung zwischen internem `diodeNode` und `{color}Out`. Der lineare Widerstand wird normal gestempelt; die Diode wird als nichtlineares Element iterativ linearisiert.
 
-**Beispiel einfarbiger Weiß-Streifen (4-Tor):**
-```
-Terminals: supplyIn, supplyOut, W_In, W_Out
-Interne Elemente:
-  - Rplus: Widerstand supplyIn -> supplyOut
-  - W-Pfad: (N*Rs_W + Rv_W) als Widerstand + Shockley-Diode (zwischen supplyOut und W_Out), Serienwiderstand W_In -> W_Out
-```
+Numerische Schutzregeln:
 
-### Segmentparameter
+- Rueckwaerts- oder negative Diodenspannung erzeugt keinen nennenswerten Vorwaertsstrom.
+- Der Exponentialterm wird gegen numerischen Overflow begrenzt.
+- Nichtkonvergenz wird als Simulationsfehler gemeldet, nicht still durch Ersatzwerte kaschiert.
 
-**Global (fuer alle Farben):**
-- `supplyResistanceOhm` (Rplus): Leitungswiderstand des +V-Pfades pro Meter
-- `segmentsPerMeter`: Anzahl Segmente pro Meter
-- `ledsInSeriesPerSegmentAndColor`: Anzahl LEDs in Reihenschaltung pro Segment und Farbe (N)
+## Terminals
 
-**Pro Farbe `c` (R, G, B, W, WW):**
-- `Rs_c`: Serienwiderstand der LED-Diode (Ohm)
-- `k_c`: Steilheitsparameter (1/V)
-- `Is_c`: Sattigungsstrom (A)
-- `Rv_c`: Vorwiderstand (Ohm)
+### Pflichtterminals
 
-## Neuer Elementtyp: `analogLed`
+- `supplyIn`
+- `supplyOut`
 
-### Definition in `simulationTypes.ts`
+### Farbterminals
+
+Pro vorhandener Farbe:
+
+- `{color}In`
+- `{color}Out`
+
+Erlaubte Farben:
 
 ```ts
 export type AnalogLedColorChannel = "R" | "G" | "B" | "W" | "WW";
-
-export type AnalogLedSimulationElementUse = ComponentSimulationElementBase<
-  "analogLed",
-  // Terminals: supplyIn, supplyOut, dann pro Farbe {color}In, {color}Out
-  Record<string, string>,
-  {
-    supplyResistanceOhm: SimulationParameterRef;
-    segmentsPerMeter: SimulationParameterRef;
-    ledsInSeriesPerSegmentAndColor: SimulationParameterRef;
-    // Pro Farbe: Rs, k, Is, Rv
-    [key: string]: SimulationParameterRef;
-  }
->;
 ```
 
-Die Terminals werden dynamisch aus der Anzahl der Farben erzeugt:
-- `supplyIn`, `supplyOut` (immer vorhanden)
-- Pro Farbe: `{color}In`, `{color}Out` (z.B. `R_In`, `R_Out`, `G_In`, `G_Out`)
+Beispiele:
 
-### Parameterstruktur in Komponentendateien
+```text
+RGB:      supplyIn, supplyOut, R_In, R_Out, G_In, G_Out, B_In, B_Out
+RGB+CCT:  supplyIn, supplyOut, R_In, R_Out, G_In, G_Out, B_In, B_Out, W_In, W_Out, WW_In, WW_Out
+White:    supplyIn, supplyOut, W_In, W_Out
+```
 
-In der Komponentendatei gibt es zwei getrennte Bereiche:
-- `"simulation"` — wird in `normalizeComponent.ts` zu `simdata` auf `ComponentDataType`
-- `"runtime"` — bleibt als `runtime` auf `ComponentDataType` (Options-Definitionen + aktuelle Werte)
+## Parameter
 
-In `simulation.elements[].parameters` wird alles ueber `{analogLedSimulationOptions: "..."}` referenziert. Die Referenzen werden zur Laufzeit ueber `runtime.analogLedSimulationOptionValues` aufgeloest:
+### Globale Parameter
+
+- `supplyResistanceOhmPerMeter`: Plus-Leiterwiderstand pro Meter
+- `segmentsPerMeter`: Segmentanzahl pro Meter
+- `ledsInSeriesPerSegment`: Anzahl LEDs in Reihe pro Segment und Farbe
+
+### Parameter pro Farbkanal
+
+- `{color}ReturnResistanceOhmPerMeter`: Rueckleiterwiderstand dieses Farbkanals pro Meter
+- `{color}SeriesResistanceOhm`: Vorwiderstand `Rv_c` pro Segment
+- `{color}CurrentCurve`: ID einer LED-Kennlinie mit `rs`, `k`, `is`
+
+Die LED-Kennlinie beschreibt eine einzelne LED. Die Umrechnung auf `N` LEDs in Reihe erfolgt beim Modellaufbau.
+
+## Datenmodell
+
+Die bestehende Komponentenstruktur soll beibehalten werden. In den Komponentenpaketen werden elektrische Definitionen unter `simulation` gepflegt und Laufzeit-/UI-Simulationsdaten unter `runtime`. `normalizeComponent.ts` erzeugt daraus zur Laufzeit `ComponentDataType.simdata = definition.simulation` und uebernimmt `definition.runtime` direkt auf `ComponentDataType`.
+
+Digitale LED-Streifen verwenden dadurch im normalisierten `ComponentDataType` bereits `ledSimulationOptions` und `ledSimulationOptionValues`. Analoge Streifen sollen einen aehnlichen Dialog in der Toolbox bekommen (`LED Simulation einstellen`), aber mit einem wichtigen Unterschied:
+
+- LED-Kennlinien sind echte Optionen/Presets und werden per Select gewaehlt.
+- Modell-Widerstaende sind keine Optionen und keine Komponentenfelder. Die Komponentenpakete geben nur `min`, `max` und `recommended` vor; der Nutzer gibt den konkreten Zahlenwert im Simulationsdialog ein.
+
+Vorgeschlagene Runtime-Felder:
 
 ```ts
-// In simulation.elements[].parameters:
-supplyResistanceOhm: { analogLedSimulationOptions: "supplyResistance" },
-redCurrentCurve: { analogLedSimulationOptions: "redCurrentCurve" },
+type AnalogLedResistanceInputDefinition = {
+  minValueOhmPerMeter?: number;
+  maxValueOhmPerMeter?: number;
+  recommendedValueOhmPerMeter?: number;
+  minValueOhm?: number;
+  maxValueOhm?: number;
+  recommendedValueOhm?: number;
+};
 
-// In runtime.analogLedSimulationOptions:
-supplyResistance: { minValueOhmPerMeter: 0.05, maxValueOhmPerMeter: 1, recommendedValueOhmPerMeter: 0.11 },
-redCurrentCurve: { options: ["red_SMD_LED_2035", "red_SMD_LED_2020"], recommended: "red_SMD_LED_2035" },
+type AnalogLedCurrentCurveSelection = {
+  options: string[];
+  recommended: string;
+};
 
-// In runtime.analogLedSimulationOptionValues (vom Nutzer gesetzt):
-supplyResistance: 0.11,        // Zahl (Ohm/Meter)
-redCurrentCurve: "red_SMD_LED_2035"  // String-ID
+type AnalogLedSimulationInputs = {
+  resistances: Record<string, AnalogLedResistanceInputDefinition>;
+  currentCurves: Record<string, AnalogLedCurrentCurveSelection>;
+};
+
+type AnalogLedSimulationValues = Record<string, number | string>;
 ```
 
-**UI-Verhalten im Simulations-Dialog:**
-- **Widerstände**: Zahlen-Eingabefeld mit Validierung gegen min/max aus `runtime.analogLedSimulationOptions`. Empfohlener Wert als Placeholder/Default.
-- **Current Curves**: Auswahlliste mit Optionen aus `runtime.analogLedSimulationOptions` (wie bei digitalen Streifen).
+`SimulationParameterRef` wird erweitert:
 
-## Simulationsdaten in Komponentendefinitionen
+```ts
+| {analogLedSimulationValue: string}
+```
 
-Die Komponentendatei enthaelt `"simulation"` (wird zu `simdata`) und `"runtime"` (bleibt als `runtime`).
+Der Ref verweist auf den aktuell gesetzten Simulationswert. Fuer Widerstaende ist das ein frei eingegebener Zahlenwert innerhalb des erlaubten Bereichs. Fuer LED-Kennlinien ist es die ID eines ausgewaehlten Presets. Der Resolver validiert den erwarteten Typ anhand des aufrufenden Parameters.
 
-### Beispiel: Analog RGB 24V 120 LPM
+### Beispiel: RGB 24 V
+
+Im Komponentenpaket:
 
 ```json
 "simulation": {
@@ -244,319 +195,118 @@ Die Komponentendatei enthaelt `"simulation"` (wird zu `simdata`) und `"runtime"`
         "B_Out": "B_end"
       },
       "parameters": {
-        "supplyResistanceOhm": { "analogLedSimulationOptions": "supplyResistance" },
+        "supplyResistanceOhmPerMeter": {"analogLedSimulationValue": "supplyResistance"},
         "segmentsPerMeter": 6,
-        "ledsInSeriesPerSegmentAndColor": 6,
-        "redResistanceOhm": { "analogLedSimulationOptions": "redResistance" },
-        "greenResistanceOhm": { "analogLedSimulationOptions": "greenResistance" },
-        "blueResistanceOhm": { "analogLedSimulationOptions": "blueResistance" },
-        "redSeriesResistanceOhm": { "analogLedSimulationOptions": "redSeriesResistance" },
-        "greenSeriesResistanceOhm": { "analogLedSimulationOptions": "greenSeriesResistance" },
-        "blueSeriesResistanceOhm": { "analogLedSimulationOptions": "blueSeriesResistance" },
-        "redCurrentCurve": { "analogLedSimulationOptions": "redCurrentCurve" },
-        "greenCurrentCurve": { "analogLedSimulationOptions": "greenCurrentCurve" },
-        "blueCurrentCurve": { "analogLedSimulationOptions": "blueCurrentCurve" }
+        "ledsInSeriesPerSegment": 6,
+        "RReturnResistanceOhmPerMeter": {"analogLedSimulationValue": "redReturnResistance"},
+        "GReturnResistanceOhmPerMeter": {"analogLedSimulationValue": "greenReturnResistance"},
+        "BReturnResistanceOhmPerMeter": {"analogLedSimulationValue": "blueReturnResistance"},
+        "RSeriesResistanceOhm": {"analogLedSimulationValue": "redSeriesResistance"},
+        "GSeriesResistanceOhm": {"analogLedSimulationValue": "greenSeriesResistance"},
+        "BSeriesResistanceOhm": {"analogLedSimulationValue": "blueSeriesResistance"},
+        "RCurrentCurve": {"analogLedSimulationValue": "redCurrentCurve"},
+        "GCurrentCurve": {"analogLedSimulationValue": "greenCurrentCurve"},
+        "BCurrentCurve": {"analogLedSimulationValue": "blueCurrentCurve"}
       }
     }
   ]
 },
 "runtime": {
-  "analogLedSimulationOptions": {
-    "supplyResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
+  "analogLedSimulationInputs": {
+    "resistances": {
+      "supplyResistance": {
+        "minValueOhmPerMeter": 0.02,
+        "maxValueOhmPerMeter": 1,
+        "recommendedValueOhmPerMeter": 0.11
+      },
+      "redReturnResistance": {
+        "minValueOhmPerMeter": 0.02,
+        "maxValueOhmPerMeter": 1,
+        "recommendedValueOhmPerMeter": 0.11
+      },
+      "greenReturnResistance": {
+        "minValueOhmPerMeter": 0.02,
+        "maxValueOhmPerMeter": 1,
+        "recommendedValueOhmPerMeter": 0.11
+      },
+      "blueReturnResistance": {
+        "minValueOhmPerMeter": 0.02,
+        "maxValueOhmPerMeter": 1,
+        "recommendedValueOhmPerMeter": 0.11
+      },
+      "redSeriesResistance": {
+        "minValueOhm": 10,
+        "maxValueOhm": 2200,
+        "recommendedValueOhm": 560
+      },
+      "greenSeriesResistance": {
+        "minValueOhm": 10,
+        "maxValueOhm": 2200,
+        "recommendedValueOhm": 330
+      },
+      "blueSeriesResistance": {
+        "minValueOhm": 10,
+        "maxValueOhm": 2200,
+        "recommendedValueOhm": 330
+      }
     },
-    "redResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "greenResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "blueResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "redSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 560
-    },
-    "greenSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "blueSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "redCurrentCurve": {
-      "options": ["red_SMD_LED_2035", "red_SMD_LED_2020"],
-      "recommended": "red_SMD_LED_2035"
-    },
-    "greenCurrentCurve": {
-      "options": ["green_SMD_LED_2035"],
-      "recommended": "green_SMD_LED_2035"
-    },
-    "blueCurrentCurve": {
-      "options": ["blue_SMD_LED_2035"],
-      "recommended": "blue_SMD_LED_2035"
+    "currentCurves": {
+      "redCurrentCurve": {
+        "options": ["red_smd_2835_typical"],
+        "recommended": "red_smd_2835_typical"
+      },
+      "greenCurrentCurve": {
+        "options": ["green_smd_2835_typical"],
+        "recommended": "green_smd_2835_typical"
+      },
+      "blueCurrentCurve": {
+        "options": ["blue_smd_2835_typical"],
+        "recommended": "blue_smd_2835_typical"
+      }
     }
   },
-  "analogLedSimulationOptionValues": {
+  "analogLedSimulationValues": {
     "supplyResistance": 0.11,
-    "redResistance": 0.11,
-    "greenResistance": 0.11,
-    "blueResistance": 0.11,
+    "redReturnResistance": 0.11,
+    "greenReturnResistance": 0.11,
+    "blueReturnResistance": 0.11,
     "redSeriesResistance": 560,
     "greenSeriesResistance": 330,
     "blueSeriesResistance": 330,
-    "redCurrentCurve": "red_SMD_LED_2035",
-    "greenCurrentCurve": "green_SMD_LED_2035",
-    "blueCurrentCurve": "blue_SMD_LED_2035"
+    "redCurrentCurve": "red_smd_2835_typical",
+    "greenCurrentCurve": "green_smd_2835_typical",
+    "blueCurrentCurve": "blue_smd_2835_typical"
   }
 }
 ```
 
-### Beispiel: Analog RGB+CCT 48V 90 LPM
+Nach der Normalisierung liegt `simulation` als `data.simdata` vor; `analogLedSimulationInputs` und `analogLedSimulationValues` liegen direkt auf `data`.
 
-```json
-"simulation": {
-  "version": 1,
-  "elements": [
-    {
-      "id": "strip-led",
-      "type": "analogLed",
-      "terminals": {
-        "supplyIn": "48V_start",
-        "supplyOut": "48V_end",
-        "R_In": "R_start",
-        "R_Out": "R_end",
-        "G_In": "G_start",
-        "G_Out": "G_end",
-        "B_In": "B_start",
-        "B_Out": "B_end",
-        "WW_In": "WW_start",
-        "WW_Out": "WW_end",
-        "W_In": "W_start",
-        "W_Out": "W_end"
-      },
-      "parameters": {
-        "supplyResistanceOhm": { "analogLedSimulationOptions": "supplyResistance" },
-        "segmentsPerMeter": 6,
-        "ledsInSeriesPerSegmentAndColor": 6,
-        "redResistanceOhm": { "analogLedSimulationOptions": "redResistance" },
-        "greenResistanceOhm": { "analogLedSimulationOptions": "greenResistance" },
-        "blueResistanceOhm": { "analogLedSimulationOptions": "blueResistance" },
-        "warmWhiteResistanceOhm": { "analogLedSimulationOptions": "warmWhiteResistance" },
-        "whiteResistanceOhm": { "analogLedSimulationOptions": "whiteResistance" },
-        "redSeriesResistanceOhm": { "analogLedSimulationOptions": "redSeriesResistance" },
-        "greenSeriesResistanceOhm": { "analogLedSimulationOptions": "greenSeriesResistance" },
-        "blueSeriesResistanceOhm": { "analogLedSimulationOptions": "blueSeriesResistance" },
-        "warmWhiteSeriesResistanceOhm": { "analogLedSimulationOptions": "warmWhiteSeriesResistance" },
-        "whiteSeriesResistanceOhm": { "analogLedSimulationOptions": "whiteSeriesResistance" },
-        "redCurrentCurve": { "analogLedSimulationOptions": "redCurrentCurve" },
-        "greenCurrentCurve": { "analogLedSimulationOptions": "greenCurrentCurve" },
-        "blueCurrentCurve": { "analogLedSimulationOptions": "blueCurrentCurve" },
-        "warmWhiteCurrentCurve": { "analogLedSimulationOptions": "warmWhiteCurrentCurve" },
-        "whiteCurrentCurve": { "analogLedSimulationOptions": "whiteCurrentCurve" }
-      }
-    }
-  ]
-},
-"runtime": {
-  "analogLedSimulationOptions": {
-    "supplyResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "redResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "greenResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "blueResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "warmWhiteResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "whiteResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "redSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 560
-    },
-    "greenSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "blueSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "warmWhiteSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "whiteSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "redCurrentCurve": {
-      "options": ["red_SMD_LED_2035"],
-      "recommended": "red_SMD_LED_2035"
-    },
-    "greenCurrentCurve": {
-      "options": ["green_SMD_LED_2035"],
-      "recommended": "green_SMD_LED_2035"
-    },
-    "blueCurrentCurve": {
-      "options": ["blue_SMD_LED_2035"],
-      "recommended": "blue_SMD_LED_2035"
-    },
-    "warmWhiteCurrentCurve": {
-      "options": ["warmWhite_SMD_LED_2835"],
-      "recommended": "warmWhite_SMD_LED_2835"
-    },
-    "whiteCurrentCurve": {
-      "options": ["white_SMD_LED_2835"],
-      "recommended": "white_SMD_LED_2835"
-    }
-  },
-  "analogLedSimulationOptionValues": {
-    "supplyResistance": 0.11,
-    "redResistance": 0.11,
-    "greenResistance": 0.11,
-    "blueResistance": 0.11,
-    "warmWhiteResistance": 0.11,
-    "whiteResistance": 0.11,
-    "redSeriesResistance": 560,
-    "greenSeriesResistance": 330,
-    "blueSeriesResistance": 330,
-    "warmWhiteSeriesResistance": 330,
-    "whiteSeriesResistance": 330,
-    "redCurrentCurve": "red_SMD_LED_2035",
-    "greenCurrentCurve": "green_SMD_LED_2035",
-    "blueCurrentCurve": "blue_SMD_LED_2035",
-    "warmWhiteCurrentCurve": "warmWhite_SMD_LED_2835",
-    "whiteCurrentCurve": "white_SMD_LED_2835"
-  }
-}
+## Datei fuer analoge Simulationswerte
+
+Neue Datei:
+
+```text
+src/simulation/analogLedSimulationInputs.ts
 ```
 
-### Beispiel: Analog Weiß 24V 240 LPM
+Aufgaben:
 
-```json
-"simulation": {
-  "version": 1,
-  "elements": [
-    {
-      "id": "strip-led",
-      "type": "analogLed",
-      "terminals": {
-        "supplyIn": "24V_start",
-        "supplyOut": "24V_end",
-        "W_In": "W_start",
-        "W_Out": "W_end"
-      },
-      "parameters": {
-        "supplyResistanceOhm": { "analogLedSimulationOptions": "supplyResistance" },
-        "segmentsPerMeter": 12,
-        "ledsInSeriesPerSegmentAndColor": 6,
-        "whiteResistanceOhm": { "analogLedSimulationOptions": "whiteResistance" },
-        "whiteSeriesResistanceOhm": { "analogLedSimulationOptions": "whiteSeriesResistance" },
-        "whiteCurrentCurve": { "analogLedSimulationOptions": "whiteCurrentCurve" }
-      }
-    }
-  ]
-},
-"runtime": {
-  "analogLedSimulationOptions": {
-    "supplyResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "whiteResistance": {
-      "minValueOhmPerMeter": 0.05,
-      "maxValueOhmPerMeter": 1,
-      "recommendedValueOhmPerMeter": 0.11
-    },
-    "whiteSeriesResistance": {
-      "minValueOhm": 62,
-      "maxValueOhm": 2200,
-      "recommendedValueOhm": 330
-    },
-    "whiteCurrentCurve": {
-      "options": ["white_SMD_LED_2835"],
-      "recommended": "white_SMD_LED_2835"
-    }
-  },
-  "analogLedSimulationOptionValues": {
-    "supplyResistance": 0.11,
-    "whiteResistance": 0.11,
-    "whiteSeriesResistance": 330,
-    "whiteCurrentCurve": "white_SMD_LED_2835"
-  }
-}
-```
+- LED-Kennlinien-Presets zentral definieren.
+- Default-Werte fuer fehlende `analogLedSimulationValues` aus `recommended` erzeugen.
+- Widerstandswerte gegen `min`/`max` validieren.
+- Kennlinienwerte gegen die erlaubten Preset-IDs validieren.
+- `resolveAnalogLedSimulationValueParameter()` bereitstellen.
+- Nutzerverstaendliche Fehler-Issues fuer fehlende, falsche oder veraltete Simulationswerte erzeugen.
 
-## Analoge LED-Simulationsoptionen
-
-### Neue Datei: `analogLedSimulationOptions.ts`
-
-Analog zu `ledStripSimulationOptions.ts` wird eine neue Datei fuer analoge LED-Optionen erstellt.
-
-**Grundsaetzlicher Unterschied zu digitalen LED-Streifen:**
-- **LED-Kennlinien** (Rs, k, Is): Auswaehlbare Optionen wie bei digitalen Streifen
-- **Widerstände** (Rplus, Rv): Bereich (min/max) + empfohlener Wert + freie Zahlen-Eingabe durch den Nutzer
-
-**Typen:**
+Vorgeschlagene Typen:
 
 ```ts
 export type AnalogLedCurrentCurveParameters = {
-  rs: number;    // Serienwiderstand (Ohm), z.B. 7
-  k: number;     // Steilheitsparameter (1/V), z.B. 18
-  is: number;    // Sattigungsstrom (A), z.B. 6e-25
+  rs: number;
+  k: number;
+  is: number;
 };
-
-// Widerstands-Bereichsdefinition (Ohm/Meter oder Ohm absolut)
-export type AnalogLedResistanceRange = {
-  minValueOhmPerMeter: number;   // oder minValueOhm fuer absolute Werte
-  maxValueOhmPerMeter: number;   // oder maxValueOhm
-  recommendedValueOhmPerMeter: number; // oder recommendedValueOhm
-};
-
-// Aktuelle Optionstypen
-export type AnalogLedSimulationOptionKey =
-  | "redCurrentCurve" | "greenCurrentCurve" | "blueCurrentCurve"
-  | "warmWhiteCurrentCurve" | "whiteCurrentCurve";
 
 export type AnalogLedCurrentCurveOption = {
   id: string;
@@ -566,294 +316,395 @@ export type AnalogLedCurrentCurveOption = {
 };
 ```
 
-**Optionsdefinitionen fuer LED-Kennlinien (auswaehlbar):**
+Erste Kennlinien duerfen als kalibrierbare Startwerte dokumentiert werden. Sie sollen nicht als messtechnisch exakt bezeichnet werden, solange keine Referenzmessungen oder LTspice-Abgleiche vorliegen.
 
-```ts
-export const ANALOG_LED_CURRENT_CURVE_OPTIONS: Record<string, AnalogLedCurrentCurveOption> = {
-  red_SMD_LED_2035: {
-    id: "red_SMD_LED_2035",
-    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2035.name",
-    description: "...",
-    parameters: { rs: 7, k: 18, is: 6e-25 },
-  },
-  red_SMD_LED_2020: {
-    id: "red_SMD_LED_2020",
-    parameters: { rs: 5, k: 15, is: 1e-24 },
-    ...
-  },
-  green_SMD_LED_2035: {
-    id: "green_SMD_LED_2035",
-    parameters: { rs: 8, k: 20, is: 5e-25 },
-    ...
-  },
-  blue_SMD_LED_2035: {
-    id: "blue_SMD_LED_2035",
-    parameters: { rs: 9, k: 22, is: 4e-25 },
-    ...
-  },
-  white_SMD_LED_2835: {
-    id: "white_SMD_LED_2835",
-    parameters: { rs: 6, k: 16, is: 8e-25 },
-    ...
-  },
-  warmWhite_SMD_LED_2835: {
-    id: "warmWhite_SMD_LED_2835",
-    parameters: { rs: 6, k: 16, is: 8e-25 },
-    ...
-  },
-};
+## Segmentierung
+
+Die Segmentanzahl wird aus den physischen Abschnittslaengen gebildet:
+
+```text
+segmentsInSection = max(1, round(section.lengthM * segmentsPerMeter))
 ```
 
-**Widerstände werden NICHT als Optionen definiert, sondern als Bereiche mit empfohlenem Wert. Der Nutzer gibt den Wert frei per Zahlenfeld ein.**
+Fuer jeden Abschnitt aus `physLengths` werden interne Segmente erzeugt. Dadurch koennen Start-, End- und Middle-Pins an denselben Abschnittsgrenzen wie bei digitalen LED-Streifen angezeigt werden.
 
-## Segmentierung und Modellaufbau
+Pro Segment:
 
-### Berechnung der Segmentanzahl
-
-Analog zu digitalen LED-Streifen wird die Segmentanzahl aus der physischen Laenge berechnet:
-
-```
-segmentCount = round(lengthM * segmentsPerMeter)
+```text
+segmentLengthM = section.lengthM / segmentsInSection
+RplusSegment = supplyResistanceOhmPerMeter * segmentLengthM
+RreturnSegment_c = colorReturnResistanceOhmPerMeter_c * segmentLengthM
 ```
 
-Wobei `lengthM` die Gesamtlaenge des Streifens aus `physLengths` ist.
+Der Vorwiderstand `Rv_c` ist ein Segmentbauteil und wird nicht mit Laenge multipliziert.
 
-### Erweiterung des Modells
+## Modellaufbau
 
-Fuer jedes Segment wird ein `analogLed`-Element in das Simulationsmodell eingefuegt. Die Segmente werden in Reihe geschaltet:
+`buildSimulationModel.ts` expandiert ein `analogLed`-Element in interne atomare Elemente oder in eigene interne `SimulationModelElement`-Eintraege, die `runSimulation.ts` direkt stempeln kann.
 
+Pro Segment werden erzeugt:
+
+1. ein Widerstand `supplyIn -> supplyOut` mit `RplusSegment`
+2. pro vorhandener Farbe ein Widerstand `{color}In -> {color}Out` mit `RreturnSegment_c`
+3. pro aktivem Farbkanal ein LED-Zweig:
+   - Widerstand `supplyOut -> diodeNode` mit `R_linear_c = Rv_c + N * rs_c`
+   - Shockley-Diode `diodeNode -> {color}Out` mit `k_eff_c = k_c / N`, `is_eff_c = is_c`
+
+Nicht aktive Farbkanaele behalten ihre Rueckleiterwiderstaende, erhalten aber keinen LED-Zweig. Dadurch bleiben angeschlossene, aber ausgeschaltete Kanaele elektrisch offen gegen Plus.
+
+Interne Knoten muessen stabile IDs enthalten, z.B.:
+
+```text
+nodeId:analogLed:<componentId>:<elementId>:section:<sectionIndex>:segment:<segmentIndex>:<color>:diode
 ```
-[Segment 1] --[Segment 2]-- ... --[Segment n]
+
+## Farbmodus
+
+`SimulationSettings.ledColorMode` bestimmt, welche analogen Kanaele eingeschaltet sind.
+
+| `ledColorMode` | Aktive analoge Kanaele |
+|---|---|
+| `R` | `R` |
+| `G` | `G` |
+| `B` | `B` |
+| `RGB_WHITE` | alle vorhandenen `R`, `G`, `B` |
+| `SEPARATE_WHITE` | `W`, sonst `WW`, sonst kein Kanal |
+| `SEPARATE_AND_RGB_WHITE` | alle vorhandenen `R`, `G`, `B` plus `W`, sonst `WW` |
+
+Fehlende Kanaele werden nicht geraten. Wenn der gewaehlte Modus keinen vorhandenen Kanal aktiviert, entsteht kein LED-Strom; die Simulation darf weiterlaufen und kann ein Info-Issue anzeigen.
+
+## PWM und Helligkeit
+
+Die Simulation loest den On-Arbeitspunkt bei 100 % PWM-On-Zeit. Danach werden abgeleitete Ergebniswerte gebildet.
+
+### Duty-Cycle
+
+Fuer analoge Streifen wird zunaechst dieselbe nutzerseitige Helligkeit `brightnessPercent` verwendet wie bei digitalen Streifen. Die erste Implementierung soll eine explizite Hilfsfunktion verwenden, damit die spaetere WLED-spezifische Kurve austauschbar bleibt.
+
+Startformel:
+
+```text
+duty = clamp(brightnessPercent / 100, 0, 1)
 ```
 
-**Interne Verkabelung pro Segment:**
-- `supplyOut` von Segment `i` wird mit `supplyIn` von Segment `i+1` verbunden
-- Fuer jede Farbe: `{color}Out` von Segment `i` wird mit `{color}In` von Segment `i+1` verbunden
+Eine WLED-kompatible Brightness-Kurve wird dann implementiert:
 
-**Widerstandsverteilung pro Segment:**
-- `Rplus_segment = supplyResistanceOhmPerMeter / segmentsPerMeter`
-- `Rv_segment_c` = direkter Wert aus Vorwiderstands-Option (nicht laengenabhaengig)
-- LED-Parameter (Rs, k, Is) sind pro LED gleich
+BRI = brightnessPercent * 255 / 100
+BRI < 21:  duty = BRI / 2300
+BRI >= 21: duty = ((BRI + 41) / 296)^3
 
-### VirtualPins fuer analoge LED-Streifen
+### Ergebnisarten
 
-Analog zu digitalen LED-Streifen werden Start-, End- und Middle-Pins als `SimulationVirtualPin` erzeugt:
+Fuer einen On-Strom `I_on` und eine On-Spannung `V_on`:
 
-- `supplyIn` / `supplyOut` -> VirtualPin fuer +V-Spannung
-- Pro Farbe: `{color}In` / `{color}Out` -> VirtualPin fuer Farbkanal-Spannung
+```text
+I_avg = I_on * duty
+I_rms = I_on * sqrt(duty)
+P_avg = V_on * I_on * duty
+```
 
-Middle-Pins werden nur erzeugt, wenn ein passender `physLengths`-Eintrag existiert.
+Verwendung:
+
+- Quellenstrom und Energie-/Leistungsanzeige: Mittelwert `I_avg`, `P_avg`
+- Leiter- und Sicherungserwaermung bei PWM-Kanaelen: RMS-Strom `I_rms`
+- Spannungsabfall waehrend der On-Zeit: `V_on`, weil Unterspannung waehrend aktiver PWM bewertet wird
+
+Diese Trennung muss in Ergebnis- und Check-Code sichtbar bleiben. Ein globales Skalieren aller Stroeme mit `sqrt(duty)` waere fachlich falsch.
 
 ## Solver-Integration
 
-### Stempelung des `analogLed`-Elements
+Die Diode soll wie andere nichtlineare Elemente in den bestehenden Iterationsrahmen aufgenommen werden.
 
-Das `analogLed`-Element wird nicht als einzelnes Element gestempelt, sondern in der `buildSimulationModel`-Phase in seine atomaren Bestandteile zerlegt:
+Empfohlene Stempelung pro Newton-/Iterationsschritt:
 
-**Pro Segment werden erzeugt:**
-1. Ein `resistor`-Element fuer `Rplus` (zwischen `supplyIn` und `supplyOut`)
-2. Pro Farbe `c`:
-   - Ein `resistor`-Element fuer `R_total_c = N * Rs_c + Rv_c` (Serienwiderstand aller LEDs + Vorwiderstand, linear)
-   - Eine nichtlineare Shockley-Dioden-Stromsenke zwischen dem Knoten nach `R_total_c` und `{color}Out`
-
-### Stempelung pro Farbkanal
-
-Der lineare Teil wird direkt in die MNA-Matrix gestempelt:
-
-```
-[supplyOut] --[R_total = N*Rs + Rv]-- [Knoten_A] --[Diode]-- [{color}Out]
+```text
+I(V) = Is * (exp(kEff * V) - 1)
+Gd = dI/dV = Is * kEff * exp(kEff * V)
+Ieq = I(Vold) - Gd * Vold
 ```
 
-- `R_total` = `N * Rs + Rv` (linearer Widerstand, direkt gestempelt)
-- Diode: `I = Is * (exp(k * V_diode) - 1)` (iterative Stromsenke)
+Gestempelt wird die linearisierte Diode als Leitwert `Gd` parallel zu einer Stromquelle `Ieq` zwischen Anode und Kathode. Das passt besser zur MNA als eine reine feste Stromsenke, besonders wenn der Serienwiderstand klein ist.
 
-Wobei `V_diode = V(Knoten_A) - V({color}Out)`.
+Konvergenzkriterien:
 
-### Iteratives Loesungsverfahren
+- maximale Aenderung analoger Diodenstroeme < `0.000005 A`
+- maximale Aenderung relevanter nichtlinearer Zielspannungen < `0.00005 V`
+- bestehende PSU-, DCDC- und digitale LED-Kriterien bleiben unveraendert
+- maximale Iterationszahl wie im bestehenden Solver, Nichtkonvergenz als Fehler
 
-Fuer jeden Farbkanal pro Segment und Solver-Iteration:
+Startwerte:
 
-1. Lineares System loesen (mit aktuellen Diodenstrom-Werten)
-2. Diodenstroeme aktualisieren:
-   - `V_diode = V(Knoten_A) - V({color}Out)` aus der aktuellen Loesung
-   - `I_new = Is * (exp(k * V_diode) - 1)`
-   - Relaxation: `I = 0.35 * I_new + 0.65 * I_old` (wie bei anderen nichtlinearen Elementen)
-3. Stromsenke fuer naechste Iteration stempeln
-
-Die Exponentialfunktion konvergiert typisch in 3-5 Schritten fuer realistische LED-Spannungen.
-
-### Nichtlineare Solver-Iteration
-
-Der analoge LED-Strom wird in die bestehende Solver-Iteration integriert:
-
-1. Lineares System loesen (mit aktuellen Stromsenken-Werten)
-2. Elemente aktualisieren:
-   - PSU-Degradation (bestehend)
-   - DCDC-Eingangsstrom (bestehend)
-   - Digitale LED-Stroeme (bestehend)
-   - **Analoge LED-Stroeme** (neu): Shockley-Diodenstrom fuer jeden Farbkanal jedes Segments
-3. Konvergenz pruefen:
-   - Maximale Spannungsdifferenz < 0.00005 V (bestehend)
-   - Maximale Stromdifferenz digitaler LEDs < 0.000005 A (bestehend)
-   - **Maximale Stromdifferenz analoger LEDs < 0.000005 A** (neu)
-   - Maximale Stromdifferenz DCDC < 0.000005 A (bestehend)
-
-## Beruecksichtigung der Brightness-Einstellung
-
-### PWM-Duty-Cycle-Berechnung
-
-In der Realitaet wird die Helligkeit analoger LED-Streifen ueber PWM (Pulsweitenmodulation) gesteuert. Die Simulation berechnet DC-Mittelwerte bei 100% Duty Cycle und skaliert die Ergebnisse anschliessend mit dem tatsaechlichen Duty Cycle.
-
-**Umrechnungsformel:**
-
-```
-BRI = brightness * 255 / 100
-
-Wenn BRI < 21:
-  dutyCycle = BRI / 2300
-Sonst:
-  dutyCycle = ((BRI + 41) / 296)^3
-```
-
-**Beispielwerte:**
-| Brightness (%) | BRI | Duty Cycle |
-|----------------|-----|------------|
-| 0 | 0.00 | 0.000 |
-| 1 | 2.55 | 0.001 |
-| 10 | 25.50 | 0.011 |
-| 50 | 127.50 | 0.184 |
-| 100 | 255.00 | 1.000 |
-
-### RMS-Werte
-
-Die Simulation liefert DC-Werte bei 100% Duty Cycle (Spitzenwerte). Fuer die Anzeige werden RMS-Werte berechnet, da PWM ein Rechtecksignal erzeugt:
-
-```
-V_rms = V_dc * sqrt(dutyCycle)
-I_rms = I_dc * sqrt(dutyCycle)
-P_avg = V_dc * I_dc * dutyCycle  (durchschnittliche Leistung)
-```
-
-Fuer ein Rechtecksignal gilt: RMS = Spitzenwert * sqrt(Duty Cycle). Das trifft auf Spannung und Strom gleichermaßen zu, da die Last (LED + Widerstand) waehrend der ON-Phase ohmsch reagiert.
-
-### Umsetzung in der Simulation
-
-1. Die Simulation laeuft immer mit `brightness = 100%` (volle Helligkeit)
-2. Nach Konvergenz werden alle Strom- und Spannungswerte mit dem berechneten `dutyCycle` skaliert
-3. Die Anzeige zeigt immer die skalierten RMS/Mittelwert-Werte
-4. Die Brightness-Einstellung wird aus `SimulationSettings.brightnessPercent` uebernommen
-
-## Abhangigkeiten und Abgrenzungen
-
-### Bestehende Elemente, die nicht geandert werden
-
-- `digitalLed`-Elementtyp: Unveraendert
-- `ledStripSimulationOptions.ts`: Unveraendert
-- `ledCurrentLookups.ts`: Unveraendert
-- Solver-Logik fuer digitale LEDs: Unveraendert
-- Bestehende `LedSimulationColorMode`: Unveraendert
-
-### Neue Elemente
-
-- `analogLed`-Elementtyp in `simulationTypes.ts`
-- `analogLedSimulationOptions.ts` (neue Datei)
-- Erweiterung von `buildSimulationModel.ts` fuer analoge LED-Segmentierung
-- Erweiterung von `runSimulation.ts` fuer analoge LED-Stromberechnung
-- Neue Simulation-Checks fuer analoge LED-Streifen
-
-### Kompatibilitat mit bestehenden Komponenten
-
-Die bestehenden analogen LED-Komponenten (`AN_RGB_24V_120LPM`, `AN_RGB_CCT_48V_90LPM`, `AN_WHITE_24V_240LPM`) erhalten neue `simdata`-Eintraege. Bestehende Handles und Funktionen bleiben unveraendert.
-
-### Erweiterung von `SimulationParameterRef`
-
-Ein neuer Parameter-Referenztyp wird fuer analoge LED-Optionen benoetigt:
-
-```ts
-| { analogLedSimulationOptions: string }
-```
-
-Dieser verweist auf die in der Komponenteninstanz gespeicherten Werte aus `analogLedSimulationOptionValues`. Er wird sowohl fuer Widerstaende (Zahlenwerte) als auch fuer Current Curves (String-IDs) verwendet. Die Aufloesung erfolgt analog zu `{ledSimulationOption: "..."}` bei digitalen Streifen.
-
-## Erweiterung von `SimulationSettings`
-
-Die bestehenden Einstellungen bleiben unveraendert. Fuer analoge LED-Streifen wird `brightnessPercent` wiederverwendet. Die PWM-Duty-Cycle-Berechnung erfolgt intern.
-
-## Zuordnung LED-Farbmodus zu analogen Kanälen
-
-Die Sidebar-Einstellung "LED-Farbwahl" (`SimulationSettings.ledColorMode`) bestimmt, welche Farbkanäle des analogen Streifens simuliert werden:
-
-| `ledColorMode` | Simulierte Kanäle |
-|---|---|
-| `R` | Nur R-Kanal |
-| `G` | Nur G-Kanal |
-| `B` | Nur B-Kanal |
-| `RGB_WHITE` | Alle vorhandenen R, G, B Kanäle |
-| `SEPARATE_WHITE` | W-Kanal; falls nicht vorhanden, WW-Kanal; falls keiner vorhanden, Kanal ignorieren |
-| `SEPARATE_AND_RGB_WHITE` | Alle vorhandenen R, G, B Kanäle + W; falls W nicht vorhanden aber WW vorhanden, dann WW |
-
-**Nicht simulierte Kanäle:** Werden als offener Strompfad behandelt (kein Strom). Die zugehörigen Segmente erhalten fuer diesen Kanal keine Stromsenke.
-
-**Beispiele:**
-- RGB-Streifen mit Modus `SEPARATE_WHITE`: Kein W/WW vorhanden → alle Kanäle ignoriert, kein Strom
-- RGBW-Streifen mit Modus `RGB_WHITE`: Nur R, G, B aktiv, W ignoriert
-- RGBWW-Streifen mit Modus `SEPARATE_WHITE`: WW wird verwendet (da kein W vorhanden)
-- RGBW-Streifen mit Modus `SEPARATE_AND_RGB_WHITE`: R, G, B und W aktiv
+- Diodenspannung mit `max(0, nominalSupplyV / ledsInSeriesPerSegment)` initialisieren, wenn eine lokale Versorgung ableitbar ist.
+- Falls keine sinnvolle Versorgung ableitbar ist, bei `0 V` starten.
+- Keine stillen Ersatzstroeme verwenden, wenn Parameter fehlen.
 
 ## Ergebnisdarstellung
 
-### Pin-Ergebnisse
+### Pin- und Virtual-Pin-Werte
 
-Fuer jeden angeschlossenen Pin (Start, End, Middle) werden Spannungen angezeigt:
-- `V(supplyPin)` gegen GND-Referenz
-- `V({color}Pin)` gegen GND-Referenz
+Analog zu digitalen LED-Streifen werden Start-, End- und Middle-VirtualPins erzeugt:
 
-Zusaetzlich wird — analog zu digitalen LED-Streifen — ein Spannungspfeil vom Supply-Pin zum GND-Pin gezeichnet. Am Pfeil werden die Differenzspannungen aller simulierten Farbkanäle zusammen angezeigt, z.B.:
+- `supplyIn` / `supplyOut` fuer Plus
+- `{color}In` / `{color}Out` fuer Farbkanal-Rueckleiter
 
-```
-V_R=2.15V  V_G=3.02V  V_B=2.98V
-```
+Angezeigt werden:
 
-Fuer nicht simulierte Kanäle (wegen Farbmodus) wird kein Wert angezeigt. Bei einfarbigen Streifen (z.B. nur W) steht nur ein Wert am Pfeil.
+- Plus-Spannung gegen Referenz: `V+ = 23.45 V`
+- Farb-Rueckleiter gegen Referenz: `V_R = 0.12 V`
+- Differenzspannung zwischen Plus und aktivem Farbkanal: `V_R(load) = 21.80 V`
 
 ### LED-Streifen-Ergebnisse
 
-Fuer jeden simulierten Farbkanal:
-- `V_{color},min`: Minimale LED-Spannung ueber alle Segmente
+Fuer jeden aktiven Kanal:
 
-Spannungsplot: Alle simulierten Farbkanäle werden als separate Kurven in einem gemeinsamen Plot dargestellt (X = Streifenlaenge, Y = Differenzspannung pro Kanal). Kurvenfarben: R rot, G gruen, B blau, W grau, WW gelb-orange.
+- minimale On-Differenzspannung ueber alle Segmente
+- maximale und mittlere On-Stromstaerke pro Segment
+- Gesamtleistung als Mittelwert ueber PWM
+- optional RMS-Kanalstrom fuer thermische Checks
 
-### Anzeigeformat
+Der Spannungsplot soll pro aktivem Kanal eine eigene Kurve verwenden:
 
-- Supply-Spannung: `V+ = 23.45 V`
-- Farbkanal-Spannung: `V_R = 2.15 V`, `V_G = 3.02 V`, `V_B = 2.98 V`
-- Min-Spannung: `V_R,min = 1.85 V`
+- `R`: rot
+- `G`: gruen
+- `B`: blau
+- `W`: hellgrau
+- `WW`: warmgelb/orange
 
-## Implementierungsreihenfolge
+## Simulation-Checks
 
-1. [ ] Typen fuer `analogLed` in `simulationTypes.ts` definieren
-2. [ ] `ComponentSimulationElementType` um `"analogLed"` erweitern
-3. [ ] `SimulationParameterRef` um `{ analogLedSimulationOptions: string }` erweitern (nur fuer Current Curves)
-4. [ ] `analogLedSimulationOptions.ts` erstellen mit Current-Curve-Optionen, Widerstands-Bereichen und Resolvern
-5. [ ] `buildSimulationModel.ts` um analoge LED-Segmentierung erweitern
-6. [ ] `runSimulation.ts` um nichtlineare analoge LED-Stromberechnung erweitern
-7. [ ] Simdata fuer `AN_RGB_24V_120LPM` erstellen
-8. [ ] Simdata fuer `AN_RGB_CCT_48V_90LPM` erstellen
-9. [ ] Simdata fuer `AN_WHITE_24V_240LPM` erstellen
-10. [ ] Ergebnisdarstellung fuer analoge LED-Kanaele implementieren
-12. [ ] PWM-Duty-Cycle-Skalierung implementieren
-13. [ ] Uebersetzungen in `en.json`, `de.json`, `zh.json` ergaenzen
-14. [ ] LTspice-Referenzfaelle fuer analoge LED-Streifen erstellen
-15. [ ] Dokumentation in `SIMUL_CONCEPT.MD` und `SOLVER.MD` aktualisieren
+Neue oder erweiterte Checks:
 
-## Offene Fragen
+- fehlende oder ungueltige analoge Simulationswerte
+- nicht vorhandener Farbkanal fuer gewaehlten Farbmodus als Info, wenn dadurch kein Kanal aktiv ist
+- Unterspannung am Streifenende pro aktivem Kanal
+- auffaellig hoher Strom pro Segment oder Kanal, sobald Grenzwerte in den Komponentendaten verfuegbar sind
+- Ampacity-Bewertung fuer PWM-Kanaele mit RMS-Strom, nicht mit Mittelwert
 
-1. **LED-Kennlinien-Kalibrierung:** Die Parameter Rs, k, Is muessen fuer reale LED-Typen kalibriert werden. Erste Werte kommen aus Datenblaettern; fuer genauere Ergebnisse sind Messungen erforderlich.
+Grenzwerte fuer LED-Unterspannung sollten in einer spaeteren Iteration als explizite Komponentendaten gepflegt werden. Ohne solche Grenzwerte darf die Simulation anzeigen, aber keine harten Fehler aus geratenen Schwellen erzeugen.
 
-2. **Temperaturabhaengigkeit:** Das aktuelle Modell beruecksichtigt keine Temperaturabhaengigkeit der LED-Parameter. Das ist fuer eine DC-Mittelwertsimulation akzeptabel, sollte aber als Einschraenkung dokumentiert werden.
+## UI fuer analoge Simulationswerte
 
-3. **Leckstrom bei gesperrter PWM:** Wenn ein Farbkanal per PWM auf 0% gesetzt ist, fließt kein Strom. Das Modell behandelt diesen Fall natuerlich, da `dutyCycle = 0` alle Stroeme auf null skaliert.
+Die Eingabe der Modell-Widerstaende erfolgt nicht ueber normale Komponentenfelder (`inputFields`) und nicht ueber die Eigenschaften des Bauteils. Sie erfolgt ueber einen Dialog in der Toolbox, analog zum bestehenden Dialog `LED Simulation einstellen` fuer digitale LED-Streifen.
 
-4. **Interaktion mit MHC_PWMBoard:** Der MHC_PWMBoard hat aktuell nur ein Fuse-Element in seiner Simdata. Fuer eine vollstaendige Simulation der PWM-Steuerung muesste das Board-Modell erweitert werden (z.B. Leistungsaufnahme des Controllers, Durchlasswiderstand der Low-Side-Switches). Das kann in einer spaeteren Phase erfolgen.
+Der Dialog zeigt:
 
-5. **Segment-Kompression:** Fuer sehr lange analoge LED-Streifen koennen mehrere Segmente zu einem Solver-Block zusammengefasst werden, aehnlich wie bei digitalen LEDs. Das ist fuer die erste Version nicht vorgesehen.
+- Zahlen-Eingabefelder fuer Plus-Leiter-, Rueckleiter- und Segment-Vorwiderstaende.
+- Je Zahlenfeld den erlaubten Bereich und den empfohlenen Wert aus `analogLedSimulationInputs.resistances`.
+- Eine Aktion zum Zuruecksetzen auf empfohlene Werte.
+- Select-Felder nur fuer LED-Kennlinien aus `analogLedSimulationInputs.currentCurves`.
+
+Die konkreten Nutzerwerte werden in `analogLedSimulationValues` gespeichert. Dadurch bleiben die technischen Eingabe-/Select-Felder einer Komponente frei von Simulations-Kalibrierwerten.
+
+## Komponenteneditor und lokale Komponenten
+
+Analoge LED-Simulationsdaten betreffen sowohl das Komponentenpaket als auch platzierte Diagramm-Nodes. Deshalb muessen Editor, Normalisierung, lokale Komponenten und `Aus Diagramm uebernehmen` denselben Datenfluss verwenden.
+
+### Komponentenpaket als Quelle
+
+Im Komponentenpaket gelten diese Zustaendigkeiten:
+
+- `component.simulation`: elektrische Struktur des analogen Streifens, also `analogLed`-Elemente, Terminals und Parameter-Refs auf Simulationswerte.
+- `component.runtime.analogLedSimulationInputs`: Eingabedefinitionen fuer den Toolbox-Dialog, getrennt in `resistances` und `currentCurves`.
+- `component.runtime.analogLedSimulationValues`: empfohlene bzw. aktuell gespeicherte Default-Werte der Vorlage.
+- `component.fields`: normale Bauteilfelder. Analoge Modell-Widerstaende duerfen hier nicht abgelegt werden.
+
+Nach `normalizeComponent.ts` liegt `component.simulation` als `data.simdata` vor. Die Runtime-Felder liegen direkt auf `ComponentDataType`, z.B. `data.analogLedSimulationInputs` und `data.analogLedSimulationValues`.
+
+### Schema und Validator
+
+`src/components/catalog/componentSchema.ts` muss `ComponentRuntimeDefinition` um die analogen Runtime-Felder erweitern. Da `ComponentRuntimeDefinition` aktuell per `Pick<ComponentDataType, ...>` definiert ist, muessen zuerst die entsprechenden Felder in `ComponentDataType` typisiert werden.
+
+Der Validator muss pruefen:
+
+- `analogLedSimulationInputs.resistances` enthaelt fuer jeden referenzierten Widerstand einen Zahlenbereich und einen empfohlenen Wert.
+- `min <= recommended <= max`.
+- Ohm-pro-Meter-Definitionen (`minValueOhmPerMeter`, etc.) und absolute Ohm-Definitionen (`minValueOhm`, etc.) werden nicht innerhalb desselben Eintrags gemischt.
+- `analogLedSimulationInputs.currentCurves` enthaelt nur bekannte Kennlinien-IDs und eine `recommended`-ID, die in `options` enthalten ist.
+- `analogLedSimulationValues` enthaelt fuer jeden referenzierten Key einen Wert passenden Typs.
+- Widerstandswerte in `analogLedSimulationValues` liegen innerhalb des definierten Bereichs.
+- Parameter-Refs `{analogLedSimulationValue: "..."}` verweisen auf vorhandene Keys in `analogLedSimulationInputs`.
+
+Der Validator darf fehlende Widerstandswerte nicht aus Komponentenfeldern ableiten. Falls ein Wert fehlt, ist das ein Validierungs- oder Modellaufbau-Issue.
+
+### Editor-UI
+
+Der bestehende Komponenten-Editor hat getrennte Tabs fuer `simulation` und `runtime`. Fuer analoge LED-Streifen sollen folgende Aenderungen geplant werden:
+
+- Im Simulation-Tab kann ein `analogLed`-Element angelegt werden.
+- Der Parameter-Editor kennt den Ref-Typ `{analogLedSimulationValue: string}`.
+- Die Terminals `supplyIn`, `supplyOut` und dynamische Farbterminals koennen gepflegt werden.
+- Im Runtime-Tab sollen `analogLedSimulationInputs` und `analogLedSimulationValues` zumindest per JSON bearbeitbar sein.
+- Eine komfortable Editor-Oberflaeche fuer `analogLedSimulationInputs` ist optional, aber wuenschenswert: Tabellen fuer Widerstandseingaben und Kennlinien-Auswahlbereiche.
+
+Fuer die erste Implementierung ist akzeptabel, die komplexen analogen Runtime-Daten im Runtime-JSON zu pflegen, solange Validierung und Fehlermeldungen klar sind. Normale Komponentenfelder duerfen nicht als Ersatz-UI fuer diese Simulationswerte verwendet werden.
+
+### Toolbox-Dialog fuer platzierte Komponenten
+
+Der vorhandene digitale Dialog `LED Simulation einstellen` soll analog-faehig werden:
+
+- Wenn `data.ledSimulationOptions` existiert, bleibt das digitale Verhalten unveraendert.
+- Wenn `data.analogLedSimulationInputs` existiert, zeigt derselbe Einstieg analoge Simulationswerte.
+- Widerstaende werden als Zahlenfelder angezeigt.
+- Kennlinien werden als Selects angezeigt.
+- Beim Aendern werden nur `data.analogLedSimulationValues` der platzierten Node aktualisiert.
+- Die Ursprungsvorlage wird dadurch nicht automatisch veraendert.
+
+Damit kann ein Nutzer pro platzierter Komponente andere reale Leiter-/Vorwiderstandswerte eintragen, ohne die lokale oder Core-Vorlage zu bearbeiten.
+
+### Lokale Komponenten und Template-Updates
+
+Wenn eine lokale Komponenten-Vorlage bearbeitet wird, gehoeren `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` zur Vorlage. Nach dem Speichern gilt das normale Update-Verhalten lokaler Komponenten:
+
+- Neu gezogene Instanzen verwenden die aktualisierte Vorlage.
+- Bereits platzierte Instanzen werden nicht automatisch geaendert.
+- Bei nutzerbestaetigtem Template-Update muessen `data.simdata`, `data.analogLedSimulationInputs` und die Default-`data.analogLedSimulationValues` aus der neuen Vorlage uebernommen werden.
+- Wenn eine platzierte Instanz eigene `analogLedSimulationValues` besitzt, muss die Update-Logik entscheiden:
+  - Werte fuer weiterhin vorhandene Keys bleiben erhalten, sofern sie zum neuen Bereich passen.
+  - Neue Keys werden mit `recommended` initialisiert.
+  - Entfernte Keys werden geloescht.
+  - Werte ausserhalb neuer min/max-Bereiche werden markiert oder auf `recommended` zurueckgesetzt; keine stillen Heuristiken ohne Nutzerhinweis.
+
+Diese Merge-Regeln verhindern, dass nutzerspezifische Kalibrierwerte beim Aktualisieren einer Vorlage unbemerkt verloren gehen.
+
+### Komponente aus Diagramm uebernehmen
+
+`Aus Diagramm uebernehmen` konvertiert eine platzierte `ComponentDataType`-Node zurueck in ein `ComponentPackage`. Fuer analoge LED-Streifen muss diese Konvertierung erweitert werden:
+
+- `data.simdata` wird wie bisher nach `component.simulation` uebernommen.
+- `data.analogLedSimulationInputs` wird nach `component.runtime.analogLedSimulationInputs` uebernommen.
+- `data.analogLedSimulationValues` wird nach `component.runtime.analogLedSimulationValues` uebernommen.
+- Die Werte duerfen nicht in `component.fields` umgewandelt werden.
+- Falls die platzierte Node nutzerspezifisch geaenderte `analogLedSimulationValues` enthaelt, wird genau dieser Stand in die neue lokale Komponente uebernommen. Das ist beabsichtigt: Die aus dem Diagramm erzeugte Komponente soll den dort sichtbaren Simulationszustand reproduzieren.
+- Falls `analogLedSimulationInputs` fehlt, aber `simdata` bereits `{analogLedSimulationValue: ...}` referenziert, muss die uebernommene Komponente als ungueltig erkannt werden.
+
+Der bestehende Helfer `src/sidebar/diagramToPackage.ts` muss also `extractRuntimeDefinition()` um die analogen Runtime-Felder erweitern.
+
+### Import/Export und lokale Speicherung
+
+Diagramm-Export/Import speichert platzierte Nodes inklusive normalisierter Runtime-Daten. Deshalb muessen `analogLedSimulationInputs` und `analogLedSimulationValues` Teil des Node-Snapshots bleiben.
+
+Fuer `.component.json` Import/Export lokaler Komponenten gilt:
+
+- `component.simulation` bleibt die Quelle fuer die elektrische Struktur.
+- `component.runtime.analogLedSimulationInputs` und `component.runtime.analogLedSimulationValues` muessen mit exportiert werden.
+- Beim Import wird validiert, dass alle referenzierten analogen Simulationswerte definiert sind.
+
+## Kompatibilitaet und Migration
+
+- Bestehende digitale LED-Streifen bleiben unveraendert.
+- `ledStripSimulationOptions.ts` und `ledCurrentLookups.ts` bleiben fuer digitale Streifen zustaendig.
+- Analoge Streifen erhalten eigene Eingabedefinitionen, Kennlinienoptionen und Resolver.
+- Komponenten ohne `analogLedSimulationValues` werden beim Platzieren oder Laden auf empfohlene Werte ergaenzt, analog zu digitalen LED-Optionen.
+- Alte Diagramme mit analogen Komponenten ohne normalisiertes `data.simdata` bleiben ladbar, erzeugen aber bis zur Migration weiterhin fehlende Simulationsdaten.
+
+## Zu aktualisierende Kernkomponenten
+
+Erste Zielkomponenten:
+
+- `AN_RGB_24V_120LPM`
+- `AN_RGB_CCT_48V_90LPM`
+- `AN_WHITE_24V_240LPM`
+
+Fuer jede Komponentenpaket-Definition muessen `simulation`, `runtime.analogLedSimulationInputs`, `runtime.analogLedSimulationValues` und Uebersetzungstexte gepflegt werden. `simdata` wird daraus erst bei der Normalisierung erzeugt.
+
+## Implementierungsplan
+
+### Phase 1: Typen und Validierung
+
+1. [ ] `AnalogLedColorChannel`, `AnalogLedCurrentCurveParameters` und `AnalogLedSimulationElementUse` in `src/simulation/simulationTypes.ts` ergaenzen.
+2. [ ] `ComponentSimulationElementType` um `"analogLed"` erweitern.
+3. [ ] `SimulationParameterRef` um `{analogLedSimulationValue: string}` erweitern.
+4. [ ] `SimulationModelElement` um Felder fuer analoge interne Segment-/Kanalinformationen erweitern oder einen eigenen internen Elementtyp definieren.
+5. [ ] `src/simulation/elementaryElements.ts` um Metadaten fuer `analogLed` erweitern.
+6. [ ] `src/components/catalog/validateComponent.ts` um Terminal- und Parameterpruefung fuer `analogLed` erweitern.
+7. [ ] Schema/Typen fuer `analogLedSimulationInputs` und `analogLedSimulationValues` in den Komponenten-Datentypen ergaenzen.
+8. [ ] `ComponentRuntimeDefinition` und `ComponentDataType` um analoge Runtime-Felder erweitern.
+
+### Phase 2: Eingabedefinitionen und UI
+
+9. [ ] `src/simulation/analogLedSimulationInputs.ts` erstellen.
+10. [ ] Current-Curve-Presets fuer `R`, `G`, `B`, `W`, `WW` als kalibrierbare Startwerte definieren.
+11. [ ] Resolver fuer frei eingegebene Widerstandswerte und Kennlinien-IDs implementieren.
+12. [ ] Default-Erzeugung aus `recommended` implementieren.
+13. [ ] Den Toolbox-Dialog `LED Simulation einstellen` um analoge Streifen erweitern: Zahlenfelder fuer Widerstaende, Selects nur fuer Kennlinien.
+14. [ ] Widerstandseingaben gegen min/max validieren und ungueltige Werte sichtbar markieren.
+15. [ ] Uebersetzungen in `src/translations/en.json`, `de.json`, `zh.json` ergaenzen.
+
+### Phase 3: Komponenteneditor und lokale Workflows
+
+16. [ ] `EditorApp.tsx` Parameter-Editor um `{analogLedSimulationValue: string}` erweitern.
+17. [ ] Simulation-Tab um `analogLed`-Elementmetadaten, Terminals und Parameter erweitern.
+18. [ ] Runtime-Tab/JSON-Validierung fuer `analogLedSimulationInputs` und `analogLedSimulationValues` absichern.
+19. [ ] `diagramToPackage.ts`/`extractRuntimeDefinition()` um analoge Runtime-Felder erweitern.
+20. [ ] Template-Update-Merge fuer platzierte `analogLedSimulationValues` definieren und implementieren.
+21. [ ] Import/Export lokaler Komponenten mit analogen Runtime-Daten pruefen.
+
+### Phase 4: Modellaufbau
+
+22. [ ] `buildSimulationModel.ts` um das Sammeln und Validieren von `analogLed`-Plaenen erweitern.
+23. [ ] Aktive analoge Farbkanaele aus `SimulationSettings.ledColorMode` bestimmen.
+24. [ ] `physLengths` in Abschnitte und Segmentzahlen umrechnen.
+25. [ ] Pro Segment Plus- und Rueckleiterwiderstaende erzeugen.
+26. [ ] Pro aktivem Kanal den LED-Zweig mit internem `diodeNode` erzeugen.
+27. [ ] Start-/End-/Middle-`SimulationVirtualPin`s fuer Supply und vorhandene Farbkanaele erzeugen.
+28. [ ] Modellfehler fuer fehlende Terminals, fehlende Simulationswerte und ungueltige Kennlinien ausgeben.
+
+### Phase 5: Solver
+
+29. [ ] Interne Datenstruktur fuer analoge Dioden in `runSimulation.ts` anlegen.
+30. [ ] Shockley-Diode per linearisierter Leitwert-/Stromquellen-Stempelung in die MNA einbauen.
+31. [ ] Analoge Diodenzustaende nach jeder Loesung aktualisieren.
+32. [ ] Konvergenzkriterium fuer analoge Diodenstroeme ergaenzen.
+33. [ ] Nichtkonvergenz mit Komponenten-/Kanalbezug als Simulationsfehler melden.
+34. [ ] Ergebnisableitung fuer analoge Segmentstroeme, Kanalstroeme und On-Spannungen ergaenzen.
+35. [ ] PWM-Ableitung implementieren: `I_avg`, `I_rms`, `P_avg` getrennt speichern.
+
+### Phase 6: Ergebnisdarstellung und Checks
+
+36. [ ] Ergebnisdatentypen fuer analoge LED-Kanaele erweitern.
+37. [ ] `SimulationOverlay.tsx` um Kanal-Spannungslabels und Plotdaten erweitern.
+38. [ ] `SimulationPage.tsx` um analoge Kanalzusammenfassung erweitern.
+39. [ ] Simulation-Checks fuer fehlende Simulationswerte, ungueltige Kennlinienauswahl, nicht aktive Kanaele und Unterspannung vorbereiten.
+40. [ ] Ampacity-Checks so erweitern, dass PWM-Kanaele RMS-Strom verwenden.
+41. [ ] Anzeige klar zwischen On-Spannung, Mittelstrom und RMS-Strom trennen.
+
+### Phase 7: Komponentendaten
+
+42. [ ] `AN_RGB_24V_120LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
+43. [ ] `AN_RGB_CCT_48V_90LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
+44. [ ] `AN_WHITE_24V_240LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
+45. [ ] Migration/Default-Ergaenzung fuer bereits platzierte analoge Komponenten pruefen.
+
+### Phase 8: Tests und Referenzen
+
+46. [ ] Kleine analytische Solver-Tests fuer eine Diode mit Serienwiderstand erstellen.
+47. [ ] Simulation-Fixture fuer 1 m RGB-Analogstreifen mit Start-Einspeisung erstellen.
+48. [ ] Simulation-Fixture fuer 5-10 m Analogstreifen mit sichtbarem Spannungsabfall erstellen.
+49. [ ] Fixture fuer ausgeschaltete/nicht vorhandene Kanaele je Farbmodus erstellen.
+50. [ ] PWM-Ableitung testen: `I_avg`, `I_rms`, `P_avg`.
+51. [ ] LTspice-Referenzfaelle fuer mindestens einen einfarbigen und einen RGB-Analogstreifen erstellen.
+52. [ ] `npm run test:ltspice` und relevante Diagramm-Check-/TypeScript-Tests ausfuehren.
+
+### Phase 9: Dokumentation
+
+53. [ ] `Docs/SIMUL_CONCEPT.MD` mit Datenmodell, Ergebnisarten und Check-Verhalten aktualisieren.
+54. [ ] `Docs/SOLVER.MD` mit Diodenlinearisierung und Konvergenzkriterien aktualisieren.
+55. [ ] `Docs/TODO.MD` nach Umsetzungsschritten aktuell halten.
+56. [ ] Kalibrierstatus der LED-Kennlinien dokumentieren.
+
+## Offene Entscheidungen
+
+1. **Kennlinien-Kalibrierung:** Startwerte reichen fuer Entwicklung, muessen aber durch Messung oder LTspice-/Datenblatt-Abgleich verbessert werden.
+2. **Low-Side-Schalter:** MOSFET-`Rds(on)` der PWM-Boards ist in Phase 1 nicht enthalten. Wenn er simuliert werden soll, gehoert er in die Simdata des PWM-Boards oder als expliziter Kanalwiderstand.
+3. **Unterspannungsgrenzen:** Harte Checks brauchen explizite Grenzwerte pro Streifen oder Kanal. Ohne Daten nur Anzeige/Info.
+4. **Temperatur:** Temperaturabhaengigkeit der LEDs und Widerstaende bleibt ausserhalb der ersten Version.
+5. **Segment-Kompression:** Fuer sehr lange Streifen spaeter moeglich, aber nicht Teil der ersten Implementierung.
+
+## Korrigierte Annahmen gegenueber frueheren Entwuerfen
+
+- In Komponentenpaketen ist `runtime` der passende Speicherort fuer analoge Simulations-Eingabedefinitionen und aktuelle Simulationswerte; nach der Normalisierung liegen diese Felder direkt auf `ComponentDataType`.
+- Nur LED-Kennlinien sind Optionen. Widerstaende sind frei eingegebene Zahlenwerte innerhalb eines vorgegebenen Bereichs.
+- `{analogLedSimulationValue: string}` verweist auf den aktuellen Simulationswert, egal ob numerischer Widerstand oder Kennlinien-Preset-ID.
+- Fuer `N` LEDs in Reihe gilt `k_eff = k / N`, nicht `k`.
+- Rueckleiterwiderstand und LED-/Vorwiderstand sind getrennte Elemente.
+- PWM darf nicht pauschal per RMS auf alle Ergebnisse skaliert werden. Mittelwert und RMS haben unterschiedliche Aufgaben.
