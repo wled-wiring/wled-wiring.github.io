@@ -63,6 +63,7 @@ Konzept: `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`
 - [ ] `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` fuer `AN_RGB_24V_120LPM` erstellen; `simdata` entsteht daraus bei der Normalisierung.
 - [ ] `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` fuer `AN_RGB_CCT_48V_90LPM` erstellen; `simdata` entsteht daraus bei der Normalisierung.
 - [ ] `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` fuer `AN_WHITE_24V_240LPM` erstellen; `simdata` entsteht daraus bei der Normalisierung.
+- [ ] `MHC_PWMBoard` mit `simdata` (4 Fuse-Elemente: VIN→VOUT, GND→PWMOUT1/2/3) ausstatten.
 - [ ] Uebersetzungen ergaenzen (`en.json`, `de.json`, `zh.json`).
 - [ ] Analytische Solver-Tests und LTspice-Referenzfaelle fuer analoge LED-Streifen erstellen.
 - [x] Dokumentation in `ANALOG_LED_SIMULATION_CONCEPT.MD`, `SIMUL_CONCEPT.MD` und `SOLVER.MD` aktualisieren.

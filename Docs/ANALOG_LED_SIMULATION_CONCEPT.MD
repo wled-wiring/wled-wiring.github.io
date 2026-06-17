@@ -607,6 +607,111 @@ Erste Zielkomponenten:
 
 Fuer jede Komponentenpaket-Definition muessen `simulation`, `runtime.analogLedSimulationInputs`, `runtime.analogLedSimulationValues` und Uebersetzungstexte gepflegt werden. `simdata` wird daraus erst bei der Normalisierung erzeugt.
 
+### MHC_PWMBoard
+
+Der `MHC_PWMBoard` erhaelt `simdata` mit vier Fuse-Elementen. Das Board ist ein Low-Side-Switch-PWM-Controller: Die PWM-Ausgänge schalten die GND-Seite, die Versorgungsspannung (VIN) wird durchgeschleift.
+
+**Schaltbild:**
+```
+VIN ---[Fuse]--- VOUT                  (Versorgungssicherung)
+GND ---[Fuse1]--- PWMOUT1              (GND-Rückweg Kanal 1)
+GND ---[Fuse2]--- PWMOUT2              (GND-Rückweg Kanal 2)
+GND ---[Fuse3]--- PWMOUT3              (GND-Rückweg Kanal 3)
+```
+
+**simdata:**
+
+```json
+"simulation": {
+  "version": 1,
+  "elements": [
+    {
+      "id": "fuse-supply",
+      "type": "fuse",
+      "terminals": { "a": "VIN", "b": "VOUT" },
+      "parameters": {
+        "resistanceOhm": {
+          "table": {
+            "2": 0.105,
+            "3": 0.071,
+            "4": 0.05,
+            "5": 0.045,
+            "7.5": 0.038,
+            "10": 0.0308,
+            "15": 0.0265
+          },
+          "by": { "select": "Fuse" },
+          "default": 0.0265
+        },
+        "nominalCurrentA": { "select": "Fuse" }
+      }
+    },
+    {
+      "id": "fuse-pwm1",
+      "type": "fuse",
+      "terminals": { "a": "GND", "b": "PWMOUT1" },
+      "parameters": {
+        "resistanceOhm": {
+          "table": {
+            "2": 0.105,
+            "3": 0.071,
+            "4": 0.05,
+            "5": 0.045
+          },
+          "by": { "select": "Fuse1" },
+          "default": 0.045
+        },
+        "nominalCurrentA": { "select": "Fuse1" }
+      }
+    },
+    {
+      "id": "fuse-pwm2",
+      "type": "fuse",
+      "terminals": { "a": "GND", "b": "PWMOUT2" },
+      "parameters": {
+        "resistanceOhm": {
+          "table": {
+            "2": 0.105,
+            "3": 0.071,
+            "4": 0.05,
+            "5": 0.045
+          },
+          "by": { "select": "Fuse2" },
+          "default": 0.045
+        },
+        "nominalCurrentA": { "select": "Fuse2" }
+      }
+    },
+    {
+      "id": "fuse-pwm3",
+      "type": "fuse",
+      "terminals": { "a": "GND", "b": "PWMOUT3" },
+      "parameters": {
+        "resistanceOhm": {
+          "table": {
+            "2": 0.105,
+            "3": 0.071,
+            "4": 0.05,
+            "5": 0.045
+          },
+          "by": { "select": "Fuse3" },
+          "default": 0.045
+        },
+        "nominalCurrentA": { "select": "Fuse3" }
+      }
+    }
+  ]
+}
+```
+
+**Hinweise:**
+- `Fuse` (Versorgung) ist der groessere Fuse (Standard 15 A), `Fuse1`/`Fuse2`/`Fuse3` (Kanaele) sind kleiner (Standard 5 A).
+- `resistanceOhm` verwendet eine Lookup-Tabelle `{table, by, default}`: Der aktuelle Select-Wert (z.B. `5` fuer 5 A) wird als Schluessel in die Tabelle geschlagen, um den zugehoerigen Widerstandswert zu erhalten. `default` greift bei nicht vorhandenen Schluesseln.
+- `nominalCurrentA` verweist direkt auf den Select-Wert `{select: "FuseX"}` — der numerische Wert des ausgewaehlten Fuse-Typs ist gleichzeitig der Nennstrom.
+- Die Widerstandswerte in den Tabellen entsprechen den realen miniOTO-Sicherungswiderstaenden (wie bei `MHC_SwitchBoard` und `MHC_V43`).
+- Die bestehenden `internalConnections` bleiben als Diagramm-Metadaten erhalten; die elektrische Simulation nutzt die expliziten `fuse`-Elemente in `simdata`.
+- `PWMIN1`/`PWMIN2`/`PWMIN3` (dig_in) werden fuer die Simulation nicht modelliert — sie sind reine Steuersignale ohne simulierten Stromfluss.
+
 ## Implementierungsplan
 
 ### Phase 1: Typen und Validierung
@@ -673,7 +778,8 @@ Fuer jede Komponentenpaket-Definition muessen `simulation`, `runtime.analogLedSi
 42. [ ] `AN_RGB_24V_120LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
 43. [ ] `AN_RGB_CCT_48V_90LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
 44. [ ] `AN_WHITE_24V_240LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
-45. [ ] Migration/Default-Ergaenzung fuer bereits platzierte analoge Komponenten pruefen.
+45. [ ] `MHC_PWMBoard` mit `simdata` (4 Fuse-Elemente: VIN→VOUT, GND→PWMOUT1/2/3) ausstatten.
+46. [ ] Migration/Default-Ergaenzung fuer bereits platzierte analoge Komponenten pruefen.
 
 ### Phase 8: Tests und Referenzen
 
