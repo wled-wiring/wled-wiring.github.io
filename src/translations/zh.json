@@ -184,6 +184,66 @@
       }
     }
   },
+  "analogLedSimulationOptions": {
+    "title": "模拟 LED 仿真",
+    "recommended": "推荐",
+    "fields": {
+      "supplyResistance": "供电路径电阻 (Ohm/m)",
+      "redResistance": "红色通道电阻 (Ohm/m)",
+      "greenResistance": "绿色通道电阻 (Ohm/m)",
+      "blueResistance": "蓝色通道电阻 (Ohm/m)",
+      "warmWhiteResistance": "暖白通道电阻 (Ohm/m)",
+      "whiteResistance": "白色通道电阻 (Ohm/m)",
+      "redSeriesResistance": "红色 LED 串联电阻 (Ohm)",
+      "greenSeriesResistance": "绿色 LED 串联电阻 (Ohm)",
+      "blueSeriesResistance": "蓝色 LED 串联电阻 (Ohm)",
+      "warmWhiteSeriesResistance": "暖白 LED 串联电阻 (Ohm)",
+      "whiteSeriesResistance": "白色 LED 串联电阻 (Ohm)",
+      "redCurrentCurve": "红色 LED 类型",
+      "greenCurrentCurve": "绿色 LED 类型",
+      "blueCurrentCurve": "蓝色 LED 类型",
+      "warmWhiteCurrentCurve": "暖白 LED 类型",
+      "whiteCurrentCurve": "白色 LED 类型"
+    },
+    "currentCurve": {
+      "red_SMD_LED_2035": {
+        "name": "红色 SMD 2035 LED",
+        "description": "典型红色 SMD 2035 LED Shockley 参数。"
+      },
+      "red_SMD_LED_2020": {
+        "name": "红色 SMD 2020 LED",
+        "description": "典型红色 SMD 2020 LED Shockley 参数。"
+      },
+      "green_SMD_LED_2035": {
+        "name": "绿色 SMD 2035 LED",
+        "description": "典型绿色 SMD 2035 LED Shockley 参数。"
+      },
+      "blue_SMD_LED_2035": {
+        "name": "蓝色 SMD 2035 LED",
+        "description": "典型蓝色 SMD 2035 LED Shockley 参数。"
+      },
+      "white_SMD_LED_2835": {
+        "name": "白色 SMD 2835 LED",
+        "description": "典型白色 SMD 2835 LED Shockley 参数。"
+      },
+      "warmWhite_SMD_LED_2835": {
+        "name": "暖白 SMD 2835 LED",
+        "description": "典型暖白 SMD 2835 LED Shockley 参数。"
+      },
+      "red_SMD_LED_5050": {
+        "name": "红色 SMD 5050 LED",
+        "description": "典型红色 SMD 5050 LED Shockley 参数。"
+      },
+      "green_SMD_LED_5050": {
+        "name": "绿色 SMD 5050 LED",
+        "description": "典型绿色 SMD 5050 LED Shockley 参数。"
+      },
+      "blue_SMD_LED_5050": {
+        "name": "蓝色 SMD 5050 LED",
+        "description": "典型蓝色 SMD 5050 LED Shockley 参数。"
+      }
+    }
+  },
   "componentEditor": {
     "title": "组件编辑器",
     "valid": "有效",

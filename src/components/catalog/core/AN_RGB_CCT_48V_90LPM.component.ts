@@ -571,6 +571,87 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "analogLed",
+          "terminals": {
+            "supplyIn": "48V_start",
+            "supplyOut": "48V_end",
+            "R_In": "R_start",
+            "R_Out": "R_end",
+            "G_In": "G_start",
+            "G_Out": "G_end",
+            "B_In": "B_start",
+            "B_Out": "B_end",
+            "WW_In": "WW_start",
+            "WW_Out": "WW_end",
+            "W_In": "W_start",
+            "W_Out": "W_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {"analogLedSimulationValue": "supplyResistance"},
+            "segmentsPerMeter": 6,
+            "ledsInSeriesPerSegmentAndColor": 14,
+            "redResistanceOhm": {"analogLedSimulationValue": "redResistance"},
+            "greenResistanceOhm": {"analogLedSimulationValue": "greenResistance"},
+            "blueResistanceOhm": {"analogLedSimulationValue": "blueResistance"},
+            "warmWhiteResistanceOhm": {"analogLedSimulationValue": "warmWhiteResistance"},
+            "whiteResistanceOhm": {"analogLedSimulationValue": "whiteResistance"},
+            "redSeriesResistanceOhm": {"analogLedSimulationValue": "redSeriesResistance"},
+            "greenSeriesResistanceOhm": {"analogLedSimulationValue": "greenSeriesResistance"},
+            "blueSeriesResistanceOhm": {"analogLedSimulationValue": "blueSeriesResistance"},
+            "warmWhiteSeriesResistanceOhm": {"analogLedSimulationValue": "warmWhiteSeriesResistance"},
+            "whiteSeriesResistanceOhm": {"analogLedSimulationValue": "whiteSeriesResistance"},
+            "redCurrentCurve": {"analogLedSimulationValue": "redCurrentCurve"},
+            "greenCurrentCurve": {"analogLedSimulationValue": "greenCurrentCurve"},
+            "blueCurrentCurve": {"analogLedSimulationValue": "blueCurrentCurve"},
+            "warmWhiteCurrentCurve": {"analogLedSimulationValue": "warmWhiteCurrentCurve"},
+            "whiteCurrentCurve": {"analogLedSimulationValue": "whiteCurrentCurve"}
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "analogLedSimulationInputs": {
+        "supplyResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.18}},
+        "redResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.195}},
+        "greenResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.195}},
+        "blueResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.195}},
+        "warmWhiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.18}},
+        "whiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.195}},
+        "redSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 1360}},
+        "greenSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
+        "blueSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
+        "warmWhiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
+        "whiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
+        "redCurrentCurve": {"kind": "currentCurve", "options": ["red_SMD_LED_5050"], "recommended": "red_SMD_LED_5050"},
+        "greenCurrentCurve": {"kind": "currentCurve", "options": ["green_SMD_LED_5050"], "recommended": "green_SMD_LED_5050"},
+        "blueCurrentCurve": {"kind": "currentCurve", "options": ["blue_SMD_LED_5050"], "recommended": "blue_SMD_LED_5050"},
+        "warmWhiteCurrentCurve": {"kind": "currentCurve", "options": ["warmWhite_SMD_LED_2835"], "recommended": "warmWhite_SMD_LED_2835"},
+        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"}
+      },
+      "analogLedSimulationValues": {
+        "supplyResistance": 0.18,
+        "redResistance": 0.195,
+        "greenResistance": 0.195,
+        "blueResistance": 0.195,
+        "warmWhiteResistance": 0.18,
+        "whiteResistance": 0.195,
+        "redSeriesResistance": 1360,
+        "greenSeriesResistance": 240,
+        "blueSeriesResistance": 240,
+        "warmWhiteSeriesResistance": 240,
+        "whiteSeriesResistance": 240,
+        "redCurrentCurve": "red_SMD_LED_5050",
+        "greenCurrentCurve": "green_SMD_LED_5050",
+        "blueCurrentCurve": "blue_SMD_LED_5050",
+        "warmWhiteCurrentCurve": "warmWhite_SMD_LED_2835",
+        "whiteCurrentCurve": "white_SMD_LED_2835"
+      }
+    }
   }
 });

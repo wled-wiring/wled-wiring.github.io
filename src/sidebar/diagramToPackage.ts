@@ -170,6 +170,8 @@ const extractRuntimeDefinition = (data: ComponentDataType): ComponentPackage['co
   if (data.noBackgroundImageURL !== undefined) runtime.noBackgroundImageURL = data.noBackgroundImageURL;
   if (data.ledSimulationOptions !== undefined) runtime.ledSimulationOptions = data.ledSimulationOptions;
   if (data.ledSimulationOptionValues !== undefined) runtime.ledSimulationOptionValues = data.ledSimulationOptionValues;
+  if (data.analogLedSimulationInputs !== undefined) runtime.analogLedSimulationInputs = data.analogLedSimulationInputs;
+  if (data.analogLedSimulationValues !== undefined) runtime.analogLedSimulationValues = data.analogLedSimulationValues;
   if (data.inputFieldsBox !== undefined) runtime.inputFieldsBox = data.inputFieldsBox;
   if (data.showName !== undefined) runtime.showName = data.showName;
 

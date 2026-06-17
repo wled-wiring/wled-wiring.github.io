@@ -84,7 +84,7 @@ const normalizeHandle = (handle: ComponentHandleDefinition): HandleDataType => {
     maxCrossSectionWarning: handle.maxCrossSectionWarning,
     relatedToHandle: handle.relatedToHandle,
     controllableBy: handle.behavior?.controllableBy,
-    internallyProtected: handle.behavior?.internallyProtected,
+    internallyProtected: handle.internallyProtected ?? handle.behavior?.internallyProtected,
     functions: handle.functions,
     prefferedLineWidth: handle.behavior?.preferredLineWidth,
     hideConditions: handle.behavior?.hideConditions?.map((condition) => ({

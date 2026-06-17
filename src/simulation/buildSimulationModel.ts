@@ -5,6 +5,7 @@ import type { CheckHandle, CheckNet, CheckNetClassification } from "../check/che
 import type { ComponentDataType, EdgeDataType, HandleDataType } from "../types";
 import { calculateCopperWireResistanceFromEdgeData } from "./wireResistance";
 import { resolveLedSimulationOptionParameter } from "./ledStripSimulationOptions";
+import { getAnalogLedCurrentCurveParameters, resolveAnalogLedSimulationValue } from "./analogLedSimulationOptions";
 import type {
   ComponentSimulationElementUse,
   ComponentSimulationElementType,
@@ -130,6 +131,45 @@ type DigitalLedElementPlan = {
   sections: DigitalLedSectionPlan[];
 };
 
+type AnalogLedColorChannelDef = {
+  color: string;
+  inTerminal: string;
+  outTerminal: string;
+  seriesResistanceParam: string;
+  currentCurveParam: string;
+};
+
+type AnalogLedSegmentPlan = {
+  segmentIndex: number;
+  supplyInPinId: string;
+  supplyOutPinId: string;
+  colorChannels: Array<{
+    color: string;
+    inPinId: string;
+    outPinId: string;
+    intermediatePinId: string;
+  }>;
+};
+
+type AnalogLedSectionPlan = {
+  sectionIndex: number;
+  startIndex: number;
+  endIndex: number;
+  lengthM: number;
+  distanceStartM: number;
+  segmentCount: number;
+  segments: AnalogLedSegmentPlan[];
+};
+
+type AnalogLedElementUse = Extract<ComponentSimulationElementUse, {type: "analogLed"}>;
+
+type AnalogLedElementPlan = {
+  element: AnalogLedElementUse;
+  parameters: Record<string, SimulationParameterPrimitive> | undefined;
+  colorChannels: AnalogLedColorChannelDef[];
+  sections: AnalogLedSectionPlan[];
+};
+
 type UsbPowerPairPortRef = {
   node: Node<ComponentDataType>;
   port: UsbPowerPairSimulationPort;
@@ -146,6 +186,25 @@ type SimulationTerminalResolutionContext = {
 const isDigitalLedElement = (
   element: ComponentSimulationElementUse,
 ): element is DigitalLedElementUse => element.type === "digitalLed";
+
+const isAnalogLedElement = (
+  element: ComponentSimulationElementUse,
+): element is AnalogLedElementUse => element.type === "analogLed";
+
+const ANALOG_LED_COLOR_DEFS: AnalogLedColorChannelDef[] = [
+  {color: "R", inTerminal: "R_In", outTerminal: "R_Out", seriesResistanceParam: "redSeriesResistanceOhm", currentCurveParam: "redCurrentCurve"},
+  {color: "G", inTerminal: "G_In", outTerminal: "G_Out", seriesResistanceParam: "greenSeriesResistanceOhm", currentCurveParam: "greenCurrentCurve"},
+  {color: "B", inTerminal: "B_In", outTerminal: "B_Out", seriesResistanceParam: "blueSeriesResistanceOhm", currentCurveParam: "blueCurrentCurve"},
+  {color: "W", inTerminal: "W_In", outTerminal: "W_Out", seriesResistanceParam: "whiteSeriesResistanceOhm", currentCurveParam: "whiteCurrentCurve"},
+  {color: "WW", inTerminal: "WW_In", outTerminal: "WW_Out", seriesResistanceParam: "warmWhiteSeriesResistanceOhm", currentCurveParam: "warmWhiteCurrentCurve"},
+];
+
+const detectAnalogLedColorChannels = (
+  element: AnalogLedElementUse,
+): AnalogLedColorChannelDef[] => {
+  const terminalKeys = new Set(Object.keys(element.terminals));
+  return ANALOG_LED_COLOR_DEFS.filter((def) => terminalKeys.has(def.inTerminal));
+};
 
 const netClassifications: Record<CheckNetClassification, SimulationNetClassification | undefined> = {
   gnd_net_type: "gnd",
@@ -275,6 +334,22 @@ const resolveParameter = (
 
   if("ledSimulationOption" in ref) {
     const result = resolveLedSimulationOptionParameter(node.data, node.id, ref.ledSimulationOption);
+    if(result.ok) return result;
+
+    return {
+      ok: false,
+      message: result.issue.description,
+      issue: result.issue,
+    };
+  }
+
+  if("analogLedSimulationValue" in ref) {
+    const result = resolveAnalogLedSimulationValue(
+      node.data.analogLedSimulationInputs,
+      node.data.analogLedSimulationValues,
+      node.id,
+      ref.analogLedSimulationValue,
+    );
     if(result.ok) return result;
 
     return {
@@ -768,6 +843,77 @@ const collectLedBoundaryPinId = (
   return boundaryPinId;
 };
 
+const analogLedBoundaryHandleId = (
+  element: AnalogLedElementUse,
+  channel: string,
+  boundaryIndex: number,
+  nodeLength: number,
+) => {
+  if(channel === "supply") {
+    if(boundaryIndex === 0) return String(element.terminals.supplyIn);
+    if(boundaryIndex === nodeLength) return String(element.terminals.supplyOut);
+    return middleHandleId(terminalBaseHandleId(String(element.terminals.supplyIn)), boundaryIndex);
+  }
+
+  const inKey = `${channel}_In`;
+  const outKey = `${channel}_Out`;
+  if(boundaryIndex === 0) return String(element.terminals[inKey]);
+  if(boundaryIndex === nodeLength) return String(element.terminals[outKey]);
+  return middleHandleId(terminalBaseHandleId(String(element.terminals[inKey])), boundaryIndex);
+};
+
+const analogLedBoundaryPosition = (
+  node: Node<ComponentDataType>,
+  handleId: string,
+  boundaryIndex: number,
+  channel: string,
+) => {
+  const handle = visibleHandles(node).find((candidate) => candidate.hid === handleId);
+  if(handle) return handlePosition(node, handle);
+
+  const width = node.measured?.width ?? node.width ?? node.data.image?.width ?? 0;
+  const height = node.measured?.height ?? node.height ?? node.data.image?.height ?? 0;
+  const nodeLength = node.data.nodeLength || 1;
+  const x = node.position.x + width * Math.min(1, Math.max(0, boundaryIndex / nodeLength));
+  const y = node.position.y + (channel === "supply" ? height * 0.25 : height * 0.75);
+
+  return {x, y};
+};
+
+const collectAnalogLedBoundaryPinId = (
+  node: Node<ComponentDataType>,
+  element: AnalogLedElementUse,
+  channel: string,
+  boundaryIndex: number,
+  terminalPins: Record<string, string>,
+  unionFind: UnionFind,
+) => {
+  const nodeLength = node.data.nodeLength || 1;
+
+  if(channel === "supply") {
+    if(boundaryIndex === 0) return terminalPins.supplyIn;
+    if(boundaryIndex === nodeLength) return terminalPins.supplyOut;
+  } else {
+    const inKey = `${channel}_In`;
+    const outKey = `${channel}_Out`;
+    if(boundaryIndex === 0) return terminalPins[inKey];
+    if(boundaryIndex === nodeLength) return terminalPins[outKey];
+  }
+
+  const boundaryPinId = `${node.id}::simulation:${element.id}:${channel}:boundary:${boundaryIndex}`;
+  unionFind.add(boundaryPinId);
+
+  const terminalName = channel === "supply" ? "supplyIn" : `${channel}_In`;
+  const baseHandleId = terminalBaseHandleId(String(element.terminals[terminalName]));
+  const concreteMiddlePinId = findMiddleHandlePinId(node, baseHandleId, boundaryIndex);
+
+  if(concreteMiddlePinId) {
+    unionFind.union(boundaryPinId, concreteMiddlePinId);
+  }
+
+  return boundaryPinId;
+};
+
 const collectDigitalLedElementPlans = (
   nodes: Node<ComponentDataType>[],
   edges: Edge<EdgeDataType>[],
@@ -915,6 +1061,163 @@ const collectDigitalLedElementPlans = (
   return plans;
 };
 
+const collectAnalogLedElementPlans = (
+  nodes: Node<ComponentDataType>[],
+  edges: Edge<EdgeDataType>[],
+  settings: SimulationSettings,
+  terminalResolutionContext: SimulationTerminalResolutionContext,
+  unionFind: UnionFind,
+  issues: SimulationCheckIssue[],
+) => {
+  const plans = new Map<string, AnalogLedElementPlan>();
+
+  nodes.forEach((node) => {
+    node.data.simdata?.elements
+      ?.filter(isAnalogLedElement)
+      .forEach((element) => {
+        const terminalResolution = terminalPinIds(node, element, terminalResolutionContext, issues);
+        if(terminalResolution.status !== "ok") return;
+
+        const resolvedParameters = resolveParameters(element, node, settings, issues);
+        const colorChannels = detectAnalogLedColorChannels(element);
+
+        if(colorChannels.length === 0) {
+          issues.push(issue(
+            `simulation-analog-led:${node.id}:${element.id}:no-colors`,
+            "Analog LED has no color channels",
+            "Analog LED simulation needs at least one color channel terminal.",
+            [{type: "node", nodeId: node.id}],
+          ));
+          return;
+        }
+
+        const segmentsPerMeter = resolvedParameters?.segmentsPerMeter;
+        if(typeof segmentsPerMeter !== "number" || !Number.isFinite(segmentsPerMeter) || segmentsPerMeter <= 0) {
+          issues.push(issue(
+            `simulation-analog-led:${node.id}:${element.id}:segmentsPerMeter`,
+            "Invalid segments per meter",
+            "Analog LED simulation needs a positive segmentsPerMeter value.",
+            [{type: "node", nodeId: node.id}],
+          ));
+          return;
+        }
+
+        const ledsInSeriesPerSegmentAndColor = resolvedParameters?.ledsInSeriesPerSegmentAndColor;
+        if(typeof ledsInSeriesPerSegmentAndColor !== "number" || !Number.isFinite(ledsInSeriesPerSegmentAndColor) || ledsInSeriesPerSegmentAndColor <= 0) {
+          issues.push(issue(
+            `simulation-analog-led:${node.id}:${element.id}:ledsInSeries`,
+            "Invalid LEDs in series count",
+            "Analog LED simulation needs a positive ledsInSeriesPerSegmentAndColor value.",
+            [{type: "node", nodeId: node.id}],
+          ));
+          return;
+        }
+
+        const nodeLength = node.data.nodeLength || 1;
+        const allBaseHandleIds = [
+          terminalBaseHandleId(element.terminals.supplyIn),
+          ...colorChannels.map((ch) => terminalBaseHandleId(String(element.terminals[ch.inTerminal]))),
+        ];
+        const physLengths = sortedLedPhysLengths(
+          node,
+          connectedMiddleBoundaryIndexes(node, edges, allBaseHandleIds),
+        );
+
+        let distanceStartM = 0;
+        const sections = physLengths.flatMap((physLength, index): AnalogLedSectionPlan[] => {
+          const endIndex = physLengths[index + 1]?.startIndex ?? nodeLength;
+          const lengthM = physLength.length;
+
+          if(typeof lengthM !== "number" || !Number.isFinite(lengthM) || lengthM <= 0) {
+            issues.push(issue(
+              `simulation-analog-led:${node.id}:${element.id}:${physLength.startIndex}:length`,
+              "Analog LED segment length is missing",
+              `Analog LED segment starting at index ${physLength.startIndex} needs a positive physical length.`,
+              [{type: "node", nodeId: node.id}],
+            ));
+            return [];
+          }
+
+          const segmentCount = Math.round(lengthM * segmentsPerMeter);
+          if(segmentCount <= 0) {
+            distanceStartM += lengthM;
+            return [];
+          }
+
+          const supplyPinIds = Array.from({length: segmentCount + 1}, (_unused, segIdx) => {
+            if(segIdx === 0) {
+              return collectAnalogLedBoundaryPinId(node, element, "supply", physLength.startIndex, terminalResolution.terminals, unionFind);
+            }
+            if(segIdx === segmentCount) {
+              return collectAnalogLedBoundaryPinId(node, element, "supply", endIndex, terminalResolution.terminals, unionFind);
+            }
+            const id = `${node.id}::simulation:${element.id}:supply:seg-${physLength.startIndex}:${segIdx}`;
+            unionFind.add(id);
+            return id;
+          });
+
+          const colorPinIdsMap = new Map<string, string[]>();
+          const intermediatePinIdsMap = new Map<string, string[]>();
+
+          colorChannels.forEach((ch) => {
+            const pins = Array.from({length: segmentCount + 1}, (_unused, segIdx) => {
+              if(segIdx === 0) {
+                return collectAnalogLedBoundaryPinId(node, element, ch.color, physLength.startIndex, terminalResolution.terminals, unionFind);
+              }
+              if(segIdx === segmentCount) {
+                return collectAnalogLedBoundaryPinId(node, element, ch.color, endIndex, terminalResolution.terminals, unionFind);
+              }
+              const id = `${node.id}::simulation:${element.id}:${ch.color}:seg-${physLength.startIndex}:${segIdx}`;
+              unionFind.add(id);
+              return id;
+            });
+            colorPinIdsMap.set(ch.color, pins);
+
+            const midPins = Array.from({length: segmentCount}, (_unused, segIdx) => {
+              const id = `${node.id}::simulation:${element.id}:${ch.color}:mid-${physLength.startIndex}:${segIdx}`;
+              unionFind.add(id);
+              return id;
+            });
+            intermediatePinIdsMap.set(ch.color, midPins);
+          });
+
+          const segments: AnalogLedSegmentPlan[] = Array.from({length: segmentCount}, (_unused, segIdx) => ({
+            segmentIndex: segIdx,
+            supplyInPinId: supplyPinIds[segIdx],
+            supplyOutPinId: supplyPinIds[segIdx + 1],
+            colorChannels: colorChannels.map((ch) => ({
+              color: ch.color,
+              inPinId: colorPinIdsMap.get(ch.color)![segIdx],
+              outPinId: colorPinIdsMap.get(ch.color)![segIdx + 1],
+              intermediatePinId: intermediatePinIdsMap.get(ch.color)![segIdx],
+            })),
+          }));
+
+          const section: AnalogLedSectionPlan = {
+            sectionIndex: index,
+            startIndex: physLength.startIndex,
+            endIndex,
+            lengthM,
+            distanceStartM,
+            segmentCount,
+            segments,
+          };
+          distanceStartM += lengthM;
+          return [section];
+        });
+
+        plans.set(`${node.id}:${element.id}`, {
+          element,
+          parameters: resolvedParameters,
+          colorChannels,
+          sections,
+        });
+      });
+  });
+
+  return plans;
+};
+
 const ledBoundaryHandleId = (
   element: DigitalLedElementUse,
   rail: "supply" | "gnd",
@@ -1018,6 +1321,78 @@ const createDigitalLedVirtualPins = (
   return Array.from(virtualPins.values());
 };
 
+const createAnalogLedVirtualPins = (
+  nodes: Node<ComponentDataType>[],
+  analogLedElementPlans: Map<string, AnalogLedElementPlan>,
+  pinToCircuitNodeId: Map<string, string>,
+) => {
+  const virtualPins = new Map<string, SimulationVirtualPin>();
+  const nodeById = new Map(nodes.map((node) => [node.id, node]));
+
+  analogLedElementPlans.forEach((plan, key) => {
+    const [nodeId] = key.split(":");
+    const node = nodeById.get(nodeId);
+    if(!node) return;
+
+    const nodeLength = node.data.nodeLength || 1;
+
+    plan.sections.forEach((section) => {
+      [
+        {
+          boundaryIndex: section.startIndex,
+          supplyPinId: section.segments[0].supplyInPinId,
+        },
+        {
+          boundaryIndex: section.endIndex,
+          supplyPinId: section.segments[section.segments.length - 1].supplyOutPinId,
+        },
+      ].forEach((boundary) => {
+        const supplyHandleId = analogLedBoundaryHandleId(plan.element, "supply", boundary.boundaryIndex, nodeLength);
+        const id = `${node.id}::virtual:${plan.element.id}:supply:${boundary.boundaryIndex}`;
+        if(!virtualPins.has(id)) {
+          virtualPins.set(id, {
+            id,
+            nodeId: node.id,
+            handleId: supplyHandleId,
+            role: "supply",
+            kind: "ledBoundary",
+            segmentBoundaryIndex: boundary.boundaryIndex,
+            circuitNodeId: pinToCircuitNodeId.get(boundary.supplyPinId),
+            position: analogLedBoundaryPosition(node, supplyHandleId, boundary.boundaryIndex, "supply"),
+          });
+        }
+
+        plan.colorChannels.forEach((ch) => {
+          const colorSeg = section.segments[0].colorChannels.find((c) => c.color === ch.color);
+          if(!colorSeg) return;
+
+          const colorPinId = boundary.boundaryIndex === section.startIndex
+            ? colorSeg.inPinId
+            : section.segments[section.segments.length - 1].colorChannels.find((c) => c.color === ch.color)?.outPinId;
+          if(!colorPinId) return;
+
+          const colorHandleId = analogLedBoundaryHandleId(plan.element, ch.color, boundary.boundaryIndex, nodeLength);
+          const colorVirtualId = `${node.id}::virtual:${plan.element.id}:${ch.color}:${boundary.boundaryIndex}`;
+          if(!virtualPins.has(colorVirtualId)) {
+            virtualPins.set(colorVirtualId, {
+              id: colorVirtualId,
+              nodeId: node.id,
+              handleId: colorHandleId,
+              role: "supply",
+              kind: "ledBoundary",
+              segmentBoundaryIndex: boundary.boundaryIndex,
+              circuitNodeId: pinToCircuitNodeId.get(colorPinId),
+              position: analogLedBoundaryPosition(node, colorHandleId, boundary.boundaryIndex, ch.color),
+            });
+          }
+        });
+      });
+    });
+  });
+
+  return Array.from(virtualPins.values());
+};
+
 const createUsbPowerPairVirtualPins = (
   usbPorts: UsbPowerPairPortRef[],
   pinToCircuitNodeId: Map<string, string>,
@@ -1084,6 +1459,14 @@ export const buildSimulationModel = (
   unionShortBridgeTerminals(nodes, terminalResolutionContext, unionFind, issues);
   unionPassiveJoinNodeTerminals(nodes, handleByPinId, unionFind);
   const digitalLedElementPlans = collectDigitalLedElementPlans(
+    nodes,
+    edges,
+    settings,
+    terminalResolutionContext,
+    unionFind,
+    issues,
+  );
+  const analogLedElementPlans = collectAnalogLedElementPlans(
     nodes,
     edges,
     settings,
@@ -1378,6 +1761,90 @@ export const buildSimulationModel = (
 
       if(element.type === "digitalLed") return;
 
+      const analogLedElementPlan = element.type === "analogLed"
+        ? analogLedElementPlans.get(`${node.id}:${element.id}`)
+        : undefined;
+
+      if(analogLedElementPlan) {
+        const N = Number(analogLedElementPlan.parameters?.ledsInSeriesPerSegmentAndColor) || 1;
+        const spm = Number(analogLedElementPlan.parameters?.segmentsPerMeter) || 1;
+        const supplyRPerMeter = Number(analogLedElementPlan.parameters?.supplyResistanceOhm) || 0;
+
+        analogLedElementPlan.sections.forEach((section) => {
+          section.segments.forEach((seg) => {
+            const distanceM = section.distanceStartM + section.lengthM * (seg.segmentIndex + 0.5) / section.segmentCount;
+
+            const supplyElementId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:supply`;
+            const supplyInNode = pinToCircuitNodeId.get(seg.supplyInPinId);
+            const supplyOutNode = pinToCircuitNodeId.get(seg.supplyOutPinId);
+
+            if(supplyInNode && supplyOutNode) {
+              elements.push({
+                id: supplyElementId,
+                componentId: node.id,
+                sourceElementId: element.id,
+                type: "resistor",
+                terminals: {a: supplyInNode, b: supplyOutNode},
+                parameters: {resistanceOhm: supplyRPerMeter / spm},
+                analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: "supply"},
+              });
+              elementIds.push(supplyElementId);
+            }
+
+            analogLedElementPlan.colorChannels.forEach((ch) => {
+              const colorSeg = seg.colorChannels.find((c) => c.color === ch.color);
+              if(!colorSeg) return;
+
+              const seriesR = Number(analogLedElementPlan.parameters?.[ch.seriesResistanceParam]) || 0;
+              const currentCurveId = String(analogLedElementPlan.parameters?.[ch.currentCurveParam] || "");
+              const curveParams = getAnalogLedCurrentCurveParameters(currentCurveId);
+              const Rs = curveParams?.rs ?? 0;
+              const Rtotal = N * Rs + seriesR;
+
+              const inNode = pinToCircuitNodeId.get(colorSeg.inPinId);
+              const outNode = pinToCircuitNodeId.get(colorSeg.outPinId);
+              const midNode = pinToCircuitNodeId.get(colorSeg.intermediatePinId);
+
+              if(inNode && midNode) {
+                const resistorId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:resistor`;
+                elements.push({
+                  id: resistorId,
+                  componentId: node.id,
+                  sourceElementId: element.id,
+                  type: "resistor",
+                  terminals: {a: inNode, b: midNode},
+                  parameters: {resistanceOhm: Rtotal},
+                  analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: ch.color},
+                });
+                elementIds.push(resistorId);
+              }
+
+              if(midNode && outNode) {
+                const diodeId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:diode`;
+                elements.push({
+                  id: diodeId,
+                  componentId: node.id,
+                  sourceElementId: element.id,
+                  type: "currentSource",
+                  terminals: {positive: midNode, negative: outNode},
+                  parameters: {
+                    currentA: 0,
+                    _analogLedRs: curveParams?.rs ?? 0,
+                    _analogLedK: curveParams?.k ?? 0,
+                    _analogLedIs: curveParams?.is ?? 0,
+                  },
+                  analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: ch.color},
+                });
+                elementIds.push(diodeId);
+              }
+            });
+          });
+        });
+        return;
+      }
+
+      if(element.type === "analogLed") return;
+
       const terminalResolution = terminalPinIds(node, element, terminalResolutionContext, issues);
       if(terminalResolution.status !== "ok") return;
 
@@ -1416,6 +1883,11 @@ export const buildSimulationModel = (
     ...createDigitalLedVirtualPins(
       nodes,
       digitalLedElementPlans,
+      pinToCircuitNodeId,
+    ),
+    ...createAnalogLedVirtualPins(
+      nodes,
+      analogLedElementPlans,
       pinToCircuitNodeId,
     ),
     ...createUsbPowerPairVirtualPins(

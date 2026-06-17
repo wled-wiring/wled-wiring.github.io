@@ -62,7 +62,7 @@ export default defineComponent({
         "behavior": {
           "preferredLineWidth": 4
         },
-        internallyProtected: true
+        "internallyProtected": true
       },
       {
         "id": "GND",
@@ -612,6 +612,63 @@ export default defineComponent({
         "nominalCurrentField": "Fuse"
       }
     ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "fuse-supply",
+          "type": "fuse",
+          "terminals": {"a": "VIN", "b": "VOUT"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045, "7.5": 0.038, "10": 0.0308, "15": 0.0265},
+              "by": {"select": "Fuse"},
+              "default": 0.0265
+            },
+            "nominalCurrentA": {"select": "Fuse"}
+          }
+        },
+        {
+          "id": "fuse-pwm1",
+          "type": "fuse",
+          "terminals": {"a": "GND", "b": "PWMOUT1"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045},
+              "by": {"select": "Fuse1"},
+              "default": 0.045
+            },
+            "nominalCurrentA": {"select": "Fuse1"}
+          }
+        },
+        {
+          "id": "fuse-pwm2",
+          "type": "fuse",
+          "terminals": {"a": "GND", "b": "PWMOUT2"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045},
+              "by": {"select": "Fuse2"},
+              "default": 0.045
+            },
+            "nominalCurrentA": {"select": "Fuse2"}
+          }
+        },
+        {
+          "id": "fuse-pwm3",
+          "type": "fuse",
+          "terminals": {"a": "GND", "b": "PWMOUT3"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045},
+              "by": {"select": "Fuse3"},
+              "default": 0.045
+            },
+            "nominalCurrentA": {"select": "Fuse3"}
+          }
+        }
+      ]
+    },
     "runtime": {
       "inputFieldsBox": {
         "x": 156,

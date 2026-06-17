@@ -219,6 +219,43 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "analogLed",
+          "terminals": {
+            "supplyIn": "24V_start",
+            "supplyOut": "24V_end",
+            "W_In": "W_start",
+            "W_Out": "W_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {"analogLedSimulationValue": "supplyResistance"},
+            "segmentsPerMeter": 12,
+            "ledsInSeriesPerSegmentAndColor": 6,
+            "whiteResistanceOhm": {"analogLedSimulationValue": "whiteResistance"},
+            "whiteSeriesResistanceOhm": {"analogLedSimulationValue": "whiteSeriesResistance"},
+            "whiteCurrentCurve": {"analogLedSimulationValue": "whiteCurrentCurve"}
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "analogLedSimulationInputs": {
+        "supplyResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.11}},
+        "whiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.11}},
+        "whiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 330}},
+        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"}
+      },
+      "analogLedSimulationValues": {
+        "supplyResistance": 0.11,
+        "whiteResistance": 0.11,
+        "whiteSeriesResistance": 330,
+        "whiteCurrentCurve": "white_SMD_LED_2835"
+      }
+    }
   }
 });

@@ -97,6 +97,7 @@ export type ComponentHandleDefinition = {
   maxCrossSectionAbsolute?: number;
   maxCrossSectionWarning?: number;
   relatedToHandle?: string[];
+  internallyProtected?: boolean;
   behavior?: {
     repeated?: boolean;
     repeatAtFirst?: boolean;
@@ -169,6 +170,8 @@ export type ComponentRuntimeDefinition = Pick<
   | 'inputFieldsBox'
   | 'ledSimulationOptions'
   | 'ledSimulationOptionValues'
+  | 'analogLedSimulationInputs'
+  | 'analogLedSimulationValues'
   | 'noBackgroundImageURL'
   | 'wireInfoForNodeId'
   | 'correspondingWireSelected'

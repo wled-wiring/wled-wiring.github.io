@@ -113,6 +113,7 @@ const SIMULATION_ELEMENT_TYPES: ComponentSimulationElementType[] = [
   'digitalLed',
   'dcdcConverter',
   'diode',
+  'analogLed',
 ];
 
 const SIMULATION_ELEMENT_DEFINITIONS: Record<
@@ -144,6 +145,10 @@ const SIMULATION_ELEMENT_DEFINITIONS: Record<
     parameters: ['outputVoltageV', 'efficiency', 'outputCurrentLimitA', 'voltageDropPctAt150Current'],
   },
   diode: {terminals: ['anode', 'cathode'], parameters: ['forwardVoltageV']},
+  analogLed: {
+    terminals: ['supplyIn', 'supplyOut', 'R_In', 'R_Out', 'G_In', 'G_Out', 'B_In', 'B_Out', 'W_In', 'W_Out', 'WW_In', 'WW_Out'],
+    parameters: ['supplyResistanceOhm', 'segmentsPerMeter', 'ledsInSeriesPerSegmentAndColor'],
+  },
 };
 
 type DraftEntry = {
@@ -1180,10 +1185,10 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   </Tooltip>
                   <Tooltip title={t('componentEditor.tooltips.internallyProtected')}>
                     <Checkbox
-                      checked={Boolean(activeHandle.behavior?.internallyProtected)}
+                      checked={Boolean(activeHandle.internallyProtected ?? activeHandle.behavior?.internallyProtected)}
                       onChange={(event) => updateActiveHandle((item) => ({
                         ...item,
-                        behavior: {...(item.behavior ?? {}), internallyProtected: event.target.checked},
+                        internallyProtected: event.target.checked,
                       }))}
                     >
                       {t('componentEditor.tooltips.internallyProtected')}

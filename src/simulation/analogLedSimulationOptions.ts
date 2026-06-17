@@ -1,0 +1,183 @@
+import type { SimulationCheckIssue, SimulationParameterPrimitive } from "./simulationTypes";
+
+export type AnalogLedCurrentCurveParameters = {
+  rs: number;
+  k: number;
+  is: number;
+};
+
+export type AnalogLedColorChannel = "R" | "G" | "B" | "W" | "WW";
+
+export type AnalogLedCurrentCurveOption = {
+  id: string;
+  name: string;
+  description: string;
+  parameters: AnalogLedCurrentCurveParameters;
+};
+
+export type AnalogLedResistanceRange = {
+  minValueOhm: number;
+  maxValueOhm: number;
+  recommendedValueOhm: number;
+};
+
+export type AnalogLedResistancePerMeterRange = {
+  minValueOhmPerMeter: number;
+  maxValueOhmPerMeter: number;
+  recommendedValueOhmPerMeter: number;
+};
+
+export type AnalogLedSimulationInputEntry =
+  | { kind: "resistanceOhm"; range: AnalogLedResistanceRange }
+  | { kind: "resistanceOhmPerMeter"; range: AnalogLedResistancePerMeterRange }
+  | { kind: "currentCurve"; options: string[]; recommended?: string };
+
+export type AnalogLedSimulationInputs = Record<string, AnalogLedSimulationInputEntry>;
+
+export type AnalogLedSimulationValues = Record<string, number | string>;
+
+export const ANALOG_LED_CURRENT_CURVE_OPTIONS: Record<string, AnalogLedCurrentCurveOption> = {
+  red_SMD_LED_2035: {
+    id: "red_SMD_LED_2035",
+    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2035.name",
+    description: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2035.description",
+    parameters: {rs: 7, k: 18, is: 6e-25},
+  },
+  red_SMD_LED_2020: {
+    id: "red_SMD_LED_2020",
+    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2020.name",
+    description: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2020.description",
+    parameters: {rs: 5, k: 15, is: 1e-24},
+  },
+  green_SMD_LED_2035: {
+    id: "green_SMD_LED_2035",
+    name: "analogLedSimulationOptions.currentCurve.green_SMD_LED_2035.name",
+    description: "analogLedSimulationOptions.currentCurve.green_SMD_LED_2035.description",
+    parameters: {rs: 8, k: 20, is: 5e-25},
+  },
+  blue_SMD_LED_2035: {
+    id: "blue_SMD_LED_2035",
+    name: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_2035.name",
+    description: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_2035.description",
+    parameters: {rs: 9, k: 22, is: 4e-25},
+  },
+  white_SMD_LED_2835: {
+    id: "white_SMD_LED_2835",
+    name: "analogLedSimulationOptions.currentCurve.white_SMD_LED_2835.name",
+    description: "analogLedSimulationOptions.currentCurve.white_SMD_LED_2835.description",
+    parameters: {rs: 6, k: 16, is: 8e-25},
+  },
+  warmWhite_SMD_LED_2835: {
+    id: "warmWhite_SMD_LED_2835",
+    name: "analogLedSimulationOptions.currentCurve.warmWhite_SMD_LED_2835.name",
+    description: "analogLedSimulationOptions.currentCurve.warmWhite_SMD_LED_2835.description",
+    parameters: {rs: 6, k: 16, is: 8e-25},
+  },
+  red_SMD_LED_5050: {
+    id: "red_SMD_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.red_SMD_LED_5050.description",
+    parameters: {rs: 6, k: 16, is: 8e-25},
+  },
+  green_SMD_LED_5050: {
+    id: "green_SMD_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.green_SMD_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.green_SMD_LED_5050.description",
+    parameters: {rs: 7, k: 18, is: 6e-25},
+  },
+  blue_SMD_LED_5050: {
+    id: "blue_SMD_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_5050.description",
+    parameters: {rs: 8, k: 20, is: 5e-25},
+  },
+};
+
+const createIssue = (
+  nodeId: string,
+  message: string,
+): SimulationCheckIssue => ({
+  id: `simulation-analog-led-options:${nodeId}:${message.replace(/\W+/g, "-").toLowerCase()}`,
+  severity: "error",
+  title: "Analog LED simulation options need an update",
+  description: `${message} Please update this component from the current component template.`,
+  targets: [{type: "node", nodeId}],
+});
+
+export const resolveAnalogLedSimulationValue = (
+  inputs: AnalogLedSimulationInputs | undefined,
+  values: AnalogLedSimulationValues | undefined,
+  nodeId: string,
+  key: string,
+): {ok: true; value: SimulationParameterPrimitive} | {ok: false; issue: SimulationCheckIssue} => {
+  const input = inputs?.[key];
+  if(!input) {
+    return {ok: false, issue: createIssue(nodeId, `Missing analog LED simulation input definition for ${key}.`)};
+  }
+
+  const value = values?.[key];
+  if(value === undefined || value === null) {
+    return {ok: false, issue: createIssue(nodeId, `Missing analog LED simulation value for ${key}.`)};
+  }
+
+  if(input.kind === "currentCurve") {
+    const selectedId = String(value);
+    if(!input.options.includes(selectedId)) {
+      return {ok: false, issue: createIssue(nodeId, `Selected analog LED current curve ${selectedId} is not allowed for ${key}.`)};
+    }
+    const option = ANALOG_LED_CURRENT_CURVE_OPTIONS[selectedId];
+    if(!option) {
+      return {ok: false, issue: createIssue(nodeId, `Unknown analog LED current curve option ${selectedId}.`)};
+    }
+    return {ok: true, value: option.id};
+  }
+
+  if(input.kind === "resistanceOhm") {
+    const numValue = Number(value);
+    if(!Number.isFinite(numValue) || numValue <= 0) {
+      return {ok: false, issue: createIssue(nodeId, `Invalid resistance value for ${key}: ${value}.`)};
+    }
+    if(numValue < input.range.minValueOhm || numValue > input.range.maxValueOhm) {
+      return {ok: false, issue: createIssue(nodeId, `Resistance value ${numValue} Ohm for ${key} is out of range [${input.range.minValueOhm}, ${input.range.maxValueOhm}].`)};
+    }
+    return {ok: true, value: numValue};
+  }
+
+  if(input.kind === "resistanceOhmPerMeter") {
+    const numValue = Number(value);
+    if(!Number.isFinite(numValue) || numValue <= 0) {
+      return {ok: false, issue: createIssue(nodeId, `Invalid resistance per meter value for ${key}: ${value}.`)};
+    }
+    if(numValue < input.range.minValueOhmPerMeter || numValue > input.range.maxValueOhmPerMeter) {
+      return {ok: false, issue: createIssue(nodeId, `Resistance per meter value ${numValue} Ohm/m for ${key} is out of range [${input.range.minValueOhmPerMeter}, ${input.range.maxValueOhmPerMeter}].`)};
+    }
+    return {ok: true, value: numValue};
+  }
+
+  return {ok: false, issue: createIssue(nodeId, `Unknown input kind for ${key}.`)};
+};
+
+export const createDefaultAnalogLedSimulationValues = (
+  inputs: AnalogLedSimulationInputs | undefined,
+): AnalogLedSimulationValues | undefined => {
+  if(!inputs) return undefined;
+
+  const values: AnalogLedSimulationValues = {};
+  for(const [key, input] of Object.entries(inputs)) {
+    if(input.kind === "currentCurve") {
+      if(!input.recommended) return undefined;
+      values[key] = input.recommended;
+    } else if(input.kind === "resistanceOhm") {
+      values[key] = input.range.recommendedValueOhm;
+    } else if(input.kind === "resistanceOhmPerMeter") {
+      values[key] = input.range.recommendedValueOhmPerMeter;
+    }
+  }
+  return values;
+};
+
+export const getAnalogLedCurrentCurveParameters = (
+  curveId: string,
+): AnalogLedCurrentCurveParameters | undefined => {
+  return ANALOG_LED_CURRENT_CURVE_OPTIONS[curveId]?.parameters;
+};

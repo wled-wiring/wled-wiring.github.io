@@ -73,6 +73,7 @@ const KNOWN_SIMULATION_ELEMENT_TYPES: readonly ComponentSimulationElementUse['ty
   'digitalLed',
   'dcdcConverter',
   'diode',
+  'analogLed',
 ];
 
 const KNOWN_SIMULATION_PORT_TYPES = ['usbPowerPair'] as const;
