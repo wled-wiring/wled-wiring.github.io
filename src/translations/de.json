@@ -206,41 +206,29 @@
       "whiteCurrentCurve": "Weiss LED-Typ"
     },
     "currentCurve": {
-      "red_SMD_LED_2035": {
-        "name": "Rot SMD 2035 LED",
-        "description": "Typische rote SMD 2035 LED Shockley-Parameter."
-      },
-      "red_SMD_LED_2020": {
-        "name": "Rot SMD 2020 LED",
-        "description": "Typische rote SMD 2020 LED Shockley-Parameter."
-      },
-      "green_SMD_LED_2035": {
-        "name": "Gruen SMD 2035 LED",
-        "description": "Typische gruene SMD 2035 LED Shockley-Parameter."
-      },
-      "blue_SMD_LED_2035": {
-        "name": "Blau SMD 2035 LED",
-        "description": "Typische blaue SMD 2035 LED Shockley-Parameter."
-      },
       "white_SMD_LED_2835": {
-        "name": "Weiss SMD 2835 LED",
-        "description": "Typische weisse SMD 2835 LED Shockley-Parameter."
+        "name": "Weisse SMD 2835 LED",
+        "description": "Typische weisse SMD LED 2.8x3.5 mm Größe"
       },
-      "warmWhite_SMD_LED_2835": {
-        "name": "Warmweiss SMD 2835 LED",
-        "description": "Typische warmweisse SMD 2835 LED Shockley-Parameter."
+      "red_SMD_RGBWW_LED_5050": {
+        "name": "Rote SMD in RGBWW 5050 LED",
+        "description": "Typische rote SMD in einer RGBWW LED 5x5 mm Größe"
       },
-      "red_SMD_LED_5050": {
-        "name": "Rot SMD 5050 LED",
-        "description": "Typische rote SMD 5050 LED Shockley-Parameter."
+      "green_SMD_RGBWW_LED_5050": {
+        "name": "Gruene SMD in RGBWW 5050 LED",
+        "description": "Typische gruene SMD 5050 in einer RGBWW LED 5x5 mm Größe"
       },
-      "green_SMD_LED_5050": {
-        "name": "Gruen SMD 5050 LED",
-        "description": "Typische gruene SMD 5050 LED Shockley-Parameter."
+      "blue_SMD_RGBWW_LED_5050": {
+        "name": "Blaue SMD in RGBWW 5050 LED",
+        "description": "Typische blaue SMD 5050 in einer RGBWW LED 5x5 mm Größe"
       },
-      "blue_SMD_LED_5050": {
-        "name": "Blau SMD 5050 LED",
-        "description": "Typische blaue SMD 5050 LED Shockley-Parameter."
+      "white_SMD_RGBWW_LED_5050": {
+        "name": "Weisse SMD in RGBWW 5050 LED",
+        "description": "Typische weisse SMD in einer RGBWW LED 5x5 mm Größe"
+      },
+      "warmWhite_SMD_RGBWW_LED_5050": {
+        "name": "Warmweisse SMD in RGBWW 5050 LED",
+        "description": "Typische warmweisse SMD 5050 in einer RGBWW LED 5x5 mm Größe"
       }
     }
   },

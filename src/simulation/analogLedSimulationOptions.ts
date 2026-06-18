@@ -37,59 +37,41 @@ export type AnalogLedSimulationInputs = Record<string, AnalogLedSimulationInputE
 export type AnalogLedSimulationValues = Record<string, number | string>;
 
 export const ANALOG_LED_CURRENT_CURVE_OPTIONS: Record<string, AnalogLedCurrentCurveOption> = {
-  red_SMD_LED_2035: {
-    id: "red_SMD_LED_2035",
-    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2035.name",
-    description: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2035.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
-  },
-  red_SMD_LED_2020: {
-    id: "red_SMD_LED_2020",
-    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2020.name",
-    description: "analogLedSimulationOptions.currentCurve.red_SMD_LED_2020.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
-  },
-  green_SMD_LED_2035: {
-    id: "green_SMD_LED_2035",
-    name: "analogLedSimulationOptions.currentCurve.green_SMD_LED_2035.name",
-    description: "analogLedSimulationOptions.currentCurve.green_SMD_LED_2035.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
-  },
-  blue_SMD_LED_2035: {
-    id: "blue_SMD_LED_2035",
-    name: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_2035.name",
-    description: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_2035.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
-  },
   white_SMD_LED_2835: {
     id: "white_SMD_LED_2835",
     name: "analogLedSimulationOptions.currentCurve.white_SMD_LED_2835.name",
     description: "analogLedSimulationOptions.currentCurve.white_SMD_LED_2835.description",
     parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
   },
-  warmWhite_SMD_LED_2835: {
-    id: "warmWhite_SMD_LED_2835",
-    name: "analogLedSimulationOptions.currentCurve.warmWhite_SMD_LED_2835.name",
-    description: "analogLedSimulationOptions.currentCurve.warmWhite_SMD_LED_2835.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
+  red_SMD_RGBWW_LED_5050: {
+    id: "red_SMD_RGBWW_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.red_SMD_RGBWW_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.red_SMD_RGBWW_LED_5050.description",
+    parameters: {rs: 11, k: 25, is: 6.2e-25},
   },
-  red_SMD_LED_5050: {
-    id: "red_SMD_LED_5050",
-    name: "analogLedSimulationOptions.currentCurve.red_SMD_LED_5050.name",
-    description: "analogLedSimulationOptions.currentCurve.red_SMD_LED_5050.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
+  green_SMD_RGBWW_LED_5050: {
+    id: "green_SMD_RGBWW_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.green_SMD_RGBWW_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.green_SMD_RGBWW_LED_5050.description",
+    parameters: {rs: 17.8, k: 10.29, is: 6.78e-15},
   },
-  green_SMD_LED_5050: {
-    id: "green_SMD_LED_5050",
-    name: "analogLedSimulationOptions.currentCurve.green_SMD_LED_5050.name",
-    description: "analogLedSimulationOptions.currentCurve.green_SMD_LED_5050.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
+  blue_SMD_RGBWW_LED_5050: {
+    id: "blue_SMD_RGBWW_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.blue_SMD_RGBWW_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.blue_SMD_RGBWW_LED_5050.description",
+    parameters: {rs: 13, k: 15.55, is: 3e-22},
   },
-  blue_SMD_LED_5050: {
-    id: "blue_SMD_LED_5050",
-    name: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_5050.name",
-    description: "analogLedSimulationOptions.currentCurve.blue_SMD_LED_5050.description",
-    parameters: {rs: 6.97, k: 18.43, is: 6.2e-25},
+  white_SMD_RGBWW_LED_5050: {
+    id: "white_SMD_RGBWW_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.white_SMD_RGBWW_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.white_SMD_RGBWW_LED_5050.description",
+    parameters: {rs: 5, k: 17.8, is: 6.2e-25},
+  },
+  warmWhite_SMD_RGBWW_LED_5050: {
+    id: "warmWhite_SMD_RGBWW_LED_5050",
+    name: "analogLedSimulationOptions.currentCurve.warmWhite_SMD_RGBWW_LED_5050.name",
+    description: "analogLedSimulationOptions.currentCurve.warmWhite_SMD_RGBWW_LED_5050.description",
+    parameters: {rs: 5, k: 17.8, is: 6.2e-25},
   },
 };
 

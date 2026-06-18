@@ -628,11 +628,11 @@ export default defineComponent({
         "blueSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
         "warmWhiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
         "whiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 240}},
-        "redCurrentCurve": {"kind": "currentCurve", "options": ["red_SMD_LED_5050"], "recommended": "red_SMD_LED_5050"},
-        "greenCurrentCurve": {"kind": "currentCurve", "options": ["green_SMD_LED_5050"], "recommended": "green_SMD_LED_5050"},
-        "blueCurrentCurve": {"kind": "currentCurve", "options": ["blue_SMD_LED_5050"], "recommended": "blue_SMD_LED_5050"},
-        "warmWhiteCurrentCurve": {"kind": "currentCurve", "options": ["warmWhite_SMD_LED_2835"], "recommended": "warmWhite_SMD_LED_2835"},
-        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"}
+        "redCurrentCurve": {"kind": "currentCurve", "options": ["red_SMD_RGBWW_LED_5050"], "recommended": "red_SMD_RGBWW_LED_5050"},
+        "greenCurrentCurve": {"kind": "currentCurve", "options": ["green_SMD_RGBWW_LED_5050"], "recommended": "green_SMD_RGBWW_LED_5050"},
+        "blueCurrentCurve": {"kind": "currentCurve", "options": ["blue_SMD_RGBWW_LED_5050"], "recommended": "blue_SMD_RGBWW_LED_5050"},
+        "warmWhiteCurrentCurve": {"kind": "currentCurve", "options": ["warmWhite_SMD_RGBWW_LED_5050"], "recommended": "warmWhite_SMD_RGBWW_LED_5050"},
+        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_RGBWW_LED_5050"], "recommended": "white_SMD_RGBWW_LED_5050"}
       },
       "analogLedSimulationValues": {
         "supplyResistance": 0.18,
@@ -646,11 +646,11 @@ export default defineComponent({
         "blueSeriesResistance": 240,
         "warmWhiteSeriesResistance": 240,
         "whiteSeriesResistance": 240,
-        "redCurrentCurve": "red_SMD_LED_5050",
-        "greenCurrentCurve": "green_SMD_LED_5050",
-        "blueCurrentCurve": "blue_SMD_LED_5050",
-        "warmWhiteCurrentCurve": "warmWhite_SMD_LED_2835",
-        "whiteCurrentCurve": "white_SMD_LED_2835"
+        "redCurrentCurve": "red_SMD_RGBWW_LED_5050",
+        "greenCurrentCurve": "green_SMD_RGBWW_LED_5050",
+        "blueCurrentCurve": "blue_SMD_RGBWW_LED_5050",
+        "warmWhiteCurrentCurve": "warmWhite_SMD_RGBWW_LED_5050",
+        "whiteCurrentCurve": "white_SMD_RGBWW_LED_5050"
       }
     }
   }

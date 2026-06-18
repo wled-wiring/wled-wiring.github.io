@@ -206,41 +206,29 @@
       "whiteCurrentCurve": "白色 LED 类型"
     },
     "currentCurve": {
-      "red_SMD_LED_2035": {
-        "name": "红色 SMD 2035 LED",
-        "description": "典型红色 SMD 2035 LED Shockley 参数。"
-      },
-      "red_SMD_LED_2020": {
-        "name": "红色 SMD 2020 LED",
-        "description": "典型红色 SMD 2020 LED Shockley 参数。"
-      },
-      "green_SMD_LED_2035": {
-        "name": "绿色 SMD 2035 LED",
-        "description": "典型绿色 SMD 2035 LED Shockley 参数。"
-      },
-      "blue_SMD_LED_2035": {
-        "name": "蓝色 SMD 2035 LED",
-        "description": "典型蓝色 SMD 2035 LED Shockley 参数。"
-      },
       "white_SMD_LED_2835": {
         "name": "白色 SMD 2835 LED",
-        "description": "典型白色 SMD 2835 LED Shockley 参数。"
+        "description": "典型白色 SMD LED 2.8x3.5 mm 尺寸"
       },
-      "warmWhite_SMD_LED_2835": {
-        "name": "暖白 SMD 2835 LED",
-        "description": "典型暖白 SMD 2835 LED Shockley 参数。"
+      "red_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的红色 SMD",
+        "description": "RGBWW LED 中的典型红色 SMD 5x5 mm 尺寸"
       },
-      "red_SMD_LED_5050": {
-        "name": "红色 SMD 5050 LED",
-        "description": "典型红色 SMD 5050 LED Shockley 参数。"
+      "green_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的绿色 SMD",
+        "description": "RGBWW LED 中的典型绿色 SMD 5050 5x5 mm 尺寸"
       },
-      "green_SMD_LED_5050": {
-        "name": "绿色 SMD 5050 LED",
-        "description": "典型绿色 SMD 5050 LED Shockley 参数。"
+      "blue_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的蓝色 SMD",
+        "description": "RGBWW LED 中的典型蓝色 SMD 5050 5x5 mm 尺寸"
       },
-      "blue_SMD_LED_5050": {
-        "name": "蓝色 SMD 5050 LED",
-        "description": "典型蓝色 SMD 5050 LED Shockley 参数。"
+      "white_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的白色 SMD",
+        "description": "RGBWW LED 中的典型白色 SMD 5x5 mm 尺寸"
+      },
+      "warmWhite_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的暖白 SMD",
+        "description": "RGBWW LED 中的典型暖白 SMD 5050 5x5 mm 尺寸"
       }
     }
   },

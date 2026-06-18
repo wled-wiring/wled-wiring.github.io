@@ -234,7 +234,7 @@ export default defineComponent({
           },
           "parameters": {
             "supplyResistanceOhm": {"analogLedSimulationValue": "supplyResistance"},
-            "segmentsPerMeter": 12,
+            "segmentsPerMeter": 40,
             "ledsInSeriesPerSegmentAndColor": 6,
             "whiteResistanceOhm": {"analogLedSimulationValue": "whiteResistance"},
             "whiteSeriesResistanceOhm": {"analogLedSimulationValue": "whiteSeriesResistance"},
@@ -245,14 +245,14 @@ export default defineComponent({
     },
     "runtime": {
       "analogLedSimulationInputs": {
-        "supplyResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.11}},
-        "whiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.11}},
+        "supplyResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.173}},
+        "whiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.161}},
         "whiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 330}},
         "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"}
       },
       "analogLedSimulationValues": {
-        "supplyResistance": 0.11,
-        "whiteResistance": 0.11,
+        "supplyResistance": 0.173,
+        "whiteResistance": 0.161,
         "whiteSeriesResistance": 330,
         "whiteCurrentCurve": "white_SMD_LED_2835"
       }

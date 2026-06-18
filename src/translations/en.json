@@ -206,41 +206,29 @@
       "whiteCurrentCurve": "White LED type"
     },
     "currentCurve": {
-      "red_SMD_LED_2035": {
-        "name": "Red SMD 2035 LED",
-        "description": "Typical red SMD 2035 LED Shockley parameters."
-      },
-      "red_SMD_LED_2020": {
-        "name": "Red SMD 2020 LED",
-        "description": "Typical red SMD 2020 LED Shockley parameters."
-      },
-      "green_SMD_LED_2035": {
-        "name": "Green SMD 2035 LED",
-        "description": "Typical green SMD 2035 LED Shockley parameters."
-      },
-      "blue_SMD_LED_2035": {
-        "name": "Blue SMD 2035 LED",
-        "description": "Typical blue SMD 2035 LED Shockley parameters."
-      },
       "white_SMD_LED_2835": {
         "name": "White SMD 2835 LED",
-        "description": "Typical white SMD 2835 LED Shockley parameters."
+        "description": "Typical white SMD LED 2.8x3.5 mm size"
       },
-      "warmWhite_SMD_LED_2835": {
-        "name": "Warm white SMD 2835 LED",
-        "description": "Typical warm white SMD 2835 LED Shockley parameters."
+      "red_SMD_RGBWW_LED_5050": {
+        "name": "Red SMD in RGBWW 5050 LED",
+        "description": "Typical red SMD in an RGBWW LED 5x5 mm size"
       },
-      "red_SMD_LED_5050": {
-        "name": "Red SMD 5050 LED",
-        "description": "Typical red SMD 5050 LED Shockley parameters."
+      "green_SMD_RGBWW_LED_5050": {
+        "name": "Green SMD in RGBWW 5050 LED",
+        "description": "Typical green SMD 5050 in an RGBWW LED 5x5 mm size"
       },
-      "green_SMD_LED_5050": {
-        "name": "Green SMD 5050 LED",
-        "description": "Typical green SMD 5050 LED Shockley parameters."
+      "blue_SMD_RGBWW_LED_5050": {
+        "name": "Blue SMD in RGBWW 5050 LED",
+        "description": "Typical blue SMD 5050 in an RGBWW LED 5x5 mm size"
       },
-      "blue_SMD_LED_5050": {
-        "name": "Blue SMD 5050 LED",
-        "description": "Typical blue SMD 5050 LED Shockley parameters."
+      "white_SMD_RGBWW_LED_5050": {
+        "name": "White SMD in RGBWW 5050 LED",
+        "description": "Typical white SMD in an RGBWW LED 5x5 mm size"
+      },
+      "warmWhite_SMD_RGBWW_LED_5050": {
+        "name": "Warm white SMD in RGBWW 5050 LED",
+        "description": "Typical warm white SMD 5050 in an RGBWW LED 5x5 mm size"
       }
     }
   },

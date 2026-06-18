@@ -1583,6 +1583,7 @@ const ActiveSimulationOverlay = ({
   const [activeAnalogPlotNodeId, setActiveAnalogPlotNodeId] = useState<string | null>(null);
 
   const selectedWireActive = edges.some((edge) => edge.selected);
+  const selectedNodeActive = nodes.some((node) => node.selected);
   const ledPlotDataByKey = useMemo(
     () => createLedVoltagePlotData(simulationResult, nodes),
     [nodes, simulationResult],
@@ -1599,7 +1600,7 @@ const ActiveSimulationOverlay = ({
     : undefined;
 
   const overlayData = useMemo(() => {
-    if(!simulationResult || selectedWireActive) return {labels: [], arrows: []};
+    if(!simulationResult || selectedWireActive || selectedNodeActive) return {labels: [], arrows: []};
 
     const nodeById = new Map(nodes.map((node) => [node.id, node]));
     const wireResultByEdgeId = new Map(simulationResult.wireResults.map((wire) => [wire.edgeId, wire]));
@@ -2021,7 +2022,7 @@ const ActiveSimulationOverlay = ({
     };
   }, [displayMode, edges, ledPlotDataByKey, nodes, selectedWireActive, simulationResult, viewport, wireHover]);
 
-  if((selectedWireActive && !activePlotData) || (
+  if((selectedWireActive && !activePlotData) || selectedNodeActive || (
     overlayData.labels.length === 0 &&
     overlayData.arrows.length === 0 &&
     !activePlotData
@@ -2034,7 +2035,7 @@ const ActiveSimulationOverlay = ({
 
   return (
     <>
-      {!selectedWireActive && (
+      {!selectedWireActive && !selectedNodeActive && (
         <div
           style={{
             inset: 0,
