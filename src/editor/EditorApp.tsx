@@ -2787,10 +2787,21 @@ const ComponentEditorContent = () => {
   const [localPkgList, setLocalPkgList] = useState(() => listLocalPackages());
   const [activeEditorTab, setActiveEditorTab] = useState('basics');
   const [previewFitNonce, setPreviewFitNonce] = useState(0);
-  const [openSelectsKey, setOpenSelectsKey] = useState(0);
+  const [coreKey, setCoreKey] = useState(0);
+  const [draftKey, setDraftKey] = useState(0);
+  const [localKey, setLocalKey] = useState(0);
 
-  const resetOpenSelects = () => {
-    setOpenSelectsKey((k) => k + 1);
+  const updateEditorUrl = (mode: 'new' | 'editLocalTemplate' | 'copyCoreAsLocal', params?: Record<string, string>) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('mode', mode);
+    url.searchParams.delete('localPackageId');
+    url.searchParams.delete('coreComponentId');
+    if (params) {
+      for (const [key, value] of Object.entries(params)) {
+        url.searchParams.set(key, value);
+      }
+    }
+    window.history.replaceState(null, '', url.toString());
   };
   const [selectedHandleId, setSelectedHandleId] = useState<string | undefined>(
     () => componentPackage.component.handles[0]?.id,
@@ -3070,11 +3081,11 @@ const ComponentEditorContent = () => {
             )}
           </Flex>
           <Space wrap>
-            <Button icon={<PlusOutlined />} onClick={() => replacePackage(createEmptyPackage())}>
+            <Button icon={<PlusOutlined />} onClick={() => { replacePackage(createEmptyPackage()); updateEditorUrl('new'); }}>
               {t('componentEditor.actions.new')}
             </Button>
             <Select
-              key={`core-${openSelectsKey}`}
+              key={`core-${coreKey}`}
               showSearch
               placeholder={t('componentEditor.actions.openCore')}
               optionFilterProp="label"
@@ -3087,12 +3098,14 @@ const ComponentEditorContent = () => {
                 const definition = coreDefinitions.find((item) => item.componentId === componentId);
                 if (definition) {
                   replacePackage(clonePackageForLocalEdit(definition.package));
-                  resetOpenSelects();
+                  updateEditorUrl('copyCoreAsLocal', {coreComponentId: componentId});
+                  setDraftKey((k) => k + 1);
+                  setLocalKey((k) => k + 1);
                 }
               }}
             />
             <Select
-              key={`draft-${openSelectsKey}`}
+              key={`draft-${draftKey}`}
               placeholder={t('componentEditor.actions.openLocal')}
               style={{minWidth: 220}}
               value={undefined}
@@ -3117,7 +3130,9 @@ const ComponentEditorContent = () => {
                       className="ant-select-item ant-select-item-option"
                       onClick={() => {
                         replacePackage(structuredClone(draft.componentPackage));
-                        resetOpenSelects();
+                        updateEditorUrl('new');
+                        setCoreKey((k) => k + 1);
+                        setLocalKey((k) => k + 1);
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '')}
@@ -3149,7 +3164,7 @@ const ComponentEditorContent = () => {
               )}
             />
             <Select
-              key={`local-${openSelectsKey}`}
+              key={`local-${localKey}`}
               placeholder={t('componentEditor.actions.openLocalComponent')}
               style={{minWidth: 220}}
               allowClear
@@ -3161,7 +3176,9 @@ const ComponentEditorContent = () => {
                 const loaded = loadLocalPackage(pkgId);
                 if (loaded) {
                   replacePackage(loaded);
-                  resetOpenSelects();
+                  updateEditorUrl('editLocalTemplate', {localPackageId: pkgId});
+                  setCoreKey((k) => k + 1);
+                  setDraftKey((k) => k + 1);
                 }
               }}
               onClear={() => {}}
