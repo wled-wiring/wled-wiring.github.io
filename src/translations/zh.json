@@ -606,6 +606,13 @@
       "noLedSimulationOptions": "未定义数字 LED 仿真选项。",
       "noAnalogLedSimulationOptions": "未定义模拟 LED 仿真选项。",
       "globalJsonHint": "以 JSON 编辑完整的组件定义。更改适用于所有标签页。"
+    },
+    "autosave": {
+      "title": "找到自动保存的草稿",
+      "restore": "继续",
+      "discard": "新建组件",
+      "componentLabel": "组件",
+      "savedAt": "保存时间"
     }
   },
   "popover": {

@@ -605,6 +605,13 @@
       "noLedSimulationOptions": "Keine digitalen LED-Simulationsoptionen definiert.",
       "noAnalogLedSimulationOptions": "Keine analogen LED-Simulationsoptionen definiert.",
       "globalJsonHint": "Bearbeite die komplette Komponentendefinition als JSON. Aenderungen gelten fuer alle Tabs."
+    },
+    "autosave": {
+      "title": "Automatisch gespeicherter Entwurf gefunden",
+      "restore": "Fortsetzen",
+      "discard": "Neue Komponente starten",
+      "componentLabel": "Komponente",
+      "savedAt": "Gespeichert am"
     }
   },
   "popover": {

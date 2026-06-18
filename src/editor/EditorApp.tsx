@@ -85,6 +85,12 @@ import {
   type ComponentValidationIssue,
 } from '../components/catalog/validateComponent';
 import { loadLocalPackage, saveLocalPackage, listLocalPackages } from '../components/catalog/localComponentStorage';
+import {
+  readComponentAutosave,
+  writeComponentAutosave,
+  clearComponentAutosave,
+} from './componentAutosaveStorage';
+import { ENABLE_COMPONENT_EDITOR_AUTOSAVE } from '../utils/autosaveFeatureFlags';
 import type {
   ComponentSimulationElementType,
   ComponentSimulationElementUse,
@@ -483,6 +489,20 @@ const safeJsonParse = <Value,>(value: string): {ok: true; value: Value} | {ok: f
 
 const formatJson = (value: unknown) => JSON.stringify(value ?? null, null, 2);
 
+const buildComponentFingerprint = (pkg: ComponentPackage): string =>
+  JSON.stringify({
+    id: pkg.component.id,
+    version: pkg.component.version,
+    display: pkg.component.display,
+    geometry: pkg.component.geometry,
+    handles: pkg.component.handles,
+    fields: pkg.component.fields,
+    internalConnections: pkg.component.internalConnections,
+    simulation: pkg.component.simulation,
+    runtime: pkg.component.runtime,
+    assets: pkg.assets,
+  });
+
 const downloadPackage = (componentPackage: ComponentPackage) => {
   const blob = new Blob([`${JSON.stringify(componentPackage, null, 2)}\n`], {type: 'application/json'});
   const url = URL.createObjectURL(blob);
@@ -491,6 +511,7 @@ const downloadPackage = (componentPackage: ComponentPackage) => {
   anchor.download = `${componentPackage.component.id || 'component'}.component.json`;
   anchor.click();
   URL.revokeObjectURL(url);
+  clearComponentAutosave();
 };
 
 const validationColumns: ColumnsType<ComponentValidationIssue & {key: string}> = [
@@ -2742,6 +2763,7 @@ const ComponentEditorContent = () => {
   const {t} = useTranslation(['main']);
   const {token} = theme.useToken();
   const [messageApi, messageContextHolder] = message.useMessage();
+  const [modal, modalContextHolder] = Modal.useModal();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewFlowRef = useRef<PreviewFlowControls | null>(null);
 
@@ -2790,6 +2812,12 @@ const ComponentEditorContent = () => {
   const [coreKey, setCoreKey] = useState(0);
   const [draftKey, setDraftKey] = useState(0);
   const [localKey, setLocalKey] = useState(0);
+  const [autosaveFingerprint, setAutosaveFingerprint] = useState<string>(
+    () => buildComponentFingerprint(componentPackage),
+  );
+  const [manualSaveFingerprint, setManualSaveFingerprint] = useState<string>(
+    () => buildComponentFingerprint(componentPackage),
+  );
 
   const updateEditorUrl = (mode: 'new' | 'editLocalTemplate' | 'copyCoreAsLocal', params?: Record<string, string>) => {
     const url = new URL(window.location.href);
@@ -2905,6 +2933,8 @@ const ComponentEditorContent = () => {
     setSelectedSimulationElementIndex((nextPackage.component.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined);
     setPreviewFitNonce((value) => value + 1);
     resetJsonSections(nextPackage);
+    setAutosaveFingerprint(buildComponentFingerprint(nextPackage));
+    setManualSaveFingerprint(buildComponentFingerprint(nextPackage));
   };
 
   const updateComponent = (updater: (component: ComponentDefinition) => ComponentDefinition) => {
@@ -2923,6 +2953,8 @@ const ComponentEditorContent = () => {
     const nextDrafts = drafts.filter((draft) => draft.id !== entry.id).concat(entry);
     setDrafts(nextDrafts);
     writeDrafts(nextDrafts);
+    clearComponentAutosave();
+    setManualSaveFingerprint(buildComponentFingerprint(componentPackage));
     messageApi.success(t('componentEditor.messages.savedLocal'));
   };
 
@@ -3050,6 +3082,107 @@ const ComponentEditorContent = () => {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
+  // Autosave: refs for latest values (used by event handlers)
+  const componentPackageRef = useRef(componentPackage);
+  const autosaveFingerprintRef = useRef(autosaveFingerprint);
+  componentPackageRef.current = componentPackage;
+  autosaveFingerprintRef.current = autosaveFingerprint;
+
+  // Autosave: throttled write on componentPackage changes
+  useEffect(() => {
+    if (!ENABLE_COMPONENT_EDITOR_AUTOSAVE) return;
+
+    const currentFingerprint = buildComponentFingerprint(componentPackage);
+    if (currentFingerprint === autosaveFingerprint) return;
+
+    const timer = setTimeout(() => {
+      writeComponentAutosave(componentPackage);
+      setAutosaveFingerprint(currentFingerprint);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, [componentPackage, autosaveFingerprint]);
+
+  // Autosave: immediate write on pagehide and visibilitychange
+  useEffect(() => {
+    if (!ENABLE_COMPONENT_EDITOR_AUTOSAVE) return;
+
+    const writeIfDirty = () => {
+      const pkg = componentPackageRef.current;
+      const fp = autosaveFingerprintRef.current;
+      const currentFingerprint = buildComponentFingerprint(pkg);
+      if (currentFingerprint !== fp) {
+        writeComponentAutosave(pkg);
+      }
+    };
+
+    window.addEventListener('pagehide', writeIfDirty);
+    window.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') writeIfDirty();
+    });
+    return () => {
+      window.removeEventListener('pagehide', writeIfDirty);
+    };
+  }, []);
+
+  // Autosave: warn on tab close if unsaved changes since last manual save + write autosave
+  useEffect(() => {
+    const hasUnsavedChanges = buildComponentFingerprint(componentPackage) !== manualSaveFingerprint;
+    if (!hasUnsavedChanges) return;
+
+    const handler = (event: BeforeUnloadEvent) => {
+      // Write autosave before leaving
+      const pkg = componentPackageRef.current;
+      const fp = autosaveFingerprintRef.current;
+      if (buildComponentFingerprint(pkg) !== fp) {
+        writeComponentAutosave(pkg);
+      }
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', handler);
+    return () => window.removeEventListener('beforeunload', handler);
+  }, [componentPackage, manualSaveFingerprint]);
+
+  // Autosave: restore modal on mount
+  const autosaveRestoreShownRef = useRef(false);
+  useEffect(() => {
+    if (!ENABLE_COMPONENT_EDITOR_AUTOSAVE) return;
+    if (autosaveRestoreShownRef.current) return;
+    autosaveRestoreShownRef.current = true;
+
+    const autosave = readComponentAutosave();
+    if (!autosave) return;
+
+    const currentFingerprint = buildComponentFingerprint(componentPackage);
+    const savedFingerprint = buildComponentFingerprint(autosave.componentPackage);
+
+    if (currentFingerprint === savedFingerprint) {
+      clearComponentAutosave();
+      return;
+    }
+
+    const savedTime = new Date(autosave.savedAt).toLocaleString();
+
+    modal.confirm({
+      title: t('componentEditor.autosave.title'),
+      content: (
+        <div>
+          <p>{t('componentEditor.autosave.componentLabel')}: {autosave.componentPackage.component.id}</p>
+          <p>{t('componentEditor.autosave.savedAt')}: {savedTime}</p>
+        </div>
+      ),
+      okText: t('componentEditor.autosave.restore'),
+      cancelText: t('componentEditor.autosave.discard'),
+      onOk: () => {
+        replacePackage(autosave.componentPackage);
+        setAutosaveFingerprint(savedFingerprint);
+      },
+      onCancel: () => {
+        clearComponentAutosave();
+      },
+    });
+  }, [modal]);
+
   return (
     <ConfigProvider
       theme={{
@@ -3058,6 +3191,7 @@ const ComponentEditorContent = () => {
       }}
     >
       {messageContextHolder}
+      {modalContextHolder}
       <div className="component-editor-shell">
         <header className="component-editor-header" style={{borderBottomColor: token.colorBorder}}>
           <Flex align="center" gap={8} wrap="wrap">
@@ -3081,7 +3215,7 @@ const ComponentEditorContent = () => {
             )}
           </Flex>
           <Space wrap>
-            <Button icon={<PlusOutlined />} onClick={() => { replacePackage(createEmptyPackage()); updateEditorUrl('new'); }}>
+            <Button icon={<PlusOutlined />} onClick={() => { replacePackage(createEmptyPackage()); updateEditorUrl('new'); clearComponentAutosave(); }}>
               {t('componentEditor.actions.new')}
             </Button>
             <Select
@@ -3217,6 +3351,8 @@ const ComponentEditorContent = () => {
                   setLocalPkgList(listLocalPackages());
                   refreshLocalComponents();
                   refreshComponentList();
+                  clearComponentAutosave();
+                  setManualSaveFingerprint(buildComponentFingerprint(componentPackage));
                   messageApi.success(t('componentEditor.messages.savedLocalComponent'));
                 } else {
                   messageApi.error(t('componentEditor.messages.saveLocalComponentFailed'));
