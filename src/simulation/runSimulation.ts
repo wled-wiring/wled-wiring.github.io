@@ -21,6 +21,8 @@ import { getLedCurrentA, getLedCurrentCurveParameters } from "./ledCurrentLookup
 import { logSimulationDiodeStateChanges } from "./simulationDebug";
 import type {
   LinearSystem,
+  SimulationAnalogLedChannelVoltagePoint,
+  SimulationAnalogLedChannelVoltageResult,
   SimulationCheckIssue,
   SimulationElement,
   SimulationIssueFormattedNumber,
@@ -1157,6 +1159,108 @@ const createLedElementVoltageResults = (
   ];
 };
 
+const createAnalogLedChannelVoltageResults = (
+  model: SimulationModel,
+  circuitVoltages: Map<string, number>,
+): SimulationAnalogLedChannelVoltageResult[] => {
+  const channelPoints = new Map<string, SimulationAnalogLedChannelVoltagePoint[]>();
+
+  // Collect segment midpoint data from current source elements
+  model.elements.forEach((element) => {
+    if(!element.analogLedPosition || element.analogLedPosition.colorChannel === "supply") return;
+
+    const pos = element.analogLedPosition;
+    const key = `${element.componentId}:${element.sourceElementId ?? ""}:${pos.colorChannel}`;
+
+    const positiveVoltage = circuitVoltages.get(element.terminals.positive);
+    const negativeVoltage = circuitVoltages.get(element.terminals.negative);
+
+    if(!channelPoints.has(key)) channelPoints.set(key, []);
+    channelPoints.get(key)!.push({
+      distanceM: pos.distanceM,
+      segmentIndex: pos.segmentIndex,
+      channel: pos.colorChannel,
+      supplyVoltageV: positiveVoltage,
+      colorVoltageV: negativeVoltage,
+      deltaVoltageV: positiveVoltage !== undefined && negativeVoltage !== undefined
+        ? positiveVoltage - negativeVoltage
+        : undefined,
+    });
+  });
+
+  // Add boundary point at section start (distanceM=0)
+  // using virtual pin voltages. The last segment output IS the strip end,
+  // so no additional end boundary point is needed.
+  model.virtualPins.forEach((vp) => {
+    if(vp.kind !== "ledBoundary") return;
+
+    const handleId = vp.handleId;
+    const channelMatch = /^([A-Z]+)_(start)$/.exec(handleId);
+    if(!channelMatch) return;
+    const channel = channelMatch[1];
+
+    const component = model.components.find((c) => c.nodeId === vp.nodeId);
+    if(!component) return;
+
+    const sourceElementId = component.elementIds.find((eid) => {
+      const el = model.elements.find((e) => e.id === eid);
+      return el?.analogLedPosition?.colorChannel === channel;
+    });
+    const sourceEl = model.elements.find((e) => e.id === sourceElementId);
+    if(!sourceEl?.componentId) return;
+
+    const key = `${sourceEl.componentId}:${sourceEl.sourceElementId ?? ""}:${channel}`;
+    if(!channelPoints.has(key)) return;
+
+    const existingPoints = channelPoints.get(key)!;
+    if(existingPoints.length === 0) return;
+
+    // Get supply voltage from the corresponding supply virtual pin at start
+    const supplyVp = model.virtualPins.find((svp) =>
+      svp.kind === "ledBoundary" &&
+      svp.nodeId === vp.nodeId &&
+      svp.role === "supply" &&
+      /^\d+V_start$/.test(svp.handleId)
+    );
+
+    const colorVoltageV = circuitVoltages.get(vp.circuitNodeId ?? "");
+    const supplyVoltageV = supplyVp?.circuitNodeId ? circuitVoltages.get(supplyVp.circuitNodeId) : undefined;
+
+    const alreadyExists = existingPoints.some((p) => Math.abs(p.distanceM) < 0.001);
+    if(alreadyExists) return;
+
+    existingPoints.push({
+      distanceM: 0,
+      segmentIndex: -1,
+      channel,
+      supplyVoltageV,
+      colorVoltageV,
+      deltaVoltageV: supplyVoltageV !== undefined && colorVoltageV !== undefined
+        ? supplyVoltageV - colorVoltageV
+        : undefined,
+    });
+  });
+
+  const results: SimulationAnalogLedChannelVoltageResult[] = [];
+  channelPoints.forEach((points, key) => {
+    const [nodeId, sourceElementId, channel] = key.split(":");
+    const sortedPoints = points.sort((a, b) => a.distanceM - b.distanceM);
+    const deltaVoltages = sortedPoints
+      .map((p) => p.deltaVoltageV)
+      .filter((v): v is number => v !== undefined);
+
+    results.push({
+      nodeId,
+      sourceElementId: sourceElementId || undefined,
+      channel,
+      points: sortedPoints,
+      minDeltaVoltageV: deltaVoltages.length > 0 ? Math.min(...deltaVoltages) : undefined,
+    });
+  });
+
+  return results;
+};
+
 const createLedStripVoltageSummaryResults = (
   ledElementVoltageResults: ReturnType<typeof createLedElementVoltageResults>,
 ) => {
@@ -1676,6 +1780,7 @@ const createSimulationResult = (
   const circuitVoltages = createCircuitVoltages(model, linearModel, values);
   const ledElementVoltageResults = createLedElementVoltageResults(model, circuitVoltages);
   const ledStripVoltageSummaryResults = createLedStripVoltageSummaryResults(ledElementVoltageResults);
+  const analogLedChannelVoltageResults = createAnalogLedChannelVoltageResults(model, circuitVoltages);
   const pinCurrentById = createPinCurrentById(model, circuitVoltages);
 
   const rawWireResults = model.wires.map((wire) => {
@@ -1792,6 +1897,7 @@ const createSimulationResult = (
     wireResults,
     ledElementVoltageResults,
     ledStripVoltageSummaryResults,
+    analogLedChannelVoltageResults,
     analogLedDutyCycle,
     checkIssues: allCheckIssues,
     status: allCheckIssues.some((item) => item.severity === "error")

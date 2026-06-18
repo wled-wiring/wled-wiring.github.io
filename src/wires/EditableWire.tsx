@@ -1776,7 +1776,7 @@ export default function EditableWire ({
       window.removeEventListener('touchcancel', handleRelease);
       window.removeEventListener('blur', handleRelease);
     };
-  });
+  }, []);
 
   const [openColorPicker, setOpenColorPicker] = useState(false);
   const [openWireCrosssection, setOpenWireCrosssection] = useState(false);

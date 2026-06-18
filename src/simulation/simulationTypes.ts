@@ -348,6 +348,23 @@ export type SimulationLedStripVoltageSummaryResult = {
   elementCount: number;
 };
 
+export type SimulationAnalogLedChannelVoltagePoint = {
+  distanceM: number;
+  segmentIndex: number;
+  channel: string;
+  supplyVoltageV?: number;
+  colorVoltageV?: number;
+  deltaVoltageV?: number;
+};
+
+export type SimulationAnalogLedChannelVoltageResult = {
+  nodeId: string;
+  sourceElementId?: string;
+  channel: string;
+  points: SimulationAnalogLedChannelVoltagePoint[];
+  minDeltaVoltageV?: number;
+};
+
 export type SimulationTarget =
   | {type: "node"; nodeId: string}
   | {type: "pin"; nodeId: string; handleId: string}
@@ -386,6 +403,7 @@ export type SimulationResult = {
   wireResults: SimulationWireResult[];
   ledElementVoltageResults: SimulationLedElementVoltageResult[];
   ledStripVoltageSummaryResults: SimulationLedStripVoltageSummaryResult[];
+  analogLedChannelVoltageResults: SimulationAnalogLedChannelVoltageResult[];
   analogLedDutyCycle?: number;
   checkIssues: SimulationCheckIssue[];
   status: SimulationStatus;

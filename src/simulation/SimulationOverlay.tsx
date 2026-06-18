@@ -6,6 +6,7 @@ import { Button, Modal, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
 import type { ComponentDataType, EdgeDataType, XYPoint } from "../types";
+import { getComponentDisplayName } from "../utils/componentDisplayName";
 import { getRenderedWireEndpoint } from "../utils/utils_functions";
 import { useSimulationResultStore, type SimulationDisplayMode } from "./simulationResultStore";
 import type { SimulationPinResult, SimulationResult } from "./simulationTypes";
@@ -13,13 +14,15 @@ import type { SimulationPinResult, SimulationResult } from "./simulationTypes";
 type OverlayValueLine =
   | {kind: "text"; text: string}
   | {kind: "ledVoltage"; value: string; qualifier?: "min"}
-  | {kind: "usbVoltage"; value: string};
+  | {kind: "usbVoltage"; value: string}
+  | {kind: "analogLedVoltage"; color: string; value: string; qualifier?: "min"};
 
 type OverlayLabel = {
   id: string;
   kind: "voltage" | "voltageDelta" | "voltageDeltaMin" | "wireCurrent" | "wireHover";
   valueLines: OverlayValueLine[];
   ledPlotTarget?: LedVoltagePlotTarget;
+  analogPlotNodeId?: string;
   x: number;
   y: number;
   anchorX: number;
@@ -77,6 +80,20 @@ type LedVoltagePlotData = LedVoltagePlotTarget & {
   physicalLedCount: number;
 };
 
+type AnalogLedPlotChannelData = {
+  channel: string;
+  color: string;
+  points: {distanceM: number; deltaVoltageV: number}[];
+  minPoint: {distanceM: number; deltaVoltageV: number};
+};
+
+type AnalogLedPlotData = {
+  nodeId: string;
+  sourceElementId?: string;
+  title: string;
+  channels: AnalogLedPlotChannelData[];
+};
+
 const LABEL_PADDING_X = 8;
 const LABEL_HEIGHT = 20;
 const LEADER_LINE_THRESHOLD = 28;
@@ -88,6 +105,8 @@ const WIRE_ARROW_MIN_GAP_PX = 2;
 const WIRE_ARROW_CROSSING_PADDING_PX = 4;
 const VOLTAGE_DELTA_ARROW_OFFSET_PX = 9;
 const VOLTAGE_DELTA_LABEL_GAP_PX = 24;
+const voltageDeltaLabelGap = (labelHeight: number) =>
+  Math.max(VOLTAGE_DELTA_LABEL_GAP_PX, labelHeight / 2 + 12);
 const VOLTAGE_DELTA_ARROW_STROKE_WIDTH = 2;
 const VOLTAGE_DELTA_ARROW_BOUNDS_PADDING = 2;
 const WIRE_LABEL_GAP = 20;
@@ -114,6 +133,7 @@ const formatCurrent = (value: number) => textLine(`${Math.abs(value).toFixed(2)}
 const overlayValueLineText = (line: OverlayValueLine) => {
   if(line.kind === "text") return line.text;
   if(line.kind === "usbVoltage") return `VUSB=${line.value}`;
+  if(line.kind === "analogLedVoltage") return `V_${line.color}${line.qualifier === "min" ? ",min" : ""}=${line.value}`;
   return line.qualifier === "min"
     ? `VLED,min=${line.value}`
     : `VLED=${line.value}`;
@@ -125,6 +145,13 @@ const renderOverlayValueLine = (line: OverlayValueLine): ReactNode => {
     return (
       <>
         V<sub>USB</sub>={line.value}
+      </>
+    );
+  }
+  if(line.kind === "analogLedVoltage") {
+    return (
+      <>
+        V<sub>{line.color}{line.qualifier === "min" ? ",min" : ""}</sub>={line.value}
       </>
     );
   }
@@ -213,8 +240,10 @@ const overlayScale = (zoom: number) => Math.min(1, Math.max(0.55, zoom));
 
 const estimateLabelSize = (valueLines: OverlayValueLine[], scale: number, hasAction = false) => {
   const longest = Math.max(...valueLines.map((value) => overlayValueLineText(value).length), 1);
+  const hasAnalogVoltage = valueLines.some((l) => l.kind === "analogLedVoltage");
+  const padding = hasAnalogVoltage ? LABEL_PADDING_X + 4 : LABEL_PADDING_X;
   return {
-    width: (Math.max(42, longest * 6 + LABEL_PADDING_X * 2) + (hasAction ? LED_PLOT_BUTTON_WIDTH : 0)) * scale,
+    width: (Math.max(42, longest * 6 + padding * 2) + (hasAction ? LED_PLOT_BUTTON_WIDTH : 0)) * scale,
     height: LABEL_HEIGHT * Math.max(valueLines.length, 1) * scale,
   };
 };
@@ -632,6 +661,54 @@ const createUsbVoltageLabel = (
 
 const isLedNode = (node: Node<ComponentDataType>) => node.data.group === "led";
 
+const isAnalogLedNode = (node: Node<ComponentDataType>) =>
+  node.data.group === "led" && node.data.technicalID?.startsWith("AN_");
+
+const ANALOG_LED_COLOR_HANDLE_MAP: Record<string, {color: string; suffix: string}> = {
+  R: {color: "R", suffix: "R"},
+  G: {color: "G", suffix: "G"},
+  B: {color: "B", suffix: "B"},
+  W: {color: "W", suffix: "W"},
+  WW: {color: "WW", suffix: "WW"},
+};
+
+const getActiveAnalogLedColorChannels = (
+  node: Node<ComponentDataType>,
+  colorMode: string,
+): string[] => {
+  const handleIds = new Set(node.data.handles?.map((h) => h.hid) ?? []);
+  const hasChannel = (suffix: string) =>
+    handleIds.has(`${suffix}_start`) || handleIds.has(`${suffix}_end`);
+
+  if(colorMode === "R" && hasChannel("R")) return ["R"];
+  if(colorMode === "G" && hasChannel("G")) return ["G"];
+  if(colorMode === "B" && hasChannel("B")) return ["B"];
+
+  if(colorMode === "RGB_WHITE") {
+    return ["R", "G", "B"].filter(hasChannel);
+  }
+
+  if(colorMode === "SEPARATE_WHITE") {
+    if(hasChannel("W")) return ["W"];
+    if(hasChannel("WW")) return ["WW"];
+    return [];
+  }
+
+  if(colorMode === "SEPARATE_AND_RGB_WHITE") {
+    const channels = ["R", "G", "B"].filter(hasChannel);
+    if(hasChannel("W")) channels.push("W");
+    else if(hasChannel("WW")) channels.push("WW");
+    return channels;
+  }
+
+  return [];
+};
+
+const analogLedColorSuffix = (color: string): string => {
+  const entry = ANALOG_LED_COLOR_HANDLE_MAP[color];
+  return entry?.suffix ?? color;
+};
+
 const ledPairedGndHandleId = (handleId: string) => {
   const match = /^(\d+V)_(start|end|middle_\d+)$/.exec(handleId);
   return match ? `GND_${match[2]}` : undefined;
@@ -640,8 +717,7 @@ const ledPairedGndHandleId = (handleId: string) => {
 const ledStripHandlePosition = (handleId: string) => {
   const match = /^(?:\d+V)_(start|end|middle_\d+)$/.exec(handleId);
   if(!match) return undefined;
-  if(match[1].startsWith("middle_")) return "middle";
-  return match[1] as "start" | "end";
+  return match[1];
 };
 
 const distanceOutsideRect = (point: XYPoint, bounds: Rect) => {
@@ -793,7 +869,7 @@ const createVoltageDeltaOverlay = (
     size,
     existingLabels,
     obstacles,
-    VOLTAGE_DELTA_LABEL_GAP_PX,
+    voltageDeltaLabelGap(size.height),
   );
   const leaderTarget = voltageDeltaLeaderTarget(labelPosition, arrowStart, arrowEnd, preferredNormal);
 
@@ -845,7 +921,7 @@ const chooseLedStripSummaryPosition = (
   existingLabels: OverlayLabel[],
   obstacles: Array<{left: number; right: number; top: number; bottom: number}>,
 ) => {
-  const gap = 24;
+  const gap = Math.max(24, size.height / 2 + 12);
   const width = bounds.right - bounds.left;
   const height = bounds.bottom - bounds.top;
   const isHorizontal = width >= height;
@@ -922,6 +998,177 @@ const createLedStripMinDeltaLabel = (
       bottom: bounds.bottom,
     },
   };
+};
+
+const ANALOG_LED_CHANNEL_COLORS: Record<string, string> = {
+  R: "#ef4444",
+  G: "#22c55e",
+  B: "#3b82f6",
+  W: "#9ca3af",
+  WW: "#f59e0b",
+};
+
+const analogLedChannelColor = (channel: string) =>
+  ANALOG_LED_CHANNEL_COLORS[channel] ?? "#6b7280";
+
+const createAnalogLedPlotData = (
+  simulationResult: SimulationResult | undefined,
+  nodes: Node<ComponentDataType>[],
+  t: (key: string) => string,
+): AnalogLedPlotData[] => {
+  if(!simulationResult) return [];
+  const results = simulationResult.analogLedChannelVoltageResults;
+  if(!results || results.length === 0) return [];
+
+  const nodeById = new Map(nodes.map((n) => [n.id, n]));
+
+  // Group by nodeId + sourceElementId
+  const groups = new Map<string, typeof results>();
+  results.forEach((r) => {
+    const key = `${r.nodeId}:${r.sourceElementId ?? ""}`;
+    if(!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(r);
+  });
+
+  return Array.from(groups.entries()).map(([key, channelResults]) => {
+    const [nodeId, sourceElementId] = key.split(":");
+    const node = nodeById.get(nodeId);
+    const title = node ? getComponentDisplayName(node.data, nodeId, t) : nodeId;
+
+    const channels: AnalogLedPlotChannelData[] = channelResults.map((cr) => {
+      const points = cr.points
+        .filter((p) => p.deltaVoltageV !== undefined)
+        .map((p) => ({distanceM: p.distanceM, deltaVoltageV: p.deltaVoltageV!}));
+      const minPoint = points.reduce(
+        (min, p) => (p.deltaVoltageV < min.deltaVoltageV ? p : min),
+        points[0] ?? {distanceM: 0, deltaVoltageV: 0},
+      );
+      return {
+        channel: cr.channel,
+        color: analogLedChannelColor(cr.channel),
+        points,
+        minPoint,
+      };
+    });
+
+    return {
+      nodeId,
+      sourceElementId: sourceElementId || undefined,
+      title,
+      channels,
+    };
+  });
+};
+
+const AnalogLedVoltagePlot = ({
+  data,
+  t,
+}: {
+  data: AnalogLedPlotData;
+  t: (key: string) => string;
+}) => {
+  const allPoints = data.channels.flatMap((ch) => ch.points);
+  if(allPoints.length === 0) return null;
+
+  const maxDistance = Math.max(...allPoints.map((p) => p.distanceM), 0.001);
+  const minVoltage = Math.min(...allPoints.map((p) => p.deltaVoltageV));
+  const maxVoltage = Math.max(...allPoints.map((p) => p.deltaVoltageV));
+  const voltagePadding = Math.max((maxVoltage - minVoltage) * 0.08, 0.05);
+  const yMin = minVoltage - voltagePadding;
+  const yMax = maxVoltage + voltagePadding;
+
+  const padding = {top: 20, right: 20, bottom: 40, left: 50};
+  const width = 500;
+  const height = 300;
+  const plotW = width - padding.left - padding.right;
+  const plotH = height - padding.top - padding.bottom;
+
+  const xScale = (v: number) => padding.left + (v / maxDistance) * plotW;
+  const yScale = (v: number) => padding.top + ((yMax - v) / (yMax - yMin)) * plotH;
+
+  const xTicks = niceTicks(0, maxDistance, 6);
+  const yTicks = niceTicks(yMin, yMax, 5);
+
+  return (
+    <div style={{width: "100%"}}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        style={{width: "100%", height: "auto"}}
+        aria-label="Analog LED voltage plot"
+      >
+        {/* Grid */}
+        {yTicks.map((v, i) => {
+          const y = yScale(v);
+          return (
+            <g key={`hgrid-${i}`}>
+              <line x1={padding.left} y1={y} x2={width - padding.right} y2={y} stroke="#e5e7eb" strokeWidth={0.5} />
+              <text x={padding.left - 4} y={y + 3} textAnchor="end" fontSize={10} fill="#6b7280">
+                {v.toFixed(2)}
+              </text>
+            </g>
+          );
+        })}
+        {xTicks.map((d, i) => {
+          const x = xScale(d);
+          return (
+            <g key={`vgrid-${i}`}>
+              <line x1={x} y1={padding.top} x2={x} y2={height - padding.bottom} stroke="#e5e7eb" strokeWidth={0.5} />
+              <text x={x} y={height - padding.bottom + 14} textAnchor="middle" fontSize={10} fill="#6b7280">
+                {d.toFixed(d < 1 ? 2 : 1)}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Channel curves */}
+        {data.channels.map((ch) => {
+          if(ch.points.length < 2) return null;
+          const pathD = ch.points
+            .map((p, i) => `${i === 0 ? "M" : "L"} ${xScale(p.distanceM).toFixed(2)} ${yScale(p.deltaVoltageV).toFixed(2)}`)
+            .join(" ");
+          return (
+            <g key={ch.channel}>
+              <path d={pathD} fill="none" stroke={ch.color} strokeWidth={2} />
+              {/* Min point marker */}
+              <circle
+                cx={xScale(ch.minPoint.distanceM)}
+                cy={yScale(ch.minPoint.deltaVoltageV)}
+                r={4}
+                fill={ch.color}
+                stroke="white"
+                strokeWidth={1.5}
+              />
+            </g>
+          );
+        })}
+
+        {/* Legend */}
+        {data.channels.map((ch, i) => (
+          <g key={`legend-${ch.channel}`} transform={`translate(${padding.left + 10}, ${padding.top + 10 + i * 16})`}>
+            <rect width={10} height={10} fill={ch.color} rx={2} />
+            <text x={14} y={9} fontSize={10} fill="#374151">
+              {`V${ch.channel} (min: ${ch.minPoint.deltaVoltageV.toFixed(2)} V)`}
+            </text>
+          </g>
+        ))}
+
+        {/* Axis labels */}
+        <text x={width / 2} y={height - 4} textAnchor="middle" fontSize={11} fill="#6b7280">
+          {t("sidebar.simulation.ledVoltagePlot.xAxis")}
+        </text>
+        <text
+          transform={`translate(14, ${height / 2}) rotate(-90)`}
+          textAnchor="middle"
+          fontSize={11}
+          fill="#6b7280"
+        >
+          <tspan>V</tspan>
+          <tspan baselineShift="sub" fontSize={8}>LED</tspan>
+          <tspan> (V)</tspan>
+        </text>
+      </svg>
+    </div>
+  );
 };
 
 const roundedCurrentIsZero = (value: number) => Math.abs(value) < 0.005;
@@ -1333,14 +1580,22 @@ const ActiveSimulationOverlay = ({
   const edges = useEdges<Edge<EdgeDataType>>();
   const viewport = useViewport();
   const [activePlotTarget, setActivePlotTarget] = useState<LedVoltagePlotTarget | null>(null);
+  const [activeAnalogPlotNodeId, setActiveAnalogPlotNodeId] = useState<string | null>(null);
 
   const selectedWireActive = edges.some((edge) => edge.selected);
   const ledPlotDataByKey = useMemo(
     () => createLedVoltagePlotData(simulationResult, nodes),
     [nodes, simulationResult],
   );
+  const analogLedPlotData = useMemo(
+    () => createAnalogLedPlotData(simulationResult, nodes, t),
+    [nodes, simulationResult],
+  );
   const activePlotData = activePlotTarget
     ? ledPlotDataByKey.get(ledPlotKey(activePlotTarget))
+    : undefined;
+  const activeAnalogPlotData = activeAnalogPlotNodeId
+    ? analogLedPlotData.find((d) => d.nodeId === activeAnalogPlotNodeId)
     : undefined;
 
   const overlayData = useMemo(() => {
@@ -1484,6 +1739,171 @@ const ActiveSimulationOverlay = ({
           });
       });
 
+    // Analog LED voltage deltas: one arrow per supply pin, with all active
+    // color channel voltages listed as separate value lines.
+    // Shows at connected pins AND at unconnected start/end boundaries.
+    nodes
+      .filter(isAnalogLedNode)
+      .forEach((node) => {
+        const activeChannels = getActiveAnalogLedColorChannels(
+          node,
+          simulationResult.settings.ledColorMode,
+        );
+        if(activeChannels.length === 0) return;
+
+        // Collect all supply boundary points: from pinResults (connected)
+        // and virtualPinResults (unconnected start/end)
+        type AnalogBoundaryPoint = {
+          handleId: string;
+          supplyVoltageV: number;
+          source: "pin" | "virtual";
+        };
+        const boundaryPoints = new Map<string, AnalogBoundaryPoint>();
+
+        // Connected supply pins
+        simulationResult.pinResults
+          .filter((pr) => (
+            pr.nodeId === node.id &&
+            pr.voltageV !== undefined &&
+            isLedSupplyVoltagePin(node, pr.handleId)
+          ))
+          .forEach((pr) => {
+            boundaryPoints.set(pr.handleId, {
+              handleId: pr.handleId,
+              supplyVoltageV: pr.voltageV!,
+              source: "pin",
+            });
+          });
+
+        // Unconnected supply virtual pins (start/end boundaries)
+        simulationResult.virtualPinResults
+          .filter((vp) => (
+            vp.nodeId === node.id &&
+            vp.kind === "ledBoundary" &&
+            vp.role === "supply" &&
+            vp.voltageV !== undefined
+          ))
+          .forEach((vp) => {
+            if(!boundaryPoints.has(vp.handleId)) {
+              boundaryPoints.set(vp.handleId, {
+                handleId: vp.handleId,
+                supplyVoltageV: vp.voltageV!,
+                source: "virtual",
+              });
+            }
+          });
+
+        // For each boundary point, build the voltage delta display
+        boundaryPoints.forEach((boundary) => {
+          const position = ledStripHandlePosition(boundary.handleId);
+          if(!position) return;
+
+          const valueLines: OverlayValueLine[] = [];
+          let firstColorEndpoint: {x: number; y: number} | undefined;
+
+          for(const color of activeChannels) {
+            const suffix = analogLedColorSuffix(color);
+            const colorHandleId = position === "start"
+              ? `${suffix}_start`
+              : position === "end"
+                ? `${suffix}_end`
+                : `${suffix}_${position}`;
+
+            // Try pinResult first, then virtualPinResult
+            let colorVoltageV: number | undefined;
+            const colorPinResult = pinResultByNodeHandle.get(`${node.id}:${colorHandleId}`);
+            if(colorPinResult?.voltageV !== undefined) {
+              colorVoltageV = colorPinResult.voltageV;
+            } else {
+              const colorVpResult = simulationResult.virtualPinResults.find((vp) => (
+                vp.nodeId === node.id &&
+                vp.handleId === colorHandleId &&
+                vp.voltageV !== undefined
+              ));
+              colorVoltageV = colorVpResult?.voltageV;
+            }
+
+            if(colorVoltageV === undefined) continue;
+
+            const deltaV = boundary.supplyVoltageV - colorVoltageV;
+            valueLines.push({kind: "analogLedVoltage", color, value: `${deltaV.toFixed(2)} V`});
+
+            if(!firstColorEndpoint) {
+              const colorEndpoint = getRenderedWireEndpoint(node, colorHandleId);
+              if(colorEndpoint) {
+                firstColorEndpoint = screenPoint(colorEndpoint, viewport);
+              }
+            }
+          }
+
+          if(valueLines.length === 0 || !firstColorEndpoint) return;
+
+          const supplyEndpoint = getRenderedWireEndpoint(node, boundary.handleId);
+          if(!supplyEndpoint) return;
+
+          const supplyAnchor = screenPoint(supplyEndpoint, viewport);
+          const id = `analog-voltage-delta:${node.id}:${boundary.handleId}`;
+          const dx = firstColorEndpoint.x - supplyAnchor.x;
+          const dy = firstColorEndpoint.y - supplyAnchor.y;
+          const length = Math.hypot(dx, dy) || 1;
+          const direction = {x: dx / length, y: dy / length};
+          const normal = {x: -direction.y, y: direction.x};
+          const preferredNormal = chooseVoltageDeltaNormal(
+            supplyAnchor,
+            firstColorEndpoint,
+            direction,
+            normal,
+            boundary.handleId,
+            nodeScreenBounds(node, viewport),
+            wireObstacles,
+          );
+          const arrowStart = {
+            x: supplyAnchor.x + preferredNormal.x * VOLTAGE_DELTA_ARROW_OFFSET_PX,
+            y: supplyAnchor.y + preferredNormal.y * VOLTAGE_DELTA_ARROW_OFFSET_PX,
+          };
+          const arrowEnd = {
+            x: firstColorEndpoint.x + preferredNormal.x * VOLTAGE_DELTA_ARROW_OFFSET_PX,
+            y: firstColorEndpoint.y + preferredNormal.y * VOLTAGE_DELTA_ARROW_OFFSET_PX,
+          };
+          const arrowCenter = {
+            x: (arrowStart.x + arrowEnd.x) / 2,
+            y: (arrowStart.y + arrowEnd.y) / 2,
+          };
+          const size = estimateLabelSize(valueLines, scale);
+          const labelPosition = chooseLabelPosition(
+            arrowCenter,
+            direction,
+            preferredNormal,
+            size,
+            labels,
+            obstacles,
+            voltageDeltaLabelGap(size.height),
+          );
+          const leaderTarget = voltageDeltaLeaderTarget(labelPosition, arrowStart, arrowEnd, preferredNormal);
+
+          arrows.push({
+            id: `voltage-delta-arrow:${id}`,
+            kind: "voltageDelta",
+            startX: arrowStart.x,
+            startY: arrowStart.y,
+            endX: arrowEnd.x,
+            endY: arrowEnd.y,
+            bidirectional: false,
+          });
+          labels.push({
+            id: `voltage-delta:${id}`,
+            kind: "voltageDelta",
+            valueLines,
+            x: labelPosition.x,
+            y: labelPosition.y,
+            anchorX: leaderTarget.x,
+            anchorY: leaderTarget.y,
+            width: size.width,
+            height: size.height,
+          });
+        });
+      });
+
     if(wireHover) {
       const hoverWireResult = wireResultByEdgeId.get(wireHover.edgeId);
       if(hoverWireResult?.currentA !== undefined) {
@@ -1553,6 +1973,46 @@ const ActiveSimulationOverlay = ({
               obstacles,
             ));
           });
+      });
+
+    // Analog LED min voltage: one label per node with all active channels
+    nodes
+      .filter(isAnalogLedNode)
+      .forEach((node) => {
+        const channelResults = (simulationResult.analogLedChannelVoltageResults ?? [])
+          .filter((chResult) => chResult.nodeId === node.id && chResult.minDeltaVoltageV !== undefined);
+        if(channelResults.length === 0) return;
+
+        const hasPlotData = analogLedPlotData.some((d) => d.nodeId === node.id);
+        const valueLines: OverlayValueLine[] = channelResults.map((chResult) => ({
+          kind: "analogLedVoltage" as const,
+          color: chResult.channel,
+          qualifier: "min" as const,
+          value: `${chResult.minDeltaVoltageV!.toFixed(2)} V`,
+        }));
+        const size = estimateLabelSize(valueLines, scale, hasPlotData);
+        const bounds = nodeScreenBounds(node, viewport);
+        const position = chooseLedStripSummaryPosition(bounds, size, labels, obstacles);
+        const anchor = closestPointOnRectBoundary(position, bounds);
+
+        labels.push({
+          id: `analog-led-min:${node.id}`,
+          kind: "voltageDeltaMin",
+          valueLines,
+          analogPlotNodeId: hasPlotData ? node.id : undefined,
+          x: position.x,
+          y: position.y,
+          anchorX: anchor.x,
+          anchorY: anchor.y,
+          width: size.width,
+          height: size.height,
+          targetBounds: {
+            left: bounds.left,
+            right: bounds.right,
+            top: bounds.top,
+            bottom: bounds.bottom,
+          },
+        });
       });
 
     return {
@@ -1694,8 +2154,8 @@ const ActiveSimulationOverlay = ({
                 justifyContent: "center",
                 left: label.x,
                 lineHeight: 1.2,
-                maxWidth: label.ledPlotTarget ? 104 : 72,
-                padding: label.ledPlotTarget ? "2px 3px 2px 5px" : "2px 4px",
+                maxWidth: label.ledPlotTarget || label.analogPlotNodeId ? 140 : label.kind === "voltageDeltaMin" ? 100 : 72,
+                padding: label.ledPlotTarget || label.analogPlotNodeId ? "2px 3px 2px 5px" : "2px 4px",
                 position: "absolute",
                 textAlign: "center",
                 top: label.y,
@@ -1738,6 +2198,33 @@ const ActiveSimulationOverlay = ({
                   />
                 </Tooltip>
               )}
+              {label.analogPlotNodeId && (
+                <Tooltip title={t("sidebar.simulation.ledVoltagePlot.openButton")}>
+                  <Button
+                    aria-label={t("sidebar.simulation.ledVoltagePlot.openButton")}
+                    className="simulation-overlay-action"
+                    icon={<LineChartOutlined />}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setActiveAnalogPlotNodeId(label.analogPlotNodeId ?? null);
+                    }}
+                    onMouseDown={(event) => event.stopPropagation()}
+                    size="small"
+                    type="text"
+                    style={{
+                      alignItems: "center",
+                      color: "#ad4e00",
+                      display: "inline-flex",
+                      height: 16,
+                      justifyContent: "center",
+                      minWidth: 16,
+                      padding: 0,
+                      pointerEvents: "auto",
+                      width: 16,
+                    }}
+                  />
+                </Tooltip>
+              )}
             </div>
           ))}
         </div>
@@ -1754,6 +2241,19 @@ const ActiveSimulationOverlay = ({
         width={860}
       >
         {activePlotData && <LedVoltagePlot data={activePlotData} t={t} locale={i18n.language} />}
+      </Modal>
+      <Modal
+        cancelButtonProps={{style: {display: "none"}}}
+        okText={t("sidebar.simulation.ledVoltagePlot.closeButton")}
+        onCancel={() => setActiveAnalogPlotNodeId(null)}
+        onOk={() => setActiveAnalogPlotNodeId(null)}
+        open={activeAnalogPlotData !== undefined}
+        title={activeAnalogPlotData
+          ? t("sidebar.simulation.ledVoltagePlot.modalTitle", {component: activeAnalogPlotData.title})
+          : t("sidebar.simulation.ledVoltagePlot.title")}
+        width={860}
+      >
+        {activeAnalogPlotData && <AnalogLedVoltagePlot data={activeAnalogPlotData} t={t} />}
       </Modal>
     </>
   );

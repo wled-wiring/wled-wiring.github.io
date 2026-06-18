@@ -1,5 +1,5 @@
 import {type Node, type Edge, ReactFlowInstance} from '@xyflow/react';
-import {ComponentDataType, type edgePoint, type EdgeDataType, ImageDataType, DirectionType, XYPoint} from '../types';
+import {ComponentDataType, type edgePoint, type EdgeDataType, DirectionType, XYPoint} from '../types';
 
 import {Graph, astar, GridNode} from "../utils/astar.ts"
 import { create } from 'zustand';
@@ -1166,8 +1166,9 @@ export function createMatrix(nodes:Node[]):{x_arr: number[], y_arr:number[], mat
         if(selectField.customImage) {
           //console.log("Option", selectField.technicalID);
           const option=selectField.options.find((option)=>option.value==selectField.selectedValue);
-          const opt_img_width=((option?.img as ImageDataType).width || 0);
-          const opt_img_height=((option?.img as ImageDataType).height || 0);
+          if(!option?.img) return;
+          const opt_img_width=(option.img.width || 0);
+          const opt_img_height=(option.img.height || 0);
           if(opt_img_width>0 && opt_img_height>0 && ((option?.x || 0)<0 || (option?.x || 0)+opt_img_width>nodeLength*nodeBasicSizeX || (option?.y || 0)<0 || (option?.y || 0)+opt_img_height>nodeBasicSizeY)) {
 
             // get option Image coord considering margin and node rotation
@@ -1237,8 +1238,9 @@ export function createMatrix(nodes:Node[]):{x_arr: number[], y_arr:number[], mat
         if(selectField.customImage) {
           //console.log("Option", selectField.technicalID);
           const option=selectField.options.find((option)=>option.value==selectField.selectedValue);
-          const opt_img_width=((option?.img as ImageDataType).width || 0);
-          const opt_img_height=((option?.img as ImageDataType).height || 0);
+          if(!option?.img) return;
+          const opt_img_width=(option.img.width || 0);
+          const opt_img_height=(option.img.height || 0);
           if(opt_img_width>0 && opt_img_height>0 && ((option?.x || 0)<0 || (option?.x || 0)+opt_img_width>nodeLength*nodeBasicSizeX || (option?.y || 0)<0 || (option?.y || 0)+opt_img_height>nodeBasicSizeY)) {
 
             // get option Image coord considering margin and node rotation

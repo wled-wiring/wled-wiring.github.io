@@ -1079,7 +1079,30 @@ const collectAnalogLedElementPlans = (
         if(terminalResolution.status !== "ok") return;
 
         const resolvedParameters = resolveParameters(element, node, settings, issues);
-        const colorChannels = detectAnalogLedColorChannels(element);
+        const allColorChannels = detectAnalogLedColorChannels(element);
+
+        // Filter color channels based on ledColorMode setting
+        const activeColorSet = new Set<string>();
+        const mode = settings.ledColorMode;
+        if(mode === "R") activeColorSet.add("R");
+        else if(mode === "G") activeColorSet.add("G");
+        else if(mode === "B") activeColorSet.add("B");
+        else if(mode === "RGB_WHITE") { activeColorSet.add("R"); activeColorSet.add("G"); activeColorSet.add("B"); }
+        else if(mode === "SEPARATE_WHITE") {
+          const hasW = allColorChannels.some((ch) => ch.color === "W");
+          const hasWW = allColorChannels.some((ch) => ch.color === "WW");
+          if(hasW) activeColorSet.add("W");
+          else if(hasWW) activeColorSet.add("WW");
+        }
+        else if(mode === "SEPARATE_AND_RGB_WHITE") {
+          activeColorSet.add("R"); activeColorSet.add("G"); activeColorSet.add("B");
+          const hasW = allColorChannels.some((ch) => ch.color === "W");
+          const hasWW = allColorChannels.some((ch) => ch.color === "WW");
+          if(hasW) activeColorSet.add("W");
+          else if(hasWW) activeColorSet.add("WW");
+        }
+
+        const colorChannels = allColorChannels.filter((ch) => activeColorSet.has(ch.color));
 
         if(colorChannels.length === 0) {
           issues.push(issue(
@@ -1179,20 +1202,6 @@ const collectAnalogLedElementPlans = (
               return id;
             });
             intermediatePinIdsMap.set(ch.color, midPins);
-          });
-
-          // Merge all color channel output nodes with the final color channel pin
-          // (which connects to wire -> fuse -> GND). This provides a conductance
-          // path for the LED current to return to GND without creating a parallel
-          // path through the supply rail.
-          colorChannels.forEach((ch) => {
-            const lastColorPin = colorPinIdsMap.get(ch.color)![segmentCount];
-            for(let segIdx = 0; segIdx < segmentCount; segIdx++) {
-              const colorPinId = colorPinIdsMap.get(ch.color)![segIdx + 1];
-              if(lastColorPin && colorPinId && lastColorPin !== colorPinId) {
-                unionFind.union(lastColorPin, colorPinId);
-              }
-            }
           });
 
           const segments: AnalogLedSegmentPlan[] = Array.from({length: segmentCount}, (_unused, segIdx) => ({
@@ -1786,7 +1795,7 @@ export const buildSimulationModel = (
 
         analogLedElementPlan.sections.forEach((section) => {
           section.segments.forEach((seg) => {
-            const distanceM = section.distanceStartM + section.lengthM * (seg.segmentIndex + 0.5) / section.segmentCount;
+            const distanceM = section.distanceStartM + section.lengthM * (seg.segmentIndex + 1) / section.segmentCount;
 
             const supplyElementId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:supply`;
             const supplyInNode = pinToCircuitNodeId.get(seg.supplyInPinId);
@@ -1813,11 +1822,27 @@ export const buildSimulationModel = (
               const currentCurveId = String(analogLedElementPlan.parameters?.[ch.currentCurveParam] || "");
               const curveParams = getAnalogLedCurrentCurveParameters(currentCurveId);
 
-              // LED current source: injects into the supply rail node at this boundary.
-              // With the union-find merge, supply and color channel nodes are the same.
               const supplyNode = pinToCircuitNodeId.get(seg.supplyInPinId);
+              const colorInNode = pinToCircuitNodeId.get(colorSeg.inPinId);
               const colorOutNode = pinToCircuitNodeId.get(colorSeg.outPinId);
 
+              // Color channel chain resistor: models the copper return path.
+              // Uses the same resistance per meter as the supply path.
+              if(colorInNode && colorOutNode) {
+                const chainRId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:chainR`;
+                elements.push({
+                  id: chainRId,
+                  componentId: node.id,
+                  sourceElementId: element.id,
+                  type: "resistor",
+                  terminals: {a: colorInNode, b: colorOutNode},
+                  parameters: {resistanceOhm: supplyRPerMeter / spm},
+                  analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: ch.color},
+                });
+                elementIds.push(chainRId);
+              }
+
+              // LED current source: from supply rail to color channel node
               if(supplyNode && colorOutNode) {
                 const diodeId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:diode`;
                 elements.push({

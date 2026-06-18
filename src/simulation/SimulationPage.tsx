@@ -259,6 +259,30 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
     })));
   }, [reactFlow]);
 
+  // Invalidate simulation results when brightness or color mode changes
+  const prevBrightnessRef = useRef(settings.brightnessPercent);
+  const prevColorModeRef = useRef(settings.ledColorMode);
+  useEffect(() => {
+    if(
+      prevBrightnessRef.current !== settings.brightnessPercent ||
+      prevColorModeRef.current !== settings.ledColorMode
+    ) {
+      prevBrightnessRef.current = settings.brightnessPercent;
+      prevColorModeRef.current = settings.ledColorMode;
+
+      if(resultFingerprint) {
+        setStatus("idle");
+        setIssues(null);
+        setModelStats(null);
+        setResultFingerprint(null);
+        setWasInvalidated(true);
+        setSimulationOverlayResult(null);
+        setActiveIssueKeys([]);
+        clearSimulationHighlights();
+      }
+    }
+  }, [settings.brightnessPercent, settings.ledColorMode, resultFingerprint, setSimulationOverlayResult, clearSimulationHighlights]);
+
   const highlightSimulationTargets = useCallback((targets: SimulationTarget[] = []) => {
     const highlightedNodeIds = new Set<string>();
     const highlightedHandleIdsByNodeId = new Map<string, Set<string>>();
