@@ -1,0 +1,34 @@
+{
+  "source": "Measurement",
+  "case": "analog_white_1m",
+  "settings": {
+    "brightnessPercent": 100,
+    "ledColorMode": "SEPARATE_WHITE"
+  },
+  "tolerance": {
+    "voltageV": 0.05,
+    "currentA": 0.05,
+    "voltageDropV": 0.05
+  },
+  "expected": {
+    "pins": [
+      {
+        "nodeTechnicalID": "PSU_HP",
+        "handleId": "Vout2",
+        "voltageV": 23.3
+      }
+    ],
+    "wires": [
+      {
+        "edgeId": "38",
+        "currentA": 2.62,
+        "voltageDropV": 0.025
+      },
+      {
+        "edgeId": "39",
+        "currentA": 2.62,
+        "voltageDropV": 0.025
+      }
+    ]
+  }
+}
