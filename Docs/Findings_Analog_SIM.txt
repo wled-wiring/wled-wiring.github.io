@@ -1,9 +1,9 @@
 Findings in Simulation analoger LEDs:
 
-1. High: Analog-LED-Zweig hängt am falschen Plus-Knoten.
+1 (FIXED). High: Analog-LED-Zweig hängt am falschen Plus-Knoten.
 In [buildSimulationModel.ts (line 1825)](C:/React/wled-wiring/wled-wiring.github.io/src/simulation/buildSimulationModel.ts:1825) wird der LED-Stromzweig an seg.supplyInPinId angeschlossen und in [Zeile 1853 (line 1853)](C:/React/wled-wiring/wled-wiring.github.io/src/simulation/buildSimulationModel.ts:1853) gestempelt. Laut Konzept muss der LED-Zweig aber zwischen supplyOut und {color}Out liegen. Ergebnis: der Plus-Leiterwiderstand des jeweiligen Segments trägt den Strom dieses Segments nicht. Bei einem 1-Segment-Streifen fließt durch den internen Plus-Widerstand praktisch gar kein LED-Strom, Spannungsabfall wird also zu klein berechnet.
 
-2. High: Farb-/Rückleiterwiderstände werden ignoriert.
+2 (FIXED). High: Farb-/Rückleiterwiderstände werden ignoriert.
 Die Komponenten definieren eigene Werte wie redResistanceOhm, greenResistanceOhm, blueResistanceOhm in [AN_RGB_24V_120LPM.component.ts (line 407)](C:/React/wled-wiring/wled-wiring.github.io/src/components/catalog/core/AN_RGB_24V_120LPM.component.ts:407), aber der Modellaufbau benutzt für jeden Rückleiter pauschal supplyRPerMeter / spm in [buildSimulationModel.ts (line 1839)](C:/React/wled-wiring/wled-wiring.github.io/src/simulation/buildSimulationModel.ts:1839). Damit haben alle Farbkanäle denselben Rückleiterwiderstand wie die Plus-Schiene, und Nutzer-/Presetwerte für Farbkanäle sind wirkungslos.
 
 3. High: PWM-/Brightness-Ableitung zerstört den On-Arbeitspunkt.

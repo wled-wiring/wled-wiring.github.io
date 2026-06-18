@@ -2090,42 +2090,6 @@ export const runSimulation = (
   const analogLedDutyCycle = calculateAnalogLedDutyCycle(modelResult.model.settings.brightnessPercent);
   const hasAnalogLeds = analogLedCurrentByElementId.size > 0;
 
-  if(hasAnalogLeds && analogLedDutyCycle < 1) {
-    const scaledAnalogLedCurrents = new Map<string, number>();
-    analogLedCurrentByElementId.forEach((currentA, elementId) => {
-      scaledAnalogLedCurrents.set(elementId, currentA * analogLedDutyCycle);
-    });
-    analogLedCurrentByElementId = scaledAnalogLedCurrents;
-
-    linearModel = buildLinearDcModel(
-      modelResult.model,
-      ledCurrentByElementId,
-      constantPowerCurrentByElementId,
-      voltageSourceStates,
-      dcdcInputStates,
-      diodeStates,
-      analogLedCurrentByElementId,
-    );
-    solverResult = sparseLinearSystemSolver.solve(linearModel.system);
-
-    if(solverResult.status !== "ok" || !solverResult.values) {
-      return {
-        ok: false,
-        diagramFingerprint,
-        issues: [
-          ...modelResult.issues,
-          issue(
-            "simulation-solver:failed",
-            simulationIssueText("solverFailed.title"),
-            solverResult.message ?? simulationIssueText("solverFailed.description", {
-              status: solverResult.status,
-            }),
-          ),
-        ],
-      };
-    }
-  }
-
   const result = createSimulationResult(
     edges,
     modelResult.model,
