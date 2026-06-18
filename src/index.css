@@ -367,3 +367,7 @@ textarea.info-node-textarea {
   padding: 2px;
   font-size: 10px;
 }
+
+.select-option-table-selected-row td {
+  background-color: #e6f4ff !important;
+}

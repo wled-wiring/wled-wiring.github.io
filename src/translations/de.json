@@ -588,6 +588,8 @@
       "invalidJson": "Ungueltiges JSON",
       "noHandles": "Noch keine Anschluesse vorhanden. Fuege einen Anschluss hinzu, um seine Eigenschaften zu bearbeiten.",
       "noFields": "Noch keine Felder vorhanden. Fuege ein Feld hinzu, um seine Eigenschaften zu bearbeiten.",
+      "noOptions": "Noch keine Optionen definiert. Fuege eine Option hinzu, um zu beginnen.",
+      "duplicateValue": "Doppelter Wert",
       "noConnections": "Noch keine Verbindungen vorhanden. Fuege eine Verbindung hinzu, um ihre Eigenschaften zu bearbeiten.",
       "noSimulationElements": "Noch keine Simulationselemente vorhanden. Fuege ein Simulationselement hinzu, um seine Eigenschaften zu bearbeiten.",
       "noSimulationPorts": "Noch keine Simulationsports vorhanden.",

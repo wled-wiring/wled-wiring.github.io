@@ -27,6 +27,8 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
+  ArrowUpOutlined,
+  ArrowDownOutlined,
   DeleteOutlined,
   DownloadOutlined,
   FolderOpenOutlined,
@@ -1357,6 +1359,202 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
   );
 };
 
+type SelectOptionTableProps = {
+  options: Extract<ComponentFieldDefinition, {type: 'select'}>['options'];
+  selectedValue: number;
+  onOptionsChange: (options: Extract<ComponentFieldDefinition, {type: 'select'}>['options']) => void;
+  onSelectedValueChange: (selectedValue: number) => void;
+};
+
+const SelectOptionTable = ({options, selectedValue, onOptionsChange, onSelectedValueChange}: SelectOptionTableProps) => {
+  const {t} = useTranslation(['main']);
+
+  const updateOption = (index: number, patch: Partial<typeof options[number]>) => {
+    onOptionsChange(updateArrayItem(options, index, (current) => ({...current, ...patch})));
+  };
+
+  const removeOption = (index: number) => {
+    onOptionsChange(removeArrayItem(options, index));
+  };
+
+  const addOption = () => {
+    onOptionsChange(options.concat({
+      value: options.length,
+      label: {default: `Option ${options.length}`},
+    }));
+  };
+
+  const moveOption = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= options.length) return;
+    const next = [...options];
+    [next[index], next[target]] = [next[target], next[index]];
+    onOptionsChange(next);
+  };
+
+  const duplicateValues = useMemo(() => {
+    const counts = new Map<number, number>();
+    options.forEach((opt) => counts.set(opt.value, (counts.get(opt.value) ?? 0) + 1));
+    return new Set([...counts.entries()].filter(([, c]) => c > 1).map(([v]) => v));
+  }, [options]);
+
+  const columns: ColumnsType<typeof options[number]> = [
+    {
+      title: '',
+      width: 36,
+      render: (_, __, index) => (
+        <Flex vertical gap={0}>
+          <Button
+            size="small"
+            type="text"
+            icon={<ArrowUpOutlined />}
+            disabled={index === 0}
+            onClick={() => moveOption(index, -1)}
+            style={{height: 16, padding: 0, fontSize: 10}}
+          />
+          <Button
+            size="small"
+            type="text"
+            icon={<ArrowDownOutlined />}
+            disabled={index === options.length - 1}
+            onClick={() => moveOption(index, 1)}
+            style={{height: 16, padding: 0, fontSize: 10}}
+          />
+        </Flex>
+      ),
+    },
+    {
+      title: t('componentEditor.fields.optionValue'),
+      dataIndex: 'value',
+      width: 80,
+      sorter: (a, b) => a.value - b.value,
+      render: (_, record, index) => (
+        <InputNumber
+          value={record.value}
+          size="small"
+          style={{width: '100%'}}
+          status={duplicateValues.has(record.value) ? 'error' : undefined}
+          onChange={(v) => updateOption(index, {value: v ?? 0})}
+        />
+      ),
+    },
+    {
+      title: t('componentEditor.fields.optionLabel'),
+      dataIndex: 'label',
+      width: 180,
+      render: (_, record, index) => (
+        <Input
+          value={localizedTextToInput(record.label)}
+          size="small"
+          onChange={(e) => updateOption(index, {label: inputToLocalizedText(e.target.value)})}
+        />
+      ),
+    },
+    {
+      title: t('componentEditor.fields.optionX'),
+      dataIndex: 'x',
+      width: 72,
+      render: (_, record, index) => (
+        <InputNumber
+          value={record.x}
+          size="small"
+          placeholder="x"
+          style={{width: '100%'}}
+          onChange={(v) => updateOption(index, {x: v ?? undefined})}
+        />
+      ),
+    },
+    {
+      title: t('componentEditor.fields.optionY'),
+      dataIndex: 'y',
+      width: 72,
+      render: (_, record, index) => (
+        <InputNumber
+          value={record.y}
+          size="small"
+          placeholder="y"
+          style={{width: '100%'}}
+          onChange={(v) => updateOption(index, {y: v ?? undefined})}
+        />
+      ),
+    },
+    {
+      title: t('componentEditor.fields.optionImage'),
+      dataIndex: ['image', 'url'],
+      width: 200,
+      render: (_, record, index) => (
+        <Flex gap={4} align="center">
+          {record.image?.url && (
+            <Tooltip title={record.image.url}>
+              <img
+                src={record.image.url}
+                alt=""
+                style={{width: 20, height: 20, objectFit: 'contain', borderRadius: 2, flexShrink: 0}}
+              />
+            </Tooltip>
+          )}
+          <Input
+            size="small"
+            value={record.image?.url ?? ''}
+            placeholder={t('componentEditor.fields.optionImage')}
+            style={{flex: 1}}
+            onChange={(e) => updateOption(index, {
+              image: e.target.value
+                ? {...(record.image ?? {}), url: e.target.value, width: record.image?.width ?? 32, height: record.image?.height ?? 32}
+                : undefined,
+            })}
+          />
+        </Flex>
+      ),
+    },
+    {
+      title: '',
+      width: 36,
+      render: (_, __, index) => (
+        <Button
+          size="small"
+          type="text"
+          danger
+          icon={<DeleteOutlined />}
+          onClick={() => removeOption(index)}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <Flex vertical gap={8}>
+      <Form.Item label={t('componentEditor.fields.selectedValue')} style={{marginBottom: 0}}>
+        <Select
+          value={selectedValue}
+          options={options.map((option) => ({value: option.value, label: `${option.value}: ${localizedTextToInput(option.label)}`}))}
+          onChange={onSelectedValueChange}
+          style={{maxWidth: 220}}
+        />
+      </Form.Item>
+      <Button
+        size="small"
+        icon={<PlusOutlined />}
+        onClick={addOption}
+        style={{alignSelf: 'flex-start'}}
+      >
+        {t('componentEditor.actions.addOption')}
+      </Button>
+      <Table
+        dataSource={options}
+        columns={columns}
+        rowKey={(record) => String(record.value)}
+        pagination={false}
+        size="small"
+        scroll={{y: options.length > 6 ? 320 : undefined}}
+        locale={{emptyText: t('componentEditor.messages.noOptions')}}
+        rowClassName={(record) => record.value === selectedValue ? 'select-option-table-selected-row' : ''}
+        style={{marginTop: 4}}
+      />
+    </Flex>
+  );
+};
+
 type FieldsEditorProps = {
   fields: ComponentFieldDefinition[];
   selectedFieldIndex: number | undefined;
@@ -1538,129 +1736,16 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
               </Flex>
               </>
             ) : (
-              <Flex vertical gap={8}>
-                <Form.Item label={t('componentEditor.fields.selectedValue')} style={{maxWidth: 220}}>
-                  <Select
-                    value={activeField.selectedValue}
-                    options={activeField.options.map((option) => ({value: option.value, label: `${option.value}: ${localizedTextToInput(option.label)}`}))}
-                    onChange={(selectedValue) => updateActiveField((item) => (
-                      item.type === 'select' ? {...item, selectedValue} : item
-                    ))}
-                  />
-                </Form.Item>
-                <Button
-                  icon={<PlusOutlined />}
-                  onClick={() => updateActiveField((item) => (
-                    item.type === 'select'
-                      ? {
-                          ...item,
-                          options: item.options.concat({
-                            value: item.options.length,
-                            label: {default: `Option ${item.options.length}`},
-                          }),
-                        }
-                      : item
-                  ))}
-                >
-                  {t('componentEditor.actions.addOption')}
-                </Button>
-                {activeField.options.length > 0 && (
-                  <Flex gap={8} wrap="wrap" align="center" style={{fontWeight: 500, fontSize: 12, color: '#888'}}>
-                    <span style={{width: 96}}>{t('componentEditor.fields.optionValue')}</span>
-                    <span style={{width: 220}}>{t('componentEditor.fields.optionLabel')}</span>
-                    <span style={{width: 96}}>{t('componentEditor.fields.optionX')}</span>
-                    <span style={{width: 96}}>{t('componentEditor.fields.optionY')}</span>
-                    <span style={{width: 200}}>{t('componentEditor.fields.optionImage')}</span>
-                  </Flex>
-                )}
-                {activeField.options.map((option, optionIndex) => (
-                  <Flex key={`${option.value}-${optionIndex}`} gap={8} wrap="wrap" align="center">
-                    <InputNumber
-                      value={option.value}
-                      onChange={(value) => updateActiveField((item) => (
-                        item.type === 'select'
-                          ? {
-                              ...item,
-                              options: updateArrayItem(item.options, optionIndex, (current) => ({
-                                ...current,
-                                value: value ?? 0,
-                              })),
-                            }
-                          : item
-                      ))}
-                      style={{width: 96}}
-                    />
-                    <Input
-                      value={localizedTextToInput(option.label)}
-                      onChange={(event) => updateActiveField((item) => (
-                        item.type === 'select'
-                          ? {
-                              ...item,
-                              options: updateArrayItem(item.options, optionIndex, (current) => ({
-                                ...current,
-                                label: inputToLocalizedText(event.target.value),
-                              })),
-                            }
-                          : item
-                      ))}
-                      style={{width: 220}}
-                    />
-                    <InputNumber
-                      placeholder="x"
-                      value={option.x}
-                      onChange={(x) => updateActiveField((item) => (
-                        item.type === 'select'
-                          ? {
-                              ...item,
-                              options: updateArrayItem(item.options, optionIndex, (current) => ({...current, x: x ?? undefined})),
-                            }
-                          : item
-                      ))}
-                      style={{width: 96}}
-                    />
-                    <InputNumber
-                      placeholder="y"
-                      value={option.y}
-                      onChange={(y) => updateActiveField((item) => (
-                        item.type === 'select'
-                          ? {
-                              ...item,
-                              options: updateArrayItem(item.options, optionIndex, (current) => ({...current, y: y ?? undefined})),
-                            }
-                          : item
-                      ))}
-                      style={{width: 96}}
-                    />
-                    <Input
-                      placeholder={t('componentEditor.fields.optionImage')}
-                      value={option.image?.url ?? ''}
-                      onChange={(event) => updateActiveField((item) => (
-                        item.type === 'select'
-                          ? {
-                              ...item,
-                              options: updateArrayItem(item.options, optionIndex, (current) => ({
-                                ...current,
-                                image: {
-                                  ...current.image,
-                                  url: event.target.value,
-                                  width: current.image?.width ?? 32,
-                                  height: current.image?.height ?? 32,
-                                },
-                              })),
-                            }
-                          : item
-                      ))}
-                      style={{width: 200}}
-                    />
-                    <Button
-                      icon={<DeleteOutlined />}
-                      onClick={() => updateActiveField((item) => (
-                        item.type === 'select' ? {...item, options: removeArrayItem(item.options, optionIndex)} : item
-                      ))}
-                    />
-                  </Flex>
+              <SelectOptionTable
+                options={activeField.options}
+                selectedValue={activeField.selectedValue}
+                onOptionsChange={(options) => updateActiveField((item) => (
+                  item.type === 'select' ? {...item, options} : item
                 ))}
-              </Flex>
+                onSelectedValueChange={(selectedValue) => updateActiveField((item) => (
+                  item.type === 'select' ? {...item, selectedValue} : item
+                ))}
+              />
             )}
             {isEditorModeAtLeast(editorMode, 'advanced') && (
               <>

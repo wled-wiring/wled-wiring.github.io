@@ -589,6 +589,8 @@
       "invalidJson": "JSON 无效",
       "noHandles": "还没有引脚。添加一个引脚后即可编辑其属性。",
       "noFields": "还没有字段。添加一个字段后即可编辑其属性。",
+      "noOptions": "还没有选项。添加一个选项以开始。",
+      "duplicateValue": "重复的值",
       "noConnections": "还没有连接。添加一个连接后即可编辑其属性。",
       "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
       "imageUploadFailed": "图片上传失败。",
