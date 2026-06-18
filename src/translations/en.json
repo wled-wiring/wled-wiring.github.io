@@ -547,7 +547,21 @@
       "noSimulationElements": "No simulation elements yet. Add one to edit its properties.",
       "noSimulationPorts": "No simulation ports yet.",
       "imageUploadFailed": "Failed to upload image.",
-      "complexRuntimeHint": "Complex runtime options (LED simulation, input fields box) are editable in the JSON tab."
+      "complexRuntimeHint": "Complex runtime options (LED simulation, input fields box) are editable in the JSON tab.",
+      "noLedSimulationOptions": "No digital LED simulation options defined.",
+      "noAnalogLedSimulationOptions": "No analog LED simulation options defined."
+    },
+    "labels": {
+      "inputFieldsBox": "Input Fields Box",
+      "ledSimulationOptions": "Digital LED Simulation Options",
+      "analogLedSimulationOptions": "Analog LED Simulation Options"
+    },
+    "fields": {
+      "inputFieldsBox": {
+        "borderType": "Border type",
+        "borderColor": "Border color",
+        "backgroundColor": "Background color"
+      }
     }
   },
   "popover": {

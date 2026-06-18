@@ -547,7 +547,21 @@
       "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
       "imageUploadFailed": "图片上传失败。",
       "noSimulationPorts": "还没有仿真端口。",
-      "complexRuntimeHint": "复杂的运行时选项（LED 仿真、输入框）可在 JSON 标签页中编辑。"
+      "complexRuntimeHint": "复杂的运行时选项（LED 仿真、输入框）可在 JSON 标签页中编辑。",
+      "noLedSimulationOptions": "未定义数字 LED 仿真选项。",
+      "noAnalogLedSimulationOptions": "未定义模拟 LED 仿真选项。"
+    },
+    "labels": {
+      "inputFieldsBox": "输入框",
+      "ledSimulationOptions": "数字 LED 仿真选项",
+      "analogLedSimulationOptions": "模拟 LED 仿真选项"
+    },
+    "fields": {
+      "inputFieldsBox": {
+        "borderType": "边框类型",
+        "borderColor": "边框颜色",
+        "backgroundColor": "背景颜色"
+      }
     }
   },
   "popover": {

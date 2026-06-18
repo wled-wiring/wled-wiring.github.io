@@ -1687,12 +1687,150 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
           onChange={(event) => update({infoText: event.target.value || undefined})}
         />
       </Form.Item>
-      <Alert
-        type="info"
-        message={t('componentEditor.messages.complexRuntimeHint') || 'Complex LED simulation options and input fields box are editable in the JSON tab.'}
-        showIcon
-        style={{marginBottom: 8}}
-      />
+
+      {/* Input Fields Box */}
+      <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
+        {t('componentEditor.labels.inputFieldsBox')}
+      </Typography.Text>
+      <Flex gap={8} wrap="wrap">
+        <Form.Item label="X" style={{width: 80}}>
+          <InputNumber
+            value={data.inputFieldsBox?.x}
+            onChange={(v) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), x: v ?? undefined}})}
+            style={{width: '100%'}}
+          />
+        </Form.Item>
+        <Form.Item label="Y" style={{width: 80}}>
+          <InputNumber
+            value={data.inputFieldsBox?.y}
+            onChange={(v) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), y: v ?? undefined}})}
+            style={{width: '100%'}}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.inputFieldsBox.borderType')} style={{width: 120}}>
+          <Select
+            allowClear
+            value={data.inputFieldsBox?.borderType}
+            options={[{value: 'solid', label: 'Solid'}, {value: 'dashed', label: 'Dashed'}, {value: 'dotted', label: 'Dotted'}, {value: 'transparent', label: 'Transparent'}]}
+            onChange={(v) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), borderType: v}})}
+            style={{width: '100%'}}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.inputFieldsBox.borderColor')} style={{width: 100}}>
+          <Input
+            value={data.inputFieldsBox?.borderColor ?? ''}
+            onChange={(e) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), borderColor: e.target.value || undefined}})}
+          />
+        </Form.Item>
+        <Form.Item label={t('componentEditor.fields.inputFieldsBox.backgroundColor')} style={{width: 120}}>
+          <Input
+            value={data.inputFieldsBox?.backgroundColor ?? ''}
+            onChange={(e) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), backgroundColor: e.target.value || undefined}})}
+          />
+        </Form.Item>
+      </Flex>
+
+      {/* Digital LED Simulation Options */}
+      <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
+        {t('componentEditor.labels.ledSimulationOptions')}
+      </Typography.Text>
+      {data.ledSimulationOptions ? (
+        <div>
+          {Object.entries(data.ledSimulationOptions).map(([key, selection]) => (
+            <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+              <Typography.Text style={{minWidth: 120}}>{key}</Typography.Text>
+              <Select
+                size="small"
+                value={(data.ledSimulationOptionValues as Record<string, string> | undefined)?.[key] ?? selection.recommended}
+                options={selection.options.map((opt) => ({value: opt, label: opt}))}
+                onChange={(v) => update({
+                  ledSimulationOptionValues: {...(data.ledSimulationOptionValues ?? {}), [key]: v} as any,
+                })}
+                style={{flex: 1}}
+              />
+            </Flex>
+          ))}
+        </div>
+      ) : (
+        <Typography.Text type="secondary">{t('componentEditor.messages.noLedSimulationOptions')}</Typography.Text>
+      )}
+
+      {/* Analog LED Simulation Options */}
+      <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
+        {t('componentEditor.labels.analogLedSimulationOptions')}
+      </Typography.Text>
+      {data.analogLedSimulationInputs ? (
+        <div>
+          {Object.entries(data.analogLedSimulationInputs).map(([key, input]) => {
+            const currentValue = data.analogLedSimulationValues?.[key];
+
+            if(input.kind === 'currentCurve') {
+              return (
+                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                  <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                  <Select
+                    size="small"
+                    value={String(currentValue ?? input.recommended ?? '')}
+                    options={input.options.map((opt) => ({value: opt, label: opt}))}
+                    onChange={(v) => update({
+                      analogLedSimulationValues: {...(data.analogLedSimulationValues ?? {}), [key]: v},
+                    })}
+                    style={{flex: 1}}
+                  />
+                </Flex>
+              );
+            }
+
+            if(input.kind === 'resistanceOhm') {
+              return (
+                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                  <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                  <InputNumber
+                    size="small"
+                    value={typeof currentValue === 'number' ? currentValue : input.range.recommendedValueOhm}
+                    min={input.range.minValueOhm}
+                    max={input.range.maxValueOhm}
+                    onChange={(v) => v !== null && update({
+                      analogLedSimulationValues: {...(data.analogLedSimulationValues ?? {}), [key]: v} as any,
+                    })}
+                    style={{flex: 1}}
+                  />
+                  <Typography.Text type="secondary" style={{fontSize: 11}}>
+                    {input.range.minValueOhm}–{input.range.maxValueOhm} Ohm
+                  </Typography.Text>
+                </Flex>
+              );
+            }
+
+            if(input.kind === 'resistanceOhmPerMeter') {
+              return (
+                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                  <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                  <InputNumber
+                    size="small"
+                    value={typeof currentValue === 'number' ? currentValue : input.range.recommendedValueOhmPerMeter}
+                    min={input.range.minValueOhmPerMeter}
+                    max={input.range.maxValueOhmPerMeter}
+                    step={0.01}
+                    onChange={(v) => v !== null && update({
+                      analogLedSimulationValues: {...(data.analogLedSimulationValues ?? {}), [key]: v} as any,
+                    })}
+                    style={{flex: 1}}
+                  />
+                  <Typography.Text type="secondary" style={{fontSize: 11}}>
+                    {input.range.minValueOhmPerMeter}–{input.range.maxValueOhmPerMeter} Ohm/m
+                  </Typography.Text>
+                </Flex>
+              );
+            }
+
+            return null;
+          })}
+        </div>
+      ) : (
+        <Typography.Text type="secondary">{t('componentEditor.messages.noAnalogLedSimulationOptions')}</Typography.Text>
+      )}
+
       <Space wrap>
         {(['applyNodeResizer', 'putToBackground', 'onlyBorder', 'changableColor', 'changableTextColor', 'infoTextBold', 'noBackgroundImageURL', 'correspondingWireSelected'] as const).map((key) => (
           <Checkbox
