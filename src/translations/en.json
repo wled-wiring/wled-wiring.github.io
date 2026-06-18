@@ -1253,6 +1253,10 @@
           "title": "Fuse current exceeded",
           "description": "Fuse current {{current}} A exceeds nominal current {{limit}} A."
         },
+        "analogLedPwmInfo": {
+          "title": "Analog LEDs simulated at full brightness",
+          "description": "Analog LED strips are always simulated at 100% brightness (ON-state). Displayed voltages and currents are peak values. At brightness {{brightness}}%, PWM duty cycle is {{dutyCycle}}%. For average values: I_avg = I_on × {{factor}}."
+        },
         "pinVoltageLow": {
           "title": "Supply voltage is too low",
           "description": "Supply voltage is {{voltage}} V, below the minimum {{limit}} V."

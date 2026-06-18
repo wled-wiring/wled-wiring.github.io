@@ -1872,6 +1872,23 @@ const createSimulationResult = (
     ...wireAmpacityIssues,
   ];
 
+  // Info check: analog LEDs simulated at 100% when brightness < 100%
+  if(analogLedDutyCycle !== undefined && analogLedDutyCycle < 1) {
+    const brightnessPct = model.settings.brightnessPercent;
+    const dutyPct = (analogLedDutyCycle * 100).toFixed(1);
+    allCheckIssues.push(issue(
+      "analog-led-pwm-info",
+      simulationIssueText("analogLedPwmInfo.title"),
+      simulationIssueText("analogLedPwmInfo.description", {
+        brightness: brightnessPct,
+        dutyCycle: dutyPct,
+        factor: analogLedDutyCycle.toFixed(3),
+      }),
+      undefined,
+      "info",
+    ));
+  }
+
   return {
     modelVersion: 1,
     settings: model.settings,

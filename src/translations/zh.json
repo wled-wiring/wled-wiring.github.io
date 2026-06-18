@@ -1253,6 +1253,10 @@
           "title": "保险丝电流超标",
           "description": "保险丝电流 {{current}} A 超过额定电流 {{limit}} A。"
         },
+        "analogLedPwmInfo": {
+          "title": "模拟 LED 以全亮度仿真",
+          "description": "模拟 LED 灯带始终以 100% 亮度（开启状态）仿真。显示的电压和电流为峰值。在亮度 {{brightness}}% 时，PWM 占空比为 {{dutyCycle}}%。平均值：I_avg = I_on × {{factor}}。"
+        },
         "pinVoltageLow": {
           "title": "供电电压过低",
           "description": "供电电压为 {{voltage}} V，低于最小值 {{limit}} V。"

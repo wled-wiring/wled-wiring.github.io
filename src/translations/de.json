@@ -1253,6 +1253,10 @@
           "title": "Sicherungsstrom ueberschritten",
           "description": "Der Sicherungsstrom {{current}} A ueberschreitet den Nennstrom {{limit}} A."
         },
+        "analogLedPwmInfo": {
+          "title": "Analoge LEDs bei voller Helligkeit simuliert",
+          "description": "Analoge LED-Streifen werden immer bei 100% Helligkeit (ON-Zustand) simuliert. Angezeigte Spannungen und Stroeme sind Spitzenwerte. Bei Helligkeit {{brightness}}% betraegt der PWM-Duty-Cycle {{dutyCycle}}%. Fuer Mittelwerte: I_avg = I_on × {{factor}}."
+        },
         "pinVoltageLow": {
           "title": "Versorgungsspannung zu niedrig",
           "description": "Die Versorgungsspannung ist {{voltage}} V und liegt unter dem Minimum {{limit}} V."
