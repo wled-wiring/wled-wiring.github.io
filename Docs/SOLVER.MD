@@ -133,15 +133,15 @@ Eine einzelne digitale LED im Solver entspricht einer logischen LED des Streifen
 
 ### Analoge LED
 
-Analoge LED-Streifen werden als `analogLed`-Element modelliert. Das Element wird im Modellaufbau segmentweise in Plus-Leiterwiderstand, farbbezogene Rueckleiterwiderstaende und pro aktivem Farbkanal einen LED-Zweig zerlegt. Der LED-Zweig besteht aus `R_linear = Rv + N*Rs` und einer Shockley-Diode. Fuer `N` LEDs in Reihe gilt `k_eff = k / N` und `Is_eff = Is`, also `I = Is_eff * (exp(k_eff * V_diode) - 1)`.
+Analoge LED-Streifen werden als `analogLed`-Element modelliert. Das Element wird im Modellaufbau segmentweise in Plus-Leiterwiderstand, farbbezogene Rueckleiterwiderstaende und pro aktivem Farbkanal einen LED-Zweig zerlegt. Der LED-Zweig besteht aus `R_linear = Rv + N*Rs` (separater linearer Widerstand) und einer Shockley-Diode als reine Stromquelle.
 
-Die Shockley-Diode soll nicht als dauerhaft feste Stromsenke, sondern je Iteration als linearisierter Leitwert plus aequivalente Stromquelle gestempelt werden:
+**Implementierung:** Die Diode wird als reine Stromquelle `I = Is * (exp(k * V) - 1)` modelliert, nicht als linearisiertes MNA-Element. Der Serienwiderstand `R_linear` wird als separater linearer Resistor gestempelt und liefert die Leitfaehigkeit fuer die MNA-Matrix. Die Stromquelle traegt keine Leitfaehigkeit bei.
 
-```text
-I(V) = Is * (exp(kEff * V) - 1)
-Gd = dI/dV = Is * kEff * exp(kEff * V)
-Ieq = I(Vold) - Gd * Vold
-```
+Pro Iteration:
+1. Spannung an der Diode ablesen: `V = V(positive) - V(negative)`
+2. Strom berechnen: `I = max(0, min(Is * (exp(min(k*V, 500)) - 1), 1.0))`
+3. Strom als feste Stromquelle stempeln
+4. Relaxation: `I_new = 0.35 * I_computed + 0.65 * I_old`
 
 Die Simulation loest den On-Arbeitspunkt waehrend der PWM-Einschaltzeit. Danach werden Mittelwerte und RMS-Werte getrennt abgeleitet: Quellenstrom und Leistung verwenden Mittelwerte, thermische Leiter-/Sicherungschecks fuer PWM-Kanaele verwenden RMS-Stroeme. Details im Konzeptdokument `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`.
 

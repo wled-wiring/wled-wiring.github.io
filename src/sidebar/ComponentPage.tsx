@@ -11,6 +11,7 @@ import { useReactFlow} from '@xyflow/react';
 import { useTranslation } from "react-i18next";
 import { useUndoRedo } from '../utils/undoRedo';
 import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimulationOptions';
+import { initializeAnalogLedSimulationValues } from '../simulation/analogLedSimulationOptions';
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
 import SimulationIcon from '../icons/simulation.svg?react';
 
@@ -162,7 +163,7 @@ export const ComponentPage = () => {
                         id: String(Math.random()),
                         type,
                         position,
-                        data: initializeLedSimulationOptionValues(structuredClone(compData)),
+                        data: initializeAnalogLedSimulationValues(initializeLedSimulationOptionValues(structuredClone(compData))),
                       };
                       takeSnapshot('add component');
                       reactFlowInstance.setNodes((nds) => nds.concat(newNode));

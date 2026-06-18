@@ -477,7 +477,8 @@
       "fuse": "Fuse",
       "digitalLed": "Digital LED",
       "dcdcConverter": "DC/DC converter",
-      "diode": "Diode"
+      "diode": "Diode",
+      "analogLed": "Analog LED"
     },
     "simulationTerminals": {
       "a": "A",

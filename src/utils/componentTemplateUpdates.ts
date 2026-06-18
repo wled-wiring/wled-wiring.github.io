@@ -3,6 +3,7 @@ import type { Node } from '@xyflow/react';
 import { getComponentList } from '../components/ComponentList.ts';
 import { ComponentDataType } from '../types';
 import { withUpdatedLedSimulationOptionDefaults } from '../simulation/ledStripSimulationOptions';
+import { withUpdatedAnalogLedSimulationDefaults } from '../simulation/analogLedSimulationOptions';
 
 const ignoredComponentDataKeys = new Set([
     "rotation",
@@ -303,17 +304,19 @@ const mergeTemplateValueIntoCurrent = (
 export const buildUpdatedComponentData = (
     currentComponentData: ComponentDataType,
     templateComponentData: ComponentDataType,
-) => withUpdatedLedSimulationOptionDefaults(
-    mergeTemplateValueIntoCurrent(
-        currentComponentData,
-        templateComponentData,
-        {
-            componentTechnicalID: currentComponentData.technicalID,
+) => withUpdatedAnalogLedSimulationDefaults(
+    withUpdatedLedSimulationOptionDefaults(
+        mergeTemplateValueIntoCurrent(
             currentComponentData,
             templateComponentData,
-            path: [],
-        },
-    ) as ComponentDataType,
+            {
+                componentTechnicalID: currentComponentData.technicalID,
+                currentComponentData,
+                templateComponentData,
+                path: [],
+            },
+        ) as ComponentDataType,
+    ),
 );
 
 export const getNodeComponentTemplateUpdateInfo = (

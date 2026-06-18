@@ -80,6 +80,7 @@ import {initialNodes, nodeTypes } from './components';
 import {edgeTypes} from './wires';
 import { SimulationOverlay } from './simulation/SimulationOverlay.tsx';
 import { initializeLedSimulationOptionValues } from './simulation/ledStripSimulationOptions.ts';
+import { initializeAnalogLedSimulationValues } from './simulation/analogLedSimulationOptions.ts';
 import { ENABLE_COMPONENT_EDITOR } from './editor/componentEditorFeatureFlags.ts';
 import { wirePhysicalDefaultsForConnection } from './wires/wireDefaults.ts';
 import { useDiagramCheckSettingsStore } from './check/checkSettingsStore.ts';
@@ -758,7 +759,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         id: String(Math.random()),
         type,
         position,
-        data: initializeLedSimulationOptionValues(structuredClone(componentData)),
+        data: initializeAnalogLedSimulationValues(initializeLedSimulationOptionValues(structuredClone(componentData))),
       };
       undoRedo.takeSnapshot('add component');
       setNodes((nds) => nds.concat(newNode));

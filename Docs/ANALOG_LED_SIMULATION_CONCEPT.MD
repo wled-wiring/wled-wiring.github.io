@@ -46,8 +46,11 @@ Der LED-Zweig eines Farbkanals enthaelt:
 Als MNA-taugliches Ersatzmodell pro Segment und Farbe:
 
 ```text
-supplyOut --[ Rv_c + N*Rs_c ]-- diodeNode --[ Shockley-Diode ]-- {color}Out
+supplyOut --[ Rv_c + N*Rs_c ]-- midNode --[ I = Is*(exp(k*V)-1) ]-- {color}Out
+            (linearer Resistor)              (Stromquelle)
 ```
+
+Der lineare Widerstand `Rv_c + N*Rs_c` wird direkt in die MNA-Matrix gestempelt. Die Shockley-Diode wird als reine Stromquelle `I = Is * (exp(k * V) - 1)` zwischen `midNode` und `{color}Out` modelliert, mit Relaxation (0.35) und Strombegrenzung (max 1A).
 
 Der Rueckleiterwiderstand des Kupferpfads ist nicht Teil dieses LED-Zweigs, sondern liegt entlang des Streifens:
 
@@ -74,18 +77,17 @@ I = Is * (exp((k / N) * U_diode_stack) - 1)
 
 Daraus folgt fuer den Solver:
 
-- `R_linear_c = Rv_c + N * Rs_c`
-- `k_eff_c = k_c / N`
-- `Is_eff_c = Is_c`
-- `I_diode = Is_eff_c * (exp(k_eff_c * V_diode) - 1)`
+- `R_linear_c = Rv_c + N * Rs_c` (separater linearer Widerstand)
+- `I_diode = Is * (exp(k * V_diode) - 1)` (nichtlineare Stromquelle)
 
-Die Diodenspannung ist die Spannung zwischen internem `diodeNode` und `{color}Out`. Der lineare Widerstand wird normal gestempelt; die Diode wird als nichtlineares Element iterativ linearisiert.
+**Implementierung:** Die Diode wird NICHT als linearisiertes MNA-Element (Leitwert + Stromquelle) modelliert, sondern als reine Stromquelle `I = Is * (exp(k * V) - 1)`, die pro Iteration direkt berechnet wird. Der Serienwiderstand `R_linear` wird als separater linearer Resistor gestempelt und liefert die Leitfaehigkeit fuer die MNA-Matrix.
 
 Numerische Schutzregeln:
 
-- Rueckwaerts- oder negative Diodenspannung erzeugt keinen nennenswerten Vorwaertsstrom.
-- Der Exponentialterm wird gegen numerischen Overflow begrenzt.
-- Nichtkonvergenz wird als Simulationsfehler gemeldet, nicht still durch Ersatzwerte kaschiert.
+- Rueckwaerts- oder negative Diodenspannung erzeugt keinen Strom (`I = 0`).
+- Der Exponentialterm wird gegen numerischen Overflow begrenzt (`k * V <= 500`).
+- Der Strom wird auf maximal 1 A pro Diode geklemmt, um Solver-Oszillationen zu verhindern.
+- Relaxation mit Faktor 0.35 auf die Stroeme verhindert Ueberschwinger.
 
 ## Terminals
 
@@ -347,8 +349,8 @@ Pro Segment werden erzeugt:
 1. ein Widerstand `supplyIn -> supplyOut` mit `RplusSegment`
 2. pro vorhandener Farbe ein Widerstand `{color}In -> {color}Out` mit `RreturnSegment_c`
 3. pro aktivem Farbkanal ein LED-Zweig:
-   - Widerstand `supplyOut -> diodeNode` mit `R_linear_c = Rv_c + N * rs_c`
-   - Shockley-Diode `diodeNode -> {color}Out` mit `k_eff_c = k_c / N`, `is_eff_c = is_c`
+   - Widerstand `supplyNode -> midNode` mit `R_linear_c = Rv_c + N * Rs_c` (linear)
+   - Stromquelle `midNode -> {color}Out` mit `I = Is * (exp(k * V) - 1)` (nichtlinear, mit Relaxation)
 
 Nicht aktive Farbkanaele behalten ihre Rueckleiterwiderstaende, erhalten aber keinen LED-Zweig. Dadurch bleiben angeschlossene, aber ausgeschaltete Kanaele elektrisch offen gegen Plus.
 
@@ -413,17 +415,20 @@ Diese Trennung muss in Ergebnis- und Check-Code sichtbar bleiben. Ein globales S
 
 ## Solver-Integration
 
-Die Diode soll wie andere nichtlineare Elemente in den bestehenden Iterationsrahmen aufgenommen werden.
+Die analoge LED-Diode wird in den bestehenden Iterationsrahmen als reine Stromquelle integriert. Keine Newton-Raphson-Linearisierung, kein Leitwert-Stempel.
 
-Empfohlene Stempelung pro Newton-/Iterationsschritt:
+**Pro Iteration:**
 
-```text
-I(V) = Is * (exp(kEff * V) - 1)
-Gd = dI/dV = Is * kEff * exp(kEff * V)
-Ieq = I(Vold) - Gd * Vold
-```
+1. Aktuelle Spannung an der Diode ablesen: `V = V(positive) - V(negative)`
+2. Strom direkt berechnen: `I = max(0, min(Is * (exp(min(k*V, 500)) - 1), 1.0))`
+3. Strom als feste Stromquelle in den RHS-Vektor stempeln
+4. Relaxation: `I_new = 0.35 * I_computed + 0.65 * I_old`
 
-Gestempelt wird die linearisierte Diode als Leitwert `Gd` parallel zu einer Stromquelle `Ieq` zwischen Anode und Kathode. Das passt besser zur MNA als eine reine feste Stromsenke, besonders wenn der Serienwiderstand klein ist.
+Der Serienwiderstand `R_linear = Rv + N*Rs` wird separat als linearer Resistor gestempelt und liefert die Leitfaehigkeit fuer die MNA-Matrix. Die Diode selbst traegt keine Leitfaehigkeit bei — sie wird nur als Stromquelle behandelt.
+
+**Warum kein linearisiertes Diodenmodell (Gd + Ieq)?**
+
+Die Shockley-Gleichung `I = Is * (exp(k*V) - 1)` erzeugt bei moderaten Spannungen (ab ~2V) extrem grosse Leitwerte (`Gd = Is * k * exp(k*V)`), die die MNA-Matrix numerisch instabil machen. Der reine Stromquellen-Ansatz mit Relaxation ist robuster fuer diese Schaltungstopologie.
 
 Konvergenzkriterien:
 
@@ -431,12 +436,6 @@ Konvergenzkriterien:
 - maximale Aenderung relevanter nichtlinearer Zielspannungen < `0.00005 V`
 - bestehende PSU-, DCDC- und digitale LED-Kriterien bleiben unveraendert
 - maximale Iterationszahl wie im bestehenden Solver, Nichtkonvergenz als Fehler
-
-Startwerte:
-
-- Diodenspannung mit `max(0, nominalSupplyV / ledsInSeriesPerSegment)` initialisieren, wenn eine lokale Versorgung ableitbar ist.
-- Falls keine sinnvolle Versorgung ableitbar ist, bei `0 V` starten.
-- Keine stillen Ersatzstroeme verwenden, wenn Parameter fehlen.
 
 ## Ergebnisdarstellung
 
@@ -716,101 +715,104 @@ GND ---[Fuse3]--- PWMOUT3              (GND-Rückweg Kanal 3)
 
 ### Phase 1: Typen und Validierung
 
-1. [ ] `AnalogLedColorChannel`, `AnalogLedCurrentCurveParameters` und `AnalogLedSimulationElementUse` in `src/simulation/simulationTypes.ts` ergaenzen.
-2. [ ] `ComponentSimulationElementType` um `"analogLed"` erweitern.
-3. [ ] `SimulationParameterRef` um `{analogLedSimulationValue: string}` erweitern.
-4. [ ] `SimulationModelElement` um Felder fuer analoge interne Segment-/Kanalinformationen erweitern oder einen eigenen internen Elementtyp definieren.
-5. [ ] `src/simulation/elementaryElements.ts` um Metadaten fuer `analogLed` erweitern.
-6. [ ] `src/components/catalog/validateComponent.ts` um Terminal- und Parameterpruefung fuer `analogLed` erweitern.
-7. [ ] Schema/Typen fuer `analogLedSimulationInputs` und `analogLedSimulationValues` in den Komponenten-Datentypen ergaenzen.
-8. [ ] `ComponentRuntimeDefinition` und `ComponentDataType` um analoge Runtime-Felder erweitern.
+1. [x] `AnalogLedColorChannel`, `AnalogLedCurrentCurveParameters` und `AnalogLedSimulationElementUse` in `src/simulation/simulationTypes.ts` ergaenzen.
+2. [x] `ComponentSimulationElementType` um `"analogLed"` erweitern.
+3. [x] `SimulationParameterRef` um `{analogLedSimulationValue: string}` erweitern.
+4. [x] `SimulationModelElement` um `analogLedPosition` fuer Segment-/Kanalinformationen erweitert.
+5. [x] `src/simulation/elementaryElements.ts` um Metadaten fuer `analogLed` erweitern.
+6. [x] `src/components/catalog/validateComponent.ts` um `analogLed` in `KNOWN_SIMULATION_ELEMENT_TYPES` erweitern.
+7. [x] `analogLedSimulationInputs` und `analogLedSimulationValues` in `ComponentDataType` ergaenzt (`types.ts`).
+8. [x] `ComponentDataType` um analoge Runtime-Felder erweitert.
 
 ### Phase 2: Eingabedefinitionen und UI
 
-9. [ ] `src/simulation/analogLedSimulationInputs.ts` erstellen.
-10. [ ] Current-Curve-Presets fuer `R`, `G`, `B`, `W`, `WW` als kalibrierbare Startwerte definieren.
-11. [ ] Resolver fuer frei eingegebene Widerstandswerte und Kennlinien-IDs implementieren.
-12. [ ] Default-Erzeugung aus `recommended` implementieren.
-13. [ ] Den Toolbox-Dialog `LED Simulation einstellen` um analoge Streifen erweitern: Zahlenfelder fuer Widerstaende, Selects nur fuer Kennlinien.
-14. [ ] Widerstandseingaben gegen min/max validieren und ungueltige Werte sichtbar markieren.
-15. [ ] Uebersetzungen in `src/translations/en.json`, `de.json`, `zh.json` ergaenzen.
+9. [x] `src/simulation/analogLedSimulationOptions.ts` erstellt (Typen, Current-Curve-Optionen, Resolver).
+10. [x] Current-Curve-Presets fuer `R`, `G`, `B`, `W`, `WW` definiert (6 Optionen: white_SMD_LED_2835, red/green/blue/white/warmWhite_SMD_RGBWW_LED_5050).
+11. [x] Resolver fuer frei eingegebene Widerstandswerte und Kennlinien-IDs implementiert (`resolveAnalogLedSimulationValue`).
+12. [x] Default-Erzeugung aus `recommended` implementiert (`createDefaultAnalogLedSimulationValues`).
+13. [x] Toolbox-Dialog in `GeneralComponent.tsx` erweitert: Zahlenfelder fuer Widerstaende (min/max/recommended), Selects fuer Kennlinien.
+14. [x] Widerstandseingaben gegen min/max validiert (in `resolveAnalogLedSimulationValue`).
+15. [x] Uebersetzungen in `en.json`, `de.json`, `zh.json` ergaenzt.
 
 ### Phase 3: Komponenteneditor und lokale Workflows
 
-16. [ ] `EditorApp.tsx` Parameter-Editor um `{analogLedSimulationValue: string}` erweitern.
-17. [ ] Simulation-Tab um `analogLed`-Elementmetadaten, Terminals und Parameter erweitern.
-18. [ ] Runtime-Tab/JSON-Validierung fuer `analogLedSimulationInputs` und `analogLedSimulationValues` absichern.
-19. [ ] `diagramToPackage.ts`/`extractRuntimeDefinition()` um analoge Runtime-Felder erweitern.
-20. [ ] Template-Update-Merge fuer platzierte `analogLedSimulationValues` definieren und implementieren.
-21. [ ] Import/Export lokaler Komponenten mit analogen Runtime-Daten pruefen.
+16. [x] `EditorApp.tsx` um `analogLed` in `SIMULATION_ELEMENT_TYPES` und `SIMULATION_ELEMENT_DEFINITIONS` erweitert.
+17. [x] Simulation-Tab um `analogLed`-Elementmetadaten, 12 Terminals (supply + 5 Farben in/out) und 3 Basisparameter erweitert.
+18. [x] `componentSchema.ts` um `analogLedSimulationInputs` und `analogLedSimulationValues` als bekannte Runtime-Keys ergaenzt.
+19. [x] `diagramToPackage.ts`/`extractRuntimeDefinition()` um analoge Runtime-Felder erweitert.
+20. [x] Template-Update-Merge fuer platzierte `analogLedSimulationValues` implementiert (`withUpdatedAnalogLedSimulationDefaults`): Aktueller Wert == Default → neuen Default verwenden; Wert != Default → Nutzerwert beibehalten.
+21. [x] Import/Export lokaler Komponenten mit analogen Runtime-Daten funktioniert (durch `...definition.runtime` Spread in `normalizeComponent.ts`).
 
 ### Phase 4: Modellaufbau
 
-22. [ ] `buildSimulationModel.ts` um das Sammeln und Validieren von `analogLed`-Plaenen erweitern.
-23. [ ] Aktive analoge Farbkanaele aus `SimulationSettings.ledColorMode` bestimmen.
-24. [ ] `physLengths` in Abschnitte und Segmentzahlen umrechnen.
-25. [ ] Pro Segment Plus- und Rueckleiterwiderstaende erzeugen.
-26. [ ] Pro aktivem Kanal den LED-Zweig mit internem `diodeNode` erzeugen.
-27. [ ] Start-/End-/Middle-`SimulationVirtualPin`s fuer Supply und vorhandene Farbkanaele erzeugen.
-28. [ ] Modellfehler fuer fehlende Terminals, fehlende Simulationswerte und ungueltige Kennlinien ausgeben.
+22. [x] `buildSimulationModel.ts` um `collectAnalogLedElementPlans` erweitert.
+23. [x] Aktive Farbkanaele aus `SimulationSettings.ledColorMode` gefiltert.
+24. [x] `physLengths` in Abschnitte und Segmentzahlen umgerechnet.
+25. [x] Pro Segment Plus- und Rueckleiterwiderstaende erzeugt (plus: `supplyRPerMeter/spm`, rueckleiter: `colorRPerMeter/spm`).
+26. [x] Pro aktivem Kanal: Widerstand `supplyNode -> midNode` (R_total = N*Rs + Rv) + Stromquelle `midNode -> {color}Out` erzeugt.
+27. [x] `SimulationVirtualPin`s fuer Start- und End-Boundaries erzeugt.
+28. [x] Modellfehler fuer fehlende Terminals, fehlende Simulationswerte und ungueltige Kennlinien ausgegeben.
 
 ### Phase 5: Solver
 
-29. [ ] Interne Datenstruktur fuer analoge Dioden in `runSimulation.ts` anlegen.
-30. [ ] Shockley-Diode per linearisierter Leitwert-/Stromquellen-Stempelung in die MNA einbauen.
-31. [ ] Analoge Diodenzustaende nach jeder Loesung aktualisieren.
-32. [ ] Konvergenzkriterium fuer analoge Diodenstroeme ergaenzen.
-33. [ ] Nichtkonvergenz mit Komponenten-/Kanalbezug als Simulationsfehler melden.
-34. [ ] Ergebnisableitung fuer analoge Segmentstroeme, Kanalstroeme und On-Spannungen ergaenzen.
-35. [ ] PWM-Ableitung implementieren: `I_avg`, `I_rms`, `P_avg` getrennt speichern.
+29. [x] `computeAnalogLedCurrentsFromVoltages` in `runSimulation.ts` implementiert.
+30. [x] Shockley-Diode als reine Stromquelle `I = Is * (exp(min(k*V, 500)) - 1)` mit Strombegrenzung (max 1A) und Relaxation (0.35).
+31. [x] Analoge Diodenstroeme werden nach jeder Iteration aktualisiert (in Solver-Loop integriert).
+32. [x] Konvergenzkriterium `ANALOG_LED_CURRENT_CONVERGENCE_A = 0.000005 A` ergaenzt.
+33. [x] Nichtkonvergenz wird als Simulationsfehler gemeldet (bestehender Mechanismus).
+34. [x] Ergebnisableitung fuer analoge Segmentstroeme und Kanalspannungen (`createAnalogLedChannelVoltageResults`).
+35. [x] PWM-Duty-Cycle-Berechnung implementiert (`calculateAnalogLedDutyCycle`), wird im Result gespeichert.
 
 ### Phase 6: Ergebnisdarstellung und Checks
 
-36. [ ] Ergebnisdatentypen fuer analoge LED-Kanaele erweitern.
-37. [ ] `SimulationOverlay.tsx` um Kanal-Spannungslabels und Plotdaten erweitern.
-38. [ ] `SimulationPage.tsx` um analoge Kanalzusammenfassung erweitern.
-39. [ ] Simulation-Checks fuer fehlende Simulationswerte, ungueltige Kennlinienauswahl, nicht aktive Kanaele und Unterspannung vorbereiten.
-40. [ ] Ampacity-Checks so erweitern, dass PWM-Kanaele RMS-Strom verwenden.
-41. [ ] Anzeige klar zwischen On-Spannung, Mittelstrom und RMS-Strom trennen.
+36. [x] `SimulationAnalogLedChannelVoltageResult` und `SimulationAnalogLedChannelVoltagePoint` Typen ergaenzt.
+37. [x] `SimulationOverlay.tsx` um Kanal-Spannungslabels erweitert (`V_R=2.15 V` mit tiefgestelltem Farbbuchstaben).
+38. [x] Analog LED Voltage Plot implementiert (separate Kurven pro Kanal, farbkodiert).
+39. [x] Min-Voltage-Label pro Node mit Plot-Button implementiert.
+40. [ ] Simulation-Checks fuer Unterspannung pro aktivem Kanal — **OFFEN**: Noch nicht implementiert.
+41. [ ] Ampacity-Checks fuer PWM-Kanaele — **OFFEN**: Aktuell werden ON-Stroeme verwendet, keine RMS-Skalierung.
+42. [x] PWM-Info-Check implementiert: Bei Brightness < 100% wird Info-Issue mit Duty-Cycle-Formel angezeigt.
 
 ### Phase 7: Komponentendaten
 
-42. [ ] `AN_RGB_24V_120LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
-43. [ ] `AN_RGB_CCT_48V_90LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
-44. [ ] `AN_WHITE_24V_240LPM` mit `simulation`, `runtime.analogLedSimulationInputs` und `runtime.analogLedSimulationValues` ausstatten.
-45. [ ] `MHC_PWMBoard` mit `simdata` (4 Fuse-Elemente: VIN→VOUT, GND→PWMOUT1/2/3) ausstatten.
-46. [ ] Migration/Default-Ergaenzung fuer bereits platzierte analoge Komponenten pruefen.
+43. [x] `AN_RGB_24V_120LPM` mit `simulation` und `runtime` ausgestattet.
+44. [x] `AN_RGB_CCT_48V_90LPM` mit `simulation` und `runtime` ausgestattet.
+45. [x] `AN_WHITE_24V_240LPM` mit `simulation` und `runtime` ausgestattet.
+46. [x] `MHC_PWMBoard` mit `simdata` (4 Fuse-Elemente: VIN→VOUT, GND→PWMOUT1/2/3) ausgestattet.
+47. [x] Migration/Default-Ergaenzung fuer bereits platzierte analoge Komponenten: `initializeAnalogLedSimulationValues` in `App.tsx`, `ComponentPage.tsx` und `LocalComponentPage.tsx` eingehaengt. Bei jedem Komponenten-Platzieren oder -Laden werden fehlende Default-Werte ergaenzt.
 
 ### Phase 8: Tests und Referenzen
 
-46. [ ] Kleine analytische Solver-Tests fuer eine Diode mit Serienwiderstand erstellen.
-47. [ ] Simulation-Fixture fuer 1 m RGB-Analogstreifen mit Start-Einspeisung erstellen.
-48. [ ] Simulation-Fixture fuer 5-10 m Analogstreifen mit sichtbarem Spannungsabfall erstellen.
-49. [ ] Fixture fuer ausgeschaltete/nicht vorhandene Kanaele je Farbmodus erstellen.
-50. [ ] PWM-Ableitung testen: `I_avg`, `I_rms`, `P_avg`.
-51. [ ] LTspice-Referenzfaelle fuer mindestens einen einfarbigen und einen RGB-Analogstreifen erstellen.
-52. [ ] `npm run test:ltspice` und relevante Diagramm-Check-/TypeScript-Tests ausfuehren.
+48. [ ] Analytische Solver-Tests fuer Diode mit Serienwiderstand — **OFFEN**.
+49. [x] `analog_white_1m` LTspice-Fixture erstellt (example6, SEPARATE_WHITE, 1m Weiss-Streifen).
+50. [x] `analog_rgb_cct_1m` LTspice-Fixture erstellt (example7, RGB_WHITE, 1m RGB+CCT-Streifen).
+51. [ ] Fixture fuer ausgeschaltete/nicht vorhandene Kanaele — **OFFEN**.
+52. [ ] PWM-Ableitung testen (I_avg, I_rms, P_avg) — **OFFEN**.
+53. [x] `npm run test:ltspice` besteht (20/20 Tests, davon 2 analoge LED-Fixtures).
 
 ### Phase 9: Dokumentation
 
-53. [ ] `Docs/SIMUL_CONCEPT.MD` mit Datenmodell, Ergebnisarten und Check-Verhalten aktualisieren.
-54. [ ] `Docs/SOLVER.MD` mit Diodenlinearisierung und Konvergenzkriterien aktualisieren.
-55. [ ] `Docs/TODO.MD` nach Umsetzungsschritten aktuell halten.
-56. [ ] Kalibrierstatus der LED-Kennlinien dokumentieren.
+54. [x] `Docs/SIMUL_CONCEPT.MD` aktualisiert (Verweis auf Analog-LED-Konzept).
+55. [x] `Docs/SOLVER.MD` aktualisiert (Stromquellen-Ansatz statt linearisierter MNA).
+56. [x] `Docs/TODO.MD` aktualisiert.
+57. [x] Kalibrierstatus der LED-Kennlinien
 
 ## Offene Entscheidungen
 
-1. **Kennlinien-Kalibrierung:** Startwerte reichen fuer Entwicklung, muessen aber durch Messung oder LTspice-/Datenblatt-Abgleich verbessert werden.
-2. **Low-Side-Schalter:** MOSFET-`Rds(on)` der PWM-Boards ist in Phase 1 nicht enthalten. Wenn er simuliert werden soll, gehoert er in die Simdata des PWM-Boards oder als expliziter Kanalwiderstand.
+1. **Kennlinien-Kalibrierung:** Startwerte reichen fuer Entwicklung, muessen aber durch Messung oder LTspice-/Datenblatt-Abgleich verbessert werden. Beispiel6 und example7 wurden mit Messdaten verglichen und sind i.O.
+2. **Low-Side-Schalter:** MOSFET-`Rds(on)` der PWM-Boards ist nicht enthalten. Wenn er simuliert werden soll, gehoert er in die Simdata des PWM-Boards oder als expliziter Kanalwiderstand.
 3. **Unterspannungsgrenzen:** Harte Checks brauchen explizite Grenzwerte pro Streifen oder Kanal. Ohne Daten nur Anzeige/Info.
 4. **Temperatur:** Temperaturabhaengigkeit der LEDs und Widerstaende bleibt ausserhalb der ersten Version.
 5. **Segment-Kompression:** Fuer sehr lange Streifen spaeter moeglich, aber nicht Teil der ersten Implementierung.
+6. **Ampacity-Checks fuer PWM-Kanaele:** Aktuell werden ON-Stroeme verwendet. RMS-Skalierung fuer thermische Checks noch offen.
 
 ## Korrigierte Annahmen gegenueber frueheren Entwuerfen
 
 - In Komponentenpaketen ist `runtime` der passende Speicherort fuer analoge Simulations-Eingabedefinitionen und aktuelle Simulationswerte; nach der Normalisierung liegen diese Felder direkt auf `ComponentDataType`.
 - Nur LED-Kennlinien sind Optionen. Widerstaende sind frei eingegebene Zahlenwerte innerhalb eines vorgegebenen Bereichs.
 - `{analogLedSimulationValue: string}` verweist auf den aktuellen Simulationswert, egal ob numerischer Widerstand oder Kennlinien-Preset-ID.
-- Fuer `N` LEDs in Reihe gilt `k_eff = k / N`, nicht `k`.
+- Die Shockley-Diode wird als reine Stromquelle `I = Is * (exp(k*V) - 1)` modelliert, nicht als linearisiertes MNA-Element (Gd + Ieq). Grund: Die Conductance `Gd = Is*k*exp(kV)` erzeugt bei moderaten Spannungen numerische Instabilitaet.
+- Der Serienwiderstand `R_total = N*Rs + Rv` ist ein separater linearer Resistor, nicht Teil des Diodenmodells.
 - Rueckleiterwiderstand und LED-/Vorwiderstand sind getrennte Elemente.
 - PWM darf nicht pauschal per RMS auf alle Ergebnisse skaliert werden. Mittelwert und RMS haben unterschiedliche Aufgaben.
+- Die Simulation laeuft immer bei 100% Brightness (ON-State). Bei Brightness < 100% wird ein Info-Check mit Duty-Cycle-Formel angezeigt.

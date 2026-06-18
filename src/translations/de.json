@@ -477,7 +477,8 @@
       "fuse": "Sicherung",
       "digitalLed": "Digitale LED",
       "dcdcConverter": "DC/DC-Wandler",
-      "diode": "Diode"
+      "diode": "Diode",
+      "analogLed": "Analoge LED"
     },
     "simulationTerminals": {
       "a": "A",

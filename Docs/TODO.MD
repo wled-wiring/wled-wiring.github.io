@@ -56,7 +56,7 @@ Konzept: `Docs/ANALOG_LED_SIMULATION_CONCEPT.MD`
 - [ ] `diagramToPackage.ts`/`Aus Diagramm uebernehmen` um `analogLedSimulationInputs` und `analogLedSimulationValues` erweitern.
 - [ ] Template-Update lokaler Komponenten: vorhandene analoge Simulationswerte bei Vorlage-Update mit neuen Inputs mergen.
 - [ ] `buildSimulationModel.ts` um analoge LED-Segmentierung erweitern: Plus-Leiter, Rueckleiter, interne Diodenknoten und VirtualPins.
-- [ ] `runSimulation.ts` um Shockley-Dioden mit linearisierter MNA-Stempelung erweitern.
+- [x] `runSimulation.ts` um Shockley-Dioden als reine Stromquelle mit Relaxation erweitert.
 - [ ] PWM-Ableitung implementieren: On-Spannung, Mittelstrom, RMS-Strom und Durchschnittsleistung getrennt speichern.
 - [ ] Ergebnisdarstellung und Simulation-Checks fuer analoge LED-Kanaele implementieren.
 - [ ] Ampacity-Checks fuer PWM-Kanaele auf RMS-Strom stuetzen.

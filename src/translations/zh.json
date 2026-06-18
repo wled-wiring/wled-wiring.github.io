@@ -460,7 +460,8 @@
       "fuse": "保险丝",
       "digitalLed": "数字 LED",
       "dcdcConverter": "DC/DC 转换器",
-      "diode": "二极管"
+      "diode": "二极管",
+      "analogLed": "模拟 LED"
     },
     "simulationTerminals": {
       "a": "A",

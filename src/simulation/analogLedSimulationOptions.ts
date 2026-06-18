@@ -1,3 +1,4 @@
+import type { ComponentDataType } from "../types";
 import type { SimulationCheckIssue, SimulationParameterPrimitive } from "./simulationTypes";
 
 export type AnalogLedCurrentCurveParameters = {
@@ -162,4 +163,71 @@ export const getAnalogLedCurrentCurveParameters = (
   curveId: string,
 ): AnalogLedCurrentCurveParameters | undefined => {
   return ANALOG_LED_CURRENT_CURVE_OPTIONS[curveId]?.parameters;
+};
+
+export const initializeAnalogLedSimulationValues = (
+  componentData: ComponentDataType,
+): ComponentDataType => {
+  const inputs = componentData.analogLedSimulationInputs;
+  if(!inputs) return componentData;
+
+  const defaults = createDefaultAnalogLedSimulationValues(inputs);
+  if(!defaults) return componentData;
+
+  return {
+    ...componentData,
+    analogLedSimulationValues: {
+      ...defaults,
+      ...componentData.analogLedSimulationValues,
+    },
+  };
+};
+
+export const withUpdatedAnalogLedSimulationDefaults = (
+  componentData: ComponentDataType,
+): ComponentDataType => {
+  const inputs = componentData.analogLedSimulationInputs;
+  if(!inputs) return componentData;
+
+  const defaults = createDefaultAnalogLedSimulationValues(inputs);
+  if(!defaults) return componentData;
+
+  const currentValues = componentData.analogLedSimulationValues;
+  if(!currentValues) {
+    return {
+      ...componentData,
+      analogLedSimulationValues: defaults,
+    };
+  }
+
+  const nextValues: AnalogLedSimulationValues = {};
+
+  for(const [key, input] of Object.entries(inputs)) {
+    const current = currentValues[key];
+    const defaultVal = defaults[key];
+
+    // If current equals default (or is missing), use new default
+    // If user changed it from default, keep their value
+    if(current === undefined || current === defaultVal) {
+      nextValues[key] = defaultVal;
+    } else {
+      // Validate: for current curves, check if still a valid option
+      if(input.kind === "currentCurve") {
+        const selectedId = String(current);
+        if(input.options.includes(selectedId)) {
+          nextValues[key] = current;
+        } else {
+          nextValues[key] = defaultVal;
+        }
+      } else {
+        // For resistances, keep user's value
+        nextValues[key] = current;
+      }
+    }
+  }
+
+  return {
+    ...componentData,
+    analogLedSimulationValues: nextValues,
+  };
 };

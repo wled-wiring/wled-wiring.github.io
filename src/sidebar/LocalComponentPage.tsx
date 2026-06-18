@@ -12,6 +12,7 @@ import { createReactFlowTemplate, normalizeComponentPackage } from '../component
 import { validateComponentPackage } from '../components/catalog/validateComponent';
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags';
 import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimulationOptions';
+import { initializeAnalogLedSimulationValues } from '../simulation/analogLedSimulationOptions';
 import { useUndoRedo } from '../utils/undoRedo';
 import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
 import { refreshComponentList } from '../components/ComponentList';
@@ -556,7 +557,7 @@ export const LocalComponentPage = () => {
                               id: String(Math.random()),
                               type,
                               position,
-                              data: initializeLedSimulationOptionValues(structuredClone(compData)),
+                              data: initializeAnalogLedSimulationValues(initializeLedSimulationOptionValues(structuredClone(compData))),
                             };
                             takeSnapshot('add component');
                             reactFlowInstance.setNodes((nds) => nds.concat(newNode));
