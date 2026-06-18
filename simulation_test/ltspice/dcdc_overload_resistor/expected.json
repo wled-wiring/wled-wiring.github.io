@@ -35,13 +35,13 @@
         "voltageDropV": 0.0000008
       }
     ],
-    "checkIssues": [
-      {
-        "id": "simulation-current-limit:component:dcdc:dcdc",
-        "severity": "error",
-        "title": "Current limit exceeded",
-        "descriptionIncludes": "exceeds limit 0.400 A"
-      }
-    ]
+                    "checkIssues":  [
+                                         {
+                                             "id":  "simulation-current-limit:component:dcdc:dcdc",
+                                             "severity":  "error",
+                                             "title":  "Current limit exceeded",
+                                             "descriptionIncludes":  "exceeds limit 0.40 A"
+                                         }
+                                     ]
   }
 }

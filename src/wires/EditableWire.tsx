@@ -815,6 +815,15 @@ export default function EditableWire ({
     const currentEdgeData = edge?.data as EdgeDataType | undefined;
     if(!edge || !currentEdgeData) return;
 
+    const hasActivePoint = index === undefined
+      ? (currentEdgeData.edgePoints ?? []).some((p) => p.active !== -1)
+      : (currentEdgeData.edgePoints ?? [])[index]?.active !== -1;
+
+    if(!hasActivePoint) {
+      edgePointDragSnapshotTakenRef.current = false;
+      return;
+    }
+
     const nextEdgePoints = (currentEdgeData.edgePoints ?? []).map((point, pointIndex) => ({
       ...point,
       active: index === undefined || pointIndex === index ? -1 : point.active,

@@ -135,6 +135,7 @@ type AnalogLedColorChannelDef = {
   color: string;
   inTerminal: string;
   outTerminal: string;
+  resistanceParam: string;
   seriesResistanceParam: string;
   currentCurveParam: string;
 };
@@ -192,11 +193,11 @@ const isAnalogLedElement = (
 ): element is AnalogLedElementUse => element.type === "analogLed";
 
 const ANALOG_LED_COLOR_DEFS: AnalogLedColorChannelDef[] = [
-  {color: "R", inTerminal: "R_In", outTerminal: "R_Out", seriesResistanceParam: "redSeriesResistanceOhm", currentCurveParam: "redCurrentCurve"},
-  {color: "G", inTerminal: "G_In", outTerminal: "G_Out", seriesResistanceParam: "greenSeriesResistanceOhm", currentCurveParam: "greenCurrentCurve"},
-  {color: "B", inTerminal: "B_In", outTerminal: "B_Out", seriesResistanceParam: "blueSeriesResistanceOhm", currentCurveParam: "blueCurrentCurve"},
-  {color: "W", inTerminal: "W_In", outTerminal: "W_Out", seriesResistanceParam: "whiteSeriesResistanceOhm", currentCurveParam: "whiteCurrentCurve"},
-  {color: "WW", inTerminal: "WW_In", outTerminal: "WW_Out", seriesResistanceParam: "warmWhiteSeriesResistanceOhm", currentCurveParam: "warmWhiteCurrentCurve"},
+  {color: "R", inTerminal: "R_In", outTerminal: "R_Out", resistanceParam: "redResistanceOhm", seriesResistanceParam: "redSeriesResistanceOhm", currentCurveParam: "redCurrentCurve"},
+  {color: "G", inTerminal: "G_In", outTerminal: "G_Out", resistanceParam: "greenResistanceOhm", seriesResistanceParam: "greenSeriesResistanceOhm", currentCurveParam: "greenCurrentCurve"},
+  {color: "B", inTerminal: "B_In", outTerminal: "B_Out", resistanceParam: "blueResistanceOhm", seriesResistanceParam: "blueSeriesResistanceOhm", currentCurveParam: "blueCurrentCurve"},
+  {color: "W", inTerminal: "W_In", outTerminal: "W_Out", resistanceParam: "whiteResistanceOhm", seriesResistanceParam: "whiteSeriesResistanceOhm", currentCurveParam: "whiteCurrentCurve"},
+  {color: "WW", inTerminal: "WW_In", outTerminal: "WW_Out", resistanceParam: "warmWhiteResistanceOhm", seriesResistanceParam: "warmWhiteSeriesResistanceOhm", currentCurveParam: "warmWhiteCurrentCurve"},
 ];
 
 const detectAnalogLedColorChannels = (
@@ -1821,13 +1822,15 @@ export const buildSimulationModel = (
               const seriesR = Number(analogLedElementPlan.parameters?.[ch.seriesResistanceParam]) || 0;
               const currentCurveId = String(analogLedElementPlan.parameters?.[ch.currentCurveParam] || "");
               const curveParams = getAnalogLedCurrentCurveParameters(currentCurveId);
+              const colorResistancePerMeter = Number(analogLedElementPlan.parameters?.[ch.resistanceParam]) || supplyRPerMeter;
 
-              const supplyNode = pinToCircuitNodeId.get(seg.supplyInPinId);
+              // Fix #1: LED branch connects at supplyOut (after Rplus), not supplyIn
+              const supplyNode = pinToCircuitNodeId.get(seg.supplyOutPinId);
               const colorInNode = pinToCircuitNodeId.get(colorSeg.inPinId);
               const colorOutNode = pinToCircuitNodeId.get(colorSeg.outPinId);
 
               // Color channel chain resistor: models the copper return path.
-              // Uses the same resistance per meter as the supply path.
+              // Fix #2: Uses color-specific resistance, not supply resistance
               if(colorInNode && colorOutNode) {
                 const chainRId = `component:${node.id}:${element.id}:section-${section.startIndex}:seg-${seg.segmentIndex}:${ch.color}:chainR`;
                 elements.push({
@@ -1836,7 +1839,7 @@ export const buildSimulationModel = (
                   sourceElementId: element.id,
                   type: "resistor",
                   terminals: {a: colorInNode, b: colorOutNode},
-                  parameters: {resistanceOhm: supplyRPerMeter / spm},
+                  parameters: {resistanceOhm: colorResistancePerMeter / spm},
                   analogLedPosition: {distanceM, segmentIndex: seg.segmentIndex, colorChannel: ch.color},
                 });
                 elementIds.push(chainRId);

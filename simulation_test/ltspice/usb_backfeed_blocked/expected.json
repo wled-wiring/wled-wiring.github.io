@@ -25,7 +25,13 @@
         "voltageDropV": 0
       }
     ],
-    "diagramCheckIssues": [],
+    "diagramCheckIssues": [
+      {
+        "id": "source-wire-cross-section-too-small-usb_cable",
+        "severity": "error",
+        "title": "Wire at source is too small"
+      }
+    ],
     "checkIssues": []
   }
 }
