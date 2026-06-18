@@ -800,6 +800,11 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
     onChange(nextHandles);
   };
 
+  const nudge = (dx: number, dy: number, event?: React.MouseEvent) => {
+    const step = event?.shiftKey ? 10 : 1;
+    updateActiveHandle((item) => ({...item, x: item.x + dx * step, y: item.y + dy * step}));
+  };
+
   const deleteActiveHandle = () => {
     if (activeIndex < 0) return;
     const nextHandles = removeArrayItem(handles, activeIndex);
@@ -920,21 +925,21 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   style={{width: 120}}
                 />
                 <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2}}>
-                  <Button size="small" icon={<UpOutlined />} onClick={() => {
-                    updateActiveHandle((item) => ({...item, y: item.y - 1}));
-                  }} style={{width: 28, height: 22, padding: 0}} />
+                  <Tooltip title={t('componentEditor.tooltips.nudgeHint')}>
+                    <Button size="small" icon={<UpOutlined />} onClick={(e) => nudge(0, -1, e)} style={{width: 28, height: 22, padding: 0}} />
+                  </Tooltip>
                   <div style={{display: 'flex', gap: 2}}>
-                    <Button size="small" icon={<LeftOutlined />} onClick={() => {
-                      updateActiveHandle((item) => ({...item, x: item.x - 1}));
-                    }} style={{width: 28, height: 22, padding: 0}} />
+                    <Tooltip title={t('componentEditor.tooltips.nudgeHint')}>
+                      <Button size="small" icon={<LeftOutlined />} onClick={(e) => nudge(-1, 0, e)} style={{width: 28, height: 22, padding: 0}} />
+                    </Tooltip>
                     <div style={{width: 28, height: 22}} />
-                    <Button size="small" icon={<RightOutlined />} onClick={() => {
-                      updateActiveHandle((item) => ({...item, x: item.x + 1}));
-                    }} style={{width: 28, height: 22, padding: 0}} />
+                    <Tooltip title={t('componentEditor.tooltips.nudgeHint')}>
+                      <Button size="small" icon={<RightOutlined />} onClick={(e) => nudge(1, 0, e)} style={{width: 28, height: 22, padding: 0}} />
+                    </Tooltip>
                   </div>
-                  <Button size="small" icon={<DownOutlined />} onClick={() => {
-                    updateActiveHandle((item) => ({...item, y: item.y + 1}));
-                  }} style={{width: 28, height: 22, padding: 0}} />
+                  <Tooltip title={t('componentEditor.tooltips.nudgeHint')}>
+                    <Button size="small" icon={<DownOutlined />} onClick={(e) => nudge(0, 1, e)} style={{width: 28, height: 22, padding: 0}} />
+                  </Tooltip>
                 </div>
               </div>
             </div>

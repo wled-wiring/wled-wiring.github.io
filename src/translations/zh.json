@@ -420,7 +420,8 @@
       "hide": "在非编辑模式下隐藏字段。",
       "showNameIfSelected": "仅在选定字段时显示字段名称。",
       "displayName": "在组件标签中显示字段名称。",
-      "customImage": "使用自定义图像代替默认控件。"
+      "customImage": "使用自定义图像代替默认控件。",
+      "nudgeHint": "微调 1 px（按住 Shift 键微调 10 px）"
     },
     "fieldUi": {
       "displayName": "显示名称",

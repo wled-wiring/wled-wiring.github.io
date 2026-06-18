@@ -419,7 +419,8 @@
       "hide": "Hide field in non-editing mode.",
       "showNameIfSelected": "Show field name only when the field is selected.",
       "displayName": "Show field name in the component label.",
-      "customImage": "Use a custom image instead of the default control."
+      "customImage": "Use a custom image instead of the default control.",
+      "nudgeHint": "Move 1 px (hold Shift for 10 px)"
     },
     "fieldUi": {
       "displayName": "Show name",

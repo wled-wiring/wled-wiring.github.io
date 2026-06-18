@@ -419,7 +419,8 @@
       "hide": "Feld im Nicht-Bearbeitungs-Modus verstecken.",
       "showNameIfSelected": "Feldnamen nur anzeigen, wenn das Feld ausgewaehlt ist.",
       "displayName": "Feldnamen im Komponenten-Label anzeigen.",
-      "customImage": "Benutzerdefiniertes Bild anstelle des Standard-Steuerelements verwenden."
+      "customImage": "Benutzerdefiniertes Bild anstelle des Standard-Steuerelements verwenden.",
+      "nudgeHint": "Um 1 px verschieben (Shift gedrueckt halten fuer 10 px)"
     },
     "fieldUi": {
       "displayName": "Name anzeigen",

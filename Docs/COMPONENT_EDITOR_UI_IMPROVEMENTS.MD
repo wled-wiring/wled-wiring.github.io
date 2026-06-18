@@ -128,7 +128,7 @@ Systematische Strukturierung aller Tabs durch einheitliche, übersetzte Sektions
 
 ---
 
-## 6. Überarbeitung des Optionen-Editors im Fields-Tab
+## 6. Überarbeitung des Optionen-Editors im Fields-Tab [IMPLEMENTED]
 ### Problem
 Im Fields-Tab werden bei Feldern vom Typ `select` die Optionen in einem manuellen Grid aus `<Flex>`-Zeilen dargestellt (Zeile 1576–1662). Die Tabellenköpfe sind starr über CSS-Breiten deklariert, die nicht exakt mit den Breiten der darunterliegenden Formularfelder übereinstimmen. Dies führt zu unschönen Verschiebungen, unleserlichen Beschriftungen auf kleineren Bildschirmen und schlechter Code-Wartbarkeit.
 
@@ -173,7 +173,7 @@ Portierung des Autosave-Konzepts auf den Komponenteneditor:
 
 ---
 
-## 9. Ergonomisches Nudge-Pad & Tastatursteuerung
+## 9. Ergonomisches Nudge-Pad & Tastatursteuerung [IMPLEMETED PARTIALLY]
 ### Problem
 Die Pfeiltasten im Handles-Tab zum feinen Verschieben eines Anschlusses (Nudging) sind eine hervorragende Idee. Allerdings sind sie aktuell schwer zu bedienen:
 - Sie unterstützen keine Tastatursteuerung (man muss mühsam mit der Maus auf die winzigen Knöpfe klicken).
