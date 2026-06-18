@@ -1292,6 +1292,10 @@
           "title": "Unpowered subcircuit ignored",
           "description": "A valid simulation subcircuit is not reachable from a voltage source and was ignored."
         },
+        "missingSimdata": {
+          "title": "Component has no simulation model",
+          "description": "This component is connected to a simulated supply, GND, or PWM net, but it does not define simulation data."
+        },
         "solverFailed": {
           "title": "Simulation solver failed",
           "description": "Solver returned status {{status}}."

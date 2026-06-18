@@ -1,5 +1,6 @@
 import type { Edge, Node } from "@xyflow/react";
 
+import i18next from "../i18n";
 import { createDiagramCheckContext } from "../check/checkContext";
 import type { CheckHandle, CheckNet, CheckNetClassification } from "../check/checkContext";
 import type { ComponentDataType, EdgeDataType, HandleDataType } from "../types";
@@ -1574,8 +1575,8 @@ export const buildSimulationModel = (
 
     issues.push(issue(
       `simulation-component:${node.id}:missing-simdata`,
-      "Component has no simulation model",
-      "This component is connected to a simulated supply, GND, or PWM net, but it does not define simulation data.",
+      i18next.t("sidebar.simulation.issues.missingSimdata.title", {ns: "main"}),
+      i18next.t("sidebar.simulation.issues.missingSimdata.description", {ns: "main"}),
       [{type: "node", nodeId: node.id}],
     ));
   });

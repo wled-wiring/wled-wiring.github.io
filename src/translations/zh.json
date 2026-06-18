@@ -1292,6 +1292,10 @@
           "title": "已忽略未供电子电路",
           "description": "一个有效的模拟子电路无法从任何电压源到达，因此已被忽略。"
         },
+        "missingSimdata": {
+          "title": "组件无仿真模型",
+          "description": "该组件已连接到模拟供电、GND 或 PWM 网络，但未定义仿真数据。"
+        },
         "solverFailed": {
           "title": "模拟求解器失败",
           "description": "求解器返回状态 {{status}}。"

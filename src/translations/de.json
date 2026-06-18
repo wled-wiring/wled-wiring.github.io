@@ -1292,6 +1292,10 @@
           "title": "Nicht versorgtes Teilnetz ignoriert",
           "description": "Ein gueltiges Simulationsteilnetz ist von keiner Spannungsquelle erreichbar und wurde ignoriert."
         },
+        "missingSimdata": {
+          "title": "Komponente hat kein Simulationsmodell",
+          "description": "Diese Komponente ist an ein simuliertes Versorgungs-, GND- oder PWM-Netz angeschlossen, definiert aber keine Simulationsdaten."
+        },
         "solverFailed": {
           "title": "Simulationssolver fehlgeschlagen",
           "description": "Der Solver hat den Status {{status}} zurueckgegeben."
