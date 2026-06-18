@@ -189,7 +189,7 @@ Aufwertung des Nudge-Pads zu einem professionellen Positionierungswerkzeug:
 
 ---
 
-## 10. Integration des "Input Fields Box" in den Runtime-Tab
+## 10. Integration des "Input Fields Box" in den Runtime-Tab [NOT NEEDED]
 ### Problem
 Die "Input Fields Box" (Eingabebox für benutzerdefinierte Komponenten-Felder) befindet sich derzeit am unteren Ende des **Fields**-Tabs. Dies ist aus zwei Gründen unstrukturiert:
 - Die Box steuert visuelle Eigenschaften (Position X/Y, Rahmenfarbe, Hintergrundfarbe des Gehäuses). Funktional gehört sie damit zur Laufzeitdarstellung (Runtime) der Komponente, nicht zur Strukturierung einzelner Datenfelder.

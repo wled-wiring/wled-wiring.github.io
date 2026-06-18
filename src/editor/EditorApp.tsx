@@ -1201,25 +1201,6 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </div>
               )}
             </Flex>
-            {isEditorModeAtLeast(editorMode, 'advanced') && (
-              <div style={{marginTop: 12}}>
-                <Typography.Text strong style={{display: 'block', marginBottom: 4}}>
-                  {t('componentEditor.fields.relatedToHandle')}
-                </Typography.Text>
-                <Select
-                  allowClear
-                  mode="multiple"
-                  optionFilterProp="label"
-                  value={activeHandle.relatedToHandle ?? []}
-                  options={handleOptions(handles).filter((option) => option.value !== activeHandle.id)}
-                  onChange={(relatedToHandle) => updateActiveHandle((item) => ({
-                    ...item,
-                    relatedToHandle: relatedToHandle.length > 0 ? relatedToHandle : undefined,
-                  }))}
-                  style={{width: '100%'}}
-                />
-              </div>
-            )}
             <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
               {t('componentEditor.labels.handleBehavior')}
             </Typography.Text>
@@ -1290,19 +1271,6 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
               {t('componentEditor.labels.lineRouting')}
             </Typography.Text>
             <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
-              {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label={t('componentEditor.tooltips.controllableBy')} style={{width: 180}}>
-                  <Select
-                    allowClear
-                    value={activeHandle.behavior?.controllableBy}
-                    options={handleOptions(handles)}
-                    onChange={(controllableBy) => updateActiveHandle((item) => ({
-                      ...item,
-                      behavior: {...(item.behavior ?? {}), controllableBy},
-                    }))}
-                  />
-                </Form.Item>
-              )}
               {/* Line width + Connection output direction */}
               <div>
                 <div style={{display: 'flex', gap: 8, marginBottom: 2}}>
@@ -1339,24 +1307,126 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Flex>
               </div>
             </Flex>
+            {isEditorModeAtLeast(editorMode, 'advanced') && (
+              <>
+                <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+                  {t('componentEditor.labels.pinRelations')}
+                </Typography.Text>
+                {isEditorModeAtLeast(editorMode, 'full') && (
+                  <div style={{marginBottom: 8}}>
+                    <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                      {t('componentEditor.tooltips.controllableBy')}
+                    </Typography.Text>
+                    <Select
+                      allowClear
+                      value={activeHandle.behavior?.controllableBy}
+                      options={handleOptions(handles)}
+                      onChange={(controllableBy) => updateActiveHandle((item) => ({
+                        ...item,
+                        behavior: {...(item.behavior ?? {}), controllableBy},
+                      }))}
+                      style={{width: '100%'}}
+                    />
+                  </div>
+                )}
+                <div>
+                  <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                    {t('componentEditor.fields.relatedToHandle')}
+                  </Typography.Text>
+                  <Select
+                    allowClear
+                    mode="multiple"
+                    optionFilterProp="label"
+                    value={activeHandle.relatedToHandle ?? []}
+                    options={handleOptions(handles).filter((option) => option.value !== activeHandle.id)}
+                    onChange={(relatedToHandle) => updateActiveHandle((item) => ({
+                      ...item,
+                      relatedToHandle: relatedToHandle.length > 0 ? relatedToHandle : undefined,
+                    }))}
+                    style={{width: '100%'}}
+                  />
+                </div>
+              </>
+            )}
             {isEditorModeAtLeast(editorMode, 'full') && (
-              <Form.Item label={<Tooltip title={t('componentEditor.tooltips.hideConditions')}>{t('componentEditor.fields.hideConditions')}</Tooltip>}>
-                <Select
-                  mode="multiple"
-                  value={(activeHandle.behavior?.hideConditions ?? []).map((condition) => condition.fieldId)}
-                  options={fieldOptions}
-                  onChange={(fieldIds) => updateActiveHandle((item) => ({
-                    ...item,
-                    behavior: {
-                      ...(item.behavior ?? {}),
-                      hideConditions: fieldIds.map((fieldId) => ({
-                        fieldId,
-                        values: item.behavior?.hideConditions?.find((condition) => condition.fieldId === fieldId)?.values ?? [],
-                      })),
-                    },
-                  }))}
-                />
-              </Form.Item>
+              <>
+                <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+                  {t('componentEditor.fields.hideConditions')}
+                </Typography.Text>
+                <Flex vertical gap={8}>
+                  {(activeHandle.behavior?.hideConditions ?? []).map((condition, conditionIndex) => {
+                    const selectedField = fields.find((f) => f.id === condition.fieldId);
+                    const valueOptions = selectedField?.type === 'select'
+                      ? selectedField.options.map((opt) => ({value: opt.value, label: `${opt.value}: ${localizedTextToInput(opt.label)}`}))
+                      : [];
+                    return (
+                      <Flex key={conditionIndex} gap={8} align="center" wrap="wrap">
+                        <Select
+                          value={condition.fieldId || undefined}
+                          options={fieldOptions}
+                          placeholder={t('componentEditor.fields.hideConditionField')}
+                          style={{width: 160}}
+                          onChange={(fieldId) => updateActiveHandle((item) => ({
+                            ...item,
+                            behavior: {
+                              ...(item.behavior ?? {}),
+                              hideConditions: (item.behavior?.hideConditions ?? []).map((c, i) =>
+                                i === conditionIndex ? {fieldId, values: []} : c,
+                              ),
+                            },
+                          }))}
+                        />
+                        <Select
+                          mode="multiple"
+                          value={condition.values}
+                          options={valueOptions}
+                          placeholder={t('componentEditor.fields.hideConditionValues')}
+                          style={{flex: '1 1 200px'}}
+                          onChange={(values) => updateActiveHandle((item) => ({
+                            ...item,
+                            behavior: {
+                              ...(item.behavior ?? {}),
+                              hideConditions: (item.behavior?.hideConditions ?? []).map((c, i) =>
+                                i === conditionIndex ? {...c, values} : c,
+                              ),
+                            },
+                          }))}
+                        />
+                        <Button
+                          size="small"
+                          type="text"
+                          danger
+                          icon={<DeleteOutlined />}
+                          onClick={() => updateActiveHandle((item) => ({
+                            ...item,
+                            behavior: {
+                              ...(item.behavior ?? {}),
+                              hideConditions: (item.behavior?.hideConditions ?? []).filter((_, i) => i !== conditionIndex),
+                            },
+                          }))}
+                        />
+                      </Flex>
+                    );
+                  })}
+                  <Button
+                    size="small"
+                    icon={<PlusOutlined />}
+                    onClick={() => updateActiveHandle((item) => ({
+                      ...item,
+                      behavior: {
+                        ...(item.behavior ?? {}),
+                        hideConditions: [...(item.behavior?.hideConditions ?? []), {fieldId: '', values: []}],
+                      },
+                    }))}
+                    style={{alignSelf: 'flex-start'}}
+                  >
+                    {t('componentEditor.actions.addHideCondition')}
+                  </Button>
+                  <Typography.Text type="secondary" style={{fontSize: 11}}>
+                    {t('componentEditor.labels.hideConditionHint')}
+                  </Typography.Text>
+                </Flex>
+              </>
             )}
           </Form>
         </Card>
@@ -2717,6 +2787,11 @@ const ComponentEditorContent = () => {
   const [localPkgList, setLocalPkgList] = useState(() => listLocalPackages());
   const [activeEditorTab, setActiveEditorTab] = useState('basics');
   const [previewFitNonce, setPreviewFitNonce] = useState(0);
+  const [openSelectsKey, setOpenSelectsKey] = useState(0);
+
+  const resetOpenSelects = () => {
+    setOpenSelectsKey((k) => k + 1);
+  };
   const [selectedHandleId, setSelectedHandleId] = useState<string | undefined>(
     () => componentPackage.component.handles[0]?.id,
   );
@@ -2999,6 +3074,7 @@ const ComponentEditorContent = () => {
               {t('componentEditor.actions.new')}
             </Button>
             <Select
+              key={`core-${openSelectsKey}`}
               showSearch
               placeholder={t('componentEditor.actions.openCore')}
               optionFilterProp="label"
@@ -3009,10 +3085,14 @@ const ComponentEditorContent = () => {
               }))}
               onSelect={(componentId) => {
                 const definition = coreDefinitions.find((item) => item.componentId === componentId);
-                if (definition) replacePackage(clonePackageForLocalEdit(definition.package));
+                if (definition) {
+                  replacePackage(clonePackageForLocalEdit(definition.package));
+                  resetOpenSelects();
+                }
               }}
             />
             <Select
+              key={`draft-${openSelectsKey}`}
               placeholder={t('componentEditor.actions.openLocal')}
               style={{minWidth: 220}}
               value={undefined}
@@ -3035,7 +3115,10 @@ const ComponentEditorContent = () => {
                         borderRadius: 4,
                       }}
                       className="ant-select-item ant-select-item-option"
-                      onClick={() => replacePackage(structuredClone(draft.componentPackage))}
+                      onClick={() => {
+                        replacePackage(structuredClone(draft.componentPackage));
+                        resetOpenSelects();
+                      }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '')}
                     >
@@ -3066,6 +3149,7 @@ const ComponentEditorContent = () => {
               )}
             />
             <Select
+              key={`local-${openSelectsKey}`}
               placeholder={t('componentEditor.actions.openLocalComponent')}
               style={{minWidth: 220}}
               allowClear
@@ -3075,7 +3159,10 @@ const ComponentEditorContent = () => {
               }))}
               onSelect={(pkgId) => {
                 const loaded = loadLocalPackage(pkgId);
-                if (loaded) replacePackage(loaded);
+                if (loaded) {
+                  replacePackage(loaded);
+                  resetOpenSelects();
+                }
               }}
               onClear={() => {}}
             />
