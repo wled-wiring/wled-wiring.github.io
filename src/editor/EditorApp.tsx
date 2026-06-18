@@ -101,8 +101,11 @@ type PreviewFlowControls = {
 
 const HANDLE_TYPE_OPTIONS = ['source', 'target'].map((value) => ({value, label: value}));
 const HANDLE_ALIGN_OPTIONS = ['start', 'end'].map((value) => ({value, label: value}));
-const HANDLE_POSTYPE_OPTIONS = ['centered', 'top', 'bottom', 'left', 'right'].map((value) => ({value, label: value}));
-const HANDLE_POSITION_OPTIONS = ['left', 'right', 'top', 'bottom'].map((value) => ({value, label: value}));
+const HANDLE_POSTYPE_OPTIONS = (t: (key: string) => string) => 
+  ['centered', 'top', 'bottom', 'left', 'right'].map((value) => ({value, label: t(`componentEditor.fields.postypeOptions.${value}`)}));
+
+const HANDLE_POSITION_OPTIONS = (t: (key: string) => string) => 
+  ['left', 'right', 'top', 'bottom'].map((value) => ({value, label: t(`componentEditor.fields.positionOptions.${value}`)}));
 const SIMULATION_ELEMENT_TYPES: ComponentSimulationElementType[] = [
   'resistor',
   'shortBridge',
@@ -546,13 +549,14 @@ const useJsonSection = <Value,>(
 type JsonSectionProps = {
   title: string;
   description: string;
+  buttonText?: string;
   text: string;
   error?: string;
   onChange: (value: string) => void;
   onApply: () => void;
 };
 
-const JsonSection = ({title, description, text, error, onChange, onApply}: JsonSectionProps) => (
+const JsonSection = ({title, description, buttonText, text, error, onChange, onApply}: JsonSectionProps) => (
   <Flex vertical gap={8}>
     <Typography.Text strong>{title}</Typography.Text>
     <Typography.Text type="secondary">{description}</Typography.Text>
@@ -564,31 +568,20 @@ const JsonSection = ({title, description, text, error, onChange, onApply}: JsonS
       spellCheck={false}
       style={{fontFamily: 'Consolas, monospace'}}
     />
-    <Button onClick={onApply}>{title}</Button>
+    <Tooltip title={description}>
+      <Button onClick={onApply}>{buttonText ?? title}</Button>
+    </Tooltip>
   </Flex>
 );
 
 type StructuredSectionProps = {
   ui: React.ReactNode;
-  json: React.ReactNode;
+  json?: React.ReactNode;
   editorMode: EditorMode;
 };
 
-const StructuredSection = ({ui, json, editorMode}: StructuredSectionProps) => {
-  const {t} = useTranslation(['main']);
-
-  if (!isEditorModeAtLeast(editorMode, 'full')) {
-    return <>{ui}</>;
-  }
-
-  return (
-    <Tabs
-      items={[
-        {key: 'ui', label: t('componentEditor.editorModes.ui'), children: ui},
-        {key: 'json', label: t('componentEditor.editorModes.json'), children: json},
-      ]}
-    />
-  );
+const StructuredSection = ({ui}: StructuredSectionProps) => {
+  return <>{ui}</>;
 };
 
 const handleOptions = (handles: ComponentHandleDefinition[]) => (
@@ -867,7 +860,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
         >
           <Form layout="vertical">
             <Flex gap={8} wrap="wrap">
-              <Form.Item label={t('componentEditor.fields.handleId')} style={{flex: '1 1 160px'}}>
+              <Form.Item label={t('componentEditor.fields.handleId')} style={{flex: '1 1 200px'}}>
                 <Input
                   value={activeHandle.id}
                   onChange={(event) => {
@@ -886,16 +879,6 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   }))}
                 />
               </Form.Item>
-              <Form.Item label={t('componentEditor.fields.description')} style={{flex: '1 1 180px'}}>
-                <LocalizedTextEditor
-                  multiline
-                  value={activeHandle.description}
-                  onChange={(description) => updateActiveHandle((item) => ({
-                    ...item,
-                    description,
-                  }))}
-                />
-              </Form.Item>
               {isEditorModeAtLeast(editorMode, 'full') && (
                 <Form.Item label={t('componentEditor.fields.handleType')} style={{width: 120}}>
                   <Select
@@ -906,84 +889,141 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Form.Item>
               )}
             </Flex>
+            <Form.Item label={t('componentEditor.fields.description')} style={{marginTop: 4}}>
+              <LocalizedTextEditor
+                multiline
+                value={activeHandle.description}
+                onChange={(description) => updateActiveHandle((item) => ({
+                  ...item,
+                  description,
+                }))}
+              />
+            </Form.Item>
             <Typography.Text strong>{t('componentEditor.labels.positionAndSize')}</Typography.Text>
-            <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
-              <Form.Item label={t('componentEditor.fields.handleX')} style={{width: 108}}>
+            {/* Position: X, Y + Nudge Buttons */}
+            <div style={{marginTop: 8, marginBottom: 4}}>
+              <div style={{display: 'flex', gap: 8, marginBottom: 2}}>
+                <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>{t('componentEditor.fields.handleX')}</Typography.Text>
+                <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>{t('componentEditor.fields.handleY')}</Typography.Text>
+              </div>
+              <div style={{display: 'flex', gap: 8, alignItems: 'center'}}>
                 <InputNumber
                   value={activeHandle.x}
                   onChange={(value) => updateActiveHandle((item) => ({...item, x: value ?? 0}))}
-                  style={{width: '100%'}}
+                  style={{width: 120}}
                 />
-              </Form.Item>
-              <Form.Item label={t('componentEditor.fields.handleY')} style={{width: 108}}>
                 <InputNumber
                   value={activeHandle.y}
                   onChange={(value) => updateActiveHandle((item) => ({...item, y: value ?? 0}))}
-                  style={{width: '100%'}}
+                  style={{width: 120}}
                 />
-              </Form.Item>
-              <Form.Item label={t('componentEditor.fields.handleWidth')} style={{width: 108}}>
+                <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2}}>
+                  <Button size="small" icon={<UpOutlined />} onClick={() => {
+                    updateActiveHandle((item) => ({...item, y: item.y - 1}));
+                  }} style={{width: 28, height: 22, padding: 0}} />
+                  <div style={{display: 'flex', gap: 2}}>
+                    <Button size="small" icon={<LeftOutlined />} onClick={() => {
+                      updateActiveHandle((item) => ({...item, x: item.x - 1}));
+                    }} style={{width: 28, height: 22, padding: 0}} />
+                    <div style={{width: 28, height: 22}} />
+                    <Button size="small" icon={<RightOutlined />} onClick={() => {
+                      updateActiveHandle((item) => ({...item, x: item.x + 1}));
+                    }} style={{width: 28, height: 22, padding: 0}} />
+                  </div>
+                  <Button size="small" icon={<DownOutlined />} onClick={() => {
+                    updateActiveHandle((item) => ({...item, y: item.y + 1}));
+                  }} style={{width: 28, height: 22, padding: 0}} />
+                </div>
+              </div>
+            </div>
+            {/* Size & Alignment: Width, Height, xalign, yalign */}
+            <div>
+              <div style={{display: 'flex', gap: 8, marginBottom: 2}}>
+                <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>{t('componentEditor.fields.handleWidth')}</Typography.Text>
+                <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>{t('componentEditor.fields.handleHeight')}</Typography.Text>
+                {isEditorModeAtLeast(editorMode, 'full') && (
+                  <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>{t('componentEditor.fields.xalign')}</Typography.Text>
+                )}
+                {isEditorModeAtLeast(editorMode, 'full') && (
+                  <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>{t('componentEditor.fields.yalign')}</Typography.Text>
+                )}
+              </div>
+              <Flex gap={8}>
                 <InputNumber
                   value={activeHandle.width}
                   onChange={(value) => updateActiveHandle((item) => ({...item, width: value ?? 0}))}
-                  style={{width: '100%'}}
+                  style={{width: 120}}
                 />
-              </Form.Item>
-              <Form.Item label={t('componentEditor.fields.handleHeight')} style={{width: 108}}>
                 <InputNumber
                   value={activeHandle.height}
                   onChange={(value) => updateActiveHandle((item) => ({...item, height: value ?? 0}))}
-                  style={{width: '100%'}}
+                  style={{width: 120}}
                 />
-              </Form.Item>
-              {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label={t('componentEditor.fields.xalign')} style={{width: 112}}>
+                {isEditorModeAtLeast(editorMode, 'full') && (
                   <Select
                     value={activeHandle.xalign}
                     options={HANDLE_ALIGN_OPTIONS}
                     onChange={(xalign) => updateActiveHandle((item) => ({...item, xalign}))}
+                    style={{width: 120}}
                   />
-                </Form.Item>
-              )}
-              {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label={t('componentEditor.fields.yalign')} style={{width: 112}}>
+                )}
+                {isEditorModeAtLeast(editorMode, 'full') && (
                   <Select
                     value={activeHandle.yalign}
                     options={HANDLE_ALIGN_OPTIONS}
                     onChange={(yalign) => updateActiveHandle((item) => ({...item, yalign}))}
+                    style={{width: 120}}
                   />
-                </Form.Item>
-              )}
-              {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label={t('componentEditor.fields.postype')} style={{width: 132}}>
-                  <Select
-                    value={activeHandle.postype}
-                    options={HANDLE_POSTYPE_OPTIONS}
-                    onChange={(postype) => updateActiveHandle((item) => ({...item, postype}))}
-                  />
-                </Form.Item>
-              )}
-              {isEditorModeAtLeast(editorMode, 'full') && (
-                <Form.Item label={t('componentEditor.fields.position')} style={{width: 132}}>
+                )}
+              </Flex>
+            </div>
+            {/* Wire start point + Side */}
+            <div style={{marginTop: 4}}>
+              <div style={{display: 'flex', gap: 8, marginBottom: 2}}>
+                <Tooltip title={t('componentEditor.tooltips.postype')}>
+                  <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>
+                    {t('componentEditor.fields.postype')}
+                  </Typography.Text>
+                </Tooltip>
+                {isEditorModeAtLeast(editorMode, 'full') && (
+                  <Typography.Text type="secondary" style={{width: 120, fontSize: 11}}>
+                    {t('componentEditor.fields.position')}
+                  </Typography.Text>
+                )}
+              </div>
+              <Flex gap={8}>
+                <Select
+                  value={activeHandle.postype}
+                  options={HANDLE_POSTYPE_OPTIONS(t)}
+                  onChange={(postype) => updateActiveHandle((item) => ({...item, postype}))}
+                  style={{width: 120}}
+                />
+                {isEditorModeAtLeast(editorMode, 'full') && (
                   <Select
                     value={activeHandle.position}
-                    options={HANDLE_POSITION_OPTIONS}
-                  onChange={(position) => updateActiveHandle((item) => ({...item, position}))}
-                />
-                </Form.Item>
-              )}
-            </Flex>
-            <Form.Item label={t('componentEditor.fields.functions')}>
-              <Select
-                mode="multiple"
-                value={activeHandle.functions ?? []}
-                options={KNOWN_HANDLE_FUNCTIONS.map((value) => ({value, label: t(`componentEditor.handleFunctions.${value}`)}))}
-                onChange={(functions) => updateActiveHandle((item) => ({
-                  ...item,
-                  functions: functions.length > 0 ? functions : undefined,
-                }))}
-              />
-            </Form.Item>
+                    options={HANDLE_POSITION_OPTIONS(t)}
+                    onChange={(position) => updateActiveHandle((item) => ({...item, position}))}
+                    style={{width: 120}}
+                  />
+                )}
+              </Flex>
+            </div>
+            <Typography.Text strong style={{display: 'block', marginTop: 8, marginBottom: 4}}>
+              {t('componentEditor.fields.functions')}
+            </Typography.Text>
+            <Select
+              mode="multiple"
+              value={activeHandle.functions ?? []}
+              options={KNOWN_HANDLE_FUNCTIONS.map((value) => ({value, label: t(`componentEditor.handleFunctions.${value}`)}))}
+              onChange={(functions) => updateActiveHandle((item) => ({
+                ...item,
+                functions: functions.length > 0 ? functions : undefined,
+              }))}
+              style={{width: '100%'}}
+            />
+            <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+              {t('componentEditor.labels.handleBorder')}
+            </Typography.Text>
             <Flex gap={8} wrap="wrap">
               <Form.Item label={t('componentEditor.fields.borderColor')} style={{width: 128}}>
                 <ColorPicker
@@ -1031,31 +1071,59 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 />
               </Form.Item>
             </Flex>
-            <Flex gap={8} wrap="wrap">
-              <Form.Item label={t('componentEditor.tooltips.vout')} style={{width: 140}}>
+            <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+              {t('componentEditor.labels.electricalLimits')}
+            </Typography.Text>
+            <div>
+              <div style={{display: 'flex', gap: 8, marginBottom: 2}}>
+                <Tooltip title={t('componentEditor.tooltips.vout')}>
+                  <Typography.Text type="secondary" style={{width: 140, fontSize: 11}}>
+                    {t('componentEditor.fields.vout')}
+                  </Typography.Text>
+                </Tooltip>
+                {isEditorModeAtLeast(editorMode, 'advanced') && (
+                  <Tooltip title={t('componentEditor.tooltips.voutDependency')}>
+                    <Typography.Text type="secondary" style={{width: 180, fontSize: 11}}>
+                      {t('componentEditor.fields.voutDependency')}
+                    </Typography.Text>
+                  </Tooltip>
+                )}
+              </div>
+              <Flex gap={8}>
                 <InputNumber
                   value={activeHandle.voltage?.out}
                   onChange={(out) => updateActiveHandle((item) => ({
                     ...item,
-                    voltage: {...(item.voltage ?? {}), out: out ?? undefined},
+                    voltage: {
+                      ...(item.voltage ?? {}),
+                      out: out ?? undefined,
+                      outDependency: out ? undefined : item.voltage?.outDependency,
+                    },
                   }))}
                   addonAfter="V"
-                  style={{width: '100%'}}
+                  disabled={!!activeHandle.voltage?.outDependency}
+                  style={{width: 140}}
                 />
-              </Form.Item>
-              {isEditorModeAtLeast(editorMode, 'advanced') && (
-                <Form.Item label={t('componentEditor.tooltips.voutDependency')} style={{width: 180}}>
+                {isEditorModeAtLeast(editorMode, 'advanced') && (
                   <Select
                     allowClear
                     value={activeHandle.voltage?.outDependency}
-                    options={handleOptions(handles)}
+                    options={handleOptions(handles).filter((option) => option.value !== activeHandle.id)}
                     onChange={(outDependency) => updateActiveHandle((item) => ({
                       ...item,
-                      voltage: {...(item.voltage ?? {}), outDependency},
+                      voltage: {
+                        ...(item.voltage ?? {}),
+                        outDependency,
+                        out: outDependency ? undefined : item.voltage?.out,
+                      },
                     }))}
+                    disabled={activeHandle.voltage?.out !== undefined}
+                    style={{width: 180}}
                   />
-                </Form.Item>
-              )}
+                )}
+              </Flex>
+            </div>
+            <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
               <Form.Item label={t('componentEditor.tooltips.toleranceMin')} style={{width: 180}}>
                 <InputNumber
                   value={activeHandle.voltage?.toleranceMin}
@@ -1091,36 +1159,46 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 />
               </Form.Item>
               {isEditorModeAtLeast(editorMode, 'advanced') && (
-                <>
-                  <Form.Item label={t('componentEditor.tooltips.crossSectionAbsolute')} style={{width: 180}}>
-                    <InputNumber
-                      min={0}
-                      addonAfter="mm2"
-                      value={activeHandle.maxCrossSectionAbsolute}
-                      onChange={(maxCrossSectionAbsolute) => updateActiveHandle((item) => ({
-                        ...item,
-                        maxCrossSectionAbsolute: maxCrossSectionAbsolute ?? undefined,
-                      }))}
-                      style={{width: '100%'}}
-                    />
-                  </Form.Item>
-                  <Form.Item label={t('componentEditor.tooltips.crossSectionWarning')} style={{width: 180}}>
-                    <InputNumber
-                      min={0}
-                      addonAfter="mm2"
-                      value={activeHandle.maxCrossSectionWarning}
-                      onChange={(maxCrossSectionWarning) => updateActiveHandle((item) => ({
-                        ...item,
-                        maxCrossSectionWarning: maxCrossSectionWarning ?? undefined,
-                      }))}
-                      style={{width: '100%'}}
-                    />
-                  </Form.Item>
-                </>
+                <div>
+                  <Tooltip title={t('componentEditor.tooltips.crossSectionGroup')}>
+                    <Typography.Text strong style={{display: 'block', fontSize: 12, marginBottom: 4}}>
+                      {t('componentEditor.tooltips.crossSectionGroup')}
+                    </Typography.Text>
+                  </Tooltip>
+                  <Flex gap={8}>
+                    <Form.Item label={t('componentEditor.tooltips.crossSectionWarning')} style={{width: 180, marginBottom: 0}}>
+                      <InputNumber
+                        min={0}
+                        addonAfter="mm²"
+                        value={activeHandle.maxCrossSectionWarning}
+                        onChange={(maxCrossSectionWarning) => updateActiveHandle((item) => ({
+                          ...item,
+                          maxCrossSectionWarning: maxCrossSectionWarning ?? undefined,
+                        }))}
+                        style={{width: '100%'}}
+                      />
+                    </Form.Item>
+                    <Form.Item label={t('componentEditor.tooltips.crossSectionAbsolute')} style={{width: 180, marginBottom: 0}}>
+                      <InputNumber
+                        min={0}
+                        addonAfter="mm²"
+                        value={activeHandle.maxCrossSectionAbsolute}
+                        onChange={(maxCrossSectionAbsolute) => updateActiveHandle((item) => ({
+                          ...item,
+                          maxCrossSectionAbsolute: maxCrossSectionAbsolute ?? undefined,
+                        }))}
+                        style={{width: '100%'}}
+                      />
+                    </Form.Item>
+                  </Flex>
+                </div>
               )}
             </Flex>
             {isEditorModeAtLeast(editorMode, 'advanced') && (
-              <Form.Item label={t('componentEditor.fields.relatedToHandle')}>
+              <div style={{marginTop: 12}}>
+                <Typography.Text strong style={{display: 'block', marginBottom: 4}}>
+                  {t('componentEditor.fields.relatedToHandle')}
+                </Typography.Text>
                 <Select
                   allowClear
                   mode="multiple"
@@ -1131,9 +1209,13 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                     ...item,
                     relatedToHandle: relatedToHandle.length > 0 ? relatedToHandle : undefined,
                   }))}
+                  style={{width: '100%'}}
                 />
-              </Form.Item>
+              </div>
             )}
+            <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+              {t('componentEditor.labels.handleBehavior')}
+            </Typography.Text>
             <Space wrap>
               <Tooltip title={t('componentEditor.tooltips.mustBeConnected')}>
                 <Checkbox
@@ -1197,6 +1279,9 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </>
               )}
             </Space>
+            <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+              {t('componentEditor.labels.lineRouting')}
+            </Typography.Text>
             <Flex gap={8} wrap="wrap" style={{marginTop: 8}}>
               {isEditorModeAtLeast(editorMode, 'full') && (
                 <Form.Item label={t('componentEditor.tooltips.controllableBy')} style={{width: 180}}>
@@ -1211,29 +1296,41 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                   />
                 </Form.Item>
               )}
-              {isEditorModeAtLeast(editorMode, 'advanced') && (
-                <Form.Item label={t('componentEditor.tooltips.preferredLineWidth')} style={{width: 180}}>
-                  <InputNumber
-                    value={activeHandle.behavior?.preferredLineWidth}
-                    onChange={(preferredLineWidth) => updateActiveHandle((item) => ({
+              {/* Line width + Connection output direction */}
+              <div>
+                <div style={{display: 'flex', gap: 8, marginBottom: 2}}>
+                  {isEditorModeAtLeast(editorMode, 'advanced') && (
+                    <Typography.Text type="secondary" style={{width: 180, fontSize: 11}}>
+                      {t('componentEditor.tooltips.preferredLineWidth')}
+                    </Typography.Text>
+                  )}
+                  <Typography.Text type="secondary" style={{width: 180, fontSize: 11}}>
+                    {t('componentEditor.tooltips.preferredLineDirection')}
+                  </Typography.Text>
+                </div>
+                <Flex gap={8} align="center">
+                  {isEditorModeAtLeast(editorMode, 'advanced') && (
+                    <InputNumber
+                      value={activeHandle.behavior?.preferredLineWidth}
+                      onChange={(preferredLineWidth) => updateActiveHandle((item) => ({
+                        ...item,
+                        behavior: {...(item.behavior ?? {}), preferredLineWidth: preferredLineWidth ?? undefined},
+                      }))}
+                      style={{width: 180}}
+                    />
+                  )}
+                  <Select
+                    allowClear
+                    value={activeHandle.behavior?.preferredLineDirection}
+                    options={['up', 'down', 'left', 'right'].map((value) => ({value, label: t(`componentEditor.tooltips.preferredLineDirections.${value}`)}))}
+                    onChange={(preferredLineDirection) => updateActiveHandle((item) => ({
                       ...item,
-                      behavior: {...(item.behavior ?? {}), preferredLineWidth: preferredLineWidth ?? undefined},
+                      behavior: {...(item.behavior ?? {}), preferredLineDirection},
                     }))}
-                    style={{width: '100%'}}
+                    style={{width: 180}}
                   />
-                </Form.Item>
-              )}
-              <Form.Item label={t('componentEditor.tooltips.preferredLineDirection')} style={{width: 180}}>
-                <Select
-                  allowClear
-                  value={activeHandle.behavior?.preferredLineDirection}
-                  options={['up', 'down', 'left', 'right'].map((value) => ({value, label: t(`componentEditor.tooltips.preferredLineDirections.${value}`)}))}
-                  onChange={(preferredLineDirection) => updateActiveHandle((item) => ({
-                    ...item,
-                    behavior: {...(item.behavior ?? {}), preferredLineDirection},
-                  }))}
-                />
-              </Form.Item>
+                </Flex>
+              </div>
             </Flex>
             {isEditorModeAtLeast(editorMode, 'full') && (
               <Form.Item label={<Tooltip title={t('componentEditor.tooltips.hideConditions')}>{t('componentEditor.fields.hideConditions')}</Tooltip>}>
@@ -1266,9 +1363,11 @@ type FieldsEditorProps = {
   onSelectedFieldIndexChange: (index: number | undefined) => void;
   onChange: (fields: ComponentFieldDefinition[]) => void;
   editorMode: EditorMode;
+  runtime?: ComponentRuntimeDefinition;
+  onRuntimeChange?: (runtime: ComponentRuntimeDefinition | undefined) => void;
 };
 
-const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, onChange, editorMode}: FieldsEditorProps) => {
+const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, onChange, editorMode, runtime, onRuntimeChange}: FieldsEditorProps) => {
   const {t} = useTranslation(['main']);
   const activeIndex = selectedFieldIndex !== undefined && selectedFieldIndex >= 0 && selectedFieldIndex < fields.length
     ? selectedFieldIndex
@@ -1361,8 +1460,11 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
           title={activeField.id || t('componentEditor.labels.unnamed')}
         >
           <Form layout="vertical">
+            <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+              {t('componentEditor.labels.fieldIdentity')}
+            </Typography.Text>
             <Flex gap={8} wrap="wrap">
-              <Form.Item label={t('componentEditor.fields.fieldId')} style={{flex: '1 1 160px'}}>
+              <Form.Item label={t('componentEditor.fields.fieldId')} style={{flex: '1 1 200px'}}>
                 <Input
                   value={activeField.id}
                   onChange={(event) => updateActiveField((item) => ({...item, id: event.target.value}))}
@@ -1417,7 +1519,11 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
               </Form.Item>
             </Flex>
             {activeField.type === 'number' ? (
-              <Flex gap={8} wrap="wrap">
+              <>
+                <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+                  {t('componentEditor.labels.numericRange')}
+                </Typography.Text>
+                <Flex gap={8} wrap="wrap">
                 {(['value', 'min', 'max', 'step'] as const).map((key) => (
                   <Form.Item key={key} label={t(`componentEditor.fields.field${key.charAt(0).toUpperCase() + key.slice(1)}`)} style={{width: 120}}>
                     <InputNumber
@@ -1430,6 +1536,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   </Form.Item>
                 ))}
               </Flex>
+              </>
             ) : (
               <Flex vertical gap={8}>
                 <Form.Item label={t('componentEditor.fields.selectedValue')} style={{maxWidth: 220}}>
@@ -1558,6 +1665,9 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
             {isEditorModeAtLeast(editorMode, 'advanced') && (
               <>
                 <Divider style={{margin: '8px 0'}} />
+                <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
+                  {t('componentEditor.labels.uiOptions')}
+                </Typography.Text>
                 <Space wrap>
                   {(['displayName', 'hide', 'showNameIfSelected', 'customImage'] as const).map((key) => (
                     <Tooltip key={key} title={t(`componentEditor.tooltips.${key}`)}>
@@ -1602,6 +1712,74 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
             )}
           </Form>
         </Card>
+
+        {/* Input Fields Box from runtime */}
+        {runtime && onRuntimeChange && (
+          <>
+            <Divider style={{margin: '8px 0'}} />
+            <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
+              {t('componentEditor.labels.inputFieldsBox')}
+            </Typography.Text>
+            <Flex gap={8} wrap="wrap">
+              <Form.Item label="X" style={{width: 80}}>
+                <InputNumber
+                  value={runtime.inputFieldsBox?.x}
+                  onChange={(v) => onRuntimeChange({
+                    ...runtime,
+                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), x: v ?? undefined},
+                  })}
+                  style={{width: '100%'}}
+                />
+              </Form.Item>
+              <Form.Item label="Y" style={{width: 80}}>
+                <InputNumber
+                  value={runtime.inputFieldsBox?.y}
+                  onChange={(v) => onRuntimeChange({
+                    ...runtime,
+                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), y: v ?? undefined},
+                  })}
+                  style={{width: '100%'}}
+                />
+              </Form.Item>
+              <Form.Item label={t('componentEditor.fields.inputFieldsBoxBorderType')} style={{width: 120}}>
+                <Select
+                  allowClear
+                  value={runtime.inputFieldsBox?.borderType}
+                  options={[{value: 'solid', label: 'Solid'}, {value: 'dashed', label: 'Dashed'}, {value: 'dotted', label: 'Dotted'}, {value: 'transparent', label: 'Transparent'}]}
+                  onChange={(v) => onRuntimeChange({
+                    ...runtime,
+                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), borderType: v},
+                  })}
+                  style={{width: '100%'}}
+                />
+              </Form.Item>
+              <Form.Item label={t('componentEditor.fields.inputFieldsBoxBorderColor')} style={{width: 120}}>
+                <ColorPicker
+                  value={runtime.inputFieldsBox?.borderColor ?? '#000000'}
+                  presets={WIRE_COLOR_PICKER_PRESETS}
+                  panelRender={customColorPanelRender}
+                  size="small"
+                  onChange={(_, color) => onRuntimeChange({
+                    ...runtime,
+                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), borderColor: color, borderType: runtime.inputFieldsBox?.borderType ?? 'solid'},
+                  })}
+                />
+              </Form.Item>
+              <Form.Item label={t('componentEditor.fields.inputFieldsBoxBackgroundColor')} style={{width: 120}}>
+                <ColorPicker
+                  value={runtime.inputFieldsBox?.backgroundColor ?? '#ffffff'}
+                  presets={WIRE_COLOR_PICKER_PRESETS}
+                  panelRender={customColorPanelRender}
+                  size="small"
+                  onChange={(_, color) => onRuntimeChange({
+                    ...runtime,
+                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), backgroundColor: color},
+                  })}
+                />
+              </Form.Item>
+            </Flex>
+          </>
+        )}
     </Flex>
   );
 };
@@ -1632,6 +1810,10 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
 
   return (
     <Form layout="vertical">
+      {/* Display section */}
+      <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
+        {t('componentEditor.labels.runtimeDisplay')}
+      </Typography.Text>
       <Flex gap={8} wrap="wrap">
         <Form.Item label={t('componentEditor.fields.color')} style={{width: 140}}>
           <ColorPicker
@@ -1674,12 +1856,6 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
             onChange={(event) => update({infoTextFontFamily: event.target.value || undefined})}
           />
         </Form.Item>
-        <Form.Item label={t('componentEditor.fields.wireInfoForNodeId')} style={{flex: '1 1 180px'}}>
-          <Input
-            value={data.wireInfoForNodeId ?? ''}
-            onChange={(event) => update({wireInfoForNodeId: event.target.value || undefined})}
-          />
-        </Form.Item>
       </Flex>
       <Form.Item label={t('componentEditor.fields.infoText')}>
         <Input
@@ -1687,152 +1863,22 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
           onChange={(event) => update({infoText: event.target.value || undefined})}
         />
       </Form.Item>
-
-      {/* Input Fields Box */}
-      <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
-        {t('componentEditor.labels.inputFieldsBox')}
-      </Typography.Text>
-      <Flex gap={8} wrap="wrap">
-        <Form.Item label="X" style={{width: 80}}>
-          <InputNumber
-            value={data.inputFieldsBox?.x}
-            onChange={(v) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), x: v ?? undefined}})}
-            style={{width: '100%'}}
-          />
-        </Form.Item>
-        <Form.Item label="Y" style={{width: 80}}>
-          <InputNumber
-            value={data.inputFieldsBox?.y}
-            onChange={(v) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), y: v ?? undefined}})}
-            style={{width: '100%'}}
-          />
-        </Form.Item>
-        <Form.Item label={t('componentEditor.fields.inputFieldsBox.borderType')} style={{width: 120}}>
-          <Select
-            allowClear
-            value={data.inputFieldsBox?.borderType}
-            options={[{value: 'solid', label: 'Solid'}, {value: 'dashed', label: 'Dashed'}, {value: 'dotted', label: 'Dotted'}, {value: 'transparent', label: 'Transparent'}]}
-            onChange={(v) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), borderType: v}})}
-            style={{width: '100%'}}
-          />
-        </Form.Item>
-        <Form.Item label={t('componentEditor.fields.inputFieldsBox.borderColor')} style={{width: 100}}>
-          <Input
-            value={data.inputFieldsBox?.borderColor ?? ''}
-            onChange={(e) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), borderColor: e.target.value || undefined}})}
-          />
-        </Form.Item>
-        <Form.Item label={t('componentEditor.fields.inputFieldsBox.backgroundColor')} style={{width: 120}}>
-          <Input
-            value={data.inputFieldsBox?.backgroundColor ?? ''}
-            onChange={(e) => update({inputFieldsBox: {...(data.inputFieldsBox ?? {} as any), backgroundColor: e.target.value || undefined}})}
-          />
-        </Form.Item>
-      </Flex>
-
-      {/* Digital LED Simulation Options */}
-      <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
-        {t('componentEditor.labels.ledSimulationOptions')}
-      </Typography.Text>
-      {data.ledSimulationOptions ? (
-        <div>
-          {Object.entries(data.ledSimulationOptions).map(([key, selection]) => (
-            <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
-              <Typography.Text style={{minWidth: 120}}>{key}</Typography.Text>
-              <Select
-                size="small"
-                value={(data.ledSimulationOptionValues as Record<string, string> | undefined)?.[key] ?? selection.recommended}
-                options={selection.options.map((opt) => ({value: opt, label: opt}))}
-                onChange={(v) => update({
-                  ledSimulationOptionValues: {...(data.ledSimulationOptionValues ?? {}), [key]: v} as any,
-                })}
-                style={{flex: 1}}
-              />
-            </Flex>
-          ))}
-        </div>
-      ) : (
-        <Typography.Text type="secondary">{t('componentEditor.messages.noLedSimulationOptions')}</Typography.Text>
-      )}
-
-      {/* Analog LED Simulation Options */}
-      <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
-        {t('componentEditor.labels.analogLedSimulationOptions')}
-      </Typography.Text>
-      {data.analogLedSimulationInputs ? (
-        <div>
-          {Object.entries(data.analogLedSimulationInputs).map(([key, input]) => {
-            const currentValue = data.analogLedSimulationValues?.[key];
-
-            if(input.kind === 'currentCurve') {
-              return (
-                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
-                  <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
-                  <Select
-                    size="small"
-                    value={String(currentValue ?? input.recommended ?? '')}
-                    options={input.options.map((opt) => ({value: opt, label: opt}))}
-                    onChange={(v) => update({
-                      analogLedSimulationValues: {...(data.analogLedSimulationValues ?? {}), [key]: v},
-                    })}
-                    style={{flex: 1}}
-                  />
-                </Flex>
-              );
-            }
-
-            if(input.kind === 'resistanceOhm') {
-              return (
-                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
-                  <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
-                  <InputNumber
-                    size="small"
-                    value={typeof currentValue === 'number' ? currentValue : input.range.recommendedValueOhm}
-                    min={input.range.minValueOhm}
-                    max={input.range.maxValueOhm}
-                    onChange={(v) => v !== null && update({
-                      analogLedSimulationValues: {...(data.analogLedSimulationValues ?? {}), [key]: v} as any,
-                    })}
-                    style={{flex: 1}}
-                  />
-                  <Typography.Text type="secondary" style={{fontSize: 11}}>
-                    {input.range.minValueOhm}–{input.range.maxValueOhm} Ohm
-                  </Typography.Text>
-                </Flex>
-              );
-            }
-
-            if(input.kind === 'resistanceOhmPerMeter') {
-              return (
-                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
-                  <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
-                  <InputNumber
-                    size="small"
-                    value={typeof currentValue === 'number' ? currentValue : input.range.recommendedValueOhmPerMeter}
-                    min={input.range.minValueOhmPerMeter}
-                    max={input.range.maxValueOhmPerMeter}
-                    step={0.01}
-                    onChange={(v) => v !== null && update({
-                      analogLedSimulationValues: {...(data.analogLedSimulationValues ?? {}), [key]: v} as any,
-                    })}
-                    style={{flex: 1}}
-                  />
-                  <Typography.Text type="secondary" style={{fontSize: 11}}>
-                    {input.range.minValueOhmPerMeter}–{input.range.maxValueOhmPerMeter} Ohm/m
-                  </Typography.Text>
-                </Flex>
-              );
-            }
-
-            return null;
-          })}
-        </div>
-      ) : (
-        <Typography.Text type="secondary">{t('componentEditor.messages.noAnalogLedSimulationOptions')}</Typography.Text>
-      )}
-
       <Space wrap>
-        {(['applyNodeResizer', 'putToBackground', 'onlyBorder', 'changableColor', 'changableTextColor', 'infoTextBold', 'noBackgroundImageURL', 'correspondingWireSelected'] as const).map((key) => (
+        <Checkbox
+          checked={Boolean(data.infoTextBold)}
+          onChange={(event) => update({infoTextBold: event.target.checked || undefined})}
+        >
+          {t('componentEditor.fields.infoTextBold')}
+        </Checkbox>
+      </Space>
+
+      {/* Layout section */}
+      <Divider style={{margin: '12px 0'}} />
+      <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
+        {t('componentEditor.labels.runtimeLayout')}
+      </Typography.Text>
+      <Space wrap>
+        {(['applyNodeResizer', 'putToBackground', 'onlyBorder', 'noBackgroundImageURL', 'changableColor', 'changableTextColor'] as const).map((key) => (
           <Checkbox
             key={key}
             checked={Boolean(data[key])}
@@ -1841,6 +1887,28 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
             {t(`componentEditor.fields.${key}`)}
           </Checkbox>
         ))}
+      </Space>
+
+      {/* Connection section */}
+      <Divider style={{margin: '12px 0'}} />
+      <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
+        {t('componentEditor.labels.runtimeConnection')}
+      </Typography.Text>
+      <Flex gap={8} wrap="wrap">
+        <Form.Item label={t('componentEditor.fields.wireInfoForNodeId')} style={{flex: '1 1 180px'}}>
+          <Input
+            value={data.wireInfoForNodeId ?? ''}
+            onChange={(event) => update({wireInfoForNodeId: event.target.value || undefined})}
+          />
+        </Form.Item>
+      </Flex>
+      <Space wrap>
+        <Checkbox
+          checked={Boolean(data.correspondingWireSelected)}
+          onChange={(event) => update({correspondingWireSelected: event.target.checked || undefined})}
+        >
+          {t('componentEditor.fields.correspondingWireSelected')}
+        </Checkbox>
       </Space>
     </Form>
   );
@@ -1964,6 +2032,9 @@ const ConnectionsEditor = ({
           size="small"
           title={`${activeConnection.kind}: ${activeConnection.fromHandle} -> ${activeConnection.toHandle}`}
         >
+          <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+            {t('componentEditor.labels.connectionLabel')}
+          </Typography.Text>
           <Flex gap={8} wrap="wrap">
             <Form.Item label={t('componentEditor.fields.connectionKind')} style={{width: 132}}>
               <Select
@@ -1997,6 +2068,9 @@ const ConnectionsEditor = ({
             </Form.Item>
             {activeConnection.kind === 'fuse' && (
               <>
+                <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12, width: '100%'}}>
+                  {t('componentEditor.labels.fuseProperties')}
+                </Typography.Text>
                 <Form.Item label={t('componentEditor.fields.fuseId')} style={{width: 160}}>
                   <Input
                     value={activeConnection.fuseId}
@@ -2040,6 +2114,8 @@ type SimulationEditorProps = {
   selectedElementIndex: number | undefined;
   onSelectedElementIndexChange: (index: number | undefined) => void;
   onChange: (simulation: ComponentPackage['component']['simulation'] | undefined) => void;
+  runtime?: ComponentRuntimeDefinition;
+  onRuntimeChange?: (runtime: ComponentRuntimeDefinition | undefined) => void;
 };
 
 const defaultParameterValue = (parameter: string): SimulationParameterRef => (
@@ -2073,6 +2149,8 @@ const SimulationEditor = ({
   selectedElementIndex,
   onSelectedElementIndexChange,
   onChange,
+  runtime,
+  onRuntimeChange,
 }: SimulationEditorProps) => {
   const {t} = useTranslation(['main']);
   const elements = simulation?.elements ?? [];
@@ -2202,8 +2280,11 @@ const SimulationEditor = ({
             size="small"
             title={activeElement.id || t('componentEditor.labels.unnamed')}
           >
-            <Form layout="vertical">
-              <Flex gap={8} wrap="wrap">
+          <Form layout="vertical">
+            <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+              {t('componentEditor.labels.handleIdentity')}
+            </Typography.Text>
+            <Flex gap={8} wrap="wrap">
                 <Form.Item label={t('componentEditor.fields.elementId')} style={{flex: '1 1 180px'}}>
                   <Input
                     value={activeElement.id}
@@ -2348,6 +2429,142 @@ const SimulationEditor = ({
           </Form>
         </Card>
       )}
+
+      {/* Simulation Options from runtime */}
+      {runtime && onRuntimeChange && (
+        <>
+          <Divider style={{margin: '4px 0'}} />
+          <Typography.Text strong>{t('componentEditor.labels.simulationOptions')}</Typography.Text>
+
+          {/* Digital LED Simulation Options */}
+          <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
+            {t('componentEditor.labels.ledSimulationOptions')}
+          </Typography.Text>
+          {runtime.ledSimulationOptions ? (
+            <div>
+              {Object.entries(runtime.ledSimulationOptions).map(([key, selection]) => (
+                <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                  <Typography.Text style={{minWidth: 120}}>{key}</Typography.Text>
+                  <Select
+                    size="small"
+                    value={(runtime.ledSimulationOptionValues as Record<string, string> | undefined)?.[key] ?? selection.recommended}
+                    options={selection.options.map((opt) => ({value: opt, label: opt}))}
+                    onChange={(v) => onRuntimeChange({
+                      ...runtime,
+                      ledSimulationOptionValues: {...(runtime.ledSimulationOptionValues ?? {}), [key]: v} as any,
+                    })}
+                    style={{flex: 1}}
+                  />
+                </Flex>
+              ))}
+            </div>
+          ) : (
+            <Typography.Text type="secondary">{t('componentEditor.messages.noLedSimulationOptions')}</Typography.Text>
+          )}
+
+          {/* Analog LED Simulation Options */}
+          <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 8}}>
+            {t('componentEditor.labels.analogLedSimulationOptions')}
+          </Typography.Text>
+          {runtime.analogLedSimulationInputs ? (
+            <div>
+              {Object.entries(runtime.analogLedSimulationInputs).map(([key, input]) => {
+                const currentValue = runtime.analogLedSimulationValues?.[key];
+
+                if(input.kind === 'currentCurve') {
+                  return (
+                    <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                      <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                      <Select
+                        size="small"
+                        value={String(currentValue ?? input.recommended ?? '')}
+                        options={input.options.map((opt) => ({value: opt, label: opt}))}
+                        onChange={(v) => onRuntimeChange({
+                          ...runtime,
+                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: v},
+                        })}
+                        style={{flex: 1}}
+                      />
+                    </Flex>
+                  );
+                }
+
+                if(input.kind === 'resistanceOhm') {
+                  return (
+                    <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                      <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                      <InputNumber
+                        size="small"
+                        value={typeof currentValue === 'number' ? currentValue : input.range.recommendedValueOhm}
+                        min={input.range.minValueOhm}
+                        max={input.range.maxValueOhm}
+                        onChange={(v) => v !== null && onRuntimeChange({
+                          ...runtime,
+                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: v} as any,
+                        })}
+                        style={{flex: 1}}
+                      />
+                      <Typography.Text type="secondary" style={{fontSize: 11}}>
+                        {input.range.minValueOhm}–{input.range.maxValueOhm} Ohm
+                      </Typography.Text>
+                    </Flex>
+                  );
+                }
+
+                if(input.kind === 'resistanceOhmPerMeter') {
+                  return (
+                    <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                      <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                      <InputNumber
+                        size="small"
+                        value={typeof currentValue === 'number' ? currentValue : input.range.recommendedValueOhmPerMeter}
+                        min={input.range.minValueOhmPerMeter}
+                        max={input.range.maxValueOhmPerMeter}
+                        step={0.01}
+                        onChange={(v) => v !== null && onRuntimeChange({
+                          ...runtime,
+                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: v} as any,
+                        })}
+                        style={{flex: 1}}
+                      />
+                      <Typography.Text type="secondary" style={{fontSize: 11}}>
+                        {input.range.minValueOhmPerMeter}–{input.range.maxValueOhmPerMeter} Ohm/m
+                      </Typography.Text>
+                    </Flex>
+                  );
+                }
+
+                if(input.kind === 'integer') {
+                  return (
+                    <Flex key={key} gap={8} align="center" style={{marginBottom: 4}}>
+                      <Typography.Text style={{minWidth: 140}}>{key}</Typography.Text>
+                      <InputNumber
+                        size="small"
+                        value={typeof currentValue === 'number' ? currentValue : input.recommended}
+                        min={input.min}
+                        max={input.max}
+                        step={1}
+                        onChange={(v) => v !== null && onRuntimeChange({
+                          ...runtime,
+                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: Math.round(v)} as any,
+                        })}
+                        style={{flex: 1}}
+                      />
+                      <Typography.Text type="secondary" style={{fontSize: 11}}>
+                        {input.min}–{input.max}
+                      </Typography.Text>
+                    </Flex>
+                  );
+                }
+
+                return null;
+              })}
+            </div>
+          ) : (
+            <Typography.Text type="secondary">{t('componentEditor.messages.noAnalogLedSimulationOptions')}</Typography.Text>
+          )}
+        </>
+      )}
     </Flex>
   );
 };
@@ -2489,12 +2706,19 @@ const ComponentEditorContent = () => {
     t('componentEditor.messages.invalidJson'),
   );
 
+  const globalJson = useJsonSection<ComponentPackage>(
+    componentPackage,
+    (pkg) => setComponentPackage(pkg),
+    t('componentEditor.messages.invalidJson'),
+  );
+
   const resetJsonSections = (nextPackage: ComponentPackage) => {
     handlesJson.reset(nextPackage.component.handles);
     fieldsJson.reset(nextPackage.component.fields ?? []);
     connectionsJson.reset(nextPackage.component.internalConnections ?? []);
     simulationJson.reset(nextPackage.component.simulation ?? null);
     runtimeJson.reset(nextPackage.component.runtime ?? null);
+    globalJson.reset(nextPackage);
   };
 
   const replacePackage = (nextPackage: ComponentPackage) => {
@@ -2620,27 +2844,6 @@ const ComponentEditorContent = () => {
     }
   }, [componentPackage.component.handles, selectedHandle, selectedHandleId]);
 
-  const nudgeSelectedHandle = (dx: number, dy: number) => {
-    if (selectedHandleIndex < 0) return;
-    updateComponent((component) => ({
-      ...component,
-      handles: updateArrayItem(component.handles, selectedHandleIndex, (handle) => ({
-        ...handle,
-        x: handle.x + dx,
-        y: handle.y + dy,
-      })),
-    }));
-  };
-  const updateSelectedHandlePosition = (patch: Partial<Pick<ComponentHandleDefinition, 'x' | 'y'>>) => {
-    if (selectedHandleIndex < 0) return;
-    updateComponent((component) => ({
-      ...component,
-      handles: updateArrayItem(component.handles, selectedHandleIndex, (handle) => ({
-        ...handle,
-        ...patch,
-      })),
-    }));
-  };
   const previewNodes = previewTemplate
     ? [{
         ...previewTemplate,
@@ -2696,6 +2899,7 @@ const ComponentEditorContent = () => {
                   {value: 'simple', label: t('componentEditor.editorModes.simple')},
                   {value: 'advanced', label: t('componentEditor.editorModes.advanced')},
                   {value: 'full', label: t('componentEditor.editorModes.full')},
+                  {value: 'json', label: t('componentEditor.editorModes.json')},
                 ]}
               />
             )}
@@ -2856,10 +3060,23 @@ const ComponentEditorContent = () => {
 
         <main className="component-editor-main">
           <section className="component-editor-form">
-            <Tabs
-              activeKey={activeEditorTab}
-              onChange={setActiveEditorTab}
-              items={[
+            {editorMode === 'json' ? (
+              <div style={{padding: 16}}>
+                <JsonSection
+                  title={t('componentEditor.labels.globalJson')}
+                  description={t('componentEditor.messages.globalJsonHint')}
+                  buttonText={t('componentEditor.sections.applyGlobalJson')}
+                  text={globalJson.text}
+                  error={globalJson.error}
+                  onChange={globalJson.setText}
+                  onApply={globalJson.apply}
+                />
+              </div>
+            ) : (
+              <Tabs
+                activeKey={activeEditorTab}
+                onChange={setActiveEditorTab}
+                items={[
                 {
                   key: 'basics',
                   label: t('componentEditor.tabs.basics'),
@@ -3188,16 +3405,6 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       )}
-                      json={(
-                        <JsonSection
-                          title={t('componentEditor.sections.applyHandles')}
-                          description={t('componentEditor.sections.handlesDescription')}
-                          text={handlesJson.text}
-                          error={handlesJson.error}
-                          onChange={handlesJson.setText}
-                          onApply={handlesJson.apply}
-                        />
-                      )}
                     />
                   ),
                 },
@@ -3231,16 +3438,10 @@ const ComponentEditorContent = () => {
                               return {...component, fields: fields.length > 0 ? fields : undefined};
                             });
                           }}
-                        />
-                      )}
-                      json={(
-                        <JsonSection
-                          title={t('componentEditor.sections.applyFields')}
-                          description={t('componentEditor.sections.fieldsDescription')}
-                          text={fieldsJson.text}
-                          error={fieldsJson.error}
-                          onChange={fieldsJson.setText}
-                          onApply={fieldsJson.apply}
+                          runtime={componentPackage.component.runtime}
+                          onRuntimeChange={(runtime) => {
+                            updateComponent((component) => ({...component, runtime: runtime ?? undefined}));
+                          }}
                         />
                       )}
                     />
@@ -3266,16 +3467,6 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       )}
-                      json={(
-                        <JsonSection
-                          title={t('componentEditor.sections.applyConnections')}
-                          description={t('componentEditor.sections.connectionsDescription')}
-                          text={connectionsJson.text}
-                          error={connectionsJson.error}
-                          onChange={connectionsJson.setText}
-                          onApply={connectionsJson.apply}
-                        />
-                      )}
                     />
                   ),
                 },
@@ -3294,16 +3485,10 @@ const ComponentEditorContent = () => {
                           onChange={(simulation) => {
                             updateComponent((component) => ({...component, simulation}));
                           }}
-                        />
-                      )}
-                      json={(
-                        <JsonSection
-                          title={t('componentEditor.sections.applySimulation')}
-                          description={t('componentEditor.sections.simulationDescription')}
-                          text={simulationJson.text}
-                          error={simulationJson.error}
-                          onChange={simulationJson.setText}
-                          onApply={simulationJson.apply}
+                          runtime={componentPackage.component.runtime}
+                          onRuntimeChange={(runtime) => {
+                            updateComponent((component) => ({...component, runtime: runtime ?? undefined}));
+                          }}
                         />
                       )}
                     />
@@ -3322,21 +3507,12 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       )}
-                      json={(
-                        <JsonSection
-                          title={t('componentEditor.sections.applyRuntime')}
-                          description={t('componentEditor.sections.runtimeDescription')}
-                          text={runtimeJson.text}
-                          error={runtimeJson.error}
-                          onChange={runtimeJson.setText}
-                          onApply={runtimeJson.apply}
-                        />
-                      )}
                     />
                   ),
                 },
               ].filter((tab) => isEditorTabVisible(tab.key, editorMode))}
             />
+            )}
           </section>
 
           <aside className="component-editor-preview">
@@ -3360,48 +3536,6 @@ const ComponentEditorContent = () => {
                 <Controls />
               </ReactFlow>
             </div>
-            <Flex vertical gap={8} className="component-editor-preview-handle-tools">
-              <Typography.Text strong>{t('componentEditor.preview.selectedHandle')}</Typography.Text>
-              <Select
-                allowClear
-                showSearch
-                optionFilterProp="label"
-                value={selectedHandle?.id}
-                placeholder={t('componentEditor.preview.selectHandle')}
-                options={componentPackage.component.handles.map((handle, index) => ({
-                  value: handle.id,
-                  label: `${index + 1}. ${handle.id || t('componentEditor.labels.unnamed')}`,
-                }))}
-                onChange={setSelectedHandleId}
-              />
-              {selectedHandle && (
-                <>
-                  <Flex gap={8} wrap="wrap">
-                    <Form.Item label="x" style={{marginBottom: 0, flex: '1 1 120px'}}>
-                      <InputNumber
-                        value={selectedHandle.x}
-                        onChange={(value) => updateSelectedHandlePosition({x: value ?? 0})}
-                        style={{width: '100%'}}
-                      />
-                    </Form.Item>
-                    <Form.Item label="y" style={{marginBottom: 0, flex: '1 1 120px'}}>
-                      <InputNumber
-                        value={selectedHandle.y}
-                        onChange={(value) => updateSelectedHandlePosition({y: value ?? 0})}
-                        style={{width: '100%'}}
-                      />
-                    </Form.Item>
-                  </Flex>
-                  <Flex gap={8} align="center" wrap="wrap">
-                    <Typography.Text type="secondary">{t('componentEditor.preview.nudge')}</Typography.Text>
-                    <Button icon={<LeftOutlined />} onClick={() => nudgeSelectedHandle(-1, 0)} />
-                    <Button icon={<RightOutlined />} onClick={() => nudgeSelectedHandle(1, 0)} />
-                    <Button icon={<UpOutlined />} onClick={() => nudgeSelectedHandle(0, -1)} />
-                    <Button icon={<DownOutlined />} onClick={() => nudgeSelectedHandle(0, 1)} />
-                  </Flex>
-                </>
-              )}
-            </Flex>
             <Divider />
             <Typography.Title level={4}>{t('componentEditor.validation.title')}</Typography.Title>
             {validationRows.length === 0 ? (

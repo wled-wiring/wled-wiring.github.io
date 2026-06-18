@@ -234,8 +234,8 @@ export default defineComponent({
           },
           "parameters": {
             "supplyResistanceOhm": {"analogLedSimulationValue": "supplyResistance"},
-            "segmentsPerMeter": 40,
-            "ledsInSeriesPerSegmentAndColor": 6,
+            "segmentsPerMeter": {"analogLedSimulationValue": "segmentsPerMeter"},
+            "ledsInSeriesPerSegmentAndColor": {"analogLedSimulationValue": "ledsInSeriesPerSegmentAndColor"},
             "whiteResistanceOhm": {"analogLedSimulationValue": "whiteResistance"},
             "whiteSeriesResistanceOhm": {"analogLedSimulationValue": "whiteSeriesResistance"},
             "whiteCurrentCurve": {"analogLedSimulationValue": "whiteCurrentCurve"}
@@ -248,13 +248,17 @@ export default defineComponent({
         "supplyResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.173}},
         "whiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.161}},
         "whiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 330}},
-        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"}
+        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"},
+        "segmentsPerMeter": {"kind": "integer", "min": 1, "max": 100, "recommended": 40},
+        "ledsInSeriesPerSegmentAndColor": {"kind": "integer", "min": 1, "max": 20, "recommended": 6}
       },
       "analogLedSimulationValues": {
         "supplyResistance": 0.173,
         "whiteResistance": 0.161,
         "whiteSeriesResistance": 330,
-        "whiteCurrentCurve": "white_SMD_LED_2835"
+        "whiteCurrentCurve": "white_SMD_LED_2835",
+        "segmentsPerMeter": 40,
+        "ledsInSeriesPerSegmentAndColor": 6
       }
     }
   }

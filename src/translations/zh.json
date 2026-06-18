@@ -187,6 +187,10 @@
   "analogLedSimulationOptions": {
     "title": "模拟 LED 仿真",
     "recommended": "推荐",
+    "resetDefaults": "恢复默认值",
+    "whyButton": "为什么？",
+    "whyTitle": "为什么有选项？",
+    "whyExplanation": "模拟 LED 灯带的电气特性因制造商和批次而异。选项允许您调整电阻值和 LED 类型以匹配您的特定灯带。如果不确定，请使用推荐值。",
     "fields": {
       "supplyResistance": "供电路径电阻 (Ohm/m)",
       "redResistance": "红色通道电阻 (Ohm/m)",
@@ -203,7 +207,9 @@
       "greenCurrentCurve": "绿色 LED 类型",
       "blueCurrentCurve": "蓝色 LED 类型",
       "warmWhiteCurrentCurve": "暖白 LED 类型",
-      "whiteCurrentCurve": "白色 LED 类型"
+      "whiteCurrentCurve": "白色 LED 类型",
+      "segmentsPerMeter": "每米段数",
+      "ledsInSeriesPerSegmentAndColor": "每段每色串联 LED 数"
     },
     "currentCurve": {
       "white_SMD_LED_2835": {
@@ -291,6 +297,8 @@
       "handleId": "引脚 ID",
       "handleType": "引脚类型",
       "functions": "功能",
+      "vout": "最大输出电压",
+      "voutDependency": "输出电压取自",
       "fieldId": "字段 ID",
       "fieldType": "字段类型",
       "fieldTypes": {
@@ -334,7 +342,7 @@
         "transparent": "透明"
       },
       "hideConditions": "隐藏条件",
-      "relatedToHandle": "相关引脚",
+      "relatedToHandle": "形成逻辑引脚组的引脚",
       "portId": "端口 ID",
       "portType": "端口类型",
       "portHandleId": "引脚",
@@ -346,7 +354,21 @@
       "handleHeight": "引脚高度",
       "xalign": "水平对齐",
       "yalign": "垂直对齐",
-      "postype": "位置类型",
+      "postype": "导线起始点",
+      "postypeOptions": {
+        "centered": "居中",
+        "top": "顶部",
+        "bottom": "底部",
+        "left": "左侧",
+        "right": "右侧"
+      },
+      "position": "侧面",
+      "positionOptions": {
+        "left": "左",
+        "right": "右",
+        "top": "上",
+        "bottom": "下"
+      },
       "position": "侧边",
       "applyNodeResizer": "启用节点缩放器",
       "putToBackground": "置于背景",
@@ -361,6 +383,9 @@
       "infoTextBold": "粗体信息文本",
       "infoTextAlign": "文本对齐",
       "inputFieldsBox": "输入框",
+      "inputFieldsBoxBorderType": "边框类型",
+      "inputFieldsBoxBorderColor": "边框颜色",
+      "inputFieldsBoxBackgroundColor": "背景颜色",
       "noBackgroundImageURL": "无背景图 (运行时)",
       "wireInfoForNodeId": "导线信息节点 ID",
       "correspondingWireSelected": "高亮对应导线",
@@ -368,26 +393,28 @@
       "ledSimulationOptionValues": "LED 仿真值"
     },
     "tooltips": {
-      "vout": "输出电压",
-      "voutDependency": "电压来源",
+      "vout": "最大生成输出电压（用于输出端）。",
+      "voutDependency": "输出电压取自另一个引脚（如供电输入），不是固定值。与最大输出电压互斥。",
       "toleranceMin": "最小输入电压",
       "toleranceMax": "最大输入电压",
       "imax": "最大持续电流",
-      "crossSectionAbsolute": "最大截面积",
-      "crossSectionWarning": "截面积警告",
+      "crossSectionAbsolute": "错误限值",
+      "crossSectionWarning": "警告限值",
+      "crossSectionGroup": "连接导线最大允许截面积",
       "repeated": "此引脚按物理段重复。",
       "repeatAtFirst": "仅在第一段中重复引脚。",
       "mustBeConnected": "必须始终连接",
       "changeColorAutomatically": "此引脚的边框颜色自动从导线继承。",
       "internallyProtected": "此引脚具有内部保护（例如防短路）。",
       "controllableBy": "此引脚的可见性或激活状态由另一引脚控制。",
-      "preferredLineWidth": "首选线宽",
+      "preferredLineWidth": "初始线宽 (px)",
+      "postype": "导线在此引脚上的起始位置。'居中'从中间开始，其他选项从边缘开始。应与连接输出方向一致。",
       "preferredLineDirection": "连接输出方向",
       "preferredLineDirections": {
-        "up": "上",
-        "down": "下",
-        "left": "左",
-        "right": "右"
+        "up": "向上",
+        "down": "向下",
+        "left": "向左",
+        "right": "向右"
       },
       "hideConditions": "隐藏此引脚的条件。",
       "hide": "在非编辑模式下隐藏字段。",
@@ -407,6 +434,7 @@
       "applyConnections": "应用内部连接",
       "applySimulation": "应用仿真",
       "applyRuntime": "应用运行时",
+      "applyGlobalJson": "应用完整 JSON",
       "handlesDescription": "以 schema JSON 编辑组件引脚。验证会检查 ID、尺寸、功能、隐藏条件和引用。",
       "fieldsDescription": "以 schema JSON 编辑数字字段和选择字段。选择项可以包含可选图片定义。",
       "connectionsDescription": "以 schema JSON 编辑内部短接和保险丝连接。",
@@ -519,7 +547,25 @@
       "simulationPorts": "端口",
       "translations": "翻译",
       "done": "完成",
-      "positionAndSize": "位置和尺寸"
+      "positionAndSize": "位置和尺寸",
+      "inputFieldsBox": "输入框",
+      "ledSimulationOptions": "数字 LED 仿真选项",
+      "analogLedSimulationOptions": "模拟 LED 仿真选项",
+      "simulationOptions": "仿真选项",
+      "runtimeDisplay": "显示",
+      "runtimeLayout": "布局",
+      "runtimeConnection": "连接",
+      "globalJson": "完整组件 JSON",
+      "handleIdentity": "标识",
+      "handleBorder": "边框",
+      "electricalLimits": "电气限制",
+      "handleBehavior": "行为",
+      "lineRouting": "已连接的连接",
+      "fieldIdentity": "字段标识",
+      "numericRange": "数值范围",
+      "uiOptions": "界面选项",
+      "connectionLabel": "连接",
+      "fuseProperties": "保险丝属性"
     },
     "editorModes": {
       "ui": "界面",
@@ -547,21 +593,11 @@
       "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
       "imageUploadFailed": "图片上传失败。",
       "noSimulationPorts": "还没有仿真端口。",
-      "complexRuntimeHint": "复杂的运行时选项（LED 仿真、输入框）可在 JSON 标签页中编辑。",
+      "complexRuntimeHint": "复杂的运行时选项（LED 仿真、输入框）现在位于各自的标签页中。",
+      "inputFieldsBoxHint": "输入框的位置和样式在下方配置。",
       "noLedSimulationOptions": "未定义数字 LED 仿真选项。",
-      "noAnalogLedSimulationOptions": "未定义模拟 LED 仿真选项。"
-    },
-    "labels": {
-      "inputFieldsBox": "输入框",
-      "ledSimulationOptions": "数字 LED 仿真选项",
-      "analogLedSimulationOptions": "模拟 LED 仿真选项"
-    },
-    "fields": {
-      "inputFieldsBox": {
-        "borderType": "边框类型",
-        "borderColor": "边框颜色",
-        "backgroundColor": "背景颜色"
-      }
+      "noAnalogLedSimulationOptions": "未定义模拟 LED 仿真选项。",
+      "globalJsonHint": "以 JSON 编辑完整的组件定义。更改适用于所有标签页。"
     }
   },
   "popover": {

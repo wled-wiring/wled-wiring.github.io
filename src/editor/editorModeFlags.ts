@@ -1,4 +1,4 @@
-export type EditorMode = 'simple' | 'advanced' | 'full';
+export type EditorMode = 'simple' | 'advanced' | 'full' | 'json';
 
 export const ENABLE_EDITOR_MODE_SWITCH = true;
 

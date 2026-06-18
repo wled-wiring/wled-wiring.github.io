@@ -185,12 +185,20 @@ html, body {
   grid-template-columns: minmax(360px, 1fr) minmax(340px, 0.85fr);
   min-height: 0;
   padding: 12px;
+  align-items: start;
 }
 
-.component-editor-form,
-.component-editor-preview {
+.component-editor-form {
   min-width: 0;
   overflow: auto;
+}
+
+.component-editor-preview {
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
 }
 
 .component-editor-flow {

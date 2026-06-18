@@ -187,6 +187,10 @@
   "analogLedSimulationOptions": {
     "title": "Analog LED simulation",
     "recommended": "recommended",
+    "resetDefaults": "Reset to defaults",
+    "whyButton": "Why?",
+    "whyTitle": "Why are there options?",
+    "whyExplanation": "Analog LED strips vary in electrical properties depending on manufacturer and batch. The options let you adjust resistance values and LED types to match your specific strip. If unsure, start with the recommended values.",
     "fields": {
       "supplyResistance": "Supply path resistance (Ohm/m)",
       "redResistance": "Red channel resistance (Ohm/m)",
@@ -203,7 +207,9 @@
       "greenCurrentCurve": "Green LED type",
       "blueCurrentCurve": "Blue LED type",
       "warmWhiteCurrentCurve": "Warm white LED type",
-      "whiteCurrentCurve": "White LED type"
+      "whiteCurrentCurve": "White LED type",
+      "segmentsPerMeter": "Segments per meter",
+      "ledsInSeriesPerSegmentAndColor": "LEDs in series per segment"
     },
     "currentCurve": {
       "white_SMD_LED_2835": {
@@ -291,7 +297,9 @@
       "handleId": "Pin ID",
       "handleType": "Pin type",
       "functions": "Functions",
-      "relatedToHandle": "Related pins",
+      "vout": "Max. output voltage",
+      "voutDependency": "Inherit output voltage from",
+      "relatedToHandle": "Pins forming a logical group",
       "borderColor": "Border color",
       "borderType": "Border type",
       "borderLineWidth": "Border line width",
@@ -311,8 +319,21 @@
       "handleHeight": "Pin height",
       "xalign": "Horizontal align",
       "yalign": "Vertical align",
-      "postype": "Position type",
+      "postype": "Wire start point",
+      "postypeOptions": {
+        "centered": "Centered",
+        "top": "Top",
+        "bottom": "Bottom",
+        "left": "Left",
+        "right": "Right"
+      },
       "position": "Side",
+      "positionOptions": {
+        "left": "Left",
+        "right": "Right",
+        "top": "Top",
+        "bottom": "Bottom"
+      },
       "fieldId": "Field ID",
       "fieldType": "Field type",
       "fieldTypes": {
@@ -361,6 +382,9 @@
       "infoTextBold": "Bold info text",
       "infoTextAlign": "Text alignment",
       "inputFieldsBox": "Input fields box",
+      "inputFieldsBoxBorderType": "Border type",
+      "inputFieldsBoxBorderColor": "Border color",
+      "inputFieldsBoxBackgroundColor": "Background color",
       "noBackgroundImageURL": "No background image (runtime)",
       "wireInfoForNodeId": "Wire info node ID",
       "correspondingWireSelected": "Highlight corresponding wire",
@@ -368,26 +392,28 @@
       "ledSimulationOptionValues": "LED simulation values"
     },
     "tooltips": {
-      "vout": "Output voltage",
-      "voutDependency": "Voltage source",
+      "vout": "Maximum generated output voltage (for outputs).",
+      "voutDependency": "Output voltage is taken from another pin (e.g., supply input) and is not a fixed value. Mutually exclusive with max. output voltage.",
       "toleranceMin": "Min. applied voltage",
       "toleranceMax": "Max. applied voltage",
       "imax": "Max. continuous current",
-      "crossSectionAbsolute": "Max. cross-section",
-      "crossSectionWarning": "Cross-section warning",
+      "crossSectionAbsolute": "Error limit",
+      "crossSectionWarning": "Warning limit",
+      "crossSectionGroup": "Max. allowed cross-section of connected wire",
       "repeated": "This pin is repeated per physical segment.",
       "repeatAtFirst": "Only repeat pin in the first segment.",
       "mustBeConnected": "Must always be connected",
       "changeColorAutomatically": "The border color of this pin is taken automatically from the wire.",
       "internallyProtected": "This pin is internally protected (e.g., short-circuit proof).",
       "controllableBy": "Visibility or activation of this pin is controlled by another pin.",
-      "preferredLineWidth": "Preferred line width",
+      "preferredLineWidth": "Initial line width (px)",
+      "postype": "Where the wire starts on this pin. 'Centered' starts in the middle, other options start at the edge. Should match the connection output direction.",
       "preferredLineDirection": "Connection output direction",
       "preferredLineDirections": {
-        "up": "Up",
-        "down": "Down",
-        "left": "Left",
-        "right": "Right"
+        "up": "Upward",
+        "down": "Downward",
+        "left": "To the left",
+        "right": "To the right"
       },
       "hideConditions": "Conditions under which this pin is hidden.",
       "hide": "Hide field in non-editing mode.",
@@ -416,7 +442,25 @@
       "simulationPorts": "Ports",
       "translations": "Translations",
       "done": "Done",
-      "positionAndSize": "Position and size"
+      "positionAndSize": "Position and size",
+      "inputFieldsBox": "Input Fields Box",
+      "ledSimulationOptions": "Digital LED Simulation Options",
+      "analogLedSimulationOptions": "Analog LED Simulation Options",
+      "simulationOptions": "Simulation Options",
+      "runtimeDisplay": "Display",
+      "runtimeLayout": "Layout",
+      "runtimeConnection": "Connection",
+      "globalJson": "Complete Component JSON",
+      "handleIdentity": "Identity",
+      "handleBorder": "Border",
+      "electricalLimits": "Electrical Limits",
+      "handleBehavior": "Behavior",
+      "lineRouting": "Connected connection",
+      "fieldIdentity": "Field Identity",
+      "numericRange": "Numeric Range",
+      "uiOptions": "UI Options",
+      "connectionLabel": "Connection",
+      "fuseProperties": "Fuse Properties"
     },
     "sections": {
       "applyHandles": "Apply pins",
@@ -424,6 +468,7 @@
       "applyConnections": "Apply connections",
       "applySimulation": "Apply simulation",
       "applyRuntime": "Apply runtime",
+      "applyGlobalJson": "Apply complete JSON",
       "handlesDescription": "Edit the component pins as schema JSON. The validator checks IDs, sizes, functions, hide conditions, and references.",
       "fieldsDescription": "Edit number and select fields as schema JSON. Select options may include optional image definitions.",
       "connectionsDescription": "Edit internal short and fuse connections as schema JSON.",
@@ -547,21 +592,11 @@
       "noSimulationElements": "No simulation elements yet. Add one to edit its properties.",
       "noSimulationPorts": "No simulation ports yet.",
       "imageUploadFailed": "Failed to upload image.",
-      "complexRuntimeHint": "Complex runtime options (LED simulation, input fields box) are editable in the JSON tab.",
+      "complexRuntimeHint": "Complex runtime options (LED simulation, input fields box) are now in their respective tabs.",
+      "inputFieldsBoxHint": "Position and styling of the input fields box is configured below.",
       "noLedSimulationOptions": "No digital LED simulation options defined.",
-      "noAnalogLedSimulationOptions": "No analog LED simulation options defined."
-    },
-    "labels": {
-      "inputFieldsBox": "Input Fields Box",
-      "ledSimulationOptions": "Digital LED Simulation Options",
-      "analogLedSimulationOptions": "Analog LED Simulation Options"
-    },
-    "fields": {
-      "inputFieldsBox": {
-        "borderType": "Border type",
-        "borderColor": "Border color",
-        "backgroundColor": "Background color"
-      }
+      "noAnalogLedSimulationOptions": "No analog LED simulation options defined.",
+      "globalJsonHint": "Edit the complete component definition as JSON. Changes apply to all tabs."
     }
   },
   "popover": {

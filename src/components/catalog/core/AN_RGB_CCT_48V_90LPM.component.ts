@@ -594,8 +594,8 @@ export default defineComponent({
           },
           "parameters": {
             "supplyResistanceOhm": {"analogLedSimulationValue": "supplyResistance"},
-            "segmentsPerMeter": 6,
-            "ledsInSeriesPerSegmentAndColor": 14,
+            "segmentsPerMeter": {"analogLedSimulationValue": "segmentsPerMeter"},
+            "ledsInSeriesPerSegmentAndColor": {"analogLedSimulationValue": "ledsInSeriesPerSegmentAndColor"},
             "redResistanceOhm": {"analogLedSimulationValue": "redResistance"},
             "greenResistanceOhm": {"analogLedSimulationValue": "greenResistance"},
             "blueResistanceOhm": {"analogLedSimulationValue": "blueResistance"},
@@ -632,7 +632,9 @@ export default defineComponent({
         "greenCurrentCurve": {"kind": "currentCurve", "options": ["green_SMD_RGBWW_LED_5050"], "recommended": "green_SMD_RGBWW_LED_5050"},
         "blueCurrentCurve": {"kind": "currentCurve", "options": ["blue_SMD_RGBWW_LED_5050"], "recommended": "blue_SMD_RGBWW_LED_5050"},
         "warmWhiteCurrentCurve": {"kind": "currentCurve", "options": ["warmWhite_SMD_RGBWW_LED_5050"], "recommended": "warmWhite_SMD_RGBWW_LED_5050"},
-        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_RGBWW_LED_5050"], "recommended": "white_SMD_RGBWW_LED_5050"}
+        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_RGBWW_LED_5050"], "recommended": "white_SMD_RGBWW_LED_5050"},
+        "segmentsPerMeter": {"kind": "integer", "min": 1, "max": 100, "recommended": 6},
+        "ledsInSeriesPerSegmentAndColor": {"kind": "integer", "min": 1, "max": 20, "recommended": 14}
       },
       "analogLedSimulationValues": {
         "supplyResistance": 0.18,
@@ -650,7 +652,9 @@ export default defineComponent({
         "greenCurrentCurve": "green_SMD_RGBWW_LED_5050",
         "blueCurrentCurve": "blue_SMD_RGBWW_LED_5050",
         "warmWhiteCurrentCurve": "warmWhite_SMD_RGBWW_LED_5050",
-        "whiteCurrentCurve": "white_SMD_RGBWW_LED_5050"
+        "whiteCurrentCurve": "white_SMD_RGBWW_LED_5050",
+        "segmentsPerMeter": 6,
+        "ledsInSeriesPerSegmentAndColor": 14
       }
     }
   }

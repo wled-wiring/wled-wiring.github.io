@@ -4,6 +4,7 @@ export const EDITOR_MODE_ORDER: Record<EditorMode, number> = {
   simple: 0,
   advanced: 1,
   full: 2,
+  json: 3,
 };
 
 type EditorTabKey = 'basics' | 'geometry' | 'handles' | 'fields' | 'connections' | 'simulation' | 'runtime';

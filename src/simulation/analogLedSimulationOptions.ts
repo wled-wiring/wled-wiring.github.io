@@ -31,7 +31,8 @@ export type AnalogLedResistancePerMeterRange = {
 export type AnalogLedSimulationInputEntry =
   | { kind: "resistanceOhm"; range: AnalogLedResistanceRange }
   | { kind: "resistanceOhmPerMeter"; range: AnalogLedResistancePerMeterRange }
-  | { kind: "currentCurve"; options: string[]; recommended?: string };
+  | { kind: "currentCurve"; options: string[]; recommended?: string }
+  | { kind: "integer"; min: number; max: number; recommended: number };
 
 export type AnalogLedSimulationInputs = Record<string, AnalogLedSimulationInputEntry>;
 
@@ -137,6 +138,14 @@ export const resolveAnalogLedSimulationValue = (
     return {ok: true, value: numValue};
   }
 
+  if(input.kind === "integer") {
+    const numValue = Number(value);
+    if(!Number.isFinite(numValue) || numValue < input.min || numValue > input.max) {
+      return {ok: false, issue: createIssue(nodeId, `Value ${numValue} for ${key} is out of range [${input.min}, ${input.max}].`)};
+    }
+    return {ok: true, value: Math.round(numValue)};
+  }
+
   return {ok: false, issue: createIssue(nodeId, `Unknown input kind for ${key}.`)};
 };
 
@@ -154,6 +163,8 @@ export const createDefaultAnalogLedSimulationValues = (
       values[key] = input.range.recommendedValueOhm;
     } else if(input.kind === "resistanceOhmPerMeter") {
       values[key] = input.range.recommendedValueOhmPerMeter;
+    } else if(input.kind === "integer") {
+      values[key] = input.recommended;
     }
   }
   return values;

@@ -187,6 +187,10 @@
   "analogLedSimulationOptions": {
     "title": "Analoge LED-Simulation",
     "recommended": "empfohlen",
+    "resetDefaults": "Auf Defaults zuruecksetzen",
+    "whyButton": "Warum?",
+    "whyTitle": "Warum gibt es Optionen?",
+    "whyExplanation": "Analoge LED-Streifen unterscheiden sich je nach Hersteller und Charge in ihren elektrischen Eigenschaften. Mit den Optionen koennen Sie Widerstandswerte und LED-Typen an Ihren konkreten Streifen anpassen. Wenn Sie unsicher sind, verwenden Sie die empfohlenen Werte.",
     "fields": {
       "supplyResistance": "Versorgungspfad-Widerstand (Ohm/m)",
       "redResistance": "Rot-Kanal-Widerstand (Ohm/m)",
@@ -203,7 +207,9 @@
       "greenCurrentCurve": "Gruen LED-Typ",
       "blueCurrentCurve": "Blau LED-Typ",
       "warmWhiteCurrentCurve": "Warmweiss LED-Typ",
-      "whiteCurrentCurve": "Weiss LED-Typ"
+      "whiteCurrentCurve": "Weiss LED-Typ",
+      "segmentsPerMeter": "Segmente pro Meter",
+      "ledsInSeriesPerSegmentAndColor": "LEDs in Reihe pro Segment"
     },
     "currentCurve": {
       "white_SMD_LED_2835": {
@@ -291,7 +297,9 @@
       "handleId": "Pin-ID",
       "handleType": "Pin-Typ",
       "functions": "Funktionen",
-      "relatedToHandle": "Verwandte Pins",
+      "vout": "Max. Ausgangsspannung",
+      "voutDependency": "Ausgangsspannung uebernehmen von",
+      "relatedToHandle": "Pins, die eine logische Pingruppe bilden",
       "borderColor": "Randfarbe",
       "borderType": "Randtyp",
       "borderLineWidth": "Randbreite",
@@ -311,8 +319,21 @@
       "handleHeight": "Pin-Höhe",
       "xalign": "Horizontale Ausrichtung",
       "yalign": "Vertikale Ausrichtung",
-      "postype": "Positionstyp",
+      "postype": "Startpunkt der Leitung",
+      "postypeOptions": {
+        "centered": "Zentriert",
+        "top": "Oben",
+        "bottom": "Unten",
+        "left": "Links",
+        "right": "Rechts"
+      },
       "position": "Seite",
+      "positionOptions": {
+        "left": "Links",
+        "right": "Rechts",
+        "top": "Oben",
+        "bottom": "Unten"
+      },
       "fieldId": "Feld-ID",
       "fieldType": "Feldtyp",
       "fieldTypes": {
@@ -361,6 +382,9 @@
       "infoTextBold": "Fetter Infotext",
       "infoTextAlign": "Textausrichtung",
       "inputFieldsBox": "Eingabefelder-Box",
+      "inputFieldsBoxBorderType": "Rahmentyp",
+      "inputFieldsBoxBorderColor": "Rahmenfarbe",
+      "inputFieldsBoxBackgroundColor": "Hintergrundfarbe",
       "noBackgroundImageURL": "Kein Hintergrundbild (Runtime)",
       "wireInfoForNodeId": "Kabelinfo-Knoten-ID",
       "correspondingWireSelected": "Entsprechende Leitung markieren",
@@ -368,26 +392,28 @@
       "ledSimulationOptionValues": "LED-Simulationswerte"
     },
     "tooltips": {
-      "vout": "Ausgangsspannung",
-      "voutDependency": "Spannungsquelle",
+      "vout": "Maximale generierte Ausgangsspannung (fuer Ausgaenge).",
+      "voutDependency": "Ausgangsspannung wird von einem anderen Pin (z.B. Versorgungseingang) uebernommen und ist kein fester Wert. Gegenseitig ausschliessend mit max. Ausgangsspannung.",
       "toleranceMin": "Min. anliegende Spannung",
       "toleranceMax": "Max. anliegende Spannung",
       "imax": "Max. Dauerstrom",
-      "crossSectionAbsolute": "Max. Querschnitt",
-      "crossSectionWarning": "Querschnitt Warnung",
+      "crossSectionAbsolute": "Fehlergrenze",
+      "crossSectionWarning": "Warngrenze",
+      "crossSectionGroup": "Maximal erlaubter Querschnitt der angebundenen Leitung",
       "repeated": "Dieser Pin wird pro physikalischem Segment wiederholt.",
       "repeatAtFirst": "Pin nur im ersten Segment wiederholen.",
       "mustBeConnected": "Muss immer verbunden sein",
       "changeColorAutomatically": "Die Randfarbe dieses Pins wird automatisch von der Leitung uebernommen.",
       "internallyProtected": "Dieser Pin ist intern abgesichert (z. B. kurzschlussfest).",
       "controllableBy": "Die Sichtbarkeit oder Aktivierung dieses Pins wird durch einen anderen Pin gesteuert.",
-      "preferredLineWidth": "Bevorzugte Linienbreite",
+      "preferredLineWidth": "Initial gesetzte Linienbreite (px)",
+      "postype": "Wo die Wire an diesem Pin beginnt. 'Zentriert' startet in der Mitte, andere Optionen am Rand. Sollte mit der Verbindungsausgangsrichtung uebereinstimmen.",
       "preferredLineDirection": "Ausgangsrichtung der Verbindung",
       "preferredLineDirections": {
-        "up": "Oben",
-        "down": "Unten",
-        "left": "Links",
-        "right": "Rechts"
+        "up": "Nach oben",
+        "down": "Nach unten",
+        "left": "Nach links",
+        "right": "Nach rechts"
       },
       "hideConditions": "Bedingungen, unter denen dieser Anschluss ausgeblendet wird.",
       "hide": "Feld im Nicht-Bearbeitungs-Modus verstecken.",
@@ -416,7 +442,25 @@
       "simulationPorts": "Ports",
       "translations": "Uebersetzungen",
       "done": "Fertig",
-      "positionAndSize": "Position und Größe"
+      "positionAndSize": "Position und Groesse",
+      "inputFieldsBox": "Eingabefelder-Box",
+      "ledSimulationOptions": "Digitale LED-Simulationsoptionen",
+      "analogLedSimulationOptions": "Analoge LED-Simulationsoptionen",
+      "simulationOptions": "Simulationsoptionen",
+      "runtimeDisplay": "Anzeige",
+      "runtimeLayout": "Layout",
+      "runtimeConnection": "Verbindung",
+      "globalJson": "Komplettes Komponenten-JSON",
+      "handleIdentity": "Identitaet",
+      "handleBorder": "Rahmen",
+      "electricalLimits": "Elektrische Grenzwerte",
+      "handleBehavior": "Verhalten",
+      "lineRouting": "Angeschlossene Verbindung",
+      "fieldIdentity": "Feldidentitaet",
+      "numericRange": "Numerischer Bereich",
+      "uiOptions": "UI-Optionen",
+      "connectionLabel": "Verbindung",
+      "fuseProperties": "Sicherungseigenschaften"
     },
     "sections": {
       "applyHandles": "Anschluesse anwenden",
@@ -424,6 +468,7 @@
       "applyConnections": "Verbindungen anwenden",
       "applySimulation": "Simulation anwenden",
       "applyRuntime": "Runtime anwenden",
+      "applyGlobalJson": "Komplettes JSON anwenden",
       "handlesDescription": "Bearbeite die Anschluesse als Schema-JSON. Die Validierung prueft IDs, Groessen, Funktionen, Hide-Conditions und Referenzen.",
       "fieldsDescription": "Bearbeite Nummern- und Auswahlfelder als Schema-JSON. Auswahloptionen koennen optionale Bilddefinitionen enthalten.",
       "connectionsDescription": "Bearbeite interne Short- und Fuse-Verbindungen als Schema-JSON.",
@@ -547,21 +592,11 @@
       "noSimulationElements": "Noch keine Simulationselemente vorhanden. Fuege ein Simulationselement hinzu, um seine Eigenschaften zu bearbeiten.",
       "noSimulationPorts": "Noch keine Simulationsports vorhanden.",
       "imageUploadFailed": "Bild konnte nicht geladen werden.",
-      "complexRuntimeHint": "Komplexe Runtime-Optionen (LED-Simulation, Eingabefelder-Box) sind im JSON-Tab editierbar.",
+      "complexRuntimeHint": "Komplexe Runtime-Optionen (LED-Simulation, Eingabefelder-Box) befinden sich jetzt in ihren jeweiligen Tabs.",
+      "inputFieldsBoxHint": "Position und Styling der Eingabefelder-Box werden unten konfiguriert.",
       "noLedSimulationOptions": "Keine digitalen LED-Simulationsoptionen definiert.",
-      "noAnalogLedSimulationOptions": "Keine analogen LED-Simulationsoptionen definiert."
-    },
-    "labels": {
-      "inputFieldsBox": "Eingabefelder-Box",
-      "ledSimulationOptions": "Digitale LED-Simulationsoptionen",
-      "analogLedSimulationOptions": "Analoge LED-Simulationsoptionen"
-    },
-    "fields": {
-      "inputFieldsBox": {
-        "borderType": "Rahmentyp",
-        "borderColor": "Rahmenfarbe",
-        "backgroundColor": "Hintergrundfarbe"
-      }
+      "noAnalogLedSimulationOptions": "Keine analogen LED-Simulationsoptionen definiert.",
+      "globalJsonHint": "Bearbeite die komplette Komponentendefinition als JSON. Aenderungen gelten fuer alle Tabs."
     }
   },
   "popover": {
