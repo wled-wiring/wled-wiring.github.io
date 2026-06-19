@@ -1254,7 +1254,25 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                 </Tooltip>
               )}
               {isEditorModeAtLeast(editorMode, 'full') && (
-                <>
+                <Tooltip title={t('componentEditor.tooltips.internallyProtected')}>
+                  <Checkbox
+                    checked={Boolean(activeHandle.internallyProtected ?? activeHandle.behavior?.internallyProtected)}
+                    onChange={(event) => updateActiveHandle((item) => ({
+                      ...item,
+                      internallyProtected: event.target.checked,
+                    }))}
+                  >
+                    {t('componentEditor.tooltips.internallyProtected')}
+                  </Checkbox>
+                </Tooltip>
+              )}
+            </Space>
+            {isEditorModeAtLeast(editorMode, 'full') && (
+              <>
+                <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
+                  {t('componentEditor.labels.resizableGroup')}
+                </Typography.Text>
+                <Space wrap>
                   <Tooltip title={t('componentEditor.tooltips.repeated')}>
                     <Checkbox
                       checked={Boolean(activeHandle.behavior?.repeated)}
@@ -1277,20 +1295,9 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                       {t('componentEditor.tooltips.repeatAtFirst')}
                     </Checkbox>
                   </Tooltip>
-                  <Tooltip title={t('componentEditor.tooltips.internallyProtected')}>
-                    <Checkbox
-                      checked={Boolean(activeHandle.internallyProtected ?? activeHandle.behavior?.internallyProtected)}
-                      onChange={(event) => updateActiveHandle((item) => ({
-                        ...item,
-                        internallyProtected: event.target.checked,
-                      }))}
-                    >
-                      {t('componentEditor.tooltips.internallyProtected')}
-                    </Checkbox>
-                  </Tooltip>
-                </>
-              )}
-            </Space>
+                </Space>
+              </>
+            )}
             <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
               {t('componentEditor.labels.lineRouting')}
             </Typography.Text>
@@ -1905,7 +1912,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
               {t('componentEditor.labels.inputFieldsBox')}
             </Typography.Text>
             <Flex gap={8} wrap="wrap">
-              <Form.Item label="X" style={{width: 80}}>
+              <Form.Item label={t('componentEditor.fields.handleX')} style={{width: 100}}>
                 <InputNumber
                   value={runtime.inputFieldsBox?.x}
                   onChange={(v) => onRuntimeChange({
@@ -1915,7 +1922,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label="Y" style={{width: 80}}>
+              <Form.Item label={t('componentEditor.fields.handleY')} style={{width: 100}}>
                 <InputNumber
                   value={runtime.inputFieldsBox?.y}
                   onChange={(v) => onRuntimeChange({
@@ -1937,7 +1944,10 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   style={{width: '100%'}}
                 />
               </Form.Item>
-              <Form.Item label={t('componentEditor.fields.inputFieldsBoxBorderColor')} style={{width: 120}}>
+              <div>
+                <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                  {t('componentEditor.fields.inputFieldsBoxBorderColor')}
+                </Typography.Text>
                 <ColorPicker
                   value={runtime.inputFieldsBox?.borderColor ?? '#000000'}
                   presets={WIRE_COLOR_PICKER_PRESETS}
@@ -1948,8 +1958,11 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                     inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), borderColor: color, borderType: runtime.inputFieldsBox?.borderType ?? 'solid'},
                   })}
                 />
-              </Form.Item>
-              <Form.Item label={t('componentEditor.fields.inputFieldsBoxBackgroundColor')} style={{width: 120}}>
+              </div>
+              <div>
+                <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                  {t('componentEditor.fields.inputFieldsBoxBackgroundColor')}
+                </Typography.Text>
                 <ColorPicker
                   value={runtime.inputFieldsBox?.backgroundColor ?? '#ffffff'}
                   presets={WIRE_COLOR_PICKER_PRESETS}
@@ -1960,7 +1973,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                     inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), backgroundColor: color},
                   })}
                 />
-              </Form.Item>
+              </div>
             </Flex>
           </>
         )}
@@ -2117,9 +2130,7 @@ const ConnectionsEditor = ({
 }: ConnectionsEditorProps) => {
   const {t} = useTranslation(['main']);
   const handleSelectOptions = handleOptions(handles);
-  const numberFieldOptions = fields
-    .filter((field) => field.type === 'number')
-    .map((field) => ({value: field.id, label: field.id}));
+  const fieldOptions = fields.map((field) => ({value: field.id, label: field.id}));
   const activeIndex = selectedConnectionIndex !== undefined
     && selectedConnectionIndex >= 0
     && selectedConnectionIndex < connections.length
@@ -2219,8 +2230,11 @@ const ConnectionsEditor = ({
           <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
             {t('componentEditor.labels.connectionLabel')}
           </Typography.Text>
-          <Flex gap={8} wrap="wrap">
-            <Form.Item label={t('componentEditor.fields.connectionKind')} style={{width: 132}}>
+          <Flex gap={8} wrap="wrap" align="start">
+            <div style={{width: 140}}>
+              <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                {t('componentEditor.fields.connectionKind')}
+              </Typography.Text>
               <Select
                 value={activeConnection.kind}
                 options={['short', 'fuse'].map((value) => ({value, label: t(`componentEditor.fields.connectionKinds.${value}`)}))}
@@ -2234,55 +2248,76 @@ const ConnectionsEditor = ({
                       }
                     : {kind: 'short', fromHandle: item.fromHandle, toHandle: item.toHandle}
                 ))}
+                style={{width: '100%'}}
               />
-            </Form.Item>
-            <Form.Item label={t('componentEditor.fields.fromHandle')} style={{width: 180}}>
+            </div>
+            <div style={{width: 180}}>
+              <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                {t('componentEditor.fields.fromHandle')}
+              </Typography.Text>
               <Select
                 value={activeConnection.fromHandle}
                 options={handleSelectOptions}
                 onChange={(fromHandle) => updateActiveConnection((item) => ({...item, fromHandle}))}
+                style={{width: '100%'}}
               />
-            </Form.Item>
-            <Form.Item label={t('componentEditor.fields.toHandle')} style={{width: 180}}>
+            </div>
+            <div style={{width: 180}}>
+              <Typography.Text type="secondary" style={{fontSize: 11, display: 'block', marginBottom: 4}}>
+                {t('componentEditor.fields.toHandle')}
+              </Typography.Text>
               <Select
                 value={activeConnection.toHandle}
                 options={handleSelectOptions}
                 onChange={(toHandle) => updateActiveConnection((item) => ({...item, toHandle}))}
+                style={{width: '100%'}}
               />
-            </Form.Item>
+            </div>
             {activeConnection.kind === 'fuse' && (
               <>
                 <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12, width: '100%'}}>
                   {t('componentEditor.labels.fuseProperties')}
                 </Typography.Text>
-                <Form.Item label={t('componentEditor.fields.fuseId')} style={{width: 160}}>
-                  <Input
-                    value={activeConnection.fuseId}
-                    onChange={(event) => updateActiveConnection((item) => (
-                      item.kind === 'fuse' ? {...item, fuseId: event.target.value} : item
-                    ))}
+                <div style={{width: '100%'}}>
+                  <Segmented
+                    value={activeConnection.nominalCurrentField !== undefined ? 'field' : 'value'}
+                    options={[
+                      {value: 'value', label: t('componentEditor.fields.nominalCurrentValue')},
+                      {value: 'field', label: t('componentEditor.fields.nominalCurrentFromField')},
+                    ]}
+                    onChange={(mode) => updateActiveConnection((item) => {
+                      if (item.kind !== 'fuse') return item;
+                      if (mode === 'field') {
+                        return {...item, nominalCurrent: undefined, nominalCurrentField: item.nominalCurrentField ?? fieldOptions[0]?.value ?? ''};
+                      }
+                      return {...item, nominalCurrent: item.nominalCurrent ?? 0, nominalCurrentField: undefined};
+                    })}
+                    style={{marginBottom: 8}}
                   />
-                </Form.Item>
-                <Form.Item label={t('componentEditor.fields.nominalCurrent')} style={{width: 160}}>
-                  <InputNumber
-                    value={activeConnection.nominalCurrent}
-                    onChange={(nominalCurrent) => updateActiveConnection((item) => (
-                      item.kind === 'fuse' ? {...item, nominalCurrent: nominalCurrent ?? undefined} : item
-                    ))}
-                    addonAfter="A"
-                    style={{width: '100%'}}
-                  />
-                </Form.Item>
-                <Form.Item label={t('componentEditor.fields.nominalCurrentField')} style={{width: 200}}>
-                  <Select
-                    allowClear
-                    value={activeConnection.nominalCurrentField}
-                    options={numberFieldOptions}
-                    onChange={(nominalCurrentField) => updateActiveConnection((item) => (
-                      item.kind === 'fuse' ? {...item, nominalCurrentField} : item
-                    ))}
-                  />
-                </Form.Item>
+                  {activeConnection.nominalCurrentField === undefined ? (
+                    <Form.Item label={t('componentEditor.fields.nominalCurrent')} style={{width: 160, marginBottom: 0}}>
+                      <InputNumber
+                        min={0}
+                        value={activeConnection.nominalCurrent}
+                        onChange={(nominalCurrent) => updateActiveConnection((item) => (
+                          item.kind === 'fuse' ? {...item, nominalCurrent: nominalCurrent ?? undefined} : item
+                        ))}
+                        addonAfter="A"
+                        style={{width: '100%'}}
+                      />
+                    </Form.Item>
+                  ) : (
+                    <Form.Item label={t('componentEditor.fields.nominalCurrentField')} style={{width: 200, marginBottom: 0}}>
+                      <Select
+                        value={activeConnection.nominalCurrentField}
+                        options={fieldOptions}
+                        onChange={(nominalCurrentField) => updateActiveConnection((item) => (
+                          item.kind === 'fuse' ? {...item, nominalCurrentField} : item
+                        ))}
+                      />
+                    </Form.Item>
+                  )}
+                </div>
               </>
             )}
           </Flex>
