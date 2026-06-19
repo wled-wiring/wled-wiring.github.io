@@ -2011,25 +2011,24 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
       <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
         {t('componentEditor.labels.runtimeDisplay')}
       </Typography.Text>
+      <Space wrap>
+        {(['applyNodeResizer', 'putToBackground', 'onlyBorder', 'noBackgroundImageURL'] as const).map((key) => (
+          <Checkbox
+            key={key}
+            checked={Boolean(data[key])}
+            onChange={(event) => update({[key]: event.target.checked || undefined})}
+          >
+            {t(`componentEditor.fields.${key}`)}
+          </Checkbox>
+        ))}
+      </Space>
+
+      {/* InfoText section (nur Textbox) */}
+      <Divider style={{margin: '12px 0'}} />
+      <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
+        {t('componentEditor.labels.runtimeInfoText')}
+      </Typography.Text>
       <Flex gap={8} wrap="wrap">
-        <Form.Item label={t('componentEditor.fields.color')} style={{width: 140}}>
-          <ColorPicker
-            value={data.color ?? '#000000'}
-            presets={WIRE_COLOR_PICKER_PRESETS}
-            panelRender={customColorPanelRender}
-            size="small"
-            onChange={(_, color) => update({color})}
-          />
-        </Form.Item>
-        <Form.Item label={t('componentEditor.fields.textColor')} style={{width: 140}}>
-          <ColorPicker
-            value={data.textColor ?? '#000000'}
-            presets={WIRE_COLOR_PICKER_PRESETS}
-            panelRender={customColorPanelRender}
-            size="small"
-            onChange={(_, textColor) => update({textColor})}
-          />
-        </Form.Item>
         <Form.Item label={t('componentEditor.fields.infoTextSize')} style={{width: 140}}>
           <InputNumber
             min={0}
@@ -2067,24 +2066,49 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
         >
           {t('componentEditor.fields.infoTextBold')}
         </Checkbox>
+        <Checkbox
+          checked={Boolean(data.changableTextColor)}
+          onChange={(event) => update({changableTextColor: event.target.checked || undefined})}
+        >
+          {t('componentEditor.fields.changableTextColor')}
+        </Checkbox>
       </Space>
+      {data.changableTextColor && (
+        <Form.Item label={t('componentEditor.fields.textColor')} style={{width: 140, marginTop: 8}}>
+          <ColorPicker
+            value={data.textColor ?? '#000000'}
+            presets={WIRE_COLOR_PICKER_PRESETS}
+            panelRender={customColorPanelRender}
+            size="small"
+            onChange={(_, textColor) => update({textColor})}
+          />
+        </Form.Item>
+      )}
 
-      {/* Layout section */}
+      {/* LineBox section (nur Zeilenbox) */}
       <Divider style={{margin: '12px 0'}} />
       <Typography.Text strong style={{display: 'block', marginBottom: 8}}>
-        {t('componentEditor.labels.runtimeLayout')}
+        {t('componentEditor.labels.runtimeLineBox')}
       </Typography.Text>
       <Space wrap>
-        {(['applyNodeResizer', 'putToBackground', 'onlyBorder', 'noBackgroundImageURL', 'changableColor', 'changableTextColor'] as const).map((key) => (
-          <Checkbox
-            key={key}
-            checked={Boolean(data[key])}
-            onChange={(event) => update({[key]: event.target.checked || undefined})}
-          >
-            {t(`componentEditor.fields.${key}`)}
-          </Checkbox>
-        ))}
+        <Checkbox
+          checked={Boolean(data.changableColor)}
+          onChange={(event) => update({changableColor: event.target.checked || undefined})}
+        >
+          {t('componentEditor.fields.changableColor')}
+        </Checkbox>
       </Space>
+      {data.changableColor && (
+        <Form.Item label={t('componentEditor.fields.color')} style={{width: 140, marginTop: 8}}>
+          <ColorPicker
+            value={data.color ?? '#000000'}
+            presets={WIRE_COLOR_PICKER_PRESETS}
+            panelRender={customColorPanelRender}
+            size="small"
+            onChange={(_, color) => update({color})}
+          />
+        </Form.Item>
+      )}
 
       {/* Connection section */}
       <Divider style={{margin: '12px 0'}} />
