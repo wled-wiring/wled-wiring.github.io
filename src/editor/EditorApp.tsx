@@ -636,6 +636,8 @@ const getParameterKind = (value: SimulationParameterRef): string => {
   if ('field' in value) return 'field';
   if ('select' in value) return 'select';
   if ('ledSimulationOption' in value) return 'ledSimulationOption';
+  if ('table' in value) return 'table';
+  if ('analogLedSimulationValue' in value) return 'analogLedSimulationValue';
   return 'json';
 };
 
@@ -667,6 +669,7 @@ const ParameterJsonTextArea = ({value, onChange}: ParameterRefEditorProps) => {
 };
 
 const ParameterRefEditor = ({value, fields, onChange}: ParameterRefEditorProps) => {
+  const {t} = useTranslation(['main']);
   const kind = getParameterKind(value);
   const fieldOptions = fields.map((field) => ({value: field.id, label: field.id}));
   const selectFieldOptions = fields
@@ -692,6 +695,8 @@ const ParameterRefEditor = ({value, fields, onChange}: ParameterRefEditorProps) 
           {value: 'field', label: 'field'},
           {value: 'select', label: 'select'},
           {value: 'ledSimulationOption', label: 'LED option'},
+          {value: 'table', label: 'table'},
+          {value: 'analogLedSimulationValue', label: 'Analog LED'},
           {value: 'json', label: 'JSON'},
         ]}
         onChange={(nextKind) => {
@@ -702,6 +707,8 @@ const ParameterRefEditor = ({value, fields, onChange}: ParameterRefEditorProps) 
           else if (nextKind === 'field') onChange({field: fields[0]?.id ?? ''});
           else if (nextKind === 'select') onChange({select: selectFieldOptions[0]?.value ?? ''});
           else if (nextKind === 'ledSimulationOption') onChange({ledSimulationOption: 'supplyResistance'});
+          else if (nextKind === 'table') onChange({table: {}, by: {select: selectFieldOptions[0]?.value ?? ''}, default: 0});
+          else if (nextKind === 'analogLedSimulationValue') onChange({analogLedSimulationValue: 'supplyResistance'});
           else onChange({const: 0});
         }}
       />
@@ -768,6 +775,96 @@ const ParameterRefEditor = ({value, fields, onChange}: ParameterRefEditorProps) 
           ]}
           style={{width: 220}}
           onChange={(ledSimulationOption) => onChange({ledSimulationOption})}
+        />
+      )}
+      {kind === 'table' && typeof value === 'object' && value !== null && 'table' in value && (
+        <Flex vertical gap={4}>
+          <Flex gap={8} align="center">
+            <Typography.Text type="secondary" style={{fontSize: 11}}>{t('componentEditor.labels.tableLookup')}</Typography.Text>
+          </Flex>
+          <Flex gap={8} align="center" wrap="wrap">
+            <Typography.Text style={{fontSize: 11, width: 80}}>{t('componentEditor.fields.tableBy')}</Typography.Text>
+            <ParameterRefEditor value={value.by} fields={fields} onChange={(by) => onChange({...value, by})} />
+          </Flex>
+          <Flex gap={8} align="center">
+            <Typography.Text style={{fontSize: 11, width: 80}}>{t('componentEditor.fields.tableDefault')}</Typography.Text>
+            <InputNumber
+              size="small"
+              value={value.default ?? 0}
+              onChange={(v) => onChange({...value, default: v ?? 0})}
+              style={{width: 120}}
+            />
+          </Flex>
+          {Object.entries(value.table).map(([key, val], index) => (
+            <Flex key={index} gap={4} align="center">
+              <Input
+                size="small"
+                value={key}
+                placeholder={t('componentEditor.fields.tableKey')}
+                style={{width: 80}}
+                onChange={(e) => {
+                  const next = {...value.table};
+                  delete next[key];
+                  next[e.target.value] = val;
+                  onChange({...value, table: next});
+                }}
+              />
+              <Typography.Text style={{fontSize: 11}}>=</Typography.Text>
+              <InputNumber
+                size="small"
+                value={val}
+                style={{width: 100}}
+                onChange={(v) => onChange({...value, table: {...value.table, [key]: v ?? 0}})}
+              />
+              <Button
+                size="small"
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+                onClick={() => {
+                  const next = {...value.table};
+                  delete next[key];
+                  onChange({...value, table: next});
+                }}
+                style={{height: 20, padding: 0, fontSize: 10}}
+              />
+            </Flex>
+          ))}
+          <Button
+            size="small"
+            icon={<PlusOutlined />}
+            onClick={() => onChange({...value, table: {...value.table, '': 0}})}
+            style={{alignSelf: 'flex-start'}}
+          >
+            {t('componentEditor.actions.addTableRow')}
+          </Button>
+        </Flex>
+      )}
+      {kind === 'analogLedSimulationValue' && typeof value === 'object' && value !== null && 'analogLedSimulationValue' in value && (
+        <Select
+          value={value.analogLedSimulationValue}
+          options={[
+            {value: 'supplyResistance', label: 'supplyResistance'},
+            {value: 'segmentsPerMeter', label: 'segmentsPerMeter'},
+            {value: 'ledsInSeriesPerSegmentAndColor', label: 'ledsInSeriesPerSegmentAndColor'},
+            {value: 'redResistance', label: 'redResistance'},
+            {value: 'greenResistance', label: 'greenResistance'},
+            {value: 'blueResistance', label: 'blueResistance'},
+            {value: 'warmWhiteResistance', label: 'warmWhiteResistance'},
+            {value: 'whiteResistance', label: 'whiteResistance'},
+            {value: 'redSeriesResistance', label: 'redSeriesResistance'},
+            {value: 'greenSeriesResistance', label: 'greenSeriesResistance'},
+            {value: 'blueSeriesResistance', label: 'blueSeriesResistance'},
+            {value: 'warmWhiteSeriesResistance', label: 'warmWhiteSeriesResistance'},
+            {value: 'whiteSeriesResistance', label: 'whiteSeriesResistance'},
+            {value: 'redCurrentCurve', label: 'redCurrentCurve'},
+            {value: 'greenCurrentCurve', label: 'greenCurrentCurve'},
+            {value: 'blueCurrentCurve', label: 'blueCurrentCurve'},
+            {value: 'warmWhiteCurrentCurve', label: 'warmWhiteCurrentCurve'},
+            {value: 'whiteCurrentCurve', label: 'whiteCurrentCurve'},
+          ]}
+          style={{width: 220}}
+          onChange={(analogLedSimulationValue) => onChange({analogLedSimulationValue})}
         />
       )}
       {kind === 'json' && (
@@ -2553,11 +2650,12 @@ const SimulationEditor = ({
                 {definition.terminals.map((terminal) => (
                   <Form.Item key={terminal} label={t(`componentEditor.simulationTerminals.${terminal}`, terminal)} style={{width: 200}}>
                     <Select
-                      value={(activeElement.terminals as Record<string, string>)[terminal]}
+                      allowClear
+                      value={(activeElement.terminals as Record<string, string>)[terminal] || undefined}
                       options={handleSelectOptions}
                       onChange={(handleId) => updateActiveElement((item) => ({
                         ...item,
-                        terminals: {...item.terminals, [terminal]: handleId},
+                        terminals: {...item.terminals, [terminal]: handleId ?? ''},
                       } as ComponentSimulationElementUse))}
                     />
                   </Form.Item>
@@ -3045,6 +3143,32 @@ const ComponentEditorContent = () => {
   };
 
   const saveDraft = () => {
+    const componentId = componentPackage.component.id?.trim();
+    if (!componentId) {
+      messageApi.error(t('componentEditor.messages.saveLocalIdMissing'));
+      return;
+    }
+    const allDefs = getAllComponentDefinitions();
+    const coreExists = allDefs.some(
+      (d) => d.source.type === 'core' && d.componentId === componentId,
+    );
+    if (coreExists) {
+      messageApi.error(t('componentEditor.messages.saveLocalIdConflictCore'));
+      return;
+    }
+    const currentPkgId = componentPackage.source.type === 'local' && 'packageId' in componentPackage.source
+      ? componentPackage.source.packageId
+      : undefined;
+    const localExists = allDefs.some(
+      (d) =>
+        d.source.type === 'local' &&
+        d.componentId === componentId &&
+        (!currentPkgId || ('packageId' in d.source && d.source.packageId !== currentPkgId)),
+    );
+    if (localExists) {
+      messageApi.error(t('componentEditor.messages.saveLocalIdConflictLocal'));
+      return;
+    }
     const entry: DraftEntry = {
       id: packageDraftId(componentPackage),
       updatedAt: new Date().toISOString(),

@@ -182,10 +182,10 @@ export const generateUniqueComponentId = (baseId: string, existingIds: Set<strin
   if (!existingIds.has(baseId)) return baseId;
 
   let counter = 1;
-  let candidateId = `${baseId}_copy`;
+  let candidateId = `${baseId}_lokal${counter}`;
   while (existingIds.has(candidateId)) {
     counter++;
-    candidateId = `${baseId}_copy_${counter}`;
+    candidateId = `${baseId}_lokal${counter}`;
   }
   return candidateId;
 };

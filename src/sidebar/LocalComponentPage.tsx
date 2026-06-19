@@ -88,12 +88,15 @@ export const LocalComponentPage = () => {
     const existingPackages = listLocalPackages();
     const existingIds = new Set(existingPackages.map((pkg) => pkg.id));
 
-    const existingComponentIds = new Set(
-      existingPackages
+    const existingComponentIds = new Set([
+      ...getAllComponentDefinitions()
+        .filter((d) => d.source.type === 'core')
+        .map((d) => d.componentId),
+      ...existingPackages
         .map((pkg) => loadLocalPackage(pkg.id))
         .filter((pkg): pkg is NonNullable<typeof pkg> => pkg !== null)
         .map((pkg) => pkg.component.id),
-    );
+    ]);
 
     const newComponentId = generateUniqueComponentId(componentId, existingComponentIds);
     const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingIds);
@@ -268,11 +271,14 @@ export const LocalComponentPage = () => {
     const pkg = structuredClone(sharedConflictPackage.componentPackage);
     const existingPackages = listLocalPackages();
     const existingPackageIds = new Set(existingPackages.map((entry) => entry.id));
-    const existingComponentIds = new Set(
-      existingPackages
+    const existingComponentIds = new Set([
+      ...getAllComponentDefinitions()
+        .filter((d) => d.source.type === 'core')
+        .map((d) => d.componentId),
+      ...existingPackages
         .map((entry) => loadLocalPackage(entry.id)?.component.id)
         .filter((id): id is string => Boolean(id)),
-    );
+    ]);
     const newComponentId = generateUniqueComponentId(pkg.component.id, existingComponentIds);
     const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingPackageIds);
     pkg.component.id = newComponentId;
@@ -368,6 +374,24 @@ export const LocalComponentPage = () => {
     }
 
     const pkg = diagramNodeToComponentPackage(node);
+
+    // Always check for core ID conflict and add _lokal suffix if needed
+    const allCoreIds = new Set(
+      getAllComponentDefinitions()
+        .filter((d) => d.source.type === 'core')
+        .map((d) => d.componentId),
+    );
+    const allLocalIds = new Set(
+      existingPackages
+        .map((p) => loadLocalPackage(p.id)?.component.id)
+        .filter((id): id is string => Boolean(id)),
+    );
+    const allExistingIds = new Set([...allCoreIds, ...allLocalIds]);
+    const newComponentId = generateUniqueComponentId(componentId, allExistingIds);
+    if (newComponentId !== componentId) {
+      pkg.component.id = newComponentId;
+      pkg.source = { type: 'local', packageId: `local-${newComponentId}` };
+    }
 
     const validation = validateComponentPackage(pkg);
     if (!validation.valid) {
