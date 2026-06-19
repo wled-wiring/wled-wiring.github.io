@@ -258,6 +258,8 @@
       "deleteField": "Feld loeschen",
       "addOption": "Option hinzufuegen",
       "addHideCondition": "Bedingung hinzufuegen",
+      "undo": "Rueckgaengig (Strg+Z)",
+      "redo": "Wiederherstellen (Strg+Shift+Z)",
       "addConnection": "Verbindung hinzufuegen",
       "deleteConnection": "Verbindung loeschen",
       "addSimulationElement": "Simulationselement hinzufuegen",

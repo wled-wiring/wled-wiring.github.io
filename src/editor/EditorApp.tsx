@@ -1,5 +1,5 @@
 import type React from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -35,8 +35,10 @@ import {
   GlobalOutlined,
   LeftOutlined,
   PlusOutlined,
+  RedoOutlined,
   RightOutlined,
   SaveOutlined,
+  UndoOutlined,
   UpOutlined,
   DownOutlined,
   UploadOutlined,
@@ -91,6 +93,7 @@ import {
   clearComponentAutosave,
 } from './componentAutosaveStorage';
 import { ENABLE_COMPONENT_EDITOR_AUTOSAVE } from '../utils/autosaveFeatureFlags';
+import { useUndoRedoController } from '../utils/undoRedo';
 import type {
   ComponentSimulationElementType,
   ComponentSimulationElementUse,
@@ -2766,6 +2769,7 @@ const ComponentEditorContent = () => {
   const [modal, modalContextHolder] = Modal.useModal();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewFlowRef = useRef<PreviewFlowControls | null>(null);
+  const lastSnapshotTimeRef = useRef(0);
 
   const [editorMode, setEditorMode] = useState<EditorMode>(readEditorModeFromStorage);
 
@@ -2819,6 +2823,19 @@ const ComponentEditorContent = () => {
     () => buildComponentFingerprint(componentPackage),
   );
 
+  const undoRedo = useUndoRedoController<{componentPackage: ComponentPackage}>({
+    getSnapshot: useCallback(() => ({componentPackage: structuredClone(componentPackage)}), [componentPackage]),
+    restoreSnapshot: useCallback((snapshot: {componentPackage: ComponentPackage}) => {
+      setComponentPackage(snapshot.componentPackage);
+      setSelectedHandleId(snapshot.componentPackage.component.handles[0]?.id);
+      setSelectedFieldIndex((snapshot.componentPackage.component.fields?.length ?? 0) > 0 ? 0 : undefined);
+      setSelectedConnectionIndex((snapshot.componentPackage.component.internalConnections?.length ?? 0) > 0 ? 0 : undefined);
+      setSelectedSimulationElementIndex((snapshot.componentPackage.component.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined);
+      setPreviewFitNonce((value) => value + 1);
+    }, []),
+    maxHistory: 100,
+  });
+
   const updateEditorUrl = (mode: 'new' | 'editLocalTemplate' | 'copyCoreAsLocal', params?: Record<string, string>) => {
     const url = new URL(window.location.href);
     url.searchParams.set('mode', mode);
@@ -2864,55 +2881,73 @@ const ComponentEditorContent = () => {
 
   const handlesJson = useJsonSection<ComponentHandleDefinition[]>(
     componentPackage.component.handles,
-    (handles) => setComponentPackage((current) => ({
-      ...current,
-      component: {...current.component, handles},
-    })),
+    (handles) => {
+      undoRedo.takeSnapshot('edit handles JSON');
+      setComponentPackage((current) => ({
+        ...current,
+        component: {...current.component, handles},
+      }));
+    },
     t('componentEditor.messages.invalidJson'),
   );
 
   const fieldsJson = useJsonSection<ComponentFieldDefinition[]>(
     componentPackage.component.fields ?? [],
-    (fields) => setComponentPackage((current) => ({
-      ...current,
-      component: {...current.component, fields: fields.length > 0 ? fields : undefined},
-    })),
+    (fields) => {
+      undoRedo.takeSnapshot('edit fields JSON');
+      setComponentPackage((current) => ({
+        ...current,
+        component: {...current.component, fields: fields.length > 0 ? fields : undefined},
+      }));
+    },
     t('componentEditor.messages.invalidJson'),
   );
 
   const connectionsJson = useJsonSection<ComponentInternalConnectionDefinition[]>(
     componentPackage.component.internalConnections ?? [],
-    (internalConnections) => setComponentPackage((current) => ({
-      ...current,
-      component: {
-        ...current.component,
-        internalConnections: internalConnections.length > 0 ? internalConnections : undefined,
-      },
-    })),
+    (internalConnections) => {
+      undoRedo.takeSnapshot('edit connections JSON');
+      setComponentPackage((current) => ({
+        ...current,
+        component: {
+          ...current.component,
+          internalConnections: internalConnections.length > 0 ? internalConnections : undefined,
+        },
+      }));
+    },
     t('componentEditor.messages.invalidJson'),
   );
 
   const simulationJson = useJsonSection<ComponentPackage['component']['simulation'] | null>(
     componentPackage.component.simulation ?? null,
-    (simulation) => setComponentPackage((current) => ({
-      ...current,
-      component: {...current.component, simulation: simulation ?? undefined},
-    })),
+    (simulation) => {
+      undoRedo.takeSnapshot('edit simulation JSON');
+      setComponentPackage((current) => ({
+        ...current,
+        component: {...current.component, simulation: simulation ?? undefined},
+      }));
+    },
     t('componentEditor.messages.invalidJson'),
   );
 
   const runtimeJson = useJsonSection<ComponentRuntimeDefinition | null>(
     componentPackage.component.runtime ?? null,
-    (runtime) => setComponentPackage((current) => ({
-      ...current,
-      component: {...current.component, runtime: runtime ?? undefined},
-    })),
+    (runtime) => {
+      undoRedo.takeSnapshot('edit runtime JSON');
+      setComponentPackage((current) => ({
+        ...current,
+        component: {...current.component, runtime: runtime ?? undefined},
+      }));
+    },
     t('componentEditor.messages.invalidJson'),
   );
 
   const globalJson = useJsonSection<ComponentPackage>(
     componentPackage,
-    (pkg) => setComponentPackage(pkg),
+    (pkg) => {
+      undoRedo.takeSnapshot('edit global JSON');
+      setComponentPackage(pkg);
+    },
     t('componentEditor.messages.invalidJson'),
   );
 
@@ -2926,6 +2961,7 @@ const ComponentEditorContent = () => {
   };
 
   const replacePackage = (nextPackage: ComponentPackage) => {
+    undoRedo.clearHistory();
     setComponentPackage(nextPackage);
     setSelectedHandleId(nextPackage.component.handles[0]?.id);
     setSelectedFieldIndex((nextPackage.component.fields?.length ?? 0) > 0 ? 0 : undefined);
@@ -2938,6 +2974,11 @@ const ComponentEditorContent = () => {
   };
 
   const updateComponent = (updater: (component: ComponentDefinition) => ComponentDefinition) => {
+    const now = Date.now();
+    if (now - lastSnapshotTimeRef.current > 500) {
+      undoRedo.takeSnapshot('edit component');
+    }
+    lastSnapshotTimeRef.current = now;
     setComponentPackage((current) => ({
       ...current,
       component: updater(current.component),
@@ -2995,6 +3036,7 @@ const ComponentEditorContent = () => {
           dataUrl,
           fileName: file.name,
         };
+        undoRedo.takeSnapshot('upload image');
         setComponentPackage((current) => ({
           ...current,
           assets: [...(current.assets ?? []), asset],
@@ -3020,6 +3062,7 @@ const ComponentEditorContent = () => {
   const handleRemoveEmbeddedImage = () => {
     const currentAssetId = componentPackage.component.geometry.image?.assetId;
     if (!currentAssetId) return;
+    undoRedo.takeSnapshot('remove image');
     setComponentPackage((current) => ({
       ...current,
       assets: (current.assets ?? []).filter((a) => a.id !== currentAssetId),
@@ -3218,6 +3261,12 @@ const ComponentEditorContent = () => {
             <Button icon={<PlusOutlined />} onClick={() => { replacePackage(createEmptyPackage()); updateEditorUrl('new'); clearComponentAutosave(); }}>
               {t('componentEditor.actions.new')}
             </Button>
+            <Tooltip title={t('componentEditor.actions.undo')}>
+              <Button icon={<UndoOutlined />} disabled={!undoRedo.canUndo} onClick={undoRedo.undo} />
+            </Tooltip>
+            <Tooltip title={t('componentEditor.actions.redo')}>
+              <Button icon={<RedoOutlined />} disabled={!undoRedo.canRedo} onClick={undoRedo.redo} />
+            </Tooltip>
             <Select
               key={`core-${coreKey}`}
               showSearch

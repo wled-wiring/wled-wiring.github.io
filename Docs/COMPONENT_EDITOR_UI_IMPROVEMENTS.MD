@@ -158,7 +158,7 @@ Einführung einer **Inline-Umschaltung** direkt im Formularelement:
 
 ---
 
-## 8. Autosave & Crash-Wiederherstellung für den Editor
+## 8. Autosave & Crash-Wiederherstellung für den Editor [IMPLEMETED]
 ### Problem
 Die App verfügt bereits über ein exzellentes Autosave-System für den Diagrammeditor (`Docs/AUTOSAVE_WIEDERHERSTELLUNG_CONCEPT.MD`). Der Komponenteneditor besitzt dieses Sicherheitsnetz jedoch noch nicht. Schließt ein Benutzer versehentlich das Browserfenster oder lädt die Seite neu, gehen alle ungespeicherten Änderungen an der aktuellen Komponente unwiederbringlich verloren.
 

@@ -258,6 +258,8 @@
       "deleteField": "Delete field",
       "addOption": "Add option",
       "addHideCondition": "Add condition",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
       "addConnection": "Add connection",
       "deleteConnection": "Delete connection",
       "addSimulationElement": "Add simulation element",
