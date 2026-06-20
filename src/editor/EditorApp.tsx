@@ -759,13 +759,14 @@ const JsonSection = ({title, description, buttonText, text, error, onChange, onA
     <Typography.Text strong>{title}</Typography.Text>
     <Typography.Text type="secondary">{description}</Typography.Text>
     {error && <Alert type="error" message={error} showIcon />}
-    <TextArea
+    <textarea
       ref={textAreaRef}
       value={text}
       onChange={(event) => onChange(event.target.value)}
-      autoSize={{minRows: 12, maxRows: 24}}
+      rows={16}
       spellCheck={false}
-      style={{fontFamily: 'Consolas, monospace'}}
+      className="ant-input"
+      style={{fontFamily: 'Consolas, monospace', resize: 'vertical'}}
     />
     <Tooltip title={description}>
       <Button onClick={onApply}>{buttonText ?? title}</Button>
