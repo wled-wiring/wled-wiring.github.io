@@ -1,5 +1,6 @@
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { TFunction } from 'i18next';
 import {
   Alert,
   Button,
@@ -337,6 +338,51 @@ const migrateFieldId = (
   };
 };
 
+const parameterRefUsesField = (value: SimulationParameterRef, fieldId: string): boolean => {
+  if (typeof value !== 'object' || value === null) return false;
+  if ('field' in value && value.field === fieldId) return true;
+  if ('select' in value && value.select === fieldId) return true;
+  if ('table' in value) return parameterRefUsesField(value.by, fieldId);
+  return false;
+};
+
+const cleanupDeletedFieldRefs = (
+  component: ComponentDefinition,
+  deletedId: string,
+): ComponentDefinition => {
+  return {
+    ...component,
+    handles: component.handles.map((handle) => ({
+      ...handle,
+      behavior: handle.behavior ? {
+        ...handle.behavior,
+        hideConditions: handle.behavior.hideConditions?.filter((condition) => condition.fieldId !== deletedId),
+      } : undefined,
+    })),
+    internalConnections: component.internalConnections?.map((conn) => {
+      if (conn.kind !== 'fuse' || conn.nominalCurrentField !== deletedId) return conn;
+      const {nominalCurrentField: _deletedField, ...rest} = conn;
+      return rest;
+    }),
+    simulation: component.simulation ? {
+      ...component.simulation,
+      elements: component.simulation.elements?.map((el) => {
+        if (!el.parameters) return el;
+        const parameters = Object.fromEntries(
+          Object.entries(el.parameters).filter(([, value]) => !parameterRefUsesField(value, deletedId)),
+        );
+        return {
+          ...el,
+          parameters: Object.keys(parameters).length > 0
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            ? parameters as any
+            : undefined,
+        };
+      }),
+    } : undefined,
+  };
+};
+
 const readDrafts = (): DraftEntry[] => {
   try {
     const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
@@ -513,26 +559,112 @@ const downloadPackage = (componentPackage: ComponentPackage) => {
   clearComponentAutosave();
 };
 
-const validationColumns: ColumnsType<ComponentValidationIssue & {key: string}> = [
+const translateValidationIssueMessage = (message: string, t: TFunction<'main'>): string => {
+  const exactMessageKeys: Record<string, string> = {
+    'Only component schemaVersion 1 is supported.': 'componentEditor.validation.issueMessages.schemaVersion',
+    'Component id is required.': 'componentEditor.validation.issueMessages.componentIdRequired',
+    'Component version must be a positive integer.': 'componentEditor.validation.issueMessages.componentVersionPositive',
+    'Display name is required.': 'componentEditor.validation.issueMessages.displayNameRequired',
+    'Short description is required.': 'componentEditor.validation.issueMessages.descriptionShortRequired',
+    'Image needs either url or assetId.': 'componentEditor.validation.issueMessages.imageUrlOrAssetRequired',
+    'Image width and height must be positive.': 'componentEditor.validation.issueMessages.imageSizePositive',
+    'Handle name is required.': 'componentEditor.validation.issueMessages.handleNameRequired',
+    'Handle width and height must be positive.': 'componentEditor.validation.issueMessages.handleSizePositive',
+    'Imax must be a non-negative number.': 'componentEditor.validation.issueMessages.imaxNonNegative',
+    'maxCrossSectionAbsolute must be a non-negative number.': 'componentEditor.validation.issueMessages.maxCrossSectionAbsoluteNonNegative',
+    'maxCrossSectionWarning must be a non-negative number.': 'componentEditor.validation.issueMessages.maxCrossSectionWarningNonNegative',
+    'maxCrossSectionWarning must be smaller than maxCrossSectionAbsolute.': 'componentEditor.validation.issueMessages.maxCrossSectionWarningSmaller',
+    'Field name is required.': 'componentEditor.validation.issueMessages.fieldNameRequired',
+    'Number field min must be smaller than or equal to max.': 'componentEditor.validation.issueMessages.numberFieldMinMax',
+    'Selected value must exist in options.': 'componentEditor.validation.issueMessages.selectedValueExists',
+    'Port terminals must be different.': 'componentEditor.validation.issueMessages.portTerminalsDifferent',
+    'Embedded assets are limited to 256 kB.': 'componentEditor.validation.issueMessages.assetSizeLimit',
+  };
+
+  const exactKey = exactMessageKeys[message];
+  if (exactKey) return t(exactKey);
+
+  const duplicateIdMatch = message.match(/^Duplicate (.+) id "(.+)"\.$/);
+  if (duplicateIdMatch) {
+    return t('componentEditor.validation.issueMessages.duplicateId', {
+      label: duplicateIdMatch[1],
+      id: duplicateIdMatch[2],
+    });
+  }
+
+  const idRequiredMatch = message.match(/^(.+) id is required\.$/);
+  if (idRequiredMatch) {
+    return t('componentEditor.validation.issueMessages.idRequired', {label: idRequiredMatch[1]});
+  }
+
+  const unknownComponentGroupMatch = message.match(/^Unknown component group "(.+)"\.$/);
+  if (unknownComponentGroupMatch) {
+    return t('componentEditor.validation.issueMessages.unknownComponentGroup', {value: unknownComponentGroupMatch[1]});
+  }
+
+  const referencedAssetMatch = message.match(/^Referenced asset "(.+)" not found in assets\.$/);
+  if (referencedAssetMatch) {
+    return t('componentEditor.validation.issueMessages.referencedAssetMissing', {id: referencedAssetMatch[1]});
+  }
+
+  const unknownHandleFunctionMatch = message.match(/^Unknown handle function "(.+)"\.$/);
+  if (unknownHandleFunctionMatch) {
+    return t('componentEditor.validation.issueMessages.unknownHandleFunction', {value: unknownHandleFunctionMatch[1]});
+  }
+
+  const unknownHandleMatch = message.match(/^Unknown handle "(.+)"\.$/);
+  if (unknownHandleMatch) {
+    return t('componentEditor.validation.issueMessages.unknownHandle', {id: unknownHandleMatch[1]});
+  }
+
+  const unknownFieldMatch = message.match(/^Unknown field "(.+)"\.$/);
+  if (unknownFieldMatch) {
+    return t('componentEditor.validation.issueMessages.unknownField', {id: unknownFieldMatch[1]});
+  }
+
+  const unknownSelectFieldMatch = message.match(/^Unknown select field "(.+)"\.$/);
+  if (unknownSelectFieldMatch) {
+    return t('componentEditor.validation.issueMessages.unknownSelectField', {id: unknownSelectFieldMatch[1]});
+  }
+
+  const unknownSimulationPortTypeMatch = message.match(/^Unknown simulation port type "(.+)"\.$/);
+  if (unknownSimulationPortTypeMatch) {
+    return t('componentEditor.validation.issueMessages.unknownSimulationPortType', {value: unknownSimulationPortTypeMatch[1]});
+  }
+
+  const unknownSimulationElementTypeMatch = message.match(/^Unknown simulation element type "(.+)"\.$/);
+  if (unknownSimulationElementTypeMatch) {
+    return t('componentEditor.validation.issueMessages.unknownSimulationElementType', {value: unknownSimulationElementTypeMatch[1]});
+  }
+
+  return message;
+};
+
+const createValidationColumns = (
+  t: TFunction<'main'>,
+): ColumnsType<ComponentValidationIssue & {key: string}> => [
   {
-    title: 'Severity',
+    title: t('componentEditor.validation.severity'),
     dataIndex: 'severity',
     key: 'severity',
     width: 96,
     render: (severity: ComponentValidationIssue['severity']) => (
-      <Tag color={severity === 'error' ? 'red' : 'orange'}>{severity}</Tag>
+      <Tag color={severity === 'error' ? 'red' : 'orange'}>
+        {t(`componentEditor.validation.severityLevels.${severity}`)}
+      </Tag>
     ),
   },
   {
-    title: 'Path',
+    title: t('componentEditor.validation.path'),
     dataIndex: 'path',
     key: 'path',
     width: 260,
   },
   {
-    title: 'Message',
+    title: t('componentEditor.validation.message'),
     dataIndex: 'message',
     key: 'message',
+    render: (message: string) => translateValidationIssueMessage(message, t),
   },
 ];
 
@@ -544,17 +676,17 @@ const useJsonSection = <Value,>(
   const [text, setText] = useState(formatJson(value));
   const [error, setError] = useState<string | undefined>();
 
-  const reset = (nextValue: Value) => {
+  const reset = useCallback((nextValue: Value) => {
     setText(formatJson(nextValue));
     setError(undefined);
-  };
+  }, []);
 
   useEffect(() => {
     setText(formatJson(value));
     setError(undefined);
   }, [value]);
 
-  const apply = () => {
+  const apply = useCallback(() => {
     const parsed = safeJsonParse<Value>(text);
     if (!parsed.ok) {
       setError(`${errorPrefix}: ${parsed.message}`);
@@ -563,7 +695,7 @@ const useJsonSection = <Value,>(
     setError(undefined);
     onApply(parsed.value);
     return true;
-  };
+  }, [text, errorPrefix, onApply]);
 
   return {text, setText, error, apply, reset};
 };
@@ -2010,7 +2142,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   value={runtime.inputFieldsBox?.x}
                   onChange={(v) => onRuntimeChange({
                     ...runtime,
-                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), x: v ?? undefined},
+                    inputFieldsBox: mergeInputFieldsBox(runtime, {x: v ?? undefined}),
                   })}
                   style={{width: '100%'}}
                 />
@@ -2020,7 +2152,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   value={runtime.inputFieldsBox?.y}
                   onChange={(v) => onRuntimeChange({
                     ...runtime,
-                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), y: v ?? undefined},
+                    inputFieldsBox: mergeInputFieldsBox(runtime, {y: v ?? undefined}),
                   })}
                   style={{width: '100%'}}
                 />
@@ -2032,7 +2164,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   options={[{value: 'solid', label: 'Solid'}, {value: 'dashed', label: 'Dashed'}, {value: 'dotted', label: 'Dotted'}, {value: 'transparent', label: 'Transparent'}]}
                   onChange={(v) => onRuntimeChange({
                     ...runtime,
-                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), borderType: v},
+                    inputFieldsBox: mergeInputFieldsBox(runtime, {borderType: v}),
                   })}
                   style={{width: '100%'}}
                 />
@@ -2048,7 +2180,10 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   size="small"
                   onChange={(_, color) => onRuntimeChange({
                     ...runtime,
-                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), borderColor: color, borderType: runtime.inputFieldsBox?.borderType ?? 'solid'},
+                    inputFieldsBox: mergeInputFieldsBox(runtime, {
+                      borderColor: color,
+                      borderType: runtime.inputFieldsBox?.borderType ?? 'solid',
+                    }),
                   })}
                 />
               </div>
@@ -2063,7 +2198,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
                   size="small"
                   onChange={(_, color) => onRuntimeChange({
                     ...runtime,
-                    inputFieldsBox: {...(runtime.inputFieldsBox ?? {} as any), backgroundColor: color},
+                    inputFieldsBox: mergeInputFieldsBox(runtime, {backgroundColor: color}),
                   })}
                 />
               </div>
@@ -2084,6 +2219,37 @@ type RuntimeEditorProps = {
   runtime: ComponentRuntimeDefinition | undefined;
   onChange: (runtime: ComponentRuntimeDefinition | undefined) => void;
 };
+
+type RuntimeInputFieldsBox = NonNullable<ComponentRuntimeDefinition['inputFieldsBox']>;
+type RuntimeLedSimulationOptionValues = NonNullable<ComponentRuntimeDefinition['ledSimulationOptionValues']>;
+type RuntimeAnalogLedSimulationValues = NonNullable<ComponentRuntimeDefinition['analogLedSimulationValues']>;
+
+const mergeInputFieldsBox = (
+  runtime: ComponentRuntimeDefinition,
+  patch: Partial<RuntimeInputFieldsBox>,
+): RuntimeInputFieldsBox => ({
+  ...(runtime.inputFieldsBox ?? {} as RuntimeInputFieldsBox),
+  ...patch,
+});
+
+const mergeLedSimulationOptionValues = (
+  runtime: ComponentRuntimeDefinition,
+  key: string,
+  value: string,
+): RuntimeLedSimulationOptionValues => ({
+  ...({} as RuntimeLedSimulationOptionValues),
+  ...(runtime.ledSimulationOptionValues ?? {}),
+  [key]: value,
+});
+
+const mergeAnalogLedSimulationValues = (
+  runtime: ComponentRuntimeDefinition,
+  key: string,
+  value: RuntimeAnalogLedSimulationValues[string],
+): RuntimeAnalogLedSimulationValues => ({
+  ...(runtime.analogLedSimulationValues ?? {}),
+  [key]: value,
+});
 
 const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
   const {t} = useTranslation(['main']);
@@ -2495,8 +2661,8 @@ const SimulationEditor = ({
     const baseOptions = handleOptions(handles);
     if (ports.length === 0) return baseOptions;
     const portTerminalOptions = ports.flatMap((port) => [
-      {value: port.positiveTerminal, label: `🔌 ${port.positiveTerminal} (${port.id})`},
-      {value: port.negativeTerminal, label: `🔌 ${port.negativeTerminal} (${port.id})`},
+      {value: port.positiveTerminal, label: `USB terminal ${port.positiveTerminal} (${port.id})`},
+      {value: port.negativeTerminal, label: `USB terminal ${port.negativeTerminal} (${port.id})`},
     ]);
     return [...baseOptions, ...portTerminalOptions];
   }, [handles, ports]);
@@ -2788,7 +2954,7 @@ const SimulationEditor = ({
                     options={selection.options.map((opt) => ({value: opt, label: opt}))}
                     onChange={(v) => onRuntimeChange({
                       ...runtime,
-                      ledSimulationOptionValues: {...(runtime.ledSimulationOptionValues ?? {}), [key]: v} as any,
+                      ledSimulationOptionValues: mergeLedSimulationOptionValues(runtime, key, v),
                     })}
                     style={{flex: 1}}
                   />
@@ -2818,7 +2984,7 @@ const SimulationEditor = ({
                         options={input.options.map((opt) => ({value: opt, label: opt}))}
                         onChange={(v) => onRuntimeChange({
                           ...runtime,
-                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: v},
+                          analogLedSimulationValues: mergeAnalogLedSimulationValues(runtime, key, v),
                         })}
                         style={{flex: 1}}
                       />
@@ -2837,12 +3003,12 @@ const SimulationEditor = ({
                         max={input.range.maxValueOhm}
                         onChange={(v) => v !== null && onRuntimeChange({
                           ...runtime,
-                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: v} as any,
+                          analogLedSimulationValues: mergeAnalogLedSimulationValues(runtime, key, Number(v)),
                         })}
                         style={{flex: 1}}
                       />
                       <Typography.Text type="secondary" style={{fontSize: 11}}>
-                        {input.range.minValueOhm}–{input.range.maxValueOhm} Ohm
+                        {input.range.minValueOhm}-{input.range.maxValueOhm} Ohm
                       </Typography.Text>
                     </Flex>
                   );
@@ -2860,12 +3026,12 @@ const SimulationEditor = ({
                         step={0.01}
                         onChange={(v) => v !== null && onRuntimeChange({
                           ...runtime,
-                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: v} as any,
+                          analogLedSimulationValues: mergeAnalogLedSimulationValues(runtime, key, Number(v)),
                         })}
                         style={{flex: 1}}
                       />
                       <Typography.Text type="secondary" style={{fontSize: 11}}>
-                        {input.range.minValueOhmPerMeter}–{input.range.maxValueOhmPerMeter} Ohm/m
+                        {input.range.minValueOhmPerMeter}-{input.range.maxValueOhmPerMeter} Ohm/m
                       </Typography.Text>
                     </Flex>
                   );
@@ -2883,12 +3049,12 @@ const SimulationEditor = ({
                         step={1}
                         onChange={(v) => v !== null && onRuntimeChange({
                           ...runtime,
-                          analogLedSimulationValues: {...(runtime.analogLedSimulationValues ?? {}), [key]: Math.round(v)} as any,
+                          analogLedSimulationValues: mergeAnalogLedSimulationValues(runtime, key, Math.round(Number(v))),
                         })}
                         style={{flex: 1}}
                       />
                       <Typography.Text type="secondary" style={{fontSize: 11}}>
-                        {input.min}–{input.max}
+                        {input.min}-{input.max}
                       </Typography.Text>
                     </Flex>
                   );
@@ -3104,16 +3270,16 @@ const ComponentEditorContent = () => {
     t('componentEditor.messages.invalidJson'),
   );
 
-  const resetJsonSections = (nextPackage: ComponentPackage) => {
+  const resetJsonSections = useCallback((nextPackage: ComponentPackage) => {
     handlesJson.reset(nextPackage.component.handles);
     fieldsJson.reset(nextPackage.component.fields ?? []);
     connectionsJson.reset(nextPackage.component.internalConnections ?? []);
     simulationJson.reset(nextPackage.component.simulation ?? null);
     runtimeJson.reset(nextPackage.component.runtime ?? null);
     globalJson.reset(nextPackage);
-  };
+  }, [handlesJson, fieldsJson, connectionsJson, simulationJson, runtimeJson, globalJson]);
 
-  const replacePackage = (nextPackage: ComponentPackage) => {
+  const replacePackage = useCallback((nextPackage: ComponentPackage) => {
     undoRedo.clearHistory();
     lastSnapshotTimeRef.current = 0;
     setComponentPackage(nextPackage);
@@ -3125,7 +3291,7 @@ const ComponentEditorContent = () => {
     resetJsonSections(nextPackage);
     setAutosaveFingerprint(buildComponentFingerprint(nextPackage));
     setManualSaveFingerprint(buildComponentFingerprint(nextPackage));
-  };
+  }, [undoRedo, resetJsonSections]);
 
   const updateComponent = (updater: (component: ComponentDefinition) => ComponentDefinition) => {
     const now = Date.now();
@@ -3262,6 +3428,7 @@ const ComponentEditorContent = () => {
   };
 
   const validationRows = validation.issues.map((issue, index) => ({...issue, key: String(index)}));
+  const validationColumns = useMemo(() => createValidationColumns(t), [t]);
   const selectedHandleIndex = componentPackage.component.handles.findIndex((handle) => handle.id === selectedHandleId);
   const selectedHandle = selectedHandleIndex >= 0 ? componentPackage.component.handles[selectedHandleIndex] : undefined;
   const handlesTabActive = activeEditorTab === 'handles';
@@ -3407,7 +3574,7 @@ const ComponentEditorContent = () => {
         clearComponentAutosave();
       },
     });
-  }, [modal]);
+  }, [componentPackage, modal, replacePackage, t]);
 
   return (
     <ConfigProvider
@@ -3991,6 +4158,21 @@ const ComponentEditorContent = () => {
                           onChange={(fields) => {
                             updateComponent((component) => {
                               const oldFields = component.fields ?? [];
+                              const oldIds = new Set(oldFields.map((field) => field.id));
+                              const newIds = new Set(fields.map((field) => field.id));
+                              const deletedIds = [...oldIds].filter((id) => id && !newIds.has(id));
+
+                              if (deletedIds.length > 0) {
+                                let updated: ComponentDefinition = {
+                                  ...component,
+                                  fields: fields.length > 0 ? fields : undefined,
+                                };
+                                for (const deletedId of deletedIds) {
+                                  updated = cleanupDeletedFieldRefs(updated, deletedId);
+                                }
+                                return updated;
+                              }
+
                               for (let i = 0; i < Math.min(oldFields.length, fields.length); i++) {
                                 if (oldFields[i].id !== fields[i].id) {
                                   const oldId = oldFields[i].id;

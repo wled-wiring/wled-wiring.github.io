@@ -34,6 +34,9 @@ Nachpruefung 2026-06-20:
 - [x] Befund 4 behoben.
 - [x] Befund 5 behoben: Komponenteneditor-Controls verwenden ein explizites Undo-Scope-Opt-in; Textfelder behalten natives Text-Undo.
 - [x] Befund 6 behoben.
+- [x] Befund 7 behoben.
+- [x] Befund 8 behoben.
+- [x] Befund 9 behoben.
 
 Verifikation Nachpruefung: `npx.cmd tsc --noEmit` laeuft erfolgreich durch.
 
@@ -219,6 +222,14 @@ Empfehlung:
 
 ### 8. Mittel: Auswahl/Referenzmigration ist gut, aber nicht vollstaendig symmetrisch fuer geloeschte Felder
 
+Status Umsetzung 2026-06-20: behoben.
+
+Umgesetzt:
+
+- `cleanupDeletedFieldRefs` in `src/editor/EditorApp.tsx` ergaenzt.
+- Beim Loeschen eines Felds werden `hideConditions`, Fuse-`nominalCurrentField` und Simulation-Parameterrefs auf dieses Feld bereinigt.
+- Die Bereinigung wird im Parent-`onChange` des `FieldsEditor` angewendet, weil dort das gesamte `ComponentDefinition` verfuegbar ist.
+
 Orte:
 
 - Handle-Referenzen: `migrateHandleId`, `cleanupDeletedHandleRefs`
@@ -247,6 +258,14 @@ Empfehlung:
 
 ### 9. Niedrig bis Mittel: Sichtbare Encoding-Artefakte in Editor-UI
 
+Status Umsetzung 2026-06-20: behoben.
+
+Umgesetzt:
+
+- Simulation-Port-Terminals verwenden nun ASCII-Label `USB terminal ...` statt Symbol.
+- Wertebereiche in Analog-LED-Runtime-Optionen verwenden `min-max` statt Unicode-Dash.
+- Suche nach `🔌`, `–`, `â`, `ð`, `Ã`, `�` in `src/editor/EditorApp.tsx` ohne Treffer.
+
 Ort: `src/editor/EditorApp.tsx`, SimulationEditor bei Port-Terminal-Labels und Wertebereichen.
 
 Gefunden wurden sichtbare Artefakte wie:
@@ -265,6 +284,15 @@ Empfehlung:
 - Da das Projekt bei `src/translations` explizit UTF-8-Sorgfalt verlangt, sollten solche Artefakte bereinigt werden.
 
 ### 10. Niedrig: Validierung ist solide, aber Fehlermeldungen sind technisch
+
+Status Umsetzung 2026-06-20: behoben fuer die aktuelle UI-Tabelle.
+
+Umgesetzt:
+
+- Validierungstabellen-Spalten und Severity-Tags sind i18n-faehig.
+- Bekannte Validierungsmeldungen werden im Komponenteneditor ueber eine Uebersetzungsschicht lokalisiert.
+- Neue Keys unter `componentEditor.validation` in `en`, `de`, `zh` ergaenzt.
+- Die Validierungslogik und das Issue-Datenformat bleiben unveraendert.
 
 Ort: `src/components/catalog/validateComponent.ts` und Validierungstabelle im Editor.
 
@@ -354,17 +382,17 @@ Schwaecher:
 
 ## Empfehlungen nach Prioritaet
 
-1. `LocalizedTextEditor` korrigieren, damit `default` in allen UI-Sprachen erhalten bleibt.
-2. Nach `saveLocalPackage` den gespeicherten Package-State inklusive `source.packageId` in den Editor uebernehmen.
-3. Autosave-Fingerprint nach manuellem Speichern/Export synchronisieren und laufende Timer indirekt invalidieren.
-4. `visibilitychange`-Listener sauber entfernen.
-5. `lastSnapshotTimeRef` bei `replacePackage` zuruecksetzen.
-6. `cleanupDeletedFieldRefs` ergaenzen.
+1. [x] `LocalizedTextEditor` korrigieren, damit `default` in allen UI-Sprachen erhalten bleibt.
+2. [x] Nach `saveLocalPackage` den gespeicherten Package-State inklusive `source.packageId` in den Editor uebernehmen.
+3. [x] Autosave-Fingerprint nach manuellem Speichern/Export synchronisieren und laufende Timer indirekt invalidieren.
+4. [x] `visibilitychange`-Listener sauber entfernen.
+5. [x] `lastSnapshotTimeRef` bei `replacePackage` zuruecksetzen.
+6. [x] `cleanupDeletedFieldRefs` ergaenzen.
 7. JSON-only-Felder entweder dokumentieren oder strukturierte Controls ergaenzen.
-8. Encoding-Artefakte in `EditorApp.tsx` bereinigen.
-9. Undo/Redo-Shortcuts fuer den Komponenteneditor differenzierter behandeln.
-10. Validierungsfehler langfristig lokalisieren und mit UI-Stellen verknuepfen.
+8. [x] Encoding-Artefakte in `EditorApp.tsx` bereinigen.
+9. [x] Undo/Redo-Shortcuts fuer den Komponenteneditor differenzierter behandeln.
+10. [x] Validierungsfehler lokalisieren.
 
-## Keine Codeaenderungen vorgenommen
+## Umgesetzte Codeaenderungen
 
-Dieser Bericht ist die einzige angelegte Datei. Es wurden keine Implementierungsdateien geaendert.
+Dieser Bericht wurde urspruenglich ohne Codeaenderungen angelegt. Spaetere Nachbearbeitungen haben die dokumentierten Befunde umgesetzt und den Bericht entsprechend aktualisiert.

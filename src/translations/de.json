@@ -590,7 +590,44 @@
     },
     "validation": {
       "title": "Validierung",
-      "noIssues": "Keine Validierungsprobleme."
+      "noIssues": "Keine Validierungsprobleme.",
+      "severity": "Schweregrad",
+      "path": "Pfad",
+      "message": "Meldung",
+      "severityLevels": {
+        "error": "Fehler",
+        "warning": "Warnung"
+      },
+      "issueMessages": {
+        "schemaVersion": "Nur Komponenten-schemaVersion 1 wird unterstuetzt.",
+        "componentIdRequired": "Komponenten-ID ist erforderlich.",
+        "componentVersionPositive": "Die Komponenten-Version muss eine positive Ganzzahl sein.",
+        "displayNameRequired": "Anzeigename ist erforderlich.",
+        "descriptionShortRequired": "Kurzbeschreibung ist erforderlich.",
+        "imageUrlOrAssetRequired": "Das Bild braucht entweder url oder assetId.",
+        "imageSizePositive": "Bildbreite und Bildhoehe muessen positiv sein.",
+        "handleNameRequired": "Anschlussname ist erforderlich.",
+        "handleSizePositive": "Anschlussbreite und Anschlusshoehe muessen positiv sein.",
+        "imaxNonNegative": "Imax muss eine nicht-negative Zahl sein.",
+        "maxCrossSectionAbsoluteNonNegative": "maxCrossSectionAbsolute muss eine nicht-negative Zahl sein.",
+        "maxCrossSectionWarningNonNegative": "maxCrossSectionWarning muss eine nicht-negative Zahl sein.",
+        "maxCrossSectionWarningSmaller": "maxCrossSectionWarning muss kleiner als maxCrossSectionAbsolute sein.",
+        "fieldNameRequired": "Feldname ist erforderlich.",
+        "numberFieldMinMax": "Beim Zahlenfeld muss min kleiner oder gleich max sein.",
+        "selectedValueExists": "Der ausgewaehlte Wert muss in den Optionen vorhanden sein.",
+        "portTerminalsDifferent": "Port-Terminals muessen unterschiedlich sein.",
+        "assetSizeLimit": "Eingebettete Assets sind auf 256 kB begrenzt.",
+        "duplicateId": "Doppelte {{label}}-ID \"{{id}}\".",
+        "idRequired": "{{label}}-ID ist erforderlich.",
+        "unknownComponentGroup": "Unbekannte Komponentengruppe \"{{value}}\".",
+        "referencedAssetMissing": "Referenziertes Asset \"{{id}}\" wurde in assets nicht gefunden.",
+        "unknownHandleFunction": "Unbekannte Anschlussfunktion \"{{value}}\".",
+        "unknownHandle": "Unbekannter Anschluss \"{{id}}\".",
+        "unknownField": "Unbekanntes Feld \"{{id}}\".",
+        "unknownSelectField": "Unbekanntes Auswahlfeld \"{{id}}\".",
+        "unknownSimulationPortType": "Unbekannter Simulationsport-Typ \"{{value}}\".",
+        "unknownSimulationElementType": "Unbekannter Simulationselement-Typ \"{{value}}\"."
+      }
     },
     "messages": {
       "savedLocal": "Komponentenentwurf lokal gespeichert.",

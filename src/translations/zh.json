@@ -550,7 +550,44 @@
     },
     "validation": {
       "title": "验证",
-      "noIssues": "没有验证问题。"
+      "noIssues": "没有验证问题。",
+      "severity": "严重程度",
+      "path": "路径",
+      "message": "消息",
+      "severityLevels": {
+        "error": "错误",
+        "warning": "警告"
+      },
+      "issueMessages": {
+        "schemaVersion": "仅支持组件 schemaVersion 1。",
+        "componentIdRequired": "组件 ID 为必填项。",
+        "componentVersionPositive": "组件版本必须是正整数。",
+        "displayNameRequired": "显示名称为必填项。",
+        "descriptionShortRequired": "简短描述为必填项。",
+        "imageUrlOrAssetRequired": "图片需要 url 或 assetId。",
+        "imageSizePositive": "图片宽度和高度必须为正数。",
+        "handleNameRequired": "引脚名称为必填项。",
+        "handleSizePositive": "引脚宽度和高度必须为正数。",
+        "imaxNonNegative": "Imax 必须是非负数。",
+        "maxCrossSectionAbsoluteNonNegative": "maxCrossSectionAbsolute 必须是非负数。",
+        "maxCrossSectionWarningNonNegative": "maxCrossSectionWarning 必须是非负数。",
+        "maxCrossSectionWarningSmaller": "maxCrossSectionWarning 必须小于 maxCrossSectionAbsolute。",
+        "fieldNameRequired": "字段名称为必填项。",
+        "numberFieldMinMax": "数字字段 min 必须小于或等于 max。",
+        "selectedValueExists": "选中值必须存在于选项中。",
+        "portTerminalsDifferent": "端口端子必须不同。",
+        "assetSizeLimit": "嵌入资源限制为 256 kB。",
+        "duplicateId": "{{label}} ID \"{{id}}\" 重复。",
+        "idRequired": "{{label}} ID 为必填项。",
+        "unknownComponentGroup": "未知组件分组 \"{{value}}\"。",
+        "referencedAssetMissing": "assets 中找不到引用的资源 \"{{id}}\"。",
+        "unknownHandleFunction": "未知引脚功能 \"{{value}}\"。",
+        "unknownHandle": "未知引脚 \"{{id}}\"。",
+        "unknownField": "未知字段 \"{{id}}\"。",
+        "unknownSelectField": "未知选择字段 \"{{id}}\"。",
+        "unknownSimulationPortType": "未知仿真端口类型 \"{{value}}\"。",
+        "unknownSimulationElementType": "未知仿真元素类型 \"{{value}}\"。"
+      }
     },
     "labels": {
       "unnamed": "未命名",

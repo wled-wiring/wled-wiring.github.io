@@ -590,7 +590,44 @@
     },
     "validation": {
       "title": "Validation",
-      "noIssues": "No validation issues."
+      "noIssues": "No validation issues.",
+      "severity": "Severity",
+      "path": "Path",
+      "message": "Message",
+      "severityLevels": {
+        "error": "Error",
+        "warning": "Warning"
+      },
+      "issueMessages": {
+        "schemaVersion": "Only component schemaVersion 1 is supported.",
+        "componentIdRequired": "Component id is required.",
+        "componentVersionPositive": "Component version must be a positive integer.",
+        "displayNameRequired": "Display name is required.",
+        "descriptionShortRequired": "Short description is required.",
+        "imageUrlOrAssetRequired": "Image needs either url or assetId.",
+        "imageSizePositive": "Image width and height must be positive.",
+        "handleNameRequired": "Pin name is required.",
+        "handleSizePositive": "Pin width and height must be positive.",
+        "imaxNonNegative": "Imax must be a non-negative number.",
+        "maxCrossSectionAbsoluteNonNegative": "maxCrossSectionAbsolute must be a non-negative number.",
+        "maxCrossSectionWarningNonNegative": "maxCrossSectionWarning must be a non-negative number.",
+        "maxCrossSectionWarningSmaller": "maxCrossSectionWarning must be smaller than maxCrossSectionAbsolute.",
+        "fieldNameRequired": "Field name is required.",
+        "numberFieldMinMax": "Number field min must be smaller than or equal to max.",
+        "selectedValueExists": "Selected value must exist in options.",
+        "portTerminalsDifferent": "Port terminals must be different.",
+        "assetSizeLimit": "Embedded assets are limited to 256 kB.",
+        "duplicateId": "Duplicate {{label}} id \"{{id}}\".",
+        "idRequired": "{{label}} id is required.",
+        "unknownComponentGroup": "Unknown component group \"{{value}}\".",
+        "referencedAssetMissing": "Referenced asset \"{{id}}\" not found in assets.",
+        "unknownHandleFunction": "Unknown pin function \"{{value}}\".",
+        "unknownHandle": "Unknown pin \"{{id}}\".",
+        "unknownField": "Unknown field \"{{id}}\".",
+        "unknownSelectField": "Unknown select field \"{{id}}\".",
+        "unknownSimulationPortType": "Unknown simulation port type \"{{value}}\".",
+        "unknownSimulationElementType": "Unknown simulation element type \"{{value}}\"."
+      }
     },
     "messages": {
       "savedLocal": "Component draft saved locally.",

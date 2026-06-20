@@ -1590,7 +1590,7 @@ const ActiveSimulationOverlay = ({
   );
   const analogLedPlotData = useMemo(
     () => createAnalogLedPlotData(simulationResult, nodes, t),
-    [nodes, simulationResult],
+    [nodes, simulationResult, t],
   );
   const activePlotData = activePlotTarget
     ? ledPlotDataByKey.get(ledPlotKey(activePlotTarget))
@@ -2020,7 +2020,18 @@ const ActiveSimulationOverlay = ({
       labels: updateTargetBoundaryAnchors(resolveLabelOverlaps(labels)),
       arrows,
     };
-  }, [displayMode, edges, ledPlotDataByKey, nodes, selectedWireActive, simulationResult, viewport, wireHover]);
+  }, [
+    analogLedPlotData,
+    displayMode,
+    edges,
+    ledPlotDataByKey,
+    nodes,
+    selectedNodeActive,
+    selectedWireActive,
+    simulationResult,
+    viewport,
+    wireHover,
+  ]);
 
   if((selectedWireActive && !activePlotData) || selectedNodeActive || (
     overlayData.labels.length === 0 &&

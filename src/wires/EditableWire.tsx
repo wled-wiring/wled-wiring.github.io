@@ -431,13 +431,13 @@ export default function EditableWire ({
     window.localStorage.getItem(SEGMENT_DRAG_DEBUG_STORAGE_KEY) === '1'
   );
 
-  const debugSegmentDrag = (message: string, details?: unknown) => {
+  const debugSegmentDrag = useCallback((message: string, details?: unknown) => {
     if(!segmentDragDebugEnabled) return;
 
     const timestamp = new Date().toLocaleTimeString();
     setSegmentDragDebugMessage(`${timestamp} ${message}`);
     console.debug('[wire-segment-drag]', message, details ?? '');
-  };
+  }, [segmentDragDebugEnabled]);
 
   const cloneSegmentDragNodes = (nodes: Node[]) => nodes.map((node) => ({
     ...node,
@@ -781,7 +781,7 @@ export default function EditableWire ({
   }
 
 
-  const cleanupSegmentDrag = () => {
+  const cleanupSegmentDrag = useCallback(() => {
     const hadTouchDrag = segmentDragRef.current?.inputType === 'touch';
     globalSegmentDragSession += 1;
     globalSegmentDragCleanup?.();
@@ -796,7 +796,7 @@ export default function EditableWire ({
       suppressSegmentTouchDragUntilRef.current = window.performance.now() + SEGMENT_TOUCH_DRAG_RESTART_SUPPRESS_MS;
     }
     debugSegmentDrag('cleanup segment drag');
-  };
+  }, [debugSegmentDrag]);
 
   const snapActive = (index: number) => {
     if(!edgePointDragSnapshotTakenRef.current) {
@@ -810,7 +810,7 @@ export default function EditableWire ({
     reactFlowInstance.updateEdgeData(id, new_data, {replace: true});
   }
 
-  const releaseAllActive = (index?: number) => {
+  const releaseAllActive = useCallback((index?: number) => {
     const edge = reactFlowInstance.getEdge(id);
     const currentEdgeData = edge?.data as EdgeDataType | undefined;
     if(!edge || !currentEdgeData) return;
@@ -837,7 +837,7 @@ export default function EditableWire ({
       },
     });
     edgePointDragSnapshotTakenRef.current = false;
-  }
+  }, [id, reactFlowInstance]);
 
   const moveEdge = (activeEdge: number,  clientX: number, clientY: number, index: number) => {
     if (activeEdge === -1) {
@@ -1785,7 +1785,7 @@ export default function EditableWire ({
       window.removeEventListener('touchcancel', handleRelease);
       window.removeEventListener('blur', handleRelease);
     };
-  }, []);
+  }, [cleanupSegmentDrag, releaseAllActive]);
 
   const [openColorPicker, setOpenColorPicker] = useState(false);
   const [openWireCrosssection, setOpenWireCrosssection] = useState(false);
