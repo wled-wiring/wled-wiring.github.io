@@ -775,14 +775,14 @@ Gegenmassnahme: `aria-label` und Tooltip setzen. Highlight darf nicht die einzig
 
 ## Implementierungsreihenfolge
 
-1. [ ] `resolveValidationNavigationTarget(path)` inklusive Tests fuer alle aktuellen Validierungspfadgruppen implementieren.
-2. [ ] Action-Spalte in `createValidationColumns` ergaenzen und Handler aus `ComponentEditorContent` uebergeben.
-3. [ ] UI-Navigation mit Mode-Anhebung, Tabwechsel und bestehender Selektion fuer Handles, Fields, Connections und Simulation-Elemente implementieren.
-4. [ ] Simulation-Port-Selektion in Parent-State heben und Port-Navigation anschliessen.
-5. [ ] Relevante Container/Controls mit `data-validation-path`, `data-validation-entity` und `data-validation-index` ausstatten.
-6. [ ] Scroll- und Highlight-Mechanik implementieren.
-7. [ ] JSON-TextArea-Ref ergaenzen und globale JSON-Navigation mit deterministischer Offset-Suche implementieren.
-8. [ ] Uebersetzungen in `de`, `en`, `zh` ergaenzen.
+1. [x] `resolveValidationNavigationTarget(path)` inklusive Tests fuer alle aktuellen Validierungspfadgruppen implementieren.
+2. [x] Action-Spalte in `createValidationColumns` ergaenzen und Handler aus `ComponentEditorContent` uebergeben.
+3. [x] UI-Navigation mit Mode-Anhebung, Tabwechsel und bestehender Selektion fuer Handles, Fields, Connections und Simulation-Elemente implementieren.
+4. [x] Simulation-Port-Selektion in Parent-State heben und Port-Navigation anschliessen.
+5. [x] Relevante Container/Controls mit `data-validation-path`, `data-validation-entity` und `data-validation-index` ausstatten.
+6. [x] Scroll- und Highlight-Mechanik implementieren.
+7. [x] JSON-TextArea-Ref ergaenzen und globale JSON-Navigation mit deterministischer Offset-Suche implementieren.
+8. [x] Uebersetzungen in `de`, `en`, `zh` ergaenzen.
 9. [ ] Manuelle Regression pruefen:
    - Fehler in Basics
    - Fehler in Geometry/Asset
@@ -794,7 +794,7 @@ Gegenmassnahme: `aria-label` und Tooltip setzen. Highlight darf nicht die einzig
    - Fehler in Runtime
    - JSON-only-Pfad
    - Navigation aus `simple`, `advanced`, `full` und `json`
-10. [ ] `npx.cmd tsc --noEmit` ausfuehren.
+10. [x] `npx.cmd tsc --noEmit` ausfuehren.
 
 ## Akzeptanzkriterien
 

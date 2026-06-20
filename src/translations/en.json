@@ -594,6 +594,11 @@
       "severity": "Severity",
       "path": "Path",
       "message": "Message",
+      "actions": "Actions",
+      "navigateUi": "Show in editor",
+      "navigateJson": "Show in JSON",
+      "navigationTargetMissing": "The affected entry no longer exists.",
+      "navigationJsonTargetMissing": "The exact JSON position was not found.",
       "severityLevels": {
         "error": "Error",
         "warning": "Warning"

@@ -554,6 +554,11 @@
       "severity": "严重程度",
       "path": "路径",
       "message": "消息",
+      "actions": "操作",
+      "navigateUi": "在编辑器中显示",
+      "navigateJson": "在 JSON 中显示",
+      "navigationTargetMissing": "该条目已不存在。",
+      "navigationJsonTargetMissing": "未找到确切的 JSON 位置。",
       "severityLevels": {
         "error": "错误",
         "warning": "警告"

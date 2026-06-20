@@ -371,3 +371,10 @@ textarea.info-node-textarea {
 .select-option-table-selected-row td {
   background-color: #e6f4ff !important;
 }
+
+.validation-highlight {
+  outline: 2px solid #ff4d4f;
+  outline-offset: 3px;
+  border-radius: 4px;
+  transition: outline-color 0.2s ease;
+}

@@ -26,6 +26,7 @@ import { EditorSelect, EditorInputNumber, EditorCheckbox, EditorSegmented, Edito
 import {
   ArrowUpOutlined,
   ArrowDownOutlined,
+  CodeOutlined,
   DeleteOutlined,
   DownloadOutlined,
   FolderOpenOutlined,
@@ -35,6 +36,7 @@ import {
   RedoOutlined,
   RightOutlined,
   SaveOutlined,
+  SelectOutlined,
   UndoOutlined,
   UpOutlined,
   DownOutlined,
@@ -62,6 +64,7 @@ import {
   EDITOR_MODE_STORAGE_KEY,
 } from './editorModeFlags';
 import { isEditorTabVisible, isEditorModeAtLeast } from './editorModeVisibility';
+import { resolveValidationNavigationTarget, findJsonOffsetForValidationPath } from './validationNavigation';
 import { nodeTypes } from '../components';
 import type {
   ComponentAsset,
@@ -642,9 +645,19 @@ const translateValidationIssueMessage = (message: string, t: TFunction<'main'>):
   return message;
 };
 
-const createValidationColumns = (
-  t: TFunction<'main'>,
-): ColumnsType<ComponentValidationIssue & {key: string}> => [
+type ValidationColumnOptions = {
+  t: TFunction<'main'>;
+  onNavigateUi: (issue: ComponentValidationIssue) => void;
+  onNavigateJson: (issue: ComponentValidationIssue) => void;
+  canNavigateUi: (issue: ComponentValidationIssue) => boolean;
+};
+
+const createValidationColumns = ({
+  t,
+  onNavigateUi,
+  onNavigateJson,
+  canNavigateUi,
+}: ValidationColumnOptions): ColumnsType<ComponentValidationIssue & {key: string}> => [
   {
     title: t('componentEditor.validation.severity'),
     dataIndex: 'severity',
@@ -667,6 +680,34 @@ const createValidationColumns = (
     dataIndex: 'message',
     key: 'message',
     render: (message: string) => translateValidationIssueMessage(message, t),
+  },
+  {
+    title: t('componentEditor.validation.actions'),
+    key: 'actions',
+    width: 80,
+    render: (_: unknown, record: ComponentValidationIssue) => (
+      <Space size={4}>
+        <Tooltip title={t('componentEditor.validation.navigateUi')}>
+          <Button
+            type="text"
+            size="small"
+            icon={<SelectOutlined />}
+            disabled={!canNavigateUi(record)}
+            aria-label={t('componentEditor.validation.navigateUi')}
+            onClick={() => onNavigateUi(record)}
+          />
+        </Tooltip>
+        <Tooltip title={t('componentEditor.validation.navigateJson')}>
+          <Button
+            type="text"
+            size="small"
+            icon={<CodeOutlined />}
+            aria-label={t('componentEditor.validation.navigateJson')}
+            onClick={() => onNavigateJson(record)}
+          />
+        </Tooltip>
+      </Space>
+    ),
   },
 ];
 
@@ -710,14 +751,16 @@ type JsonSectionProps = {
   error?: string;
   onChange: (value: string) => void;
   onApply: () => void;
+  textAreaRef?: React.Ref<HTMLTextAreaElement>;
 };
 
-const JsonSection = ({title, description, buttonText, text, error, onChange, onApply}: JsonSectionProps) => (
+const JsonSection = ({title, description, buttonText, text, error, onChange, onApply, textAreaRef}: JsonSectionProps) => (
   <Flex vertical gap={8}>
     <Typography.Text strong>{title}</Typography.Text>
     <Typography.Text type="secondary">{description}</Typography.Text>
     {error && <Alert type="error" message={error} showIcon />}
     <TextArea
+      ref={textAreaRef}
       value={text}
       onChange={(event) => onChange(event.target.value)}
       autoSize={{minRows: 12, maxRows: 24}}
@@ -1115,6 +1158,9 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
           key={activeIndex}
           size="small"
           title={activeHandle.id || t('componentEditor.labels.unnamed')}
+          data-validation-path={`component.handles[${activeIndex}]`}
+          data-validation-entity="handle"
+          data-validation-index={activeIndex}
         >
           <Form layout="vertical">
             <Flex gap={8} wrap="wrap">
@@ -2042,6 +2088,9 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
           key={activeIndex}
           size="small"
           title={activeField.id || t('componentEditor.labels.unnamed')}
+          data-validation-path={`component.fields[${activeIndex}]`}
+          data-validation-entity="field"
+          data-validation-index={activeIndex}
         >
           <Form layout="vertical">
             <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
@@ -2565,6 +2614,9 @@ const ConnectionsEditor = ({
           key={`${activeConnection.kind}-${activeConnection.fromHandle}-${activeConnection.toHandle}-${activeIndex}`}
           size="small"
           title={`${activeConnection.kind}: ${activeConnection.fromHandle} -> ${activeConnection.toHandle}`}
+          data-validation-path={`component.internalConnections[${activeIndex}]`}
+          data-validation-entity="connection"
+          data-validation-index={activeIndex}
         >
           <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
             {t('componentEditor.labels.connectionLabel')}
@@ -2671,6 +2723,9 @@ type SimulationEditorProps = {
   fields: ComponentFieldDefinition[];
   selectedElementIndex: number | undefined;
   onSelectedElementIndexChange: (index: number | undefined) => void;
+  selectedPortIndex: number | undefined;
+  onSelectedPortIndexChange: (index: number | undefined) => void;
+  openSchemaEditors?: number;
   onChange: (simulation: ComponentPackage['component']['simulation'] | undefined) => void;
   runtime?: ComponentRuntimeDefinition;
   onRuntimeChange?: (runtime: ComponentRuntimeDefinition | undefined) => void;
@@ -2706,12 +2761,19 @@ const SimulationEditor = ({
   fields,
   selectedElementIndex,
   onSelectedElementIndexChange,
+  selectedPortIndex,
+  onSelectedPortIndexChange,
+  openSchemaEditors,
   onChange,
   runtime,
   onRuntimeChange,
 }: SimulationEditorProps) => {
   const {t} = useTranslation(['main']);
   const [showSchemaEditors, setShowSchemaEditors] = useState(false);
+
+  useEffect(() => {
+    if (openSchemaEditors) setShowSchemaEditors(true);
+  }, [openSchemaEditors]);
   const elements = simulation?.elements ?? [];
   const ports = useMemo(() => simulation?.ports ?? [], [simulation?.ports]);
   const handleSelectOptions = useMemo(() => {
@@ -2737,6 +2799,16 @@ const SimulationEditor = ({
       onSelectedElementIndexChange(0);
     }
   }, [elements.length, onSelectedElementIndexChange, selectedElementIndex]);
+
+  useEffect(() => {
+    if (ports.length === 0) {
+      if (selectedPortIndex !== undefined) onSelectedPortIndexChange(undefined);
+      return;
+    }
+    if (selectedPortIndex === undefined || selectedPortIndex < 0 || selectedPortIndex >= ports.length) {
+      onSelectedPortIndexChange(0);
+    }
+  }, [ports.length, onSelectedPortIndexChange, selectedPortIndex]);
 
   const setElements = (nextElements: ComponentSimulationElementUse[]) => {
     if (nextElements.length === 0 && ports.length === 0) {
@@ -2771,10 +2843,6 @@ const SimulationEditor = ({
     label: `${index + 1}. ${element.id || t('componentEditor.labels.unnamed')}`,
   }));
 
-  const [selectedPortIndex, setSelectedPortIndex] = useState<number | undefined>(
-    ports.length > 0 ? 0 : undefined
-  );
-
   const updateActivePort = (updater: (port: ComponentSimulationPort) => ComponentSimulationPort) => {
     if (selectedPortIndex === undefined || selectedPortIndex < 0 || selectedPortIndex >= ports.length) return;
     setPorts(updateArrayItem(ports, selectedPortIndex, updater));
@@ -2784,7 +2852,7 @@ const SimulationEditor = ({
     if (selectedPortIndex === undefined) return;
     const nextPorts = removeArrayItem(ports, selectedPortIndex);
     setPorts(nextPorts);
-    setSelectedPortIndex(nextPorts.length > 0 ? Math.min(selectedPortIndex, nextPorts.length - 1) : undefined);
+    onSelectedPortIndexChange(nextPorts.length > 0 ? Math.min(selectedPortIndex, nextPorts.length - 1) : undefined);
   };
 
   const portOptionsWithIndex = ports.map((port, index) => ({
@@ -2838,6 +2906,9 @@ const SimulationEditor = ({
             key={`sim-element-${activeIndex}`}
             size="small"
             title={activeElement.id || t('componentEditor.labels.unnamed')}
+            data-validation-path={`component.simulation.elements[${activeIndex}]`}
+            data-validation-entity="simulation-element"
+            data-validation-index={activeIndex}
           >
           <Form layout="vertical">
             <Typography.Text strong style={{display: 'block', marginBottom: 8, marginTop: 12}}>
@@ -2914,7 +2985,7 @@ const SimulationEditor = ({
             value={selectedPortIndex}
             options={portOptionsWithIndex}
             style={{minWidth: 260, flex: '1 1 260px'}}
-            onChange={setSelectedPortIndex}
+            onChange={onSelectedPortIndexChange}
           />
         ) : (
           <Typography.Text type="secondary" style={{flex: 1}}>
@@ -2932,7 +3003,7 @@ const SimulationEditor = ({
               negativeTerminal: '',
             };
             setPorts([...ports, newPort]);
-            setSelectedPortIndex(ports.length);
+            onSelectedPortIndexChange(ports.length);
           }}
         >
           {t('componentEditor.actions.addSimulationPort')}
@@ -2948,6 +3019,9 @@ const SimulationEditor = ({
           key={`sim-port-${selectedPortIndex}`}
           size="small"
           title={`${t('componentEditor.labels.simulationPorts')}: ${activePort.id || t('componentEditor.labels.unnamed')}`}
+          data-validation-path={`component.simulation.ports[${selectedPortIndex}]`}
+          data-validation-entity="simulation-port"
+          data-validation-index={selectedPortIndex}
         >
           <Form layout="vertical">
             <Flex gap={8} wrap="wrap">
@@ -3449,13 +3523,13 @@ const ComponentEditorContent = () => {
 
   const [editorMode, setEditorMode] = useState<EditorMode>(readEditorModeFromStorage);
 
-  const handleEditorModeChange = (value: string | number) => {
+  const handleEditorModeChange = useCallback((value: string | number) => {
     const mode = value as EditorMode;
     setEditorMode(mode);
     try {
       window.localStorage.setItem(EDITOR_MODE_STORAGE_KEY, mode);
     } catch { /* ignore */ }
-  };
+  }, []);
 
   const [componentPackage, setComponentPackage] = useState<ComponentPackage>(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -3533,6 +3607,11 @@ const ComponentEditorContent = () => {
         return (next.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined;
       });
 
+      setSelectedSimulationPortIndex((prev) => {
+        if (prev !== undefined && prev < (next.simulation?.ports?.length ?? 0)) return prev;
+        return (next.simulation?.ports?.length ?? 0) > 0 ? 0 : undefined;
+      });
+
       setComponentPackage(snapshot.componentPackage);
       setPreviewFitNonce((value) => value + 1);
     }, []),
@@ -3563,6 +3642,12 @@ const ComponentEditorContent = () => {
   const [selectedSimulationElementIndex, setSelectedSimulationElementIndex] = useState<number | undefined>(
     () => ((componentPackage.component.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined),
   );
+  const [selectedSimulationPortIndex, setSelectedSimulationPortIndex] = useState<number | undefined>(
+    () => ((componentPackage.component.simulation?.ports?.length ?? 0) > 0 ? 0 : undefined),
+  );
+  const globalJsonTextAreaRef = useRef<HTMLTextAreaElement | null>(null);
+  const validationHighlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [openSimulationSchemaEditors, setOpenSimulationSchemaEditors] = useState(0);
 
   useEffect(() => {
     if (!isEditorTabVisible(activeEditorTab, editorMode)) {
@@ -3671,6 +3756,7 @@ const ComponentEditorContent = () => {
     setSelectedFieldIndex((nextPackage.component.fields?.length ?? 0) > 0 ? 0 : undefined);
     setSelectedConnectionIndex((nextPackage.component.internalConnections?.length ?? 0) > 0 ? 0 : undefined);
     setSelectedSimulationElementIndex((nextPackage.component.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined);
+    setSelectedSimulationPortIndex((nextPackage.component.simulation?.ports?.length ?? 0) > 0 ? 0 : undefined);
     setPreviewFitNonce((value) => value + 1);
     resetJsonSections(nextPackage);
     setAutosaveFingerprint(buildComponentFingerprint(nextPackage));
@@ -3881,8 +3967,203 @@ const ComponentEditorContent = () => {
     }));
   };
 
+  const notifyMissingTarget = useCallback(() => {
+    messageApi.warning(t('componentEditor.validation.navigationTargetMissing'));
+  }, [messageApi, t]);
+
+  const notifyJsonTargetMissing = useCallback(() => {
+    messageApi.warning(t('componentEditor.validation.navigationJsonTargetMissing'));
+  }, [messageApi, t]);
+
+
+  const findValidationTargetElement = useCallback(
+    (target: import('./validationNavigation').ValidationNavigationTarget): Element | null => {
+      const exact = document.querySelector(`[data-validation-path="${target.path}"]`);
+      if (exact) return exact;
+
+      const pathSegments = target.path.split('.');
+      for (let i = pathSegments.length - 1; i > 0; i--) {
+        const parentPath = pathSegments.slice(0, i).join('.');
+        const parentEl = document.querySelector(`[data-validation-path="${parentPath}"]`);
+        if (parentEl) return parentEl;
+      }
+
+      if (target.handleIndex !== undefined) {
+        const entityEl = document.querySelector(
+          `[data-validation-entity="handle"][data-validation-index="${target.handleIndex}"]`,
+        );
+        if (entityEl) return entityEl;
+      }
+      if (target.fieldIndex !== undefined) {
+        const entityEl = document.querySelector(
+          `[data-validation-entity="field"][data-validation-index="${target.fieldIndex}"]`,
+        );
+        if (entityEl) return entityEl;
+      }
+      if (target.connectionIndex !== undefined) {
+        const entityEl = document.querySelector(
+          `[data-validation-entity="connection"][data-validation-index="${target.connectionIndex}"]`,
+        );
+        if (entityEl) return entityEl;
+      }
+      if (target.simulationElementIndex !== undefined) {
+        const entityEl = document.querySelector(
+          `[data-validation-entity="simulation-element"][data-validation-index="${target.simulationElementIndex}"]`,
+        );
+        if (entityEl) return entityEl;
+      }
+      if (target.simulationPortIndex !== undefined) {
+        const entityEl = document.querySelector(
+          `[data-validation-entity="simulation-port"][data-validation-index="${target.simulationPortIndex}"]`,
+        );
+        if (entityEl) return entityEl;
+      }
+      if (target.assetIndex !== undefined) {
+        const entityEl = document.querySelector(
+          `[data-validation-entity="asset"][data-validation-index="${target.assetIndex}"]`,
+        );
+        if (entityEl) return entityEl;
+      }
+
+      if (target.tab) {
+        const tabPanel = document.querySelector(`.ant-tabs-tabpane-active`);
+        if (tabPanel) return tabPanel;
+      }
+      return null;
+    },
+    [],
+  );
+
+  const scheduleValidationScrollAndHighlight = useCallback(
+    (target: import('./validationNavigation').ValidationNavigationTarget) => {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const element = findValidationTargetElement(target);
+          if (element) {
+            if (validationHighlightTimeoutRef.current) {
+              clearTimeout(validationHighlightTimeoutRef.current);
+            }
+            document.querySelectorAll('.validation-highlight').forEach((el) => {
+              el.classList.remove('validation-highlight');
+            });
+            element.classList.add('validation-highlight');
+            element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            validationHighlightTimeoutRef.current = setTimeout(() => {
+              element.classList.remove('validation-highlight');
+            }, 3000);
+          }
+        });
+      });
+    },
+    [findValidationTargetElement],
+  );
+
+  const navigateValidationIssueToJson = useCallback(
+    (issue: ComponentValidationIssue) => {
+      handleEditorModeChange('json');
+      globalJson.reset(componentPackage);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const jsonText = JSON.stringify(componentPackage, null, 2);
+          const offset = findJsonOffsetForValidationPath(jsonText, issue.path);
+          const textarea = globalJsonTextAreaRef.current;
+          if (!textarea) return;
+          if (offset) {
+            textarea.focus();
+            textarea.setSelectionRange(offset.start, offset.end);
+            const linesBefore = jsonText.slice(0, offset.start).split('\n').length;
+            const lineHeight = 20;
+            textarea.scrollTop = Math.max(0, (linesBefore - 3) * lineHeight);
+          } else {
+            notifyJsonTargetMissing();
+            textarea.focus();
+            textarea.setSelectionRange(0, 0);
+            textarea.scrollTop = 0;
+          }
+        });
+      });
+    },
+    [componentPackage, globalJson, handleEditorModeChange, notifyJsonTargetMissing],
+  );
+
+  const navigateValidationIssueToUi = useCallback(
+    (issue: ComponentValidationIssue) => {
+      const target = resolveValidationNavigationTarget(issue.path);
+      if (target.jsonOnly || !target.tab) {
+        navigateValidationIssueToJson(issue);
+        return;
+      }
+
+      if (editorMode === 'json') handleEditorModeChange(target.minimumMode);
+      else if (!isEditorModeAtLeast(editorMode, target.minimumMode)) handleEditorModeChange(target.minimumMode);
+
+      setActiveEditorTab(target.tab);
+
+      if (target.handleIndex !== undefined) {
+        const handle = componentPackage.component.handles[target.handleIndex];
+        if (handle) setSelectedHandleId(handle.id);
+        else notifyMissingTarget();
+      }
+
+      if (target.fieldIndex !== undefined) {
+        if (target.fieldIndex < (componentPackage.component.fields?.length ?? 0)) {
+          setSelectedFieldIndex(target.fieldIndex);
+        } else {
+          notifyMissingTarget();
+        }
+      }
+
+      if (target.connectionIndex !== undefined) {
+        if (target.connectionIndex < (componentPackage.component.internalConnections?.length ?? 0)) {
+          setSelectedConnectionIndex(target.connectionIndex);
+        } else {
+          notifyMissingTarget();
+        }
+      }
+
+      if (target.simulationElementIndex !== undefined) {
+        if (target.simulationElementIndex < (componentPackage.component.simulation?.elements?.length ?? 0)) {
+          setSelectedSimulationElementIndex(target.simulationElementIndex);
+        } else {
+          notifyMissingTarget();
+        }
+      }
+
+      if (target.simulationPortIndex !== undefined) {
+        if (target.simulationPortIndex < (componentPackage.component.simulation?.ports?.length ?? 0)) {
+          setSelectedSimulationPortIndex(target.simulationPortIndex);
+        } else {
+          notifyMissingTarget();
+        }
+      }
+
+      if (target.openSimulationSchemaEditors) {
+        setOpenSimulationSchemaEditors((n) => n + 1);
+      }
+
+      scheduleValidationScrollAndHighlight(target);
+    },
+    [
+      editorMode,
+      componentPackage,
+      handleEditorModeChange,
+      navigateValidationIssueToJson,
+      notifyMissingTarget,
+      scheduleValidationScrollAndHighlight,
+    ],
+  );
+
   const validationRows = validation.issues.map((issue, index) => ({...issue, key: String(index)}));
-  const validationColumns = useMemo(() => createValidationColumns(t), [t]);
+  const validationColumns = useMemo(
+    () =>
+      createValidationColumns({
+        t,
+        onNavigateUi: navigateValidationIssueToUi,
+        onNavigateJson: navigateValidationIssueToJson,
+        canNavigateUi: (issue) => !resolveValidationNavigationTarget(issue.path).jsonOnly,
+      }),
+    [t, navigateValidationIssueToUi, navigateValidationIssueToJson],
+  );
   const selectedHandleIndex = componentPackage.component.handles.findIndex((handle) => handle.id === selectedHandleId);
   const selectedHandle = selectedHandleIndex >= 0 ? componentPackage.component.handles[selectedHandleIndex] : undefined;
   const handlesTabActive = activeEditorTab === 'handles';
@@ -4272,6 +4553,7 @@ const ComponentEditorContent = () => {
                   error={globalJson.error}
                   onChange={globalJson.setText}
                   onApply={globalJson.apply}
+                  textAreaRef={globalJsonTextAreaRef}
                 />
               </div>
             ) : (
@@ -4284,7 +4566,7 @@ const ComponentEditorContent = () => {
                   label: t('componentEditor.tabs.basics'),
                   children: (
                     <Form layout="vertical">
-                      <Form.Item label={t('componentEditor.fields.id')}>
+                      <Form.Item label={t('componentEditor.fields.id')} data-validation-path="component.id">
                         <Input
                           value={componentPackage.component.id}
                           onChange={(event) => {
@@ -4292,7 +4574,7 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       </Form.Item>
-                      <Form.Item label={t('componentEditor.fields.version')}>
+                      <Form.Item label={t('componentEditor.fields.version')} data-validation-path="component.version">
                         <EditorInputNumber
                           min={1}
                           precision={0}
@@ -4303,7 +4585,7 @@ const ComponentEditorContent = () => {
                           style={{width: '100%'}}
                         />
                       </Form.Item>
-                      <Form.Item label={t('componentEditor.fields.name')}>
+                      <Form.Item label={t('componentEditor.fields.name')} data-validation-path="component.display.name">
                         <LocalizedTextEditor
                           value={componentPackage.component.display.name}
                           onChange={(name) => {
@@ -4314,7 +4596,7 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       </Form.Item>
-                      <Form.Item label={t('componentEditor.fields.descriptionShort')}>
+                      <Form.Item label={t('componentEditor.fields.descriptionShort')} data-validation-path="component.display.descriptionShort">
                         <LocalizedTextEditor
                           value={componentPackage.component.display.descriptionShort}
                           onChange={(descriptionShort) => {
@@ -4328,7 +4610,7 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       </Form.Item>
-                      <Form.Item label={t('componentEditor.fields.description')}>
+                      <Form.Item label={t('componentEditor.fields.description')} data-validation-path="component.display.description">
                         <LocalizedTextEditor
                           multiline
                           value={componentPackage.component.display.description}
@@ -4343,7 +4625,7 @@ const ComponentEditorContent = () => {
                           }}
                         />
                       </Form.Item>
-                      <Form.Item label={t('componentEditor.fields.group')}>
+                      <Form.Item label={t('componentEditor.fields.group')} data-validation-path="component.display.group">
                         <EditorSelect
                           value={componentPackage.component.display.group}
                           options={KNOWN_COMPONENT_GROUPS.map((group) => ({value: group, label: group}))}
@@ -4374,7 +4656,7 @@ const ComponentEditorContent = () => {
                   label: t('componentEditor.tabs.geometry'),
                   children: (
                     <Form layout="vertical">
-                      <Form.Item label={t('componentEditor.fields.imageUrl')}>
+                      <Form.Item label={t('componentEditor.fields.imageUrl')} data-validation-path="component.geometry.image">
                         <Typography.Text type="secondary" style={{display: 'block', marginBottom: 8}}>
                           {t('componentEditor.fields.imageUrlHint')}
                         </Typography.Text>
@@ -4573,10 +4855,10 @@ const ComponentEditorContent = () => {
                         <Typography.Text type="secondary">{t('componentEditor.messages.noAssets')}</Typography.Text>
                       ) : (
                         <Flex vertical gap={8}>
-                          {(componentPackage.assets ?? []).map((asset) => {
+                          {(componentPackage.assets ?? []).map((asset, assetIndex) => {
                             const isMainImage = componentPackage.component.geometry.image?.assetId === asset.id;
                             return (
-                              <Flex key={asset.id} gap={8} align="center" style={{padding: 4, border: '1px solid #d9d9d9', borderRadius: 4}}>
+                              <Flex key={asset.id} gap={8} align="center" style={{padding: 4, border: '1px solid #d9d9d9', borderRadius: 4}} data-validation-path={`assets[${assetIndex}]`} data-validation-entity="asset" data-validation-index={assetIndex}>
                                 {asset.dataUrl ? (
                                   <img src={asset.dataUrl} alt={asset.fileName ?? asset.id} style={{width: 40, height: 40, objectFit: 'contain', borderRadius: 2}} />
                                 ) : (
@@ -4741,6 +5023,9 @@ const ComponentEditorContent = () => {
                           fields={componentPackage.component.fields ?? []}
                           selectedElementIndex={selectedSimulationElementIndex}
                           onSelectedElementIndexChange={setSelectedSimulationElementIndex}
+                          selectedPortIndex={selectedSimulationPortIndex}
+                          onSelectedPortIndexChange={setSelectedSimulationPortIndex}
+                          openSchemaEditors={openSimulationSchemaEditors}
                           onChange={(simulation) => {
                             updateComponent((component) => ({...component, simulation}));
                           }}
