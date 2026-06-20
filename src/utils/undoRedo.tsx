@@ -56,12 +56,14 @@ const shouldIgnoreShortcut = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
   if (!target) return false;
 
-  return (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT' ||
-    target.isContentEditable
-  );
+  if (target.closest('[data-editor-undo-scope="component"]')) return false;
+
+  if (target.isContentEditable) return true;
+  if (target.tagName === 'TEXTAREA') return true;
+  if (target.tagName === 'SELECT') return true;
+  if (target.tagName === 'INPUT') return true;
+
+  return false;
 };
 
 export const useUndoRedoController = <T = DiagramSnapshot>({
