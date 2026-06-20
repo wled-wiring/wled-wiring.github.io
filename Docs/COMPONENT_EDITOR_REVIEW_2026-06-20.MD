@@ -34,9 +34,9 @@ Nachpruefung 2026-06-20:
 - [x] Befund 4 behoben.
 - [x] Befund 5 behoben: Komponenteneditor-Controls verwenden ein explizites Undo-Scope-Opt-in; Textfelder behalten natives Text-Undo.
 - [x] Befund 6 behoben.
-- [x] Befund 7 behoben.
 - [x] Befund 8 behoben.
 - [x] Befund 9 behoben.
+- [x] Befund 10 behoben.
 
 Verifikation Nachpruefung: `npx.cmd tsc --noEmit` laeuft erfolgreich durch.
 
@@ -199,11 +199,11 @@ Der strukturierte Editor deckt viel ab, aber nicht alles. JSON-Modus dient als F
 
 Nicht oder nur eingeschraenkt strukturiert editierbar:
 
-- `display.buyLinks`
-- `geometry.nodeOrigin`
-- `component.editor`
-- `componentPackage.translations`
-- `componentPackage.store`
+- `display.buyLinks` : SOLLEN AUCH NICHT EDITIERBAR SEIN
+- `geometry.nodeOrigin` : SOLLEN AUCH NICHT EDITIERBAR SEIN
+- `component.editor` : SOLLEN AUCH NICHT EDITIERBAR SEIN
+- `componentPackage.translations` : SOLLEN AUCH NICHT EDITIERBAR SEIN
+- `componentPackage.store` : SOLLEN AUCH NICHT EDITIERBAR SEIN
 - `source`/`schemaVersion` nur indirekt
 - Asset-Management ausser Hauptbild-Upload
 - `select`-Optionen mit `assetId`/eingebetteten Bildern
@@ -219,6 +219,19 @@ Empfehlung:
 
 - Pro Feld entscheiden: bewusst JSON-only dokumentieren oder strukturierte Controls ergaenzen.
 - In der UI sichtbar machen, dass JSON-Modus fuer vollstaendige Paketbearbeitung erforderlich sein kann.
+
+Status Umsetzung 2026-06-20: Umgesetzt.
+
+Umgesetzt:
+
+- **Asset-Management**: Asset-Liste im Geometry-Tab mit Thumbnails, Upload, Delete. Assets werden per ID referenziert. Hauptbild-Referenz wird beim Loeschen automatisch zurueckgesetzt.
+- **Select-Optionen mit Bildern**: Bild-Spalte in `SelectOptionTable` unterstuetzt jetzt sowohl URL- als auch Asset-Modus. Umschalt-Button zwischen den Modi. Asset-Picker zeigt verfuegbare Assets mit Thumbnails.
+- **Runtime-Simulationsschemas**: Erweiterbare Schema-Editoren fuer `ledSimulationOptions` und `analogLedSimulationInputs` im Simulation-Tab. LED-Optionen: Options-Array und Recommended-Wert editierbar. Analog-Inputs: Key-Namen, Kind, bereichsspezifische Felder (Range, Min/Max, Options) editierbar. Hinzufuegen/Loeschen von Eintraegen moeglich.
+
+Nicht umgesetzt (bewusst JSON-only):
+
+- `display.buyLinks`, `geometry.nodeOrigin`, `component.editor`, `componentPackage.translations`, `componentPackage.store`
+- `source`/`schemaVersion` (indirekt)
 
 ### 8. Mittel: Auswahl/Referenzmigration ist gut, aber nicht vollstaendig symmetrisch fuer geloeschte Felder
 

@@ -98,6 +98,8 @@ import type {
   SimulationParameterPrimitive,
   SimulationParameterRef,
 } from '../simulation/simulationTypes';
+import { LED_STRIP_RESISTANCE_OPTIONS, LED_STRIP_CURRENT_CURVE_OPTIONS } from '../simulation/ledStripSimulationOptions';
+import { ANALOG_LED_CURRENT_CURVE_OPTIONS } from '../simulation/analogLedSimulationOptions';
 
 const LOCAL_STORAGE_KEY = 'wled-wiring-component-editor-drafts-v1';
 
@@ -1695,9 +1697,10 @@ type SelectOptionTableProps = {
   selectedValue: number;
   onOptionsChange: (options: Extract<ComponentFieldDefinition, {type: 'select'}>['options']) => void;
   onSelectedValueChange: (selectedValue: number) => void;
+  assets?: ComponentAsset[];
 };
 
-const SelectOptionTable = ({options, selectedValue, onOptionsChange, onSelectedValueChange}: SelectOptionTableProps) => {
+const SelectOptionTable = ({options, selectedValue, onOptionsChange, onSelectedValueChange, assets}: SelectOptionTableProps) => {
   const {t} = useTranslation(['main']);
 
   const updateOption = (index: number, patch: Partial<typeof options[number]>) => {
@@ -1812,31 +1815,82 @@ const SelectOptionTable = ({options, selectedValue, onOptionsChange, onSelectedV
     {
       title: t('componentEditor.fields.optionImage'),
       dataIndex: ['image', 'url'],
-      width: 200,
-      render: (_, record, index) => (
-        <Flex gap={4} align="center">
-          {record.image?.url && (
-            <Tooltip title={record.image.url}>
-              <img
-                src={record.image.url}
-                alt=""
-                style={{width: 20, height: 20, objectFit: 'contain', borderRadius: 2, flexShrink: 0}}
+      width: 320,
+      render: (_, record, index) => {
+        const hasAssetId = !!record.image?.assetId && record.image.assetId !== '__pending__';
+        const resolvedUrl = hasAssetId
+          ? assets?.find((a) => a.id === record.image!.assetId)?.dataUrl
+          : record.image?.url;
+        const useAsset = !!record.image?.assetId;
+        return (
+          <Flex gap={4} align="center">
+            {resolvedUrl && (
+              <Tooltip title={hasAssetId ? record.image!.assetId : record.image!.url}>
+                <img
+                  src={resolvedUrl}
+                  alt=""
+                  style={{width: 20, height: 20, objectFit: 'contain', borderRadius: 2, flexShrink: 0}}
+                />
+              </Tooltip>
+            )}
+            {useAsset ? (
+              <EditorSelect
+                size="small"
+                allowClear
+                value={hasAssetId ? record.image!.assetId : undefined}
+                style={{flex: 1}}
+                popupMatchSelectWidth={false}
+                options={(assets ?? []).map((a) => ({
+                  value: a.id,
+                  label: a.fileName ?? a.id,
+                }))}
+                onChange={(assetId: string | undefined) => {
+                  if (!assetId) {
+                    updateOption(index, {image: undefined});
+                  } else {
+                    const asset = assets?.find((a) => a.id === assetId);
+                    updateOption(index, {
+                      image: {
+                        assetId,
+                        width: record.image?.width ?? asset?.width ?? 32,
+                        height: record.image?.height ?? asset?.height ?? 32,
+                      },
+                    });
+                  }
+                }}
               />
+            ) : (
+              <Input
+                size="small"
+                value={record.image?.url ?? ''}
+                placeholder={t('componentEditor.fields.optionImage')}
+                style={{flex: 1}}
+                onChange={(e) => updateOption(index, {
+                  image: e.target.value
+                    ? {...(record.image ?? {}), url: e.target.value, width: record.image?.width ?? 32, height: record.image?.height ?? 32}
+                    : undefined,
+                })}
+              />
+            )}
+            <Tooltip title={useAsset ? 'Switch to URL' : 'Switch to asset'}>
+              <Button
+                size="small"
+                type="text"
+                onClick={() => {
+                  if (useAsset) {
+                    updateOption(index, {image: undefined});
+                  } else {
+                    updateOption(index, {image: {assetId: '__pending__', width: record.image?.width ?? 32, height: record.image?.height ?? 32}});
+                  }
+                }}
+                style={{padding: 0, fontSize: 10, height: 20, flexShrink: 0}}
+              >
+                {useAsset ? 'URL' : 'Asset'}
+              </Button>
             </Tooltip>
-          )}
-          <Input
-            size="small"
-            value={record.image?.url ?? ''}
-            placeholder={t('componentEditor.fields.optionImage')}
-            style={{flex: 1}}
-            onChange={(e) => updateOption(index, {
-              image: e.target.value
-                ? {...(record.image ?? {}), url: e.target.value, width: record.image?.width ?? 32, height: record.image?.height ?? 32}
-                : undefined,
-            })}
-          />
-        </Flex>
-      ),
+          </Flex>
+        );
+      },
     },
     {
       title: '',
@@ -1894,9 +1948,10 @@ type FieldsEditorProps = {
   editorMode: EditorMode;
   runtime?: ComponentRuntimeDefinition;
   onRuntimeChange?: (runtime: ComponentRuntimeDefinition | undefined) => void;
+  assets?: ComponentAsset[];
 };
 
-const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, onChange, editorMode, runtime, onRuntimeChange}: FieldsEditorProps) => {
+const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, onChange, editorMode, runtime, onRuntimeChange, assets}: FieldsEditorProps) => {
   const {t} = useTranslation(['main']);
   const activeIndex = selectedFieldIndex !== undefined && selectedFieldIndex >= 0 && selectedFieldIndex < fields.length
     ? selectedFieldIndex
@@ -2070,6 +2125,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
               <SelectOptionTable
                 options={activeField.options}
                 selectedValue={activeField.selectedValue}
+                assets={assets}
                 onOptionsChange={(options) => updateActiveField((item) => (
                   item.type === 'select' ? {...item, options} : item
                 ))}
@@ -2655,6 +2711,7 @@ const SimulationEditor = ({
   onRuntimeChange,
 }: SimulationEditorProps) => {
   const {t} = useTranslation(['main']);
+  const [showSchemaEditors, setShowSchemaEditors] = useState(false);
   const elements = simulation?.elements ?? [];
   const ports = useMemo(() => simulation?.ports ?? [], [simulation?.ports]);
   const handleSelectOptions = useMemo(() => {
@@ -3066,6 +3123,306 @@ const SimulationEditor = ({
           ) : (
             <Typography.Text type="secondary">{t('componentEditor.messages.noAnalogLedSimulationOptions')}</Typography.Text>
           )}
+
+          {/* Schema editors toggle */}
+          {onRuntimeChange && (
+            <>
+              <Divider style={{margin: '12px 0'}} />
+              <Button
+                size="small"
+                type="link"
+                onClick={() => setShowSchemaEditors(!showSchemaEditors)}
+                style={{padding: 0, marginBottom: 8}}
+              >
+                {t('componentEditor.messages.editSchemas')}
+              </Button>
+
+              {showSchemaEditors && (
+                <>
+                  {/* LED Simulation Options Schema Editor */}
+                  <Typography.Text strong style={{display: 'block', marginBottom: 4}}>
+                    {t('componentEditor.labels.ledSimulationOptions')}
+                  </Typography.Text>
+                  <Typography.Text type="secondary" style={{display: 'block', marginBottom: 8, fontSize: 12}}>
+                    {t('componentEditor.messages.ledSimSchemaHint')}
+                  </Typography.Text>
+                  {runtime.ledSimulationOptions ? (
+                    <Flex vertical gap={8}>
+                      {Object.entries(runtime.ledSimulationOptions).map(([key, selection]) => (
+                        <Card key={key} size="small" title={key}>
+                          <Flex vertical gap={4}>
+                            <EditorSelect
+                              size="small"
+                              mode="multiple"
+                              allowClear
+                              value={selection.options}
+                              options={Object.keys(
+                                key === 'currentCurve' ? LED_STRIP_CURRENT_CURVE_OPTIONS : LED_STRIP_RESISTANCE_OPTIONS
+                              ).map((o) => ({value: o, label: o}))}
+                              onChange={(options) => onRuntimeChange({
+                                ...runtime,
+                                ledSimulationOptions: {
+                                  ...runtime.ledSimulationOptions!,
+                                  [key]: { ...selection, options },
+                                },
+                              })}
+                            />
+                            <Flex gap={8} align="center">
+                              <Typography.Text style={{fontSize: 11}}>Recommended:</Typography.Text>
+                              <EditorSelect
+                                size="small"
+                                allowClear
+                                value={selection.recommended}
+                                options={Object.keys(
+                                  key === 'currentCurve' ? LED_STRIP_CURRENT_CURVE_OPTIONS : LED_STRIP_RESISTANCE_OPTIONS
+                                ).map((o) => ({value: o, label: o}))}
+                                onChange={(recommended) => onRuntimeChange({
+                                  ...runtime,
+                                  ledSimulationOptions: {
+                                    ...runtime.ledSimulationOptions!,
+                                    [key]: { ...selection, recommended: recommended || undefined },
+                                  },
+                                })}
+                                style={{flex: 1}}
+                              />
+                            </Flex>
+                          </Flex>
+                        </Card>
+                      ))}
+                    </Flex>
+                  ) : (
+                    <Button
+                      size="small"
+                      onClick={() => onRuntimeChange({
+                        ...runtime,
+                        ledSimulationOptions: {
+                          supplyResistance: { options: [], recommended: undefined },
+                          gndResistance: { options: [], recommended: undefined },
+                          currentCurve: { options: [], recommended: undefined },
+                        },
+                      })}
+                    >
+                      {t('componentEditor.actions.addHandle')}
+                    </Button>
+                  )}
+
+                  {/* Analog LED Simulation Inputs Schema Editor */}
+                  <Typography.Text strong style={{display: 'block', marginTop: 16, marginBottom: 4}}>
+                    {t('componentEditor.labels.analogLedSimulationOptions')}
+                  </Typography.Text>
+                  <Typography.Text type="secondary" style={{display: 'block', marginBottom: 8, fontSize: 12}}>
+                    {t('componentEditor.messages.analogSimSchemaHint')}
+                  </Typography.Text>
+                  {runtime.analogLedSimulationInputs ? (
+                    <Flex vertical gap={8}>
+                      {Object.entries(runtime.analogLedSimulationInputs).map(([key, input]) => (
+                        <Card
+                          key={key}
+                          size="small"
+                          title={
+                            <Flex gap={8} align="center">
+                              <Input
+                                size="small"
+                                value={key}
+                                style={{width: 160}}
+                                onChange={(e) => {
+                                  const newKey = e.target.value;
+                                  if (!newKey || newKey === key) return;
+                                  const entries = Object.entries(runtime.analogLedSimulationInputs!);
+                                  const newEntries = entries.map(([k, v]) => [k === key ? newKey : k, v] as const);
+                                  const newInputs = Object.fromEntries(newEntries);
+                                  const valEntries = Object.entries(runtime.analogLedSimulationValues ?? {});
+                                  const newVals = Object.fromEntries(valEntries.map(([k, v]) => [k === key ? newKey : k, v]));
+                                  onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: newInputs,
+                                    analogLedSimulationValues: newVals as Record<string, number | string>,
+                                  });
+                                }}
+                              />
+                              <EditorSelect
+                                size="small"
+                                value={input.kind}
+                                options={[
+                                  {value: 'resistanceOhm', label: 'resistanceOhm'},
+                                  {value: 'resistanceOhmPerMeter', label: 'resistanceOhmPerMeter'},
+                                  {value: 'currentCurve', label: 'currentCurve'},
+                                  {value: 'integer', label: 'integer'},
+                                ]}
+                                onChange={(kind) => {
+                                  const defaultInput = kind === 'currentCurve'
+                                    ? { kind: 'currentCurve' as const, options: [], recommended: undefined }
+                                    : kind === 'integer'
+                                    ? { kind: 'integer' as const, min: 0, max: 100, recommended: 0 }
+                                    : kind === 'resistanceOhmPerMeter'
+                                    ? { kind: 'resistanceOhmPerMeter' as const, range: { minValueOhmPerMeter: 0, maxValueOhmPerMeter: 10000, recommendedValueOhmPerMeter: 100 } }
+                                    : { kind: 'resistanceOhm' as const, range: { minValueOhm: 0, maxValueOhm: 100000, recommendedValueOhm: 100 } };
+                                  onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {
+                                      ...runtime.analogLedSimulationInputs!,
+                                      [key]: defaultInput,
+                                    },
+                                  });
+                                }}
+                                style={{width: 180}}
+                              />
+                              <Button
+                                size="small"
+                                type="text"
+                                danger
+                                icon={<DeleteOutlined />}
+                                onClick={() => {
+                                  const {[key]: _, ...rest} = runtime.analogLedSimulationInputs!;
+                                  const {[key]: _v, ...restVals} = (runtime.analogLedSimulationValues ?? {}) as Record<string, number | string>;
+                                  onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: Object.keys(rest).length > 0 ? rest : undefined,
+                                    analogLedSimulationValues: Object.keys(restVals).length > 0 ? restVals : undefined,
+                                  });
+                                }}
+                              />
+                            </Flex>
+                          }
+                        >
+                          <Flex vertical gap={4}>
+                            {input.kind === 'currentCurve' && (
+                              <>
+                                <EditorSelect
+                                  size="small"
+                                  mode="multiple"
+                                  allowClear
+                                  value={input.options}
+                                  options={Object.keys(ANALOG_LED_CURRENT_CURVE_OPTIONS).map((o) => ({value: o, label: o}))}
+                                  onChange={(options) => onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {
+                                      ...runtime.analogLedSimulationInputs!,
+                                      [key]: { ...input, options },
+                                    },
+                                  })}
+                                />
+                                <Flex gap={8} align="center">
+                                  <Typography.Text style={{fontSize: 11}}>Recommended:</Typography.Text>
+                                  <EditorSelect
+                                    size="small"
+                                    allowClear
+                                    value={input.recommended}
+                                    options={Object.keys(ANALOG_LED_CURRENT_CURVE_OPTIONS).map((o) => ({value: o, label: o}))}
+                                    onChange={(recommended) => onRuntimeChange({
+                                      ...runtime,
+                                      analogLedSimulationInputs: {
+                                        ...runtime.analogLedSimulationInputs!,
+                                        [key]: { ...input, recommended: recommended || undefined },
+                                      },
+                                    })}
+                                    style={{flex: 1}}
+                                  />
+                                </Flex>
+                              </>
+                            )}
+                            {input.kind === 'resistanceOhm' && (
+                              <Flex gap={8} wrap="wrap">
+                                <Form.Item label="Min (Ohm)" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.range.minValueOhm} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, range: {...input.range, minValueOhm: Number(v)}}},
+                                  })} />
+                                </Form.Item>
+                                <Form.Item label="Max (Ohm)" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.range.maxValueOhm} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, range: {...input.range, maxValueOhm: Number(v)}}},
+                                  })} />
+                                </Form.Item>
+                                <Form.Item label="Recommended (Ohm)" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.range.recommendedValueOhm} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, range: {...input.range, recommendedValueOhm: Number(v)}}},
+                                  })} />
+                                </Form.Item>
+                              </Flex>
+                            )}
+                            {input.kind === 'resistanceOhmPerMeter' && (
+                              <Flex gap={8} wrap="wrap">
+                                <Form.Item label="Min (Ohm/m)" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.range.minValueOhmPerMeter} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, range: {...input.range, minValueOhmPerMeter: Number(v)}}},
+                                  })} />
+                                </Form.Item>
+                                <Form.Item label="Max (Ohm/m)" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.range.maxValueOhmPerMeter} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, range: {...input.range, maxValueOhmPerMeter: Number(v)}}},
+                                  })} />
+                                </Form.Item>
+                                <Form.Item label="Recommended (Ohm/m)" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.range.recommendedValueOhmPerMeter} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, range: {...input.range, recommendedValueOhmPerMeter: Number(v)}}},
+                                  })} />
+                                </Form.Item>
+                              </Flex>
+                            )}
+                            {input.kind === 'integer' && (
+                              <Flex gap={8} wrap="wrap">
+                                <Form.Item label="Min" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.min} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, min: Number(v)}},
+                                  })} />
+                                </Form.Item>
+                                <Form.Item label="Max" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.max} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, max: Number(v)}},
+                                  })} />
+                                </Form.Item>
+                                <Form.Item label="Recommended" style={{marginBottom: 0}}>
+                                  <EditorInputNumber size="small" value={input.recommended} onChange={(v) => v !== null && onRuntimeChange({
+                                    ...runtime,
+                                    analogLedSimulationInputs: {...runtime.analogLedSimulationInputs!, [key]: {...input, recommended: Number(v)}},
+                                  })} />
+                                </Form.Item>
+                              </Flex>
+                            )}
+                          </Flex>
+                        </Card>
+                      ))}
+                      <Button
+                        size="small"
+                        icon={<PlusOutlined />}
+                        onClick={() => {
+                          const newKey = `input_${Object.keys(runtime.analogLedSimulationInputs!).length + 1}`;
+                          onRuntimeChange({
+                            ...runtime,
+                            analogLedSimulationInputs: {
+                              ...runtime.analogLedSimulationInputs!,
+                              [newKey]: { kind: 'resistanceOhm', range: { minValueOhm: 0, maxValueOhm: 100000, recommendedValueOhm: 100 } },
+                            },
+                          });
+                        }}
+                        style={{alignSelf: 'flex-start'}}
+                      >
+                        {t('componentEditor.actions.addHandle')}
+                      </Button>
+                    </Flex>
+                  ) : (
+                    <Button
+                      size="small"
+                      onClick={() => onRuntimeChange({
+                        ...runtime,
+                        analogLedSimulationInputs: {},
+                      })}
+                    >
+                      {t('componentEditor.actions.addHandle')}
+                    </Button>
+                  )}
+                </>
+              )}
+            </>
+          )}
         </>
       )}
     </Flex>
@@ -3142,14 +3499,41 @@ const ComponentEditorContent = () => {
     () => buildComponentFingerprint(componentPackage),
   );
 
+  // Autosave: refs for latest values (used by event handlers)
+  const componentPackageRef = useRef(componentPackage);
+  const autosaveFingerprintRef = useRef(autosaveFingerprint);
+
   const undoRedo = useUndoRedoController<{componentPackage: ComponentPackage}>({
     getSnapshot: useCallback(() => ({componentPackage: structuredClone(componentPackage)}), [componentPackage]),
     restoreSnapshot: useCallback((snapshot: {componentPackage: ComponentPackage}) => {
+      const next = snapshot.componentPackage.component;
+
+      setSelectedHandleId((prev) => {
+        if (prev && next.handles.some((h) => h.id === prev)) return prev;
+        return next.handles[0]?.id;
+      });
+
+      setSelectedFieldIndex((prev) => {
+        if (prev !== undefined && prev < (next.fields?.length ?? 0)) return prev;
+        const prevField = prev !== undefined ? componentPackageRef.current.component.fields?.[prev] : undefined;
+        if (prevField) {
+          const newIndex = next.fields?.findIndex((f) => f.id === prevField.id) ?? -1;
+          if (newIndex >= 0) return newIndex;
+        }
+        return (next.fields?.length ?? 0) > 0 ? 0 : undefined;
+      });
+
+      setSelectedConnectionIndex((prev) => {
+        if (prev !== undefined && prev < (next.internalConnections?.length ?? 0)) return prev;
+        return (next.internalConnections?.length ?? 0) > 0 ? 0 : undefined;
+      });
+
+      setSelectedSimulationElementIndex((prev) => {
+        if (prev !== undefined && prev < (next.simulation?.elements?.length ?? 0)) return prev;
+        return (next.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined;
+      });
+
       setComponentPackage(snapshot.componentPackage);
-      setSelectedHandleId(snapshot.componentPackage.component.handles[0]?.id);
-      setSelectedFieldIndex((snapshot.componentPackage.component.fields?.length ?? 0) > 0 ? 0 : undefined);
-      setSelectedConnectionIndex((snapshot.componentPackage.component.internalConnections?.length ?? 0) > 0 ? 0 : undefined);
-      setSelectedSimulationElementIndex((snapshot.componentPackage.component.simulation?.elements?.length ?? 0) > 0 ? 0 : undefined);
       setPreviewFitNonce((value) => value + 1);
     }, []),
     maxHistory: 100,
@@ -3293,6 +3677,24 @@ const ComponentEditorContent = () => {
     setManualSaveFingerprint(buildComponentFingerprint(nextPackage));
   }, [undoRedo, resetJsonSections]);
 
+  const hasUnsavedChanges = buildComponentFingerprint(componentPackage) !== manualSaveFingerprint;
+
+  const confirmDiscardChanges = useCallback((action: () => void, onCancel?: () => void) => {
+    if (!hasUnsavedChanges) {
+      action();
+      return;
+    }
+    modal.confirm({
+      title: t('componentEditor.messages.unsavedChangesTitle'),
+      content: t('componentEditor.messages.unsavedChangesConfirm'),
+      okText: t('componentEditor.messages.discardChanges'),
+      okButtonProps: { danger: true },
+      cancelText: t('componentEditor.messages.keepEditing'),
+      onOk: action,
+      onCancel: onCancel,
+    });
+  }, [hasUnsavedChanges, modal, t]);
+
   const updateComponent = (updater: (component: ComponentDefinition) => ComponentDefinition) => {
     const now = Date.now();
     if (now - lastSnapshotTimeRef.current > 500) {
@@ -3427,6 +3829,58 @@ const ComponentEditorContent = () => {
     }));
   };
 
+  const handleAssetUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/png,image/jpeg,image/webp,image/svg+xml';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsDataURL(file);
+        });
+        const assetId = `asset-${Date.now()}`;
+        const mimeType = file.type as ComponentAsset['mimeType'];
+        const asset: ComponentAsset = {
+          id: assetId,
+          kind: 'image',
+          mimeType,
+          dataUrl,
+          fileName: file.name,
+        };
+        undoRedo.takeSnapshot('upload asset');
+        setComponentPackage((current) => ({
+          ...current,
+          assets: [...(current.assets ?? []), asset],
+        }));
+      } catch {
+        messageApi.error(t('componentEditor.messages.imageUploadFailed'));
+      }
+    };
+    input.click();
+  };
+
+  const handleDeleteAsset = (assetId: string) => {
+    undoRedo.takeSnapshot('delete asset');
+    setComponentPackage((current) => ({
+      ...current,
+      assets: (current.assets ?? []).filter((a) => a.id !== assetId),
+      component: {
+        ...current.component,
+        geometry: {
+          ...current.component.geometry,
+          image: current.component.geometry.image?.assetId === assetId
+            ? { url: '', width: current.component.geometry.image.width, height: current.component.geometry.image.height }
+            : current.component.geometry.image,
+        },
+      },
+    }));
+  };
+
   const validationRows = validation.issues.map((issue, index) => ({...issue, key: String(index)}));
   const validationColumns = useMemo(() => createValidationColumns(t), [t]);
   const selectedHandleIndex = componentPackage.component.handles.findIndex((handle) => handle.id === selectedHandleId);
@@ -3473,9 +3927,6 @@ const ComponentEditorContent = () => {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
-  // Autosave: refs for latest values (used by event handlers)
-  const componentPackageRef = useRef(componentPackage);
-  const autosaveFingerprintRef = useRef(autosaveFingerprint);
   componentPackageRef.current = componentPackage;
   autosaveFingerprintRef.current = autosaveFingerprint;
 
@@ -3608,7 +4059,7 @@ const ComponentEditorContent = () => {
             )}
           </Flex>
           <Space wrap>
-            <Button icon={<PlusOutlined />} onClick={() => { replacePackage(createEmptyPackage()); updateEditorUrl('new'); clearComponentAutosave(); }}>
+            <Button icon={<PlusOutlined />} onClick={() => confirmDiscardChanges(() => { replacePackage(createEmptyPackage()); updateEditorUrl('new'); clearComponentAutosave(); })}>
               {t('componentEditor.actions.new')}
             </Button>
             <Tooltip title={t('componentEditor.actions.undo')}>
@@ -3630,10 +4081,15 @@ const ComponentEditorContent = () => {
               onSelect={(componentId) => {
                 const definition = coreDefinitions.find((item) => item.componentId === componentId);
                 if (definition) {
-                  replacePackage(clonePackageForLocalEdit(definition.package));
-                  updateEditorUrl('copyCoreAsLocal', {coreComponentId: componentId});
-                  setDraftKey((k) => k + 1);
-                  setLocalKey((k) => k + 1);
+                  confirmDiscardChanges(
+                    () => {
+                      replacePackage(clonePackageForLocalEdit(definition.package));
+                      updateEditorUrl('copyCoreAsLocal', {coreComponentId: componentId});
+                      setDraftKey((k) => k + 1);
+                      setLocalKey((k) => k + 1);
+                    },
+                    () => setCoreKey((k) => k + 1),
+                  );
                 }
               }}
             />
@@ -3662,10 +4118,15 @@ const ComponentEditorContent = () => {
                       }}
                       className="ant-select-item ant-select-item-option"
                       onClick={() => {
-                        replacePackage(structuredClone(draft.componentPackage));
-                        updateEditorUrl('new');
-                        setCoreKey((k) => k + 1);
-                        setLocalKey((k) => k + 1);
+                        confirmDiscardChanges(
+                          () => {
+                            replacePackage(structuredClone(draft.componentPackage));
+                            updateEditorUrl('new');
+                            setCoreKey((k) => k + 1);
+                            setLocalKey((k) => k + 1);
+                          },
+                          () => setDraftKey((k) => k + 1),
+                        );
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.04)')}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '')}
@@ -3708,10 +4169,15 @@ const ComponentEditorContent = () => {
               onSelect={(pkgId) => {
                 const loaded = loadLocalPackage(pkgId);
                 if (loaded) {
-                  replacePackage(loaded);
-                  updateEditorUrl('editLocalTemplate', {localPackageId: pkgId});
-                  setCoreKey((k) => k + 1);
-                  setDraftKey((k) => k + 1);
+                  confirmDiscardChanges(
+                    () => {
+                      replacePackage(loaded);
+                      updateEditorUrl('editLocalTemplate', {localPackageId: pkgId});
+                      setCoreKey((k) => k + 1);
+                      setDraftKey((k) => k + 1);
+                    },
+                    () => setLocalKey((k) => k + 1),
+                  );
                 }
               }}
               onClear={() => {}}
@@ -3788,7 +4254,7 @@ const ComponentEditorContent = () => {
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = '';
-                if (file) importFile(file);
+                if (file) confirmDiscardChanges(() => importFile(file));
               }}
             />
           </Space>
@@ -4098,6 +4564,47 @@ const ComponentEditorContent = () => {
                           </>
                         )}
                       </Space>
+                      <Divider />
+                      <Typography.Text strong>{t('componentEditor.messages.assetList')}</Typography.Text>
+                      <Typography.Text type="secondary" style={{display: 'block', marginBottom: 8}}>
+                        {t('componentEditor.messages.assetListHint')}
+                      </Typography.Text>
+                      {(componentPackage.assets ?? []).length === 0 ? (
+                        <Typography.Text type="secondary">{t('componentEditor.messages.noAssets')}</Typography.Text>
+                      ) : (
+                        <Flex vertical gap={8}>
+                          {(componentPackage.assets ?? []).map((asset) => {
+                            const isMainImage = componentPackage.component.geometry.image?.assetId === asset.id;
+                            return (
+                              <Flex key={asset.id} gap={8} align="center" style={{padding: 4, border: '1px solid #d9d9d9', borderRadius: 4}}>
+                                {asset.dataUrl ? (
+                                  <img src={asset.dataUrl} alt={asset.fileName ?? asset.id} style={{width: 40, height: 40, objectFit: 'contain', borderRadius: 2}} />
+                                ) : (
+                                  <div style={{width: 40, height: 40, background: '#f0f0f0', borderRadius: 2, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                                    <Typography.Text type="secondary" style={{fontSize: 10}}>IMG</Typography.Text>
+                                  </div>
+                                )}
+                                <Flex vertical flex={1} style={{minWidth: 0}}>
+                                  <Typography.Text ellipsis style={{fontSize: 12}}>{asset.fileName ?? asset.id}</Typography.Text>
+                                  <Space size={4}>
+                                    <Tag style={{fontSize: 10}}>{asset.id}</Tag>
+                                    {isMainImage && <Tag color="blue" style={{fontSize: 10}}>{t('componentEditor.messages.assetUsedAsMainImage')}</Tag>}
+                                  </Space>
+                                </Flex>
+                                <Popconfirm
+                                  title={t('componentEditor.messages.deleteAssetConfirm')}
+                                  onConfirm={() => handleDeleteAsset(asset.id)}
+                                >
+                                  <Button size="small" danger icon={<DeleteOutlined />} />
+                                </Popconfirm>
+                              </Flex>
+                            );
+                          })}
+                        </Flex>
+                      )}
+                      <Button icon={<UploadOutlined />} onClick={handleAssetUpload} style={{alignSelf: 'flex-start', marginTop: 4}}>
+                        {t('componentEditor.actions.uploadImage')}
+                      </Button>
                     </Form>
                   ),
                 },
@@ -4193,6 +4700,7 @@ const ComponentEditorContent = () => {
                           onRuntimeChange={(runtime) => {
                             updateComponent((component) => ({...component, runtime: runtime ?? undefined}));
                           }}
+                          assets={componentPackage.assets}
                         />
                       )}
                     />

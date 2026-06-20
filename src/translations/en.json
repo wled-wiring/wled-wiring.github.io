@@ -653,7 +653,19 @@
       "inputFieldsBoxHint": "Position and styling of the input fields box is configured below.",
       "noLedSimulationOptions": "No digital LED simulation options defined.",
       "noAnalogLedSimulationOptions": "No analog LED simulation options defined.",
-      "globalJsonHint": "Edit the complete component definition as JSON. Changes apply to all tabs."
+      "globalJsonHint": "Edit the complete component definition as JSON. Changes apply to all tabs.",
+      "assetList": "Assets",
+      "assetListHint": "All embedded assets in this package. Assets can be referenced by ID from the main image or select option images.",
+      "noAssets": "No assets. Upload an image to embed it.",
+      "assetUsedAsMainImage": "Main image",
+      "deleteAssetConfirm": "Delete this asset? References will be broken.",
+      "unsavedChangesTitle": "Unsaved changes",
+      "unsavedChangesConfirm": "You have unsaved changes. Do you want to discard them and load the new component?",
+      "discardChanges": "Discard changes",
+      "keepEditing": "Keep editing",
+      "editSchemas": "Edit schemas",
+      "ledSimSchemaHint": "Edit the available options per simulation key. Values are option IDs (e.g. 'typical_10mm').",
+      "analogSimSchemaHint": "Edit the input definitions per simulation key. Kind determines the input type (resistanceOhm, currentCurve, integer, etc.)."
     },
     "autosave": {
       "title": "Autosaved draft found",

@@ -653,7 +653,19 @@
       "inputFieldsBoxHint": "Position und Styling der Eingabefelder-Box werden unten konfiguriert.",
       "noLedSimulationOptions": "Keine digitalen LED-Simulationsoptionen definiert.",
       "noAnalogLedSimulationOptions": "Keine analogen LED-Simulationsoptionen definiert.",
-      "globalJsonHint": "Bearbeite die komplette Komponentendefinition als JSON. Aenderungen gelten fuer alle Tabs."
+      "globalJsonHint": "Bearbeite die komplette Komponentendefinition als JSON. Aenderungen gelten fuer alle Tabs.",
+      "assetList": "Assets",
+      "assetListHint": "Alle eingebetteten Assets in diesem Paket. Assets koennen per ID aus dem Hauptbild oder Select-Option-Bildern referenziert werden.",
+      "noAssets": "Keine Assets. Lade ein Bild hoch, um es einzubetten.",
+      "assetUsedAsMainImage": "Hauptbild",
+      "deleteAssetConfirm": "Dieses Asset loeschen? Referenzen werden unterbrochen.",
+      "unsavedChangesTitle": "Ungespeicherte Aenderungen",
+      "unsavedChangesConfirm": "Du hast ungespeicherte Aenderungen. Willst du diese verwerfen und die neue Komponente laden?",
+      "discardChanges": "Aenderungen verwerfen",
+      "keepEditing": "Weiter bearbeiten",
+      "editSchemas": "Schemas bearbeiten",
+      "ledSimSchemaHint": "Bearbeite die verfuegbaren Optionen pro Simulationsschluessel. Werte sind Options-IDs (z.B. 'typical_10mm').",
+      "analogSimSchemaHint": "Bearbeite die Eingabedefinitionen pro Simulationsschluessel. 'Kind' bestimmt den Eingabetyp (resistanceOhm, currentCurve, integer usw.)."
     },
     "autosave": {
       "title": "Automatisch gespeicherter Entwurf gefunden",

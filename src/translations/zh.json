@@ -654,7 +654,19 @@
       "inputFieldsBoxHint": "输入框的位置和样式在下方配置。",
       "noLedSimulationOptions": "未定义数字 LED 仿真选项。",
       "noAnalogLedSimulationOptions": "未定义模拟 LED 仿真选项。",
-      "globalJsonHint": "以 JSON 编辑完整的组件定义。更改适用于所有标签页。"
+      "globalJsonHint": "以 JSON 编辑完整的组件定义。更改适用于所有标签页。",
+      "assetList": "资源",
+      "assetListHint": "此包中的所有嵌入资源。资源可通过 ID 从主图或选择选项图片中引用。",
+      "noAssets": "没有资源。上传图片以嵌入。",
+      "assetUsedAsMainImage": "主图",
+      "deleteAssetConfirm": "删除此资源？引用将被中断。",
+      "unsavedChangesTitle": "未保存的更改",
+      "unsavedChangesConfirm": "您有未保存的更改。是否要丢弃更改并加载新组件？",
+      "discardChanges": "丢弃更改",
+      "keepEditing": "继续编辑",
+      "editSchemas": "编辑架构",
+      "ledSimSchemaHint": "编辑每个仿真键的可用选项。值为选项 ID（如 'typical_10mm'）。",
+      "analogSimSchemaHint": "编辑每个仿真键的输入定义。Kind 决定输入类型（resistanceOhm、currentCurve、integer 等）。"
     },
     "autosave": {
       "title": "找到自动保存的草稿",
