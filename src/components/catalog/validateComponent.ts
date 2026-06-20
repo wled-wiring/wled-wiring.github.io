@@ -106,11 +106,13 @@ const hasUniqueId = (
   });
 };
 
-const collectParameterRefs = (value: SimulationParameterRef, refs: {field: string[]; select: string[]}): void => {
+const collectParameterRefs = (value: SimulationParameterRef, refs: {field: string[]; select: string[]; ledSimulationOption: string[]; analogLedSimulationValue: string[]}): void => {
   if (typeof value !== 'object' || value === null) return;
   if ('field' in value) refs.field.push(value.field);
   if ('select' in value) refs.select.push(value.select);
   if ('table' in value) collectParameterRefs(value.by, refs);
+  if ('ledSimulationOption' in value) refs.ledSimulationOption.push(value.ledSimulationOption);
+  if ('analogLedSimulationValue' in value) refs.analogLedSimulationValue.push(value.analogLedSimulationValue);
 };
 
 export const validateComponentPackage = (componentPackage: ComponentPackage): ComponentValidationResult => {
@@ -270,13 +272,25 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
         addIssue(issues, 'error', `component.simulation.elements[${index}].terminals`, `Unknown handle "${handleId}".`);
       }
     });
-    const refs = {field: [] as string[], select: [] as string[]};
+    const refs = {field: [] as string[], select: [] as string[], ledSimulationOption: [] as string[], analogLedSimulationValue: [] as string[]};
     Object.values(element.parameters ?? {}).forEach((parameter) => collectParameterRefs(parameter, refs));
     refs.field.forEach((fieldId) => {
       if (!fieldIdSet.has(fieldId)) addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `Unknown field "${fieldId}".`);
     });
     refs.select.forEach((fieldId) => {
       if (!fieldIdSet.has(fieldId)) addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `Unknown select field "${fieldId}".`);
+    });
+    const ledSimOptions = componentPackage.component.runtime?.ledSimulationOptions;
+    refs.ledSimulationOption.forEach((optionKey) => {
+      if (!ledSimOptions || !(optionKey in ledSimOptions)) {
+        addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `LED simulation option "${optionKey}" not defined in runtime.ledSimulationOptions.`);
+      }
+    });
+    const analogInputs = componentPackage.component.runtime?.analogLedSimulationInputs;
+    refs.analogLedSimulationValue.forEach((inputKey) => {
+      if (!analogInputs || !(inputKey in analogInputs)) {
+        addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `Analog LED simulation input "${inputKey}" not defined in runtime.analogLedSimulationInputs.`);
+      }
     });
   });
 
