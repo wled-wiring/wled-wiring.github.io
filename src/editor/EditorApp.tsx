@@ -497,17 +497,17 @@ const LocalizedTextEditor = ({value, onChange, multiline, placeholder, noLocaleT
           />
         </Flex>
       ) : (
-        <Input
-          value={displayValue}
-          placeholder={placeholder}
-          onChange={(event) => updateLocale(editorLang ?? 'en', event.target.value)}
-          addonAfter={
-            <GlobalOutlined
-              style={{cursor: 'pointer', color: '#666'}}
-              onClick={() => setModalOpen(true)}
-            />
-          }
-        />
+        <Space.Compact>
+          <Input
+            value={displayValue}
+            placeholder={placeholder}
+            onChange={(event) => updateLocale(editorLang ?? 'en', event.target.value)}
+          />
+          <GlobalOutlined
+            style={{cursor: 'pointer', color: '#666', padding: '0 11px', display: 'flex', alignItems: 'center', border: '1px solid #d9d9d9', borderLeft: 0, background: '#fafafa'}}
+            onClick={() => setModalOpen(true)}
+          />
+        </Space.Compact>
       )}
       <Modal
         title={t('componentEditor.labels.translations')}
@@ -758,7 +758,7 @@ const JsonSection = ({title, description, buttonText, text, error, onChange, onA
   <Flex vertical gap={8}>
     <Typography.Text strong>{title}</Typography.Text>
     <Typography.Text type="secondary">{description}</Typography.Text>
-    {error && <Alert type="error" message={error} showIcon />}
+    {error && <Alert type="error" title={error} showIcon />}
     <textarea
       ref={textAreaRef}
       value={text}
@@ -1125,7 +1125,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
         >
           {t('componentEditor.actions.addHandle')}
         </Button>
-        <Alert type="info" message={t('componentEditor.messages.noHandles')} showIcon />
+        <Alert type="info" title={t('componentEditor.messages.noHandles')} showIcon />
       </Flex>
     );
   }
@@ -1405,7 +1405,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                       outDependency: out ? undefined : item.voltage?.outDependency,
                     },
                   }))}
-                  addonAfter="V"
+                  suffix="V"
                   disabled={!!activeHandle.voltage?.outDependency}
                   style={{width: 140}}
                 />
@@ -1436,7 +1436,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                     ...item,
                     voltage: {...(item.voltage ?? {}), toleranceMin: toleranceMin ?? undefined},
                   }))}
-                  addonAfter="V"
+                  suffix="V"
                   style={{width: '100%'}}
                 />
               </Form.Item>
@@ -1447,14 +1447,14 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                     ...item,
                     voltage: {...(item.voltage ?? {}), toleranceMax: toleranceMax ?? undefined},
                   }))}
-                  addonAfter="V"
+                  suffix="V"
                   style={{width: '100%'}}
                 />
               </Form.Item>
               <Form.Item label={t('componentEditor.tooltips.imax')} style={{width: 180}}>
                 <EditorInputNumber
                   min={0}
-                  addonAfter="A"
+                  suffix="A"
                   value={activeHandle.Imax}
                   onChange={(Imax) => updateActiveHandle((item) => ({
                     ...item,
@@ -1474,7 +1474,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                     <Form.Item label={t('componentEditor.tooltips.crossSectionWarning')} style={{width: 180, marginBottom: 0}}>
                       <EditorInputNumber
                         min={0}
-                        addonAfter="mm²"
+                        suffix="mm²"
                         value={activeHandle.maxCrossSectionWarning}
                         onChange={(maxCrossSectionWarning) => updateActiveHandle((item) => ({
                           ...item,
@@ -1486,7 +1486,7 @@ const HandlesEditor = ({handles, fields, selectedHandleId, onSelectedHandleIdCha
                     <Form.Item label={t('componentEditor.tooltips.crossSectionAbsolute')} style={{width: 180, marginBottom: 0}}>
                       <EditorInputNumber
                         min={0}
-                        addonAfter="mm²"
+                        suffix="mm²"
                         value={activeHandle.maxCrossSectionAbsolute}
                         onChange={(maxCrossSectionAbsolute) => updateActiveHandle((item) => ({
                           ...item,
@@ -2055,7 +2055,7 @@ const FieldsEditor = ({fields, selectedFieldIndex, onSelectedFieldIndexChange, o
         >
           {t('componentEditor.actions.addField')}
         </Button>
-        <Alert type="info" message={t('componentEditor.messages.noFields')} showIcon />
+        <Alert type="info" title={t('componentEditor.messages.noFields')} showIcon />
       </Flex>
     );
   }
@@ -2581,7 +2581,7 @@ const ConnectionsEditor = ({
         >
           {t('componentEditor.actions.addConnection')}
         </Button>
-        <Alert type="info" message={t('componentEditor.messages.noConnections')} showIcon />
+        <Alert type="info" title={t('componentEditor.messages.noConnections')} showIcon />
       </Flex>
     );
   }
@@ -2694,7 +2694,7 @@ const ConnectionsEditor = ({
                         onChange={(nominalCurrent) => updateActiveConnection((item) => (
                           item.kind === 'fuse' ? {...item, nominalCurrent: nominalCurrent ?? undefined} : item
                         ))}
-                        addonAfter="A"
+                        suffix="A"
                         style={{width: '100%'}}
                       />
                     </Form.Item>
@@ -5084,7 +5084,7 @@ const ComponentEditorContent = () => {
             <Divider />
             <Typography.Title level={4}>{t('componentEditor.validation.title')}</Typography.Title>
             {validationRows.length === 0 ? (
-              <Alert type="success" message={t('componentEditor.validation.noIssues')} showIcon />
+              <Alert type="success" title={t('componentEditor.validation.noIssues')} showIcon />
             ) : (
               <Table
                 size="small"

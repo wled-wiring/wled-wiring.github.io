@@ -49,6 +49,12 @@ export default [
         'warn',
         { allowConstantExport: true },
       ],
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/globals': 'off',
+      'no-useless-assignment': 'off',
     },
   },
 ];

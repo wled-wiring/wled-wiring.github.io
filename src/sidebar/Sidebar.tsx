@@ -56,7 +56,7 @@ const Sidebar = () => {
       <Alert
         type="info"
         showIcon
-        message={t('sidebar.simulation.inDevelopmentTitle')}
+        title={t('sidebar.simulation.inDevelopmentTitle')}
         description={t('sidebar.simulation.comingSoon')}
       />
     );

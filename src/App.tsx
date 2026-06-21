@@ -309,7 +309,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
         }, 0);
         notificationApi['success']({
-          message: t('message.componentUpdatesAppliedShort'),
+          title: t('message.componentUpdatesAppliedShort'),
           description: t('message.componentUpdatesAllApplied', { count: updateInfos.length }),
         });
       },
@@ -347,7 +347,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
     if(options?.notify) {
       notificationApi['success']({
-        message: t('message.loadModelSuccessShort'),
+        title: t('message.loadModelSuccessShort'),
         description: t('message.loadModelSuccess'),
       });
     }
@@ -397,7 +397,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           });
           messageApi.destroy();
           notificationApi['success']({
-            message: t('message.loadModelSuccessShort'),
+            title: t('message.loadModelSuccessShort'),
             description: t('message.loadModelSuccess'),
           });
           setTimeout(() => {
@@ -408,14 +408,14 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         .catch(() => {
           messageApi.destroy();
           notificationApi['error']({
-            message: t('message.loadModelErrorShort'),
+            title: t('message.loadModelErrorShort'),
             description: t('message.loadModelError'),
           });
           setAutosaveReady(true);
         });
     } else {
       notificationApi['error']({
-        message: t('message.loadModelErrorShort'),
+        title: t('message.loadModelErrorShort'),
         description: t('message.loadModelWrongLink'),
       });
       setAutosaveReady(true);
@@ -442,7 +442,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           setAutosaveReady(true);
         } else if (requestedKind === 'component') {
           notificationApi['error']({
-            message: t('message.loadModelErrorShort'),
+            title: t('message.loadModelErrorShort'),
             description: t('message.loadModelError'),
           });
           setAutosaveReady(true);
@@ -450,7 +450,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           const flow = parseImportedFlowObject(data);
           applyImportedFlow(flow, { askForUpdates: false, markSaved: true, rflow });
           notificationApi['success']({
-            message: t('message.loadModelSuccessShort'),
+            title: t('message.loadModelSuccessShort'),
             description: t('message.loadModelSuccess'),
           });
           setTimeout(() => askForComponentTemplateUpdates(flow.nodes), 0);
@@ -460,7 +460,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       .catch(() => {
         messageApi.destroy();
         notificationApi['error']({
-          message: t('message.loadModelErrorShort'),
+          title: t('message.loadModelErrorShort'),
           description: t('message.loadModelError'),
         });
         setAutosaveReady(true);
@@ -632,7 +632,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       writeReactFlowAutosave(reactFlow);
     } catch {
       notificationApi['warning']({
-        message: t('autosave.saveFailedTitle'),
+        title: t('autosave.saveFailedTitle'),
         description: t('autosave.saveFailedDescription'),
       });
     }

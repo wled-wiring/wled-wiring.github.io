@@ -276,7 +276,7 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
             <Alert
               type="info"
               showIcon
-              message={t('sidebar.check.recommendation')}
+              title={t('sidebar.check.recommendation')}
               description={issue.recommendation}
             />
           }
@@ -413,7 +413,7 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
       <Alert
         type="info"
         showIcon
-        message={t('sidebar.check.betaNoticeTitle')}
+        title={t('sidebar.check.betaNoticeTitle')}
         description={t('sidebar.check.betaNoticeDescription')}
         action={
           <Button
@@ -490,7 +490,7 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
         <Alert
           type="success"
           showIcon
-          message={t('sidebar.check.noIssuesTitle')}
+          title={t('sidebar.check.noIssuesTitle')}
           description={t('sidebar.check.noIssuesDescription')}
         />
       }

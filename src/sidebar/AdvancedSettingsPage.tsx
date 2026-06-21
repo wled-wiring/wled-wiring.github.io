@@ -100,7 +100,7 @@ export const AdvancedSettingsPage = () => {
               min={10}
               max={60}
               step={1}
-              addonAfter="°C"
+              suffix="°C"
               value={wireAmpacitySettings.ambientTempC}
               onChange={(ambientTempC) => {
                 clearDiagramCheckResult();

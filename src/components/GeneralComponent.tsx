@@ -1820,7 +1820,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         min={8}
                         max={72}
                         value={infoTextSize}
-                        addonAfter="px"
+                        suffix="px"
                         style={{
                             width: 92,
                         }}
