@@ -434,8 +434,8 @@ export default defineComponent({
               "width": 60,
               "height": 20
             },
-            "x": 88,
-            "y": 40
+            "x": 198,
+            "y": 84
           },
           {
             "value": 3,

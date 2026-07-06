@@ -227,7 +227,7 @@ export default defineComponent({
       },
       {
         "id": "DAT",
-        "name": "Data out (GPIO 16)",
+        "name": "Data out (GPIO 32)",
         "description": "LED data out",
         "type": "source",
         "x": 310,
@@ -628,8 +628,8 @@ export default defineComponent({
         }
       },
       {
-        "id": "GPIO32",
-        "name": "GPIO 32",
+        "id": "GPIO35",
+        "name": "GPIO 35",
         "description": "Digital In/Out",
         "type": "source",
         "x": 36,
@@ -1204,7 +1204,7 @@ export default defineComponent({
       },
       {
         "id": "DAT_1",
-        "name": "Data out (GPIO 16)",
+        "name": "Data out (GPIO 32)",
         "description": "LED data out (use this one for tests only)",
         "type": "source",
         "x": 151,
