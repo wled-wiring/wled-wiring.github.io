@@ -142,6 +142,10 @@
         "name": "WS2812B ECO 5 V (typisch)",
         "description": "WS2812B RGB ECO 5 V, LED-Groesse 5050, typische Version."
       },
+      "sk6812_5v_typical": {
+        "name": "SK6812 5 V RGBW (typisch)",
+        "description": "SK6812 RGBW 5 V, LED-Groesse 5050, typische Version."
+      },
       "ws2811_24v_typical": {
         "name": "WS2811 24 V (typisch)",
         "description": "WS2811 RGB 24 V, LED-Groesse 5050, typische Version."
@@ -1735,6 +1739,16 @@
       "name": "WS2812B RGB",
       "description": "WS2812 LED Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 144 LEDs/Meter"
+    },
+    "SK6812_5V_30LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED Streifen, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs mit separatem Weisskanal.",
+      "descriptionShort": "5V RGBW, 30 LEDs/Meter"
+    },
+    "SK6812_5V_144LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs mit separatem Weisskanal.",
+      "descriptionShort": "5V RGBW, 144 LEDs/Meter"
     },
     "MHC_V43": {
       "name": "WLED V43 Controller",

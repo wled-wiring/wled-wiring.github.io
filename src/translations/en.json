@@ -142,6 +142,10 @@
         "name": "WS2812B ECO 5 V (typical)",
         "description": "WS2812B RGB ECO 5 V, 5050 LED size, typical version."
       },
+      "sk6812_5v_typical": {
+        "name": "SK6812 5 V RGBW (typical)",
+        "description": "SK6812 RGBW 5 V, 5050 LED size, typical version."
+      },
       "ws2811_24v_typical": {
         "name": "WS2811 24 V (typical)",
         "description": "WS2811 RGB 24 V, 5050 LED size, typical version."
@@ -1735,6 +1739,16 @@
       "name": "WS2812B RGB",
       "description": "WS2812 RGB LED strip, 5V, 144 LEDs per meter, individually addressable LEDs.",
       "descriptionShort": "5V, 144 LEDs/m"
+    },
+    "SK6812_5V_30LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED strip, 5V, 30 LEDs per meter, individually addressable LEDs with separate white channel.",
+      "descriptionShort": "5V RGBW, 30 LEDs/m"
+    },
+    "SK6812_5V_144LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED strip, 5V, 144 LEDs per meter, individually addressable LEDs with separate white channel.",
+      "descriptionShort": "5V RGBW, 144 LEDs/m"
     },
     "MHC_V43": {
       "name": "WLED V43 Controller",

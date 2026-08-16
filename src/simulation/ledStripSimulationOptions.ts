@@ -178,6 +178,19 @@ export const LED_STRIP_CURRENT_CURVE_OPTIONS: Record<string, LedStripCurrentCurv
       SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.03612, k: 2.300, v0: 3.340, kUI: 0.0000000},
     },
   },
+  sk6812_5v_typical: {
+    id: "sk6812_5v_typical",
+    name: "ledSimulationOptions.currentCurve.sk6812_5v_typical.name",
+    description: "ledSimulationOptions.currentCurve.sk6812_5v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00800, k: 4.643, v0: 2.230, kUI: 0.0001275},
+      G: {i0A: 0.0000000, iLimitA: 0.00869, k: 4.654, v0: 2.710, kUI: 0.0000074},
+      B: {i0A: 0.0000000, iLimitA: 0.00813, k: 6.441, v0: 2.890, kUI: 0.0000869},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.02291, k: 4.217, v0: 2.650, kUI: 0.0003350},
+      SEPARATE_WHITE: {i0A: 0.0000800, iLimitA: 0.01668, k: 7.989, v0: 2.920, kUI: 0.0000016},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.03773, k: 4.889, v0: 2.790, kUI: 0.0006022},
+    },
+  },
   ws2811_24v_typical: {
     id: "ws2811_24v_typical",
     name: "ledSimulationOptions.currentCurve.ws2811_24v_typical.name",

@@ -142,6 +142,10 @@
         "name": "WS2812B ECO 5 V（典型）",
         "description": "WS2812B RGB ECO 5 V，5050 LED 尺寸，典型版本。"
       },
+      "sk6812_5v_typical": {
+        "name": "SK6812 5 V RGBW（典型）",
+        "description": "SK6812 RGBW 5 V，5050 LED 尺寸，典型版本。"
+      },
       "ws2811_24v_typical": {
         "name": "WS2811 24 V（典型）",
         "description": "WS2811 RGB 24 V，5050 LED 尺寸，典型版本。"
@@ -1736,6 +1740,16 @@
       "name": "WS2812B RGB",
       "description": "WS2812 RGB LED 灯带，5V，每米 144 个 LED，可单独寻址的 LED。",
       "descriptionShort": "5V, 144 LEDs/m"
+    },
+    "SK6812_5V_30LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED 灯带，5V，每米 30 个 LED，可单独寻址的 LED，带独立白光通道。",
+      "descriptionShort": "5V RGBW, 30 LEDs/m"
+    },
+    "SK6812_5V_144LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED 灯带，5V，每米 144 个 LED，可单独寻址的 LED，带独立白光通道。",
+      "descriptionShort": "5V RGBW, 144 LEDs/m"
     },
     "MHC_V43": {
       "name": "WLED V43 控制器",
