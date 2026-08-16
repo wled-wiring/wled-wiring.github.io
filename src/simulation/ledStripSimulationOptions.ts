@@ -51,6 +51,18 @@ export const LED_STRIP_RESISTANCE_OPTIONS: Record<string, LedStripResistanceOpti
     description: "ledSimulationOptions.resistance.typical_10mm.description",
     resistanceOhm: 0.115,
   },
+  fair_10mm: {
+    id: "fair_10mm",
+    name: "ledSimulationOptions.resistance.fair_10mm.name",
+    description: "ledSimulationOptions.resistance.fair_10mm.description",
+    resistanceOhm: 0.14,
+  },
+  typical_12mm_144LPM: {
+    id: "typical_12mm_144LPM",
+    name: "ledSimulationOptions.resistance.typical_12mm_144LPM.name",
+    description: "ledSimulationOptions.resistance.typical_12mm_144LPM.description",
+    resistanceOhm: 0.06,
+  },
   good_10mm: {
     id: "good_10mm",
     name: "ledSimulationOptions.resistance.good_10mm.name",

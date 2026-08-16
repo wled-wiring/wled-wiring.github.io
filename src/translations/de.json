@@ -76,6 +76,14 @@
         "name": "Typischer Streifen 10 mm Breite",
         "description": "Typischer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,12 Ohm pro Meter."
       },
+      "fair_10mm": {
+        "name": "Fairer Streifen 10 mm Breite",
+        "description": "Fairer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,14 Ohm pro Meter."
+      },
+      "typical_12mm_144LPM": {
+        "name": "Typischer Streifen 12 mm (144 LED/m)",
+        "description": "Typischer Kupferpfad fuer einen 12-mm-LED-Streifen mit 144 LEDs pro Meter: 0,06 Ohm pro Meter."
+      },
       "good_10mm": {
         "name": "Guter Streifen 10 mm Breite",
         "description": "Besserer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,09 Ohm pro Meter."
@@ -1712,6 +1720,21 @@
       "name": "WS2812B RGB",
       "description": "WS2812 LED Streifen, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 30 LEDs/Meter"
+    },
+    "WS2812B_5V_74LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 LED Streifen, 5V, 74 LEDs/Meter, einzeln adressierbare LEDs.",
+      "descriptionShort": "5V, 74 LEDs/Meter"
+    },
+    "WS2812B_5V_96LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 LED Streifen, 5V, 96 LEDs/Meter, einzeln adressierbare LEDs.",
+      "descriptionShort": "5V, 96 LEDs/Meter"
+    },
+    "WS2812B_5V_144LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 LED Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs.",
+      "descriptionShort": "5V, 144 LEDs/Meter"
     },
     "MHC_V43": {
       "name": "WLED V43 Controller",

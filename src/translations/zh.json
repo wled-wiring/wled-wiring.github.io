@@ -76,6 +76,14 @@
         "name": "典型 10 mm 灯带",
         "description": "10 mm LED 灯带的典型铜箔路径：每米 0.12 欧姆。"
       },
+      "fair_10mm": {
+        "name": "良好 10 mm 灯带",
+        "description": "10 mm LED 灯带的良好铜箔路径：每米 0.14 欧姆。"
+      },
+      "typical_12mm_144LPM": {
+        "name": "典型 12 mm 灯带 (144 LED/m)",
+        "description": "12 mm LED 灯带（每米144个LED）的典型铜箔路径：每米 0.06 欧姆。"
+      },
       "good_10mm": {
         "name": "优质 10 mm 灯带",
         "description": "10 mm LED 灯带的优质铜箔路径：每米 0.09 欧姆。"
@@ -1713,6 +1721,21 @@
       "name": "WS2812B RGB",
       "description": "WS2812 RGB LED 灯带，5V，每米 30 个 LED，可单独寻址的 LED。",
       "descriptionShort": "5V, 30 LEDs/m"
+    },
+    "WS2812B_5V_74LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED 灯带，5V，每米 74 个 LED，可单独寻址的 LED。",
+      "descriptionShort": "5V, 74 LEDs/m"
+    },
+    "WS2812B_5V_96LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED 灯带，5V，每米 96 个 LED，可单独寻址的 LED。",
+      "descriptionShort": "5V, 96 LEDs/m"
+    },
+    "WS2812B_5V_144LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED 灯带，5V，每米 144 个 LED，可单独寻址的 LED。",
+      "descriptionShort": "5V, 144 LEDs/m"
     },
     "MHC_V43": {
       "name": "WLED V43 控制器",

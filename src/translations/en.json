@@ -76,6 +76,14 @@
         "name": "Typical 10 mm strip",
         "description": "Typical copper path for a 10 mm LED strip: 0.12 Ohm per meter."
       },
+      "fair_10mm": {
+        "name": "Fair 10 mm strip",
+        "description": "Fair copper path for a 10 mm LED strip: 0.14 Ohm per meter."
+      },
+      "typical_12mm_144LPM": {
+        "name": "Typical 12 mm strip (144 LED/m)",
+        "description": "Typical copper path for a 12 mm LED strip with 144 LEDs per meter: 0.06 Ohm per meter."
+      },
       "good_10mm": {
         "name": "Good 10 mm strip",
         "description": "Better copper path for a 10 mm LED strip: 0.09 Ohm per meter."
@@ -1712,6 +1720,21 @@
       "name": "WS2812B RGB",
       "description": "WS2812 RGB LED strip, 5V, 30 LEDs per meter, individually addressable LEDs.",
       "descriptionShort": "5V, 30 LEDs/m"
+    },
+    "WS2812B_5V_74LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED strip, 5V, 74 LEDs per meter, individually addressable LEDs.",
+      "descriptionShort": "5V, 74 LEDs/m"
+    },
+    "WS2812B_5V_96LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED strip, 5V, 96 LEDs per meter, individually addressable LEDs.",
+      "descriptionShort": "5V, 96 LEDs/m"
+    },
+    "WS2812B_5V_144LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED strip, 5V, 144 LEDs per meter, individually addressable LEDs.",
+      "descriptionShort": "5V, 144 LEDs/m"
     },
     "MHC_V43": {
       "name": "WLED V43 Controller",
