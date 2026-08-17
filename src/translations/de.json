@@ -803,7 +803,7 @@
       "notChecked": "Noch keine Pruefung ausgefuehrt.",
       "noIssuesTitle": "Keine Probleme gefunden",
       "noIssuesDescription": "Die aktuelle Diagrammpruefung hat keine Hinweise gefunden.",
-      "rulesButton": "Regeln",
+      "rulesButton": "Regeln einsehen",
       "rulesModalTitle": "Verwendete Pruefregeln",
       "rulesModalDescription": "Diese Regeln werden aktuell bei der Diagrammpruefung angewendet.",
       "issueCount": "{{count}} Ergebnis(se) gefunden",

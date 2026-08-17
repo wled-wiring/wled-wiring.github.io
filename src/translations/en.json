@@ -803,7 +803,7 @@
       "notChecked": "No check has been run yet.",
       "noIssuesTitle": "No issues found",
       "noIssuesDescription": "The current diagram check did not find any issues.",
-      "rulesButton": "Rules",
+      "rulesButton": "View rules",
       "rulesModalTitle": "Applied check rules",
       "rulesModalDescription": "These rules are currently applied when checking the wiring diagram.",
       "issueCount": "{{count}} result(s) found",

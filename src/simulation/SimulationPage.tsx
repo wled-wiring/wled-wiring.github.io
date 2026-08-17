@@ -502,28 +502,13 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
 
   return (
     <Flex gap="small" vertical>
-      <Alert
-        type="info"
-        showIcon
-        title={t("sidebar.simulation.betaNoticeTitle")}
-        description={
-          <>
-            <Button
-              size="small"
-              icon={<InfoCircleOutlined />}
-              onClick={() => setSimulationInfoOpen(true)}
-              style={{
-                float: "inline-end",
-                marginInlineStart: 8,
-                marginBlockEnd: 4,
-              }}
-            >
-              {t("sidebar.simulation.infoButton")}
-            </Button>
-            {t("sidebar.simulation.betaNoticeDescription")}
-          </>
-        }
-      />
+      <Button
+        size="small"
+        icon={<InfoCircleOutlined />}
+        onClick={() => setSimulationInfoOpen(true)}
+      >
+        {t("sidebar.simulation.infoButton")}
+      </Button>
 
       <Modal
         title={t("sidebar.simulation.infoModalTitle")}

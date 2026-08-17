@@ -804,7 +804,7 @@
       "notChecked": "尚未运行检查。",
       "noIssuesTitle": "未发现问题",
       "noIssuesDescription": "当前图纸检查未发现任何问题。",
-      "rulesButton": "规则",
+      "rulesButton": "查看规则",
       "rulesModalTitle": "已应用的检查规则",
       "rulesModalDescription": "检查布线图时当前会应用以下规则。",
       "issueCount": "发现 {{count}} 个结果",
