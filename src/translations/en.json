@@ -1830,6 +1830,16 @@
       "description": "RGB LED strip with backup-line.",
       "descriptionShort": "12V, 30 LEDs/m"
     },
+    "WS2815_12V_96LPM": {
+      "name": "WS2815 RGB",
+      "description": "RGB LED strip with backup-line.",
+      "descriptionShort": "12V, 96 LEDs/m"
+    },
+    "WS2815_12V_144LPM": {
+      "name": "WS2815 RGB",
+      "description": "RGB LED strip with backup-line.",
+      "descriptionShort": "12V, 144 LEDs/m"
+    },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",
       "description": "RGBW LED strip, individually addressable LEDs in groups of 3 (1 logical LED = 3 physical).",

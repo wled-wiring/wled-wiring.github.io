@@ -1830,6 +1830,16 @@
       "description": "RGB LED Streifen mit Backup-Line.",
       "descriptionShort": "12V, 30 LEDs/m"
     },
+    "WS2815_12V_96LPM": {
+      "name": "WS2815 RGB",
+      "description": "RGB LED Streifen mit Backup-Line.",
+      "descriptionShort": "12V, 96 LEDs/m"
+    },
+    "WS2815_12V_144LPM": {
+      "name": "WS2815 RGB",
+      "description": "RGB LED Streifen mit Backup-Line.",
+      "descriptionShort": "12V, 144 LEDs/m"
+    },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",
       "description": "RGBW LED Streifen, adressierbare LEDs in 3er Gruppen (1 logische LED = 3 physikalische).",

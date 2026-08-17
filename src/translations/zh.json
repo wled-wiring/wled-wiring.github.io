@@ -1831,6 +1831,16 @@
       "description": "带备份线的 RGB LED 灯带。",
       "descriptionShort": "12V, 30 LEDs/m"
     },
+    "WS2815_12V_96LPM": {
+      "name": "WS2815 RGB",
+      "description": "带备份线的 RGB LED 灯带。",
+      "descriptionShort": "12V, 96 LEDs/m"
+    },
+    "WS2815_12V_144LPM": {
+      "name": "WS2815 RGB",
+      "description": "带备份线的 RGB LED 灯带。",
+      "descriptionShort": "12V, 144 LEDs/m"
+    },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",
       "description": "RGBW LED 灯带，可单独寻址的 LED，每组 3 个（1 个逻辑 LED = 3 个物理 LED）。",
