@@ -58,6 +58,8 @@ export type ComponentUpdateChange = {
     path: string;
     currentValue: string;
     templateValue: string;
+    // Full template value as JSON (not shortened, language independent), used for the skip hash.
+    templateJson: string;
 }
 
 export type ComponentTemplateUpdateInfo = {
@@ -153,6 +155,7 @@ const buildUpdateChanges = (
                 path: formatUpdatePath(context.path),
                 currentValue: formatUpdateValue(currentValue, missingText),
                 templateValue: formatUpdateValue(templateValue, missingText),
+                templateJson: JSON.stringify(templateValue ?? null),
             }] : [];
         }
 
@@ -186,6 +189,7 @@ const buildUpdateChanges = (
                 path: formatUpdatePath(context.path),
                 currentValue: formatUpdateValue(currentValue, missingText),
                 templateValue: formatUpdateValue(templateValue, missingText),
+                templateJson: JSON.stringify(templateValue ?? null),
             }];
         }
 
@@ -199,6 +203,7 @@ const buildUpdateChanges = (
                 path: formatUpdatePath(context.path),
                 currentValue: formatUpdateValue(currentValue, missingText),
                 templateValue: formatUpdateValue(templateValue, missingText),
+                templateJson: JSON.stringify(templateValue ?? null),
             }];
         }
 
@@ -219,6 +224,7 @@ const buildUpdateChanges = (
         path: formatUpdatePath(context.path),
         currentValue: formatUpdateValue(currentValue, missingText),
         templateValue: formatUpdateValue(templateValue, missingText),
+        templateJson: JSON.stringify(templateValue ?? null),
     }];
 };
 
@@ -363,7 +369,7 @@ export const findNodeComponentTemplateUpdates = (
 // FNV-1a over the offered changes (path and template value): the dialog asks again only when the
 // catalog brings a change the user has not declined yet. Changes in ignored fields do not count.
 export const getComponentUpdateChangesHash = (changes: ComponentUpdateChange[]) => {
-    const text = JSON.stringify(changes.map((change) => [change.path, change.templateValue])) ?? "";
+    const text = JSON.stringify(changes.map((change) => [change.path, change.templateJson])) ?? "";
     let hash = 0x811c9dc5;
     for(let index = 0; index < text.length; index++) {
         hash ^= text.charCodeAt(index);

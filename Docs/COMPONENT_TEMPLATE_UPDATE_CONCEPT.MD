@@ -11,7 +11,7 @@
 - "Update all" updates exactly the offered nodes (one undo snapshot).
 
 ## "Do not update" is remembered per diagram
-- On skip, each offered node gets `templateUpdateSkippedHash` = FNV-1a hash of the offered changes (path and template value). Changes in ignored fields do not count.
+- On skip, each offered node gets `templateUpdateSkippedHash` = FNV-1a hash of the offered changes (path and full template value as JSON, not the shortened display text). Changes in ignored fields do not count.
 - Only the two buttons decide; Esc does not close the dialog (`keyboard: false`), so a skip is never stored by accident.
 - The key lives in `node.data`, so it is saved in exports, autosave and shared links. It is ignored when comparing with the template.
 - The dialog asks again only for nodes whose offered changes differ since (hash differs).
@@ -21,7 +21,7 @@
 - After an update (all or single), the rendered wire end (`getRenderedWireEndpoint`, same formula as the wires) is compared before and after for every wire at an updated node. Wires whose end moved get `componentUpdateHighlighted` (pink glow in `EditableWire.tsx`).
 - Intermediate wire points are not moved; the first/last segment may run diagonally and the user adjusts it.
 - A notification lists the number of highlighted wires; "Remove highlight" or closing it clears the mark.
-- The flag is transient: excluded from dirty/save fingerprints, removed when exporting (`exportModel.ts`: file, shared link, autosave), when a diagram is parsed (`diagramModel.ts`) and when undo/redo restores a snapshot. Loading another diagram or undo also closes the notification.
+- The flag is transient: excluded from dirty/save fingerprints, removed when exporting (`exportModel.ts`: file, shared link, autosave) and when a diagram is parsed (`diagramModel.ts`). Undo/redo keeps the current marks of wires that still exist and closes the notification when none is left. Loading another diagram closes the notification.
 
 ## Repeated handles (LED strips)
 - Segments of resizable components keep copies of the repeated template handles in `repeatedHandleArray`. On update they are rebuilt from the updated templates (`src/utils/repeatedHandles.ts`, same derivation as resizing), so moved segment pins are updated and their wires highlighted too.

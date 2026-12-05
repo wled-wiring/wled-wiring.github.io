@@ -277,14 +277,28 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const restoreDiagramSnapshot = useCallback((snapshot: DiagramSnapshot) => {
     clearDiagramCheckResult();
     setNodes(snapshot.nodes);
-    // The update highlight is transient: never bring it back with undo/redo.
-    notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
-    setEdges(setComponentUpdateHighlight(snapshot.edges, new Set()));
+    // The update highlight is transient: snapshots never carry it. Wires the user has not checked yet
+    // keep their current mark; the hint closes when none is left.
+    // Undoing the update itself changes the pins, then the mark goes.
+    const pinGeometry = (node: Node | undefined) => JSON.stringify([
+      node?.data?.image, node?.data?.handles, node?.data?.repeatedHandleArray,
+    ]);
+    const currentNodesById = new Map(reactFlow.getNodes().map((node) => [node.id, node]));
+    const snapshotNodesById = new Map(snapshot.nodes.map((node) => [node.id, node]));
+    const samePins = (nodeId: string) => pinGeometry(currentNodesById.get(nodeId)) === pinGeometry(snapshotNodesById.get(nodeId));
+    const markedEdgeIds = new Set(reactFlow.getEdges()
+      .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY] && samePins(edge.source) && samePins(edge.target))
+      .map((edge) => edge.id));
+    const restoredEdges = setComponentUpdateHighlight(snapshot.edges, markedEdgeIds);
+    if(!restoredEdges.some((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])) {
+      notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
+    }
+    setEdges(restoredEdges);
     setTimeout(() => {
       snapshot.nodes.forEach((node) => updateNodeInternals(node.id));
     }, 0);
     SetTriggerState((value) => value + 1);
-  }, [clearDiagramCheckResult, notificationApi, setEdges, setNodes, updateNodeInternals]);
+  }, [clearDiagramCheckResult, notificationApi, reactFlow, setEdges, setNodes, updateNodeInternals]);
 
   useImperativeHandle(ref, () => ({
     getDiagramSnapshot,
@@ -390,8 +404,10 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   useEffect(() => {
     if(!promptRequest || promptRequest.seq <= handledPromptSeqRef.current) return;
     handledPromptSeqRef.current = promptRequest.seq;
+    // A diagram was loaded from the sidebar: the hint of a previous diagram is stale.
+    notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
     askForComponentTemplateUpdates(promptRequest.nodes);
-  }, [askForComponentTemplateUpdates, promptRequest]);
+  }, [askForComponentTemplateUpdates, notificationApi, promptRequest]);
 
   useEffect(() => {
     if(!highlightRequest || highlightRequest.seq <= handledHighlightSeqRef.current) return;
