@@ -128,6 +128,8 @@ const defaultEdgeOptions = {
 
 const snapGrid: [number, number] = [1, 1];
 
+const COMPONENT_UPDATE_NOTIFICATION_KEY = 'component-update-moved-wires';
+
 const ComponentEditorApp = lazy(() => import('./editor/EditorApp.tsx'));
 
 const exampleOptions = [
@@ -275,12 +277,14 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const restoreDiagramSnapshot = useCallback((snapshot: DiagramSnapshot) => {
     clearDiagramCheckResult();
     setNodes(snapshot.nodes);
-    setEdges(snapshot.edges);
+    // The update highlight is transient: never bring it back with undo/redo.
+    notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
+    setEdges(setComponentUpdateHighlight(snapshot.edges, new Set()));
     setTimeout(() => {
       snapshot.nodes.forEach((node) => updateNodeInternals(node.id));
     }, 0);
     SetTriggerState((value) => value + 1);
-  }, [clearDiagramCheckResult, setEdges, setNodes, updateNodeInternals]);
+  }, [clearDiagramCheckResult, notificationApi, setEdges, setNodes, updateNodeInternals]);
 
   useImperativeHandle(ref, () => ({
     getDiagramSnapshot,
@@ -305,7 +309,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const highlightWiresMovedByUpdate = useCallback((edgeIds: string[]) => {
     if(edgeIds.length===0) return;
 
-    const notificationKey = 'component-update-moved-wires';
+    const notificationKey = COMPONENT_UPDATE_NOTIFICATION_KEY;
     const highlightedEdgeIds = new Set(
       reactFlow.getEdges()
         .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])
@@ -349,6 +353,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       ),
       okText: t('message.componentUpdatesApplyAll'),
       cancelText: t('message.componentUpdatesSkip'),
+      // Only the buttons decide; Esc must not store "do not update" in the diagram.
+      keyboard: false,
       onOk: () => {
         undoRedo.takeSnapshot('component template update');
         const nodesBefore = reactFlow.getNodes();
@@ -409,6 +415,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
     const targetFlow = options?.rflow ?? reactFlow;
     clearDiagramCheckResult();
+    notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
     setNodes(flow.nodes);
     setEdges(flow.edges);
     targetFlow.setViewport(flow.viewport);

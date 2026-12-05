@@ -374,6 +374,7 @@ Ausnahmen:
 - `SolderJoint`
 - `WAGO_2X`
 - `WAGO_3X`
+- `WAGO_5X`
 - LED-Strips bzw. `node.data.group === "led"`; diese werden in Regel 6 behandelt.
 
 Algorithmus:

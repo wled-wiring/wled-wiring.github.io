@@ -56,7 +56,7 @@ Der Komponenten-Katalog in der Sidebar zeigt bei aktivem `ENABLE_SIMULATION_CONT
 
 ## Datenmodell: Komponenten
 
-Nur Komponenten mit `data.simdata` werden als aktive oder modellierte Bauteile in das Simulationsmodell aufgenommen. Passive Verbindungsknoten wie `SolderJoint`, `WAGO_2X` und `WAGO_3X` sind eine Ausnahme: Sie liefern keine Bauteilgleichungen, sondern werden als ideale elektrische Knoten behandelt und brauchen deshalb kein eigenes `simdata`.
+Nur Komponenten mit `data.simdata` werden als aktive oder modellierte Bauteile in das Simulationsmodell aufgenommen. Passive Verbindungsknoten wie `SolderJoint`, `WAGO_2X`, `WAGO_3X` und `WAGO_5X` sind eine Ausnahme: Sie liefern keine Bauteilgleichungen, sondern werden als ideale elektrische Knoten behandelt und brauchen deshalb kein eigenes `simdata`.
 
 Komponenten ohne `simdata` duerfen weiterhin im Diagramm existieren. Sie liefern aber keine elektrischen Bauteilgleichungen. Wenn sie zwischen simulierten Netzen liegen und dadurch ein relevanter Strompfad nicht modelliert werden kann, erzeugt der Modellaufbau einen Simulationsfehler und bricht ab. Dadurch werden unvollstaendige Ergebnisse nicht als vertrauenswuerdig angezeigt.
 

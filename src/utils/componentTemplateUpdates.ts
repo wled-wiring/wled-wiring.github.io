@@ -5,8 +5,9 @@ import { ComponentDataType } from '../types';
 import { withUpdatedLedSimulationOptionDefaults } from '../simulation/ledStripSimulationOptions';
 import { withUpdatedAnalogLedSimulationDefaults } from '../simulation/analogLedSimulationOptions';
 import { getRenderedWireEndpoint } from './utils_functions';
+import { rebuildRepeatedHandleArray } from './repeatedHandles';
 
-// Node data key that remembers a skipped template update (hash of the template the user declined).
+// Node data key that remembers a skipped template update (hash of the changes the user declined).
 // Stored in the diagram, so the decision travels with exports, autosave and shared links.
 export const TEMPLATE_UPDATE_SKIPPED_KEY = "templateUpdateSkippedHash";
 
@@ -307,10 +308,16 @@ const mergeTemplateValueIntoCurrent = (
     return structuredClone(templateValue);
 };
 
+// Repeated handles (segments of resizable components) are derived from the updated templates.
+const withRebuiltRepeatedHandles = (componentData: ComponentDataType): ComponentDataType => {
+    if(!componentData.repeatedHandleArray) return componentData;
+    return { ...componentData, repeatedHandleArray: rebuildRepeatedHandleArray(componentData) };
+};
+
 export const buildUpdatedComponentData = (
     currentComponentData: ComponentDataType,
     templateComponentData: ComponentDataType,
-) => withoutSkippedMarker(withUpdatedAnalogLedSimulationDefaults(
+) => withoutSkippedMarker(withRebuiltRepeatedHandles(withUpdatedAnalogLedSimulationDefaults(
     withUpdatedLedSimulationOptionDefaults(
         mergeTemplateValueIntoCurrent(
             currentComponentData,
@@ -323,7 +330,7 @@ export const buildUpdatedComponentData = (
             },
         ) as ComponentDataType,
     ),
-));
+)));
 
 export const getNodeComponentTemplateUpdateInfo = (
     node: Node,
@@ -353,9 +360,10 @@ export const findNodeComponentTemplateUpdates = (
     .map((node) => getNodeComponentTemplateUpdateInfo(node, missingText))
     .filter((info): info is ComponentTemplateUpdateInfo => Boolean(info));
 
-// FNV-1a over the template JSON: changes whenever the catalog definition changes.
-export const getComponentTemplateHash = (templateData: ComponentDataType) => {
-    const text = JSON.stringify(templateData) ?? "";
+// FNV-1a over the offered changes (path and template value): the dialog asks again only when the
+// catalog brings a change the user has not declined yet. Changes in ignored fields do not count.
+export const getComponentUpdateChangesHash = (changes: ComponentUpdateChange[]) => {
+    const text = JSON.stringify(changes.map((change) => [change.path, change.templateValue])) ?? "";
     let hash = 0x811c9dc5;
     for(let index = 0; index < text.length; index++) {
         hash ^= text.charCodeAt(index);
@@ -364,8 +372,8 @@ export const getComponentTemplateHash = (templateData: ComponentDataType) => {
     return (hash >>> 0).toString(16).padStart(8, "0");
 };
 
-const wasTemplateUpdateSkipped = (node: Node, templateData: ComponentDataType) => (
-    (node.data as Record<string, unknown> | undefined)?.[TEMPLATE_UPDATE_SKIPPED_KEY] === getComponentTemplateHash(templateData)
+const wasTemplateUpdateSkipped = (node: Node, changes: ComponentUpdateChange[]) => (
+    (node.data as Record<string, unknown> | undefined)?.[TEMPLATE_UPDATE_SKIPPED_KEY] === getComponentUpdateChangesHash(changes)
 );
 
 // Updates the user has not declined yet for the current catalog version.
@@ -376,7 +384,7 @@ export const findPendingComponentTemplateUpdates = (
     const nodesById = new Map(nodes.map((node) => [node.id, node]));
     return findNodeComponentTemplateUpdates(nodes, missingText).filter((info) => {
         const node = nodesById.get(info.nodeId);
-        return !node || !wasTemplateUpdateSkipped(node, info.templateData);
+        return !node || !wasTemplateUpdateSkipped(node, info.changes);
     });
 };
 
@@ -384,7 +392,7 @@ export const markComponentTemplateUpdatesSkipped = (
     nodes: Node[],
     updateInfos: ComponentTemplateUpdateInfo[],
 ) => {
-    const hashByNodeId = new Map(updateInfos.map((info) => [info.nodeId, getComponentTemplateHash(info.templateData)]));
+    const hashByNodeId = new Map(updateInfos.map((info) => [info.nodeId, getComponentUpdateChangesHash(info.changes)]));
     return nodes.map((node) => {
         const hash = hashByNodeId.get(node.id);
         if(!hash) return node;

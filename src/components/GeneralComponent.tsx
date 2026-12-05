@@ -14,11 +14,12 @@ import { Handle, NodeProps, NodeToolbar, Position,
 
 import { useTranslation } from "react-i18next";
 
-import { ComponentDataType, edgePoint, type GeneralComponent, type HandleDataType, type TextAlignType } from '../types';
+import { ComponentDataType, edgePoint, type GeneralComponent, type TextAlignType } from '../types';
 import { colorNameToRGBString, stripCheckAndDivideIfMiddleConnection} from '../utils/utils_functions';
 import { useZustandStore, findPathBetweenTwoHandles} from '../utils/pathfinder_functions.ts';
 import { buildUpdatedComponentData, findWiresMovedByComponentUpdate, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
 import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore.ts';
+import { createRepeatedHandle } from '../utils/repeatedHandles.ts';
 import { useUndoRedo } from '../utils/undoRedo.tsx';
 import { useSelectedElementsCount } from '../utils/useSelectedElementsCount.ts';
 import { rotateComponentWires } from '../utils/rotateWireRouting.ts';
@@ -80,17 +81,6 @@ const resizeAxisUnitForRotation = (componentRotation: number) => {
     if(componentRotation==270) return {x: 0, y: -1};
     return {x: 1, y: 0};
 };
-
-const repeatedRelatedHandleIds = (
-    relatedToHandle: string[] | undefined,
-    repeatedTemplates: HandleDataType[],
-    repeatIndex: number,
-) => (
-    relatedToHandle?.map((relatedHandleId) => {
-        const relatedTemplate = repeatedTemplates.find((handle) => handle.hid===relatedHandleId);
-        return relatedTemplate ? `${relatedHandleId}_${repeatIndex}` : relatedHandleId;
-    })
-);
 
 export function GeneralComponent({id, data, selected, dragging, width, height}:NodeProps<GeneralComponent>) {
     const {t} = useTranslation(['main']);
@@ -347,17 +337,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     if(handleData.repeated!="yes") return;
                     if(nextRepeatedHandleArray.some((repeatedHandle)=>(repeatedHandle.repeatIndex==repeatIndex && repeatedHandle.hid.startsWith(`${handleData.hid}_`)))) return;
 
-                    const newHandle = structuredClone(handleData);
-                    newHandle.repeated="no";
-                    newHandle.xalign="start";
-                    newHandle.repeatIndex = repeatIndex;
-                    newHandle.relatedToHandle=repeatedRelatedHandleIds(
-                        newHandle.relatedToHandle,
-                        repeatedHandleTemplates,
-                        repeatIndex,
-                    );
-                    newHandle.hid=`${newHandle.hid}_${repeatIndex}`;
-                    newHandle.x=newHandle.x+repeatIndex*nodeBasicSizeX;
+                    const newHandle = createRepeatedHandle(handleData, repeatedHandleTemplates, repeatIndex, nodeBasicSizeX);
                     nextRepeatedHandleArray.push(newHandle);
                 });
             }
