@@ -22,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./INMP441.jpg",
+        "url": "./INMP441.svg",
         "width": 60,
         "height": 60
       },

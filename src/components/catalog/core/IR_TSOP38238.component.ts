@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./IR_TSOP38238.jpg",
+        "url": "./IR_TSOP38238.svg",
         "width": 25,
         "height": 81
       },

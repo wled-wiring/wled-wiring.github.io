@@ -1716,6 +1716,11 @@
       "description": "广泛使用的弹簧夹端子，三向。",
       "descriptionShort": "弹簧夹"
     },
+    "WAGO_5X": {
+      "name": "WAGO 端子 5x",
+      "description": "广泛使用的弹簧夹端子，五向。",
+      "descriptionShort": "弹簧夹"
+    },
     "WireInfoNode": {
       "name": "导线信息",
       "description": "关于导线的信息。",

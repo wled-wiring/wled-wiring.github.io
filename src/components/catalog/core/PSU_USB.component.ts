@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./PSU_USB.png",
+        "url": "./PSU_USB.svg",
         "width": 200,
         "height": 99
       },

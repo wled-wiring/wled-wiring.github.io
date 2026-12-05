@@ -22,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./MHC_PWMBoard.jpg",
+        "url": "./MHC_PWMBoard.svg",
         "width": 332,
         "height": 198
       },
@@ -37,11 +37,11 @@ export default defineComponent({
         "name": "Power supply input +",
         "description": "power supply in +",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 43,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -69,11 +69,11 @@ export default defineComponent({
         "name": "GND (input)",
         "description": "GND",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 65,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -101,11 +101,11 @@ export default defineComponent({
         "name": "PWM input 1",
         "description": "PWM input 1",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 87,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -133,11 +133,11 @@ export default defineComponent({
         "name": "PWM input 2",
         "description": "PWM input 2",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 109,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -165,11 +165,11 @@ export default defineComponent({
         "name": "PWM input 3",
         "description": "PWM input 3",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 131,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -197,11 +197,11 @@ export default defineComponent({
         "name": "Power output +",
         "description": "Power output + (fused)",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 48,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -229,11 +229,11 @@ export default defineComponent({
         "name": "PWM output 1",
         "description": "PWM Output 1",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 70,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -262,11 +262,11 @@ export default defineComponent({
         "name": "PWM output 2",
         "description": "PWM Output 2",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 91,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -295,11 +295,11 @@ export default defineComponent({
         "name": "PWM output 3",
         "description": "PWM Output 3",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 113,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -336,7 +336,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -347,7 +347,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -358,7 +358,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -369,7 +369,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -380,7 +380,7 @@ export default defineComponent({
             "value": 7.5,
             "label": "7.5 A",
             "image": {
-              "url": "./miniOTO_7.5A_top.jpg",
+              "url": "./miniOTO_7.5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -391,7 +391,7 @@ export default defineComponent({
             "value": 10,
             "label": "10 A",
             "image": {
-              "url": "./miniOTO_10A_top.jpg",
+              "url": "./miniOTO_10A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -402,7 +402,7 @@ export default defineComponent({
             "value": 15,
             "label": "15 A",
             "image": {
-              "url": "./miniOTO_15A_top.jpg",
+              "url": "./miniOTO_15A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -430,7 +430,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -441,7 +441,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -452,7 +452,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -463,7 +463,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -491,7 +491,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -502,7 +502,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -513,7 +513,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -524,7 +524,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -552,7 +552,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -563,7 +563,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -574,7 +574,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -585,7 +585,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },

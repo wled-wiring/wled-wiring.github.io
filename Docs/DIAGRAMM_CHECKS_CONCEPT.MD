@@ -111,6 +111,7 @@ Aktuell gelten diese Komponenten als passive Verbindungsknoten:
 - `SolderJoint`
 - `WAGO_2X`
 - `WAGO_3X`
+- `WAGO_5X`
 
 Nach dem Gruppieren werden nur Elementary Nets behalten, die mindestens eine Wire enthalten. Reine unverdrahtete Einzel-Handles werden nicht als Netz in die Netzliste aufgenommen.
 
@@ -974,7 +975,7 @@ Aktueller Stand:
 - Umgesetzt: Leitungsquerschnitt-gegen-Quelle/Sicherung-Regelgruppe aus `Docs/LEITUNGSQUERSCHNITT_ABSICHERUNG_KONZEPT.MD`. Diese Regeln pruefen Schutzgrenzen durch `source_current`, Sicherungsnennwerte und explizite GND-Topologie, nicht geschaetzte Laststroeme.
 - Bewusst nicht implementiert, weil im Konzept so markiert: `mixedDigitalSignalTypes`, `levelShifterSupplyMismatch`, `powerWireCrossSectionTooSmall`.
 - Diagnose-/Entwicklerregeln `componentDefinitionIncompleteForChecks` und `ambiguousMultiFunctionHandle` werden technisch erzeugt, aber im normalen `user-friendly`-Modus ausgeblendet. Sie sind in `diagnostic` und `diagnostic-with-suppression-markers` sichtbar.
-- Einige Regeln sind konservativ umgesetzt, um False Positives zu reduzieren: passive Verbinder wie `SolderJoint`, `WAGO_2X` und `WAGO_3X` werden z.B. bei `mainsWireConnectedToLowVoltageComponent` nicht als ungeeignete Endkomponente bewertet.
+- Einige Regeln sind konservativ umgesetzt, um False Positives zu reduzieren: passive Verbinder wie `SolderJoint`, `WAGO_2X`, `WAGO_3X` und `WAGO_5X` werden z.B. bei `mainsWireConnectedToLowVoltageComponent` nicht als ungeeignete Endkomponente bewertet.
 
 ### Netz- und Signalregeln
 

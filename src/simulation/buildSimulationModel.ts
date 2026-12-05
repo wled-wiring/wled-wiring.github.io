@@ -101,7 +101,7 @@ const allHandles = (node: Node<ComponentDataType>) => [
 ];
 
 const isPassiveJoinNode = (node: Node<ComponentDataType>) => (
-  ["SolderJoint", "WAGO_2X", "WAGO_3X"].includes(node.data.technicalID)
+  ["SolderJoint", "WAGO_2X", "WAGO_3X", "WAGO_5X"].includes(node.data.technicalID)
 );
 
 const isDcIgnoredNoElementNode = (node: Node<ComponentDataType>) => (

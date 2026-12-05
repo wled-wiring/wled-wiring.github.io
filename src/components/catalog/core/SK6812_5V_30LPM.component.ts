@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./SK6812_5V_30LPM.jpg",
+        "url": "./SK6812_5V_30LPM.svg",
         "width": 88,
         "height": 25
       },
@@ -43,8 +43,8 @@ export default defineComponent({
         "y": 19.2,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.3,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -76,8 +76,8 @@ export default defineComponent({
         "y": 12.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.3,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -109,7 +109,7 @@ export default defineComponent({
         "y": 6.1,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
+        "width": 5.3,
         "height": 4,
         "postype": "centered",
         "position": "left",
@@ -139,8 +139,8 @@ export default defineComponent({
         "y": 19.2,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.3,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -172,8 +172,8 @@ export default defineComponent({
         "y": 12.6,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.3,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -205,7 +205,7 @@ export default defineComponent({
         "y": 6.1,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
+        "width": 5.3,
         "height": 4,
         "postype": "centered",
         "position": "left",
@@ -235,8 +235,8 @@ export default defineComponent({
         "y": 19.2,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.6,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -269,8 +269,8 @@ export default defineComponent({
         "y": 12.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.6,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -302,8 +302,8 @@ export default defineComponent({
         "y": 6.1,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.6,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {

@@ -137,6 +137,7 @@ Einfache Komponenten mit Feldern (Spannung/Strom) und/oder Simulation, aber ohne
 | Button | electronics | - | ✅ | Taster |
 | WAGO_2X | electronics | - | ✅ | 2er-Klemme |
 | WAGO_3X | electronics | - | ✅ | 3er-Klemme |
+| WAGO_5X | electronics | - | ✅ | 5er-Klemme |
 | SN74AHCT125N | levelshifter | - | ✅ | Level Shifter |
 | INMP441 | electronics | - | ✅ | Mikrofon |
 | IR_KY022 | electronics | - | ✅ | IR-Empfänger |

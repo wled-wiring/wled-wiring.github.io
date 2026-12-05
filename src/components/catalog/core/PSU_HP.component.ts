@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./PSU_HP.jpg",
+        "url": "./PSU_HP.svg",
         "width": 300,
         "height": 180
       },
@@ -215,7 +215,7 @@ export default defineComponent({
         "name": "PE",
         "description": "Protective earth",
         "type": "source",
-        "x": 291,
+        "x": 290,
         "y": 124,
         "xalign": "start",
         "yalign": "start",
@@ -244,7 +244,7 @@ export default defineComponent({
         "name": "N",
         "description": "Neutral 110~V/230~V",
         "type": "source",
-        "x": 291,
+        "x": 290,
         "y": 139,
         "xalign": "start",
         "yalign": "start",
@@ -273,7 +273,7 @@ export default defineComponent({
         "name": "L",
         "description": "Line 110~V/230~V",
         "type": "source",
-        "x": 291,
+        "x": 290,
         "y": 154,
         "xalign": "start",
         "yalign": "start",

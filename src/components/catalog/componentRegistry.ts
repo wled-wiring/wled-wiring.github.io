@@ -39,6 +39,7 @@ export const CORE_COMPONENT_ORDER = [
   'DC_JACK_FEMALE',
   'WAGO_2X',
   'WAGO_3X',
+  'WAGO_5X',
   'SolderJoint',
   'InfoNode',
   'LineBoxNode',

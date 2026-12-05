@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./Plug_LNPE.jpg",
+        "url": "./Plug_LNPE.svg",
         "width": 120,
         "height": 60
       },

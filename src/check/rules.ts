@@ -188,7 +188,7 @@ const isTechnicalComponent = (node: Node<ComponentDataType>) => (
 );
 
 const isPassiveConnectorComponent = (node: Node<ComponentDataType>) => (
-  ['SolderJoint', 'WAGO_2X', 'WAGO_3X'].includes(node.data.technicalID)
+  ['SolderJoint', 'WAGO_2X', 'WAGO_3X', 'WAGO_5X'].includes(node.data.technicalID)
 );
 
 const diagramIssueOptions = (

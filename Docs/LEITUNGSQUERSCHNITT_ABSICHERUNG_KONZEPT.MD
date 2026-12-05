@@ -196,7 +196,7 @@ Hilfsfunktionen:
   - Fuer Supply-Sicherungslogik: `componentLinkedElementaryBasedNets`.
   - Fuer allgemeine vorhandene Network Rules bleibt `componentLinkedNets`.
 - `isPureConnector(node)`
-  - `SolderJoint`, `WAGO_2X`, `WAGO_3X`.
+  - `SolderJoint`, `WAGO_2X`, `WAGO_3X`, `WAGO_5X`.
 - `isDigitalLedStrip(node)`
   - `node.data.group === "led"` und mindestens ein sichtbarer Handle hat eine digitale LED-Signalfunktion wie `dig_in`, `dig_out`, `dig_clock_in`, `dig_clock_out`, `dig_backup_in` oder `dig_backup_out`.
   - Dadurch werden nur digitale LED-Strips fuer die LED-Supply-Eingangsregel betrachtet; analoge LED-Komponenten werden nicht ohne ausdrueckliche Entscheidung einbezogen.
@@ -219,7 +219,7 @@ Praezise Erkennung:
    - GND-Edges liegen in einem `elementary` Netz mit `gnd_net_type`.
 4. Erweiterung fuer Supply ueber reine Verbindungselemente:
    - Starte vom Supply-Source-Handle.
-   - Folge nur Wires und pure Connector-Komponenten (`SolderJoint`, `WAGO_2X`, `WAGO_3X`) in Supply- bzw. USB-Power-Netzen.
+   - Folge nur Wires und pure Connector-Komponenten (`SolderJoint`, `WAGO_2X`, `WAGO_3X`, `WAGO_5X`) in Supply- bzw. USB-Power-Netzen.
    - Markiere alle Supply-Wires in diesem reinen Connector-Bereich als direkt quellenangebunden.
    - Stoppe an jeder Nicht-Connector-Komponente und an Sicherungsgrenzen.
 5. Fuer jede markierte Wire:

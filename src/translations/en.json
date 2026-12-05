@@ -1715,6 +1715,11 @@
       "description": "Widely used spring clamp connector, three-way.",
       "descriptionShort": "spring clamp"
     },
+    "WAGO_5X": {
+      "name": "WAGO Connector 5x",
+      "description": "Widely used spring clamp connector, five-way.",
+      "descriptionShort": "spring clamp"
+    },
     "WireInfoNode": {
       "name": "Wire Info",
       "description": "Information about the wire.",

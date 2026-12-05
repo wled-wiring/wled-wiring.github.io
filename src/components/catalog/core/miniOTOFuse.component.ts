@@ -22,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./miniOTO_5A.jpg",
+        "url": "./miniOTO_5A.svg",
         "width": 60,
         "height": 89
       },
@@ -99,7 +99,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A.jpg",
+              "url": "./miniOTO_2A.svg",
               "width": 60,
               "height": 89
             },
@@ -110,7 +110,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A.png",
+              "url": "./miniOTO_3A.svg",
               "width": 60,
               "height": 89
             },
@@ -121,7 +121,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A.jpg",
+              "url": "./miniOTO_4A.svg",
               "width": 60,
               "height": 89
             },
@@ -132,7 +132,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A.jpg",
+              "url": "./miniOTO_5A.svg",
               "width": 60,
               "height": 89
             },
@@ -143,7 +143,7 @@ export default defineComponent({
             "value": 7.5,
             "label": "7.5 A",
             "image": {
-              "url": "./miniOTO_7.5A.jpg",
+              "url": "./miniOTO_7.5A.svg",
               "width": 60,
               "height": 89
             },
@@ -154,7 +154,7 @@ export default defineComponent({
             "value": 10,
             "label": "10 A",
             "image": {
-              "url": "./miniOTO_10A.jpg",
+              "url": "./miniOTO_10A.svg",
               "width": 60,
               "height": 89
             },
@@ -165,7 +165,7 @@ export default defineComponent({
             "value": 15,
             "label": "15 A",
             "image": {
-              "url": "./miniOTO_15A.jpg",
+              "url": "./miniOTO_15A.svg",
               "width": 60,
               "height": 89
             },
@@ -176,7 +176,7 @@ export default defineComponent({
             "value": 20,
             "label": "20 A",
             "image": {
-              "url": "./miniOTO_20A.jpg",
+              "url": "./miniOTO_20A.svg",
               "width": 60,
               "height": 89
             },
@@ -187,7 +187,7 @@ export default defineComponent({
             "value": 30,
             "label": "30 A",
             "image": {
-              "url": "./miniOTO_30A.jpg",
+              "url": "./miniOTO_30A.svg",
               "width": 60,
               "height": 89
             },

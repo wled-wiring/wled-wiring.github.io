@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./DC_Jack_Female.png",
+        "url": "./DC_Jack_Female.svg",
         "width": 90,
         "height": 35
       },
@@ -36,8 +36,8 @@ export default defineComponent({
         "y": 12,
         "xalign": "start",
         "yalign": "start",
-        "width": 16,
-        "height": 10,
+        "width": 14,
+        "height": 11,
         "postype": "right",
         "position": "left",
         "border": {
@@ -69,8 +69,8 @@ export default defineComponent({
         "y": 24.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 16,
-        "height": 10,
+        "width": 14,
+        "height": 11,
         "postype": "right",
         "position": "left",
         "border": {

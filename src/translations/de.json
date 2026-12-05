@@ -1715,6 +1715,11 @@
       "description": "Weit verbreitete Verbindungsklemme mit Federklemmanschluss, dreifach.",
       "descriptionShort": "Federklemmanschluss"
     },
+    "WAGO_5X": {
+      "name": "WAGO Klemme 5x",
+      "description": "Weit verbreitete Verbindungsklemme mit Federklemmanschluss, fünffach.",
+      "descriptionShort": "Federklemmanschluss"
+    },
     "WireInfoNode": {
       "name": "Wire Info",
       "description": "Information über die Leitung.",

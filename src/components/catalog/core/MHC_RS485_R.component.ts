@@ -22,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./MHC_RS485_R.png",
+        "url": "./MHC_RS485_R.svg",
         "width": 178,
         "height": 54
       },
@@ -41,8 +41,8 @@ export default defineComponent({
         "y": 10,
         "xalign": "start",
         "yalign": "start",
-        "width": 24,
-        "height": 14,
+        "width": 14,
+        "height": 13,
         "postype": "left",
         "position": "left",
         "border": {
@@ -74,8 +74,8 @@ export default defineComponent({
         "y": 26,
         "xalign": "start",
         "yalign": "start",
-        "width": 24,
-        "height": 14,
+        "width": 14,
+        "height": 13,
         "postype": "left",
         "position": "left",
         "border": {
@@ -107,8 +107,8 @@ export default defineComponent({
         "y": 41,
         "xalign": "start",
         "yalign": "start",
-        "width": 24,
-        "height": 14,
+        "width": 14,
+        "height": 13,
         "postype": "left",
         "position": "left",
         "border": {
@@ -140,8 +140,8 @@ export default defineComponent({
         "y": 42,
         "xalign": "start",
         "yalign": "start",
-        "width": 24,
-        "height": 14,
+        "width": 14,
+        "height": 13,
         "postype": "right",
         "position": "left",
         "border": {
@@ -173,8 +173,8 @@ export default defineComponent({
         "y": 10,
         "xalign": "start",
         "yalign": "start",
-        "width": 24,
-        "height": 14,
+        "width": 14,
+        "height": 13,
         "postype": "right",
         "position": "left",
         "border": {
@@ -207,8 +207,8 @@ export default defineComponent({
         "y": 26,
         "xalign": "start",
         "yalign": "start",
-        "width": 24,
-        "height": 14,
+        "width": 14,
+        "height": 13,
         "postype": "right",
         "position": "left",
         "border": {
