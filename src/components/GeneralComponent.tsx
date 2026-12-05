@@ -1974,7 +1974,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
             {
                 compData.selectFields?.filter((sf)=>sf.customImage==true).map((sf)=>{
                     const option=sf.options.filter((option)=>(option.value==sf.selectedValue))[0];
-                    if(option.img?.url=="") return <div key={"image_for_selectField_"+sf.technicalID}></div>;
+                    // No image for the selected option (no img or empty url): render no <img>, an <img> without src
+                    // breaks the PNG/JPEG/SVG export (html-to-image rejects and no file is written).
+                    if(!option?.img?.url) return <div key={"image_for_selectField_"+sf.technicalID}></div>;
                     let option_x=option.x;
                     let option_y=option.y;
                     let option_transition_x=0;
