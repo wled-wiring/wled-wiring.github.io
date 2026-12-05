@@ -371,6 +371,8 @@ export default function EditableWire ({
   const edgeData = data as EdgeDataType;
   const checkHighlighted=Boolean(edgeData.checkHighlighted);
   const simulationHighlighted=Boolean(edgeData.simulationHighlighted);
+  const componentUpdateHighlighted=Boolean(edgeData.componentUpdateHighlighted);
+  const wideHighlighted=checkHighlighted || simulationHighlighted || componentUpdateHighlighted;
 
   const edgePoints = edgeData.edgePoints ?? [];
 
@@ -1824,7 +1826,7 @@ export default function EditableWire ({
             interactionWidth={0}
             style = {{
               stroke: selected ? `${edgeData.color_selected}` : `${edgeData?.color}`,
-              strokeWidth: (checkHighlighted || simulationHighlighted) ? edgeData.width + 3 : edgeData.width,
+              strokeWidth: wideHighlighted ? edgeData.width + 3 : edgeData.width,
               strokeLinecap: "round",
               strokeLinejoin: "round",
               //fill: "none",
@@ -1832,7 +1834,9 @@ export default function EditableWire ({
                 ? "drop-shadow(0px 0px 4px #1677ff)"
                 : checkHighlighted
                   ? "drop-shadow(0px 0px 4px #faad14)"
-                  : (edgeData.correspondingInfoNodeSelected?"drop-shadow(0px 0px 2px)":""), //url(/filters.svg#double)
+                  : componentUpdateHighlighted
+                    ? "drop-shadow(0px 0px 4px #eb2f96)"
+                    : (edgeData.correspondingInfoNodeSelected?"drop-shadow(0px 0px 2px)":""), //url(/filters.svg#double)
             }}
           />
           <path
@@ -1874,7 +1878,7 @@ export default function EditableWire ({
           key={`edge${id}_corner${index}`}
           cx={x}
           cy={y}
-          r={((checkHighlighted || simulationHighlighted) ? edgeData.width + 3 : edgeData.width) / 2}
+          r={(wideHighlighted ? edgeData.width + 3 : edgeData.width) / 2}
           fill={selected ? `${edgeData.color_selected}` : `${edgeData.color}`}
           stroke={selected ? `${edgeData.color_selected}` : `${edgeData.color}`}
           strokeWidth={0}
@@ -1884,7 +1888,9 @@ export default function EditableWire ({
               ? "drop-shadow(0px 0px 4px #1677ff)"
               : checkHighlighted
                 ? "drop-shadow(0px 0px 4px #faad14)"
-                : (edgeData.correspondingInfoNodeSelected ? "drop-shadow(0px 0px 2px)" : ""),
+                : componentUpdateHighlighted
+                  ? "drop-shadow(0px 0px 4px #eb2f96)"
+                  : (edgeData.correspondingInfoNodeSelected ? "drop-shadow(0px 0px 2px)" : ""),
           }}
         />
       ))}

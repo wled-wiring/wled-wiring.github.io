@@ -12,6 +12,7 @@ const TRANSIENT_NODE_DATA_KEYS = new Set([
 const TRANSIENT_EDGE_DATA_KEYS = new Set([
   "checkHighlighted",
   "simulationHighlighted",
+  "componentUpdateHighlighted",
   "correspondingInfoNodeSelected",
 ]);
 

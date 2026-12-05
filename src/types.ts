@@ -229,6 +229,7 @@ export type HandleDataType = {
     correspondingInfoNodeSelected?: boolean;
     checkHighlighted?: boolean;
     simulationHighlighted?: boolean;
+    componentUpdateHighlighted?: boolean; // transient: wire end moved by a component update
   }
 
   export type edgePoint = {

@@ -1,9 +1,14 @@
-import type { Node } from '@xyflow/react';
+import type { Edge, Node } from '@xyflow/react';
 
 import { getComponentList } from '../components/ComponentList.ts';
 import { ComponentDataType } from '../types';
 import { withUpdatedLedSimulationOptionDefaults } from '../simulation/ledStripSimulationOptions';
 import { withUpdatedAnalogLedSimulationDefaults } from '../simulation/analogLedSimulationOptions';
+import { getRenderedWireEndpoint } from './utils_functions';
+
+// Node data key that remembers a skipped template update (hash of the template the user declined).
+// Stored in the diagram, so the decision travels with exports, autosave and shared links.
+export const TEMPLATE_UPDATE_SKIPPED_KEY = "templateUpdateSkippedHash";
 
 const ignoredComponentDataKeys = new Set([
     "rotation",
@@ -27,6 +32,7 @@ const ignoredComponentDataKeys = new Set([
     "wireInfo_crosssectionUnit",
     "wireInfo_color",
     "ledSimulationOptionValues",
+    TEMPLATE_UPDATE_SKIPPED_KEY,
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> => (
@@ -304,7 +310,7 @@ const mergeTemplateValueIntoCurrent = (
 export const buildUpdatedComponentData = (
     currentComponentData: ComponentDataType,
     templateComponentData: ComponentDataType,
-) => withUpdatedAnalogLedSimulationDefaults(
+) => withoutSkippedMarker(withUpdatedAnalogLedSimulationDefaults(
     withUpdatedLedSimulationOptionDefaults(
         mergeTemplateValueIntoCurrent(
             currentComponentData,
@@ -317,7 +323,7 @@ export const buildUpdatedComponentData = (
             },
         ) as ComponentDataType,
     ),
-);
+));
 
 export const getNodeComponentTemplateUpdateInfo = (
     node: Node,
@@ -347,10 +353,111 @@ export const findNodeComponentTemplateUpdates = (
     .map((node) => getNodeComponentTemplateUpdateInfo(node, missingText))
     .filter((info): info is ComponentTemplateUpdateInfo => Boolean(info));
 
-export const applyComponentTemplateUpdatesToNodes = (nodes: Node[]) => {
+// FNV-1a over the template JSON: changes whenever the catalog definition changes.
+export const getComponentTemplateHash = (templateData: ComponentDataType) => {
+    const text = JSON.stringify(templateData) ?? "";
+    let hash = 0x811c9dc5;
+    for(let index = 0; index < text.length; index++) {
+        hash ^= text.charCodeAt(index);
+        hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(16).padStart(8, "0");
+};
+
+const wasTemplateUpdateSkipped = (node: Node, templateData: ComponentDataType) => (
+    (node.data as Record<string, unknown> | undefined)?.[TEMPLATE_UPDATE_SKIPPED_KEY] === getComponentTemplateHash(templateData)
+);
+
+// Updates the user has not declined yet for the current catalog version.
+export const findPendingComponentTemplateUpdates = (
+    nodes: Node[],
+    missingText: string,
+) => {
+    const nodesById = new Map(nodes.map((node) => [node.id, node]));
+    return findNodeComponentTemplateUpdates(nodes, missingText).filter((info) => {
+        const node = nodesById.get(info.nodeId);
+        return !node || !wasTemplateUpdateSkipped(node, info.templateData);
+    });
+};
+
+export const markComponentTemplateUpdatesSkipped = (
+    nodes: Node[],
+    updateInfos: ComponentTemplateUpdateInfo[],
+) => {
+    const hashByNodeId = new Map(updateInfos.map((info) => [info.nodeId, getComponentTemplateHash(info.templateData)]));
+    return nodes.map((node) => {
+        const hash = hashByNodeId.get(node.id);
+        if(!hash) return node;
+        return {
+            ...node,
+            data: {
+                ...node.data,
+                [TEMPLATE_UPDATE_SKIPPED_KEY]: hash,
+            },
+        };
+    });
+};
+
+const withoutSkippedMarker = (componentData: ComponentDataType) => {
+    const data = { ...componentData } as Record<string, unknown>;
+    delete data[TEMPLATE_UPDATE_SKIPPED_KEY];
+    return data as ComponentDataType;
+};
+
+// Changes that move pins: a new image, image size or handle geometry.
+const PIN_GEOMETRY_HANDLE_KEYS = new Set(["x", "y", "xalign", "yalign", "width", "height", "postype"]);
+
+export const updateInfosChangePinGeometry = (updateInfos: ComponentTemplateUpdateInfo[]) => (
+    updateInfos.some((info) => info.changes.some((change) => {
+        const parts = change.path.split(".");
+        if(parts[0]==="image") return true;
+        return parts[0]==="handles" && (parts.length<3 || PIN_GEOMETRY_HANDLE_KEYS.has(parts[2]));
+    }))
+);
+
+// Edge data flag for wires whose end moved because a component update shifted its pin.
+export const COMPONENT_UPDATE_HIGHLIGHT_KEY = "componentUpdateHighlighted";
+
+const endpointMoved = (before: Node | undefined, after: Node | undefined, handleId: string | null | undefined) => {
+    const beforePoint = getRenderedWireEndpoint(before, handleId);
+    const afterPoint = getRenderedWireEndpoint(after, handleId);
+    if(!beforePoint || !afterPoint) return Boolean(beforePoint) !== Boolean(afterPoint);
+    return Math.abs(beforePoint.x - afterPoint.x) > 0.01 || Math.abs(beforePoint.y - afterPoint.y) > 0.01;
+};
+
+// Compares the rendered wire end before and after the update (same formula the wires use).
+export const findWiresMovedByComponentUpdate = (
+    nodesBefore: Node[],
+    nodesAfter: Node[],
+    edges: Edge[],
+    updatedNodeIds: string[],
+) => {
+    const updated = new Set(updatedNodeIds);
+    const beforeById = new Map(nodesBefore.map((node) => [node.id, node]));
+    const afterById = new Map(nodesAfter.map((node) => [node.id, node]));
+    return edges
+        .filter((edge) => (
+            (updated.has(edge.source) && endpointMoved(beforeById.get(edge.source), afterById.get(edge.source), edge.sourceHandle)) ||
+            (updated.has(edge.target) && endpointMoved(beforeById.get(edge.target), afterById.get(edge.target), edge.targetHandle))
+        ))
+        .map((edge) => edge.id);
+};
+
+export const setComponentUpdateHighlight = (edges: Edge[], highlightedEdgeIds: Set<string>) => edges.map((edge) => {
+    const highlighted = highlightedEdgeIds.has(edge.id);
+    if(Boolean(edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY]) === highlighted) return edge;
+    const data = { ...edge.data } as Record<string, unknown>;
+    if(highlighted) data[COMPONENT_UPDATE_HIGHLIGHT_KEY] = true;
+    else delete data[COMPONENT_UPDATE_HIGHLIGHT_KEY];
+    return { ...edge, data };
+});
+
+// onlyNodeIds: restrict to the nodes offered in the dialog (skipped ones stay as they are).
+export const applyComponentTemplateUpdatesToNodes = (nodes: Node[], onlyNodeIds?: Set<string>) => {
     const updatedNodeIds: string[] = [];
 
     const updatedNodes = nodes.map((node) => {
+        if(onlyNodeIds && !onlyNodeIds.has(node.id)) return node;
         const componentData = node.data as ComponentDataType | undefined;
         if(!componentData?.technicalID) return node;
 

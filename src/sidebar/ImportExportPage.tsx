@@ -1,5 +1,5 @@
 
-import { useReactFlow, useUpdateNodeInternals, getViewportForBounds, Rect, type Edge, type Node} from '@xyflow/react';
+import { useReactFlow, getViewportForBounds, Rect, type Edge, type Node} from '@xyflow/react';
 import { Flex, Button, Divider, theme, Modal, Tooltip, message, Select, Input, Typography } from 'antd';
 import {CopyOutlined, SaveOutlined, FileAddOutlined, FolderOpenOutlined, DownloadOutlined, LinkOutlined} from '@ant-design/icons'
 import { useState } from 'react';
@@ -14,7 +14,7 @@ import {
 import { useDiagramCheckResultStore } from '../check/diagramCheckResultStore';
 import { getCurrentURL, getAdaptedBounds } from '../utils/utils_functions';
 import { createDiagramExportJson } from '../utils/exportModel';
-import { applyComponentTemplateUpdatesToNodes, findNodeComponentTemplateUpdates } from '../utils/componentTemplateUpdates';
+import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore';
 import { useUndoRedo } from '../utils/undoRedo';
 import { parseImportedFlow, type ImportedFlow } from '../utils/diagramModel';
 import { markAutosaveManuallySaved } from '../utils/autosaveStorage';
@@ -112,10 +112,8 @@ export const ImportExportPage = () => {
   const {t} = useTranslation(['main']);
   const { token } = theme.useToken();
   const reactFlow = useReactFlow();
-  const updateNodeInternals = useUpdateNodeInternals();
   const [messageApi, messageContextHolder] = message.useMessage();
-  const [modalApi, modalContextHolder] = Modal.useModal();
-  const { clearHistory, takeSnapshot } = useUndoRedo();
+  const { clearHistory } = useUndoRedo();
   const setDiagramCheckSettingsFromExport = useDiagramCheckSettingsStore((state) => state.setSettingsFromExport);
   const clearDiagramCheckResult = useDiagramCheckResultStore((state) => state.clearResult);
   const autosaveEnabled = useAutosaveSettingsStore((state) => state.autosaveEnabled);
@@ -125,34 +123,8 @@ export const ImportExportPage = () => {
   const [saveAsModalOpen, setSaveAsModalOpen] = useState(false);
   const [saveAsFileName, setSaveAsFileName] = useState(DefaultModelFileName);
 
-  const askForComponentTemplateUpdates = (loadedNodes: Node[]) => {
-    const updateInfos = findNodeComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
-    if(updateInfos.length===0) return;
-
-    modalApi.confirm({
-      title: t('message.componentUpdatesAvailableTitle'),
-      content: t('message.componentUpdatesAvailableDescription', { count: updateInfos.length }),
-      okText: t('message.componentUpdatesApplyAll'),
-      cancelText: t('message.componentUpdatesSkip'),
-      onOk: () => {
-        let updatedNodeIds: string[] = [];
-        takeSnapshot('component template update');
-        reactFlow.setNodes((currentNodes) => {
-          const result = applyComponentTemplateUpdatesToNodes(currentNodes);
-          updatedNodeIds = result.updatedNodeIds;
-          return result.nodes;
-        });
-        setTimeout(() => {
-          updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
-        }, 0);
-        messageApi.open({
-          type: 'success',
-          content: t('message.componentUpdatesAllApplied', { count: updateInfos.length }),
-          duration: 5,
-        });
-      },
-    });
-  };
+  // The diagram (App.tsx) owns the update dialog, so both load paths behave the same.
+  const askForComponentTemplateUpdates = useComponentUpdateRequestStore((state) => state.requestUpdatePrompt);
 
   function createInfoElement(nodesBounds:Rect, textScalefactor:number, textOffset:number):HTMLElement{
     const element=document.createElement('div');
@@ -530,7 +502,6 @@ export const ImportExportPage = () => {
 
     return <div id="componentPageDiv">
       {messageContextHolder}
-      {modalContextHolder}
       <Flex  gap="small" id="componentPageFlexDiv" vertical>
         <Divider key={"Divider1" }
             style={{fontSize: token.fontSize}}

@@ -20,7 +20,16 @@ import {
   useZustandStore,
 } from './utils/pathfinder_functions.ts';
 import ConnectionLine from './wires/ConnectionLine.tsx';
-import { applyComponentTemplateUpdatesToNodes, findNodeComponentTemplateUpdates } from './utils/componentTemplateUpdates.ts';
+import {
+  COMPONENT_UPDATE_HIGHLIGHT_KEY,
+  applyComponentTemplateUpdatesToNodes,
+  findPendingComponentTemplateUpdates,
+  findWiresMovedByComponentUpdate,
+  markComponentTemplateUpdatesSkipped,
+  setComponentUpdateHighlight,
+  updateInfosChangePinGeometry,
+} from './utils/componentTemplateUpdates.ts';
+import { useComponentUpdateRequestStore } from './utils/componentUpdateRequestStore.ts';
 import { refreshComponentList } from './components/ComponentList';
 import { collapseMergeableSolderJoints, collapseMergeableSolderJointsAfterWireDelete } from './utils/wireMerge.ts';
 import {
@@ -288,33 +297,101 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const [componentConflictPackage, setComponentConflictPackage] = useState<SharedComponentPackagePayload | null>(null);
   const [componentConflictId, setComponentConflictId] = useState('');
 
+  const clearComponentUpdateHighlights = useCallback(() => {
+    setEdges((currentEdges) => setComponentUpdateHighlight(currentEdges, new Set()));
+  }, [setEdges]);
+
+  // Marks wires whose end moved with a component update until the user dismisses the hint.
+  const highlightWiresMovedByUpdate = useCallback((edgeIds: string[]) => {
+    if(edgeIds.length===0) return;
+
+    const notificationKey = 'component-update-moved-wires';
+    const highlightedEdgeIds = new Set(
+      reactFlow.getEdges()
+        .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])
+        .map((edge) => edge.id)
+        .concat(edgeIds),
+    );
+    setEdges((currentEdges) => setComponentUpdateHighlight(currentEdges, highlightedEdgeIds));
+    notificationApi.warning({
+      key: notificationKey,
+      title: t('message.componentUpdatesWiresMovedTitle'),
+      description: t('message.componentUpdatesWiresMoved', { count: highlightedEdgeIds.size }),
+      duration: 0,
+      actions: (
+        <Button
+          size="small"
+          onClick={() => {
+            clearComponentUpdateHighlights();
+            notificationApi.destroy(notificationKey);
+          }}
+        >
+          {t('message.componentUpdatesClearMarks')}
+        </Button>
+      ),
+      onClose: clearComponentUpdateHighlights,
+    });
+  }, [clearComponentUpdateHighlights, notificationApi, reactFlow, setEdges, t]);
+
   const askForComponentTemplateUpdates = useCallback((loadedNodes: Node[]) => {
-    const updateInfos = findNodeComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
+    const updateInfos = findPendingComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
     if(updateInfos.length===0) return;
 
+    const offeredNodeIds = new Set(updateInfos.map((info) => info.nodeId));
     modalApi.confirm({
       title: t('message.componentUpdatesAvailableTitle'),
-      content: t('message.componentUpdatesAvailableDescription', { count: updateInfos.length }),
+      content: (
+        <>
+          <p>{t('message.componentUpdatesAvailableDescription', { count: updateInfos.length })}</p>
+          {updateInfosChangePinGeometry(updateInfos) && <p>{t('message.componentUpdatesPinGeometryHint')}</p>}
+          <p>{t('message.componentUpdatesSkipRemembered')}</p>
+        </>
+      ),
       okText: t('message.componentUpdatesApplyAll'),
       cancelText: t('message.componentUpdatesSkip'),
       onOk: () => {
-        let updatedNodeIds: string[] = [];
         undoRedo.takeSnapshot('component template update');
-        setNodes((currentNodes) => {
-          const result = applyComponentTemplateUpdatesToNodes(currentNodes);
-          updatedNodeIds = result.updatedNodeIds;
-          return result.nodes;
-        });
+        const nodesBefore = reactFlow.getNodes();
+        const result = applyComponentTemplateUpdatesToNodes(nodesBefore, offeredNodeIds);
+        setNodes(result.nodes);
         setTimeout(() => {
-          updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
+          result.updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
         }, 0);
         notificationApi['success']({
           title: t('message.componentUpdatesAppliedShort'),
-          description: t('message.componentUpdatesAllApplied', { count: updateInfos.length }),
+          description: t('message.componentUpdatesAllApplied', { count: result.updatedNodeIds.length }),
         });
+        highlightWiresMovedByUpdate(findWiresMovedByComponentUpdate(
+          nodesBefore,
+          result.nodes,
+          reactFlow.getEdges(),
+          result.updatedNodeIds,
+        ));
+      },
+      onCancel: () => {
+        // Remember the decision in the diagram; ask again only for a newer catalog version.
+        setNodes((currentNodes) => markComponentTemplateUpdatesSkipped(currentNodes, updateInfos));
       },
     });
-  }, [modalApi, notificationApi, setNodes, t, undoRedo, updateNodeInternals]);
+  }, [highlightWiresMovedByUpdate, modalApi, notificationApi, reactFlow, setNodes, t, undoRedo, updateNodeInternals]);
+
+  const promptRequest = useComponentUpdateRequestStore((state) => state.promptRequest);
+  const highlightRequest = useComponentUpdateRequestStore((state) => state.highlightRequest);
+
+  const handledPromptSeqRef = useRef(0);
+  const handledHighlightSeqRef = useRef(0);
+
+  useEffect(() => {
+    if(!promptRequest || promptRequest.seq <= handledPromptSeqRef.current) return;
+    handledPromptSeqRef.current = promptRequest.seq;
+    askForComponentTemplateUpdates(promptRequest.nodes);
+  }, [askForComponentTemplateUpdates, promptRequest]);
+
+  useEffect(() => {
+    if(!highlightRequest || highlightRequest.seq <= handledHighlightSeqRef.current) return;
+    handledHighlightSeqRef.current = highlightRequest.seq;
+    highlightWiresMovedByUpdate(highlightRequest.edgeIds);
+  }, [highlightRequest, highlightWiresMovedByUpdate]);
 
   const applyImportedFlow = useCallback((
     flow: ImportedFlow,

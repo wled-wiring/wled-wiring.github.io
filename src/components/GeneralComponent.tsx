@@ -17,7 +17,8 @@ import { useTranslation } from "react-i18next";
 import { ComponentDataType, edgePoint, type GeneralComponent, type HandleDataType, type TextAlignType } from '../types';
 import { colorNameToRGBString, stripCheckAndDivideIfMiddleConnection} from '../utils/utils_functions';
 import { useZustandStore, findPathBetweenTwoHandles} from '../utils/pathfinder_functions.ts';
-import { buildUpdatedComponentData, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
+import { buildUpdatedComponentData, findWiresMovedByComponentUpdate, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
+import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore.ts';
 import { useUndoRedo } from '../utils/undoRedo.tsx';
 import { useSelectedElementsCount } from '../utils/useSelectedElementsCount.ts';
 import { rotateComponentWires } from '../utils/rotateWireRouting.ts';
@@ -1154,6 +1155,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
 
     const componentTemplateData = getComponentTemplateData(compData.technicalID);
+    const requestWireHighlight = useComponentUpdateRequestStore((state) => state.requestWireHighlight);
 
     const componentUpdateChanges = componentTemplateData
         ? getComponentUpdateChanges(compData, componentTemplateData, t('sidebar.components.updateValueMissing'))
@@ -1208,8 +1210,18 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
         takeSnapshot('update component template');
         const updatedComponentData = buildUpdatedComponentData(compData, componentTemplateData);
-        reactFlowInstance.updateNodeData(id, updatedComponentData);
+        const nodeBefore = reactFlowInstance.getNode(id);
+        // replace: the update drops the remembered "skip" marker
+        reactFlowInstance.updateNodeData(id, updatedComponentData, { replace: true });
         updateNodeInternals(id);
+        if(nodeBefore) {
+            requestWireHighlight(findWiresMovedByComponentUpdate(
+                [nodeBefore],
+                [{ ...nodeBefore, data: updatedComponentData }],
+                reactFlowInstance.getEdges(),
+                [id],
+            ));
+        }
         setOpenComponentUpdatePopover(false);
         messageApi.open({
             type: 'success',
