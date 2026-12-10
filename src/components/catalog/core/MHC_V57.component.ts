@@ -3,8 +3,7 @@ import { defineComponent } from '../defineComponent';
 export default defineComponent({
   "schemaVersion": 1,
   "source": {
-    "type": "local",
-    "packageId": "local-MHC_V57"
+    "type": "core"
   },
   "component": {
     "id": "MHC_V57",
@@ -23,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./MHC_V57.png",
+        "url": "./MHC_V57.svg",
         "width": 332,
         "height": 198
       },
@@ -38,11 +37,11 @@ export default defineComponent({
         "name": "Power supply (input)",
         "description": "5-24 V DC power supply",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 44.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -71,11 +70,11 @@ export default defineComponent({
         "name": "GND",
         "description": "GND",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 66.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -105,11 +104,11 @@ export default defineComponent({
         "name": "Data 2 out (GPIO 18)",
         "description": "LED data out",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 135,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -135,11 +134,11 @@ export default defineComponent({
         "name": "Clock 2 out (GPIO 13)",
         "description": "LED data or clock out",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 157,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -165,11 +164,11 @@ export default defineComponent({
         "name": "Power output",
         "description": "Power output (fused)",
         "type": "source",
-        "x": 310,
+        "x": 308.5,
         "y": 47,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -197,11 +196,11 @@ export default defineComponent({
         "name": "GND",
         "description": "GND",
         "type": "source",
-        "x": 310,
+        "x": 308.5,
         "y": 68.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -228,14 +227,14 @@ export default defineComponent({
       },
       {
         "id": "DAT",
-        "name": "Data out (GPIO 16)",
+        "name": "Data out (GPIO 32)",
         "description": "LED data out",
         "type": "source",
-        "x": 310,
+        "x": 308.5,
         "y": 91.3,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -261,11 +260,11 @@ export default defineComponent({
         "name": "Clock out (GPIO 12)",
         "description": "LED data or clock out",
         "type": "source",
-        "x": 310,
+        "x": 308.5,
         "y": 113.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -291,7 +290,7 @@ export default defineComponent({
         "name": "GND",
         "description": "GND",
         "type": "source",
-        "x": 4,
+        "x": 6,
         "y": 91,
         "xalign": "start",
         "yalign": "start",
@@ -334,7 +333,7 @@ export default defineComponent({
         "name": "GPIO 15",
         "description": "GPIO 15",
         "type": "source",
-        "x": 4,
+        "x": 6,
         "y": 102,
         "xalign": "start",
         "yalign": "start",
@@ -377,7 +376,7 @@ export default defineComponent({
         "name": "GPIO 14",
         "description": "Digital In/Out",
         "type": "source",
-        "x": 4,
+        "x": 6,
         "y": 113,
         "xalign": "start",
         "yalign": "start",
@@ -629,8 +628,8 @@ export default defineComponent({
         }
       },
       {
-        "id": "GPIO32",
-        "name": "GPIO 32",
+        "id": "GPIO35",
+        "name": "GPIO 35",
         "description": "Digital In/Out",
         "type": "source",
         "x": 36,
@@ -1205,7 +1204,7 @@ export default defineComponent({
       },
       {
         "id": "DAT_1",
-        "name": "Data out (GPIO 16)",
+        "name": "Data out (GPIO 32)",
         "description": "LED data out (use this one for tests only)",
         "type": "source",
         "x": 151,
@@ -2120,7 +2119,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2131,7 +2130,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2142,7 +2141,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2153,7 +2152,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2164,7 +2163,7 @@ export default defineComponent({
             "value": 7.5,
             "label": "7.5 A",
             "image": {
-              "url": "./miniOTO_7.5A_top.jpg",
+              "url": "./miniOTO_7.5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2175,7 +2174,7 @@ export default defineComponent({
             "value": 10,
             "label": "10 A",
             "image": {
-              "url": "./miniOTO_10A_top.jpg",
+              "url": "./miniOTO_10A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2186,7 +2185,7 @@ export default defineComponent({
             "value": 15,
             "label": "15 A",
             "image": {
-              "url": "./miniOTO_15A_top.jpg",
+              "url": "./miniOTO_15A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -2225,7 +2224,7 @@ export default defineComponent({
             "value": 1,
             "label": "Microphone",
             "image": {
-              "url": "./INMP441_SOLDERED.png",
+              "url": "./INMP441_SOLDERED.svg",
               "width": 60,
               "height": 60
             },
@@ -2236,7 +2235,7 @@ export default defineComponent({
             "value": 2,
             "label": "Line-In",
             "image": {
-              "url": "./MHC_LineInToI2S.png",
+              "url": "./MHC_LineInToI2S.svg",
               "width": 166,
               "height": 102
             },
@@ -2247,7 +2246,7 @@ export default defineComponent({
             "value": 3,
             "label": "RS-485/DMX",
             "image": {
-              "url": "./MHC_RS485DMX.png",
+              "url": "./MHC_RS485DMX.svg",
               "width": 166,
               "height": 102
             },
@@ -2286,7 +2285,7 @@ export default defineComponent({
             "value": 1,
             "label": "Yes",
             "image": {
-              "url": "./MHC_USB_Adapter.png",
+              "url": "./MHC_USB_Adapter.svg",
               "width": 90,
               "height": 100
             },
@@ -2325,7 +2324,7 @@ export default defineComponent({
             "value": 1,
             "label": "Yes",
             "image": {
-              "url": "./MHC_Ethernet_Adapter.png",
+              "url": "./MHC_Ethernet_Adapter.svg",
               "width": 170,
               "height": 230
             },

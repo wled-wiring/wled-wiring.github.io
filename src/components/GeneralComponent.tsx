@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {    RotateLeftOutlined, RotateRightOutlined,
             ArrowsAltOutlined, ShrinkOutlined,
             DeleteOutlined, CopyOutlined, BorderOutlined, XFilled,
-            InfoCircleOutlined, BoldOutlined,
+            InfoCircleOutlined, BoldOutlined, EditOutlined,
             AlignLeftOutlined, AlignCenterOutlined, AlignRightOutlined} from '@ant-design/icons';
 
 import Icon from '@ant-design/icons';
@@ -14,10 +14,12 @@ import { Handle, NodeProps, NodeToolbar, Position,
 
 import { useTranslation } from "react-i18next";
 
-import { ComponentDataType, edgePoint, type GeneralComponent, type HandleDataType, type TextAlignType } from '../types';
+import { ComponentDataType, edgePoint, type GeneralComponent, type TextAlignType } from '../types';
 import { colorNameToRGBString, stripCheckAndDivideIfMiddleConnection} from '../utils/utils_functions';
 import { useZustandStore, findPathBetweenTwoHandles} from '../utils/pathfinder_functions.ts';
-import { buildUpdatedComponentData, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
+import { buildUpdatedComponentData, findWiresMovedByComponentUpdate, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
+import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore.ts';
+import { createRepeatedHandle } from '../utils/repeatedHandles.ts';
 import { useUndoRedo } from '../utils/undoRedo.tsx';
 import { useSelectedElementsCount } from '../utils/useSelectedElementsCount.ts';
 import { rotateComponentWires } from '../utils/rotateWireRouting.ts';
@@ -28,19 +30,19 @@ import {
     LED_STRIP_RESISTANCE_OPTIONS,
     type LedStripSimulationOptionKey,
 } from '../simulation/ledStripSimulationOptions.ts';
+import {
+    ANALOG_LED_CURRENT_CURVE_OPTIONS,
+} from '../simulation/analogLedSimulationOptions.ts';
 
-import { InputNumber, ColorPicker, ColorPickerProps, Input, Popover, Tooltip, Select, Segmented, message, Button as AntButton, Table} from 'antd';
-import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
+import { InputNumber, ColorPicker, Input, Popover, Tooltip, Select, Segmented, message, Button as AntButton, Table} from 'antd';
+import { WIRE_COLOR_PICKER_PRESETS, customColorPanelRender } from '../utils/wireColors';
+import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 
 import ConnectionIcon from '../icons/connection.svg?react';
 import StartConnectionIcon from '../icons/startconnection.svg?react';
 import SimulationIcon from '../icons/simulation.svg?react';
 
 const { TextArea } = Input;
-
-const customColorPanelRender: ColorPickerProps['panelRender'] = (_,{ components: { Presets } }) => (
-    <Presets />
-);
 
 type PinTooltipState = {
     text: string;
@@ -80,17 +82,6 @@ const resizeAxisUnitForRotation = (componentRotation: number) => {
     return {x: 1, y: 0};
 };
 
-const repeatedRelatedHandleIds = (
-    relatedToHandle: string[] | undefined,
-    repeatedTemplates: HandleDataType[],
-    repeatIndex: number,
-) => (
-    relatedToHandle?.map((relatedHandleId) => {
-        const relatedTemplate = repeatedTemplates.find((handle) => handle.hid===relatedHandleId);
-        return relatedTemplate ? `${relatedHandleId}_${repeatIndex}` : relatedHandleId;
-    })
-);
-
 export function GeneralComponent({id, data, selected, dragging, width, height}:NodeProps<GeneralComponent>) {
     const {t} = useTranslation(['main']);
     const [messageApi, messageContextHolder] = message.useMessage();
@@ -98,6 +89,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
     const [openColorPicker, setOpenColorPicker] = useState(false);
     const [openComponentUpdatePopover, setOpenComponentUpdatePopover] = useState(false);
     const [openLedSimulationOptionsPopover, setOpenLedSimulationOptionsPopover] = useState(false);
+    const [openAnalogLedSimulationOptionsPopover, setOpenAnalogLedSimulationOptionsPopover] = useState(false);
     const [resizeDragging, setResizeDragging] = useState(false);
     const [pinTooltip, setPinTooltip] = useState<PinTooltipState | null>(null);
     const [pinTooltipLayout, setPinTooltipLayout] = useState<PinTooltipLayout | null>(null);
@@ -116,6 +108,11 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
     const resizeAutopanFrameRef = useRef<number | null>(null);
     //const { x, y, zoom } = useViewport();
     //const nodeRect = reactFlowInstance.getNodesBounds([id]);
+
+    const isLocalComponent = useMemo(() => {
+      const def = getAllComponentDefinitions().find((d) => d.componentId === compData.technicalID);
+      return def?.source.type === 'local';
+    }, [compData.technicalID]);
 
     const rotatable=compData.rotatable;
     const rotation=rotatable?compData.rotation:0;
@@ -340,17 +337,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     if(handleData.repeated!="yes") return;
                     if(nextRepeatedHandleArray.some((repeatedHandle)=>(repeatedHandle.repeatIndex==repeatIndex && repeatedHandle.hid.startsWith(`${handleData.hid}_`)))) return;
 
-                    const newHandle = structuredClone(handleData);
-                    newHandle.repeated="no";
-                    newHandle.xalign="start";
-                    newHandle.repeatIndex = repeatIndex;
-                    newHandle.relatedToHandle=repeatedRelatedHandleIds(
-                        newHandle.relatedToHandle,
-                        repeatedHandleTemplates,
-                        repeatIndex,
-                    );
-                    newHandle.hid=`${newHandle.hid}_${repeatIndex}`;
-                    newHandle.x=newHandle.x+repeatIndex*nodeBasicSizeX;
+                    const newHandle = createRepeatedHandle(handleData, repeatedHandleTemplates, repeatIndex, nodeBasicSizeX);
                     nextRepeatedHandleArray.push(newHandle);
                 });
             }
@@ -876,9 +863,279 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         </div>
     );
 
+    const showAnalogLedSimulationOptions = ENABLE_SIMULATION_CONTROLS && compData.group==="led" && compData.analogLedSimulationInputs!=undefined;
+
+    const analogLedSimulationFieldLabel = (key: string): string => {
+        return t(`analogLedSimulationOptions.fields.${key}`, {defaultValue: key});
+    };
+
+    const updateAnalogLedSimulationValue = (key: string, value: number | string) => {
+        takeSnapshot('update analog LED simulation options');
+        reactFlowInstance.updateNodeData(id, {
+            analogLedSimulationValues: {
+                ...compData.analogLedSimulationValues,
+                [key]: value,
+            },
+        });
+    };
+
+    const analogLedSimulationOptionsContent = compData.analogLedSimulationInputs
+        ? (
+            <div style={{width: 'min(520px, 90vw)', maxHeight: '70vh', overflowY: 'auto', scrollbarGutter: 'stable', paddingRight: 12}}>
+                {/* Header with reset and why buttons */}
+                <div style={{display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10}}>
+                    <Popover
+                        content={
+                            <div style={{maxWidth: 320, lineHeight: 1.45}}>
+                                {t('analogLedSimulationOptions.whyExplanation')}
+                            </div>
+                        }
+                        title={t('analogLedSimulationOptions.whyTitle')}
+                        trigger="click"
+                        placement="rightTop"
+                    >
+                        <AntButton
+                            size="small"
+                            type="link"
+                            style={{paddingInline: 0, height: "auto"}}
+                        >
+                            {t('analogLedSimulationOptions.whyButton')}
+                        </AntButton>
+                    </Popover>
+                    <AntButton
+                        size="small"
+                        onClick={() => {
+                            const defaults = Object.fromEntries(
+                                Object.entries(compData.analogLedSimulationInputs!).map(([key, input]) => {
+                                    if(input.kind === "currentCurve") return [key, input.recommended ?? ""];
+                                    if(input.kind === "resistanceOhm") return [key, input.range.recommendedValueOhm];
+                                    if(input.kind === "resistanceOhmPerMeter") return [key, input.range.recommendedValueOhmPerMeter];
+                                    if(input.kind === "integer") return [key, input.recommended];
+                                    return [key, 0];
+                                })
+                            );
+                            takeSnapshot('reset analog LED simulation defaults');
+                            reactFlowInstance.updateNodeData(id, {
+                                analogLedSimulationValues: defaults,
+                            });
+                        }}
+                    >
+                        {t('analogLedSimulationOptions.resetDefaults')}
+                    </AntButton>
+                </div>
+
+                {/* Integer fields (segmentsPerMeter, ledsInSeries) in one row */}
+                {Object.entries(compData.analogLedSimulationInputs)
+                    .filter(([_, input]) => input.kind === "integer")
+                    .length > 0 && (
+                    <div style={{display: "flex", gap: 12, marginBottom: 10}}>
+                        {Object.entries(compData.analogLedSimulationInputs)
+                            .filter(([_, input]) => input.kind === "integer")
+                            .map(([key, input]) => {
+                                if(input.kind !== "integer") return null;
+                                const currentValue = compData.analogLedSimulationValues?.[key];
+                                const numValue = typeof currentValue === "number" ? currentValue : input.recommended;
+                                return (
+                                    <div key={key} style={{flex: 1}}>
+                                        <div style={{fontWeight: 600, fontSize: 12, marginBottom: 2}}>
+                                            {analogLedSimulationFieldLabel(key)}
+                                        </div>
+                                        <div style={{display: "flex", alignItems: "center", gap: 4}}>
+                                            <InputNumber
+                                                size="small"
+                                                value={numValue}
+                                                min={input.min}
+                                                max={input.max}
+                                                step={1}
+                                                style={{flex: 1}}
+                                                onChange={(v) => {
+                                                    if(v !== null && Number.isFinite(v) && v >= input.min && v <= input.max) {
+                                                        updateAnalogLedSimulationValue(key, Math.round(v));
+                                                    }
+                                                }}
+                                            />
+                                        </div>
+                                        <div style={{fontSize: 10, color: "rgba(0,0,0,0.45)", marginTop: 1}}>
+                                            {input.min}–{input.max}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                    </div>
+                )}
+
+                {/* Supply resistance in compact row */}
+                {compData.analogLedSimulationInputs.supplyResistance && (() => {
+                    const input = compData.analogLedSimulationInputs.supplyResistance;
+                    if(input.kind !== "resistanceOhmPerMeter") return null;
+                    const currentValue = compData.analogLedSimulationValues?.supplyResistance;
+                    const numValue = typeof currentValue === "number" ? currentValue : input.range.recommendedValueOhmPerMeter;
+                    return (
+                        <div style={{marginBottom: 10}}>
+                            <div style={{fontWeight: 600, fontSize: 12, marginBottom: 2}}>
+                                {analogLedSimulationFieldLabel("supplyResistance")}
+                            </div>
+                            <div style={{display: "flex", alignItems: "center", gap: 4}}>
+                                <InputNumber
+                                    size="small"
+                                    value={numValue}
+                                    min={input.range.minValueOhmPerMeter}
+                                    max={input.range.maxValueOhmPerMeter}
+                                    step={0.01}
+                                    style={{flex: 1}}
+                                    onChange={(v) => {
+                                        if(v !== null && Number.isFinite(v) && v > 0) updateAnalogLedSimulationValue("supplyResistance", v);
+                                    }}
+                                />
+                                <span style={{fontSize: 11, color: "rgba(0,0,0,0.45)"}}>Ohm/m</span>
+                                <span style={{fontSize: 10, color: "rgba(0,0,0,0.35)"}}>
+                                    ({input.range.minValueOhmPerMeter}–{input.range.maxValueOhmPerMeter})
+                                </span>
+                            </div>
+                        </div>
+                    );
+                })()}
+
+                {/* Color channels in grid */}
+                {(() => {
+                    const colorChannels = ["R", "G", "B", "WW", "W"];
+                    const activeChannels = colorChannels.filter(color =>
+                        Object.keys(compData.analogLedSimulationInputs!).some(key => {
+                            const k = key.toLowerCase();
+                            if(color === "WW") return k.startsWith("warmwhite");
+                            if(color === "W") return k.startsWith("white");
+                            return k.startsWith(color.toLowerCase()) && key !== "supplyResistance";
+                        })
+                    );
+
+                    if(activeChannels.length === 0) return null;
+
+                    return (
+                        <div style={{display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10, marginBottom: 10}}>
+                            {activeChannels.map(color => {
+                                const colorInputs = Object.entries(compData.analogLedSimulationInputs!)
+                                    .filter(([key]) => {
+                                        const k = key.toLowerCase();
+                                        if(color === "WW") return k.startsWith("warmwhite");
+                                        if(color === "W") return k.startsWith("white");
+                                        return k.startsWith(color.toLowerCase());
+                                    });
+
+                                return (
+                                    <div key={color} style={{border: "1px solid #e8e8e8", borderRadius: 4, padding: "6px 8px"}}>
+                                        <div style={{fontWeight: 700, fontSize: 12, marginBottom: 6, color: "#333", display: "flex", alignItems: "center", gap: 4}}>
+                                            <span style={{
+                                                display: "inline-block",
+                                                width: 8,
+                                                height: 8,
+                                                borderRadius: "50%",
+                                                backgroundColor: color === "R" ? "#ef4444" : color === "G" ? "#22c55e" : color === "B" ? "#3b82f6" : color === "W" ? "#9ca3af" : "#f59e0b"
+                                            }} />
+                                            {color === "WW" ? "Warm White" : color === "W" ? "White" : color}
+                                        </div>
+                                        {colorInputs.map(([key, input]) => {
+                                            const currentValue = compData.analogLedSimulationValues?.[key];
+
+                                            if(input.kind === "currentCurve") {
+                                                const selectedId = String(currentValue ?? input.recommended ?? "");
+                                                return (
+                                                    <div key={key} style={{marginBottom: 6}}>
+                                                        <div style={{fontSize: 11, fontWeight: 600, marginBottom: 2}}>
+                                                            {analogLedSimulationFieldLabel(key)}
+                                                        </div>
+                                                        <Select
+                                                            size="small"
+                                                            value={selectedId || undefined}
+                                                            disabled={input.options.length <= 1}
+                                                            style={{width: "100%"}}
+                                                            options={input.options.map((optionId) => {
+                                                                const opt = ANALOG_LED_CURRENT_CURVE_OPTIONS[optionId];
+                                                                const label = opt ? t(opt.name) : optionId;
+                                                                return {
+                                                                    value: optionId,
+                                                                    label: optionId === input.recommended
+                                                                        ? `${label} *`
+                                                                        : label,
+                                                                };
+                                                            })}
+                                                            onChange={(value) => updateAnalogLedSimulationValue(key, value)}
+                                                        />
+                                                    </div>
+                                                );
+                                            }
+
+                                            if(input.kind === "resistanceOhmPerMeter") {
+                                                const numValue = typeof currentValue === "number" ? currentValue : input.range.recommendedValueOhmPerMeter;
+                                                return (
+                                                    <div key={key} style={{marginBottom: 6}}>
+                                                        <div style={{fontSize: 11, fontWeight: 600, marginBottom: 2}}>
+                                                            {analogLedSimulationFieldLabel(key)}
+                                                        </div>
+                                                        <div style={{display: "flex", alignItems: "center", gap: 4}}>
+                                                            <InputNumber
+                                                                size="small"
+                                                                value={numValue}
+                                                                min={input.range.minValueOhmPerMeter}
+                                                                max={input.range.maxValueOhmPerMeter}
+                                                                step={0.01}
+                                                                style={{flex: 1}}
+                                                                onChange={(v) => {
+                                                                    if(v !== null && Number.isFinite(v) && v > 0) updateAnalogLedSimulationValue(key, v);
+                                                                }}
+                                                            />
+                                                            <span style={{fontSize: 10, color: "rgba(0,0,0,0.45)"}}>Ohm/m</span>
+                                                        </div>
+                                                        <div style={{fontSize: 9, color: "rgba(0,0,0,0.35)", marginTop: 1}}>
+                                                            {input.range.minValueOhmPerMeter}–{input.range.maxValueOhmPerMeter} (* = {input.range.recommendedValueOhmPerMeter})
+                                                        </div>
+                                                    </div>
+                                                );
+                                            }
+
+                                            if(input.kind === "resistanceOhm") {
+                                                const numValue = typeof currentValue === "number" ? currentValue : input.range.recommendedValueOhm;
+                                                return (
+                                                    <div key={key} style={{marginBottom: 6}}>
+                                                        <div style={{fontSize: 11, fontWeight: 600, marginBottom: 2}}>
+                                                            {analogLedSimulationFieldLabel(key)}
+                                                        </div>
+                                                        <div style={{display: "flex", alignItems: "center", gap: 4}}>
+                                                            <InputNumber
+                                                                size="small"
+                                                                value={numValue}
+                                                                min={input.range.minValueOhm}
+                                                                max={input.range.maxValueOhm}
+                                                                step={1}
+                                                                style={{flex: 1}}
+                                                                onChange={(v) => {
+                                                                    if(v !== null && Number.isFinite(v) && v > 0) updateAnalogLedSimulationValue(key, v);
+                                                                }}
+                                                            />
+                                                            <span style={{fontSize: 10, color: "rgba(0,0,0,0.45)"}}>Ohm</span>
+                                                        </div>
+                                                        <div style={{fontSize: 9, color: "rgba(0,0,0,0.35)", marginTop: 1}}>
+                                                            {input.range.minValueOhm}–{input.range.maxValueOhm} (* = {input.range.recommendedValueOhm})
+                                                        </div>
+                                                    </div>
+                                                );
+                                            }
+
+                                            return null;
+                                        })}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    );
+                })()}
+            </div>
+        )
+        : null;
+
 
 
     const componentTemplateData = getComponentTemplateData(compData.technicalID);
+    const requestWireHighlight = useComponentUpdateRequestStore((state) => state.requestWireHighlight);
 
     const componentUpdateChanges = componentTemplateData
         ? getComponentUpdateChanges(compData, componentTemplateData, t('sidebar.components.updateValueMissing'))
@@ -933,8 +1190,18 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
         takeSnapshot('update component template');
         const updatedComponentData = buildUpdatedComponentData(compData, componentTemplateData);
-        reactFlowInstance.updateNodeData(id, updatedComponentData);
+        const nodeBefore = reactFlowInstance.getNode(id);
+        // replace: the update drops the remembered "skip" marker
+        reactFlowInstance.updateNodeData(id, updatedComponentData, { replace: true });
         updateNodeInternals(id);
+        if(nodeBefore) {
+            requestWireHighlight(findWiresMovedByComponentUpdate(
+                [nodeBefore],
+                [{ ...nodeBefore, data: updatedComponentData }],
+                reactFlowInstance.getEdges(),
+                [id],
+            ));
+        }
         setOpenComponentUpdatePopover(false);
         messageApi.open({
             type: 'success',
@@ -1273,6 +1540,18 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     <button><InfoCircleOutlined /></button>
                 </Tooltip>
             </Popover>
+            {isLocalComponent &&
+                <Tooltip
+                    title={t('tooltip.editComponent')}
+                    placement="bottom"
+                >
+                    <button
+                        onClick={() => {
+                            window.open(`./?componentEditor=1&mode=editLocalTemplate&localPackageId=${encodeURIComponent(compData.componentRef?.packageId ?? '')}`, '_blank');
+                        }}
+                    ><EditOutlined /></button>
+                </Tooltip>
+            }
             {showLedSimulationOptions &&
                 <Popover
                     content={ledSimulationOptionsContent}
@@ -1283,6 +1562,22 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                 >
                     <Tooltip
                         title={t('tooltip.ledSimulationOptions')}
+                        placement="bottom"
+                    >
+                        <button><SimulationIcon /></button>
+                    </Tooltip>
+                </Popover>
+            }
+            {showAnalogLedSimulationOptions && analogLedSimulationOptionsContent &&
+                <Popover
+                    content={analogLedSimulationOptionsContent}
+                    title={t('analogLedSimulationOptions.title')}
+                    trigger="click"
+                    open={openAnalogLedSimulationOptionsPopover}
+                    onOpenChange={(open) => setOpenAnalogLedSimulationOptionsPopover(open)}
+                >
+                    <Tooltip
+                        title={t('analogLedSimulationOptions.title')}
                         placement="bottom"
                     >
                         <button><SimulationIcon /></button>
@@ -1360,12 +1655,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                 <ColorPicker
                   defaultValue={colorNameToRGBString(compData.handles[0].borderColor)}
                   //styles={{ popupOverlayInner: { width: 480 } }}
-                  presets={[
-                    {label: <span>Power wires (+V, +5V, +12V etc.)</span>, colors: [red[3], red[5], red[7]]},
-                    {label: <span>Ground wire (GND)</span>, colors: [gray[9]]},
-                    {label: <span>Data/Clock wire etc.</span>, colors: [green[5], green[7], blue[5], blue[7]]},
-                    {label: <span>Other</span>, colors: [cyan[5], magenta[5], purple[5], gold[5]]},
-                  ]}
+                  presets={WIRE_COLOR_PICKER_PRESETS}
                   panelRender={customColorPanelRender}
                   size={"small"}
                   //disabledAlpha={true}
@@ -1377,12 +1667,6 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                   //format={"rgb"}
                   onChange={(_,color)=>{
                     const newHandles=structuredClone(compData.handles);
-                    //console.log("Color changed to ", color);
-                    //if(newdata) {
-                    //  newdata.color=color;
-                    //  newdata.color_selected=color;
-                    //}
-                    //reactFlowInstance.updateEdgeData(id, {data: newdata});
                     newHandles[0].borderColor=color;
                     newHandles[0].changeColorAutomatically=false;
                     reactFlowInstance.updateNodeData(id, {handles: newHandles});
@@ -1528,7 +1812,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         min={8}
                         max={72}
                         value={infoTextSize}
-                        addonAfter="px"
+                        suffix="px"
                         style={{
                             width: 92,
                         }}
@@ -1670,7 +1954,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
             {
                 compData.selectFields?.filter((sf)=>sf.customImage==true).map((sf)=>{
                     const option=sf.options.filter((option)=>(option.value==sf.selectedValue))[0];
-                    if(option.img?.url=="") return <div key={"image_for_selectField_"+sf.technicalID}></div>;
+                    // No image for the selected option (no img or empty url): render no <img>, an <img> without src
+                    // breaks the PNG/JPEG/SVG export (html-to-image rejects and no file is written).
+                    if(!option?.img?.url) return <div key={"image_for_selectField_"+sf.technicalID}></div>;
                     let option_x=option.x;
                     let option_y=option.y;
                     let option_transition_x=0;

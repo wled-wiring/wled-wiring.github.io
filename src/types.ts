@@ -4,6 +4,10 @@ import type {
   LedStripSimulationOptionSelection,
   LedStripSimulationOptionValues,
 } from './simulation/ledStripSimulationOptions';
+import type {
+  AnalogLedSimulationInputs,
+  AnalogLedSimulationValues,
+} from './simulation/analogLedSimulationOptions';
 
 export type GeneralComponent = Node<ComponentDataType, 'general-component-type'>;
 export type EditableWire = Edge<EdgeDataType, 'editable-wire-type'>;
@@ -187,6 +191,8 @@ export type HandleDataType = {
     simdata?: ComponentSimulationDefinition;
     ledSimulationOptions?: LedStripSimulationOptionSelection;
     ledSimulationOptionValues?: LedStripSimulationOptionValues;
+    analogLedSimulationInputs?: AnalogLedSimulationInputs;
+    analogLedSimulationValues?: AnalogLedSimulationValues;
     // these variables for node that is assigned to a wire and holds information about the wire
     wireInfoForNodeId?: string;
     correspondingWireSelected?: boolean;
@@ -223,6 +229,7 @@ export type HandleDataType = {
     correspondingInfoNodeSelected?: boolean;
     checkHighlighted?: boolean;
     simulationHighlighted?: boolean;
+    componentUpdateHighlighted?: boolean; // transient: wire end moved by a component update
   }
 
   export type edgePoint = {

@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./SolderJoint.jpg",
+        "url": "./SolderJoint.svg",
         "width": 16,
         "height": 16
       },

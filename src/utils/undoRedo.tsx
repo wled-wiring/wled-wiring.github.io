@@ -16,8 +16,8 @@ export type DiagramSnapshot = {
   edges: Edge[];
 };
 
-type HistoryEntry = {
-  snapshot: DiagramSnapshot;
+type HistoryEntry<T> = {
+  snapshot: T;
   signature: string;
   label?: string;
 };
@@ -31,9 +31,9 @@ export type UndoRedoController = {
   clearHistory: () => void;
 };
 
-type UseUndoRedoControllerParams = {
-  getSnapshot: () => DiagramSnapshot;
-  restoreSnapshot: (snapshot: DiagramSnapshot) => void;
+type UseUndoRedoControllerParams<T> = {
+  getSnapshot: () => T;
+  restoreSnapshot: (snapshot: T) => void;
   maxHistory?: number;
 };
 
@@ -48,32 +48,31 @@ const noopUndoRedoController: UndoRedoController = {
   clearHistory: () => undefined,
 };
 
-const cloneSnapshot = (snapshot: DiagramSnapshot): DiagramSnapshot => structuredClone(snapshot);
+const cloneSnapshot = <T,>(snapshot: T): T => structuredClone(snapshot);
 
-const snapshotSignature = (snapshot: DiagramSnapshot) => JSON.stringify({
-  nodes: snapshot.nodes,
-  edges: snapshot.edges,
-});
+const snapshotSignature = <T,>(snapshot: T): string => JSON.stringify(snapshot);
 
 const shouldIgnoreShortcut = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
   if (!target) return false;
 
-  return (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.tagName === 'SELECT' ||
-    target.isContentEditable
-  );
+  if (target.closest('[data-editor-undo-scope="component"]')) return false;
+
+  if (target.isContentEditable) return true;
+  if (target.tagName === 'TEXTAREA') return true;
+  if (target.tagName === 'SELECT') return true;
+  if (target.tagName === 'INPUT') return true;
+
+  return false;
 };
 
-export const useUndoRedoController = ({
+export const useUndoRedoController = <T = DiagramSnapshot>({
   getSnapshot,
   restoreSnapshot,
   maxHistory = 100,
-}: UseUndoRedoControllerParams): UndoRedoController => {
-  const pastRef = useRef<HistoryEntry[]>([]);
-  const futureRef = useRef<HistoryEntry[]>([]);
+}: UseUndoRedoControllerParams<T>): UndoRedoController => {
+  const pastRef = useRef<HistoryEntry<T>[]>([]);
+  const futureRef = useRef<HistoryEntry<T>[]>([]);
   const [, setHistoryVersion] = useState(0);
 
   const refreshHistoryState = useCallback(() => {

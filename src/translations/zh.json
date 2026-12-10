@@ -54,33 +54,51 @@
     "selectMulti": "多选",
     "deleteSelected": "删除选中项",
     "componentInfo": "组件信息",
+    "simulatable": "可模拟",
     "switchConnLineType": "更改连接类型",
-    "ledSimulationOptions": "LED simulation settings"
+    "ledSimulationOptions": "LED 仿真设置",
+    "editComponent": "打开组件编辑器"
   },
   "ledSimulationOptions": {
-    "title": "LED simulation",
-    "recommended": "recommended",
+    "title": "LED 仿真",
+    "recommended": "推荐",
     "whyButton": "为什么？",
     "whyTitle": "为什么有这些选项？",
     "whyExplanation": "市面上有非常多种 LED 灯带。有些灯带使用相同的型号名称，甚至可能来自同一家制造商，但它们的电气特性仍然可能明显不同。为了建立模型，我们测量了许多灯带，并基于这些数据引入了不同的选项。如果你不确定自己使用的是哪一种灯带，请先使用推荐设置。你也可以用最差值进行计算，以检查你的方案是否足够稳健。",
-    "unknownOption": "Unknown option. Update this component from the current template.",
+    "unknownOption": "未知选项。请从当前模板更新此组件。",
     "fields": {
-      "supplyResistance": "Positive path / V+ resistance",
-      "gndResistance": "Negative path / GND resistance",
-      "currentCurve": "LED current curve"
+      "supplyResistance": "正极路径 / V+ 电阻",
+      "gndResistance": "负极路径 / GND 电阻",
+      "currentCurve": "LED 电流曲线"
     },
     "resistance": {
-      "typical_5mm": {
-        "name": "Typical 5 mm strip",
-        "description": "Typical copper path for a 5 mm LED strip: 0.12 Ohm per meter."
+      "typical_10mm": {
+        "name": "典型 10 mm 灯带",
+        "description": "10 mm LED 灯带的典型铜箔路径：每米 0.12 欧姆。"
       },
-      "good_5mm": {
-        "name": "Good 5 mm strip",
-        "description": "Better copper path for a 5 mm LED strip: 0.09 Ohm per meter."
+      "fair_10mm": {
+        "name": "良好 10 mm 灯带",
+        "description": "10 mm LED 灯带的良好铜箔路径：每米 0.14 欧姆。"
       },
-      "poor_5mm": {
-        "name": "Poor 5 mm strip",
-        "description": "Higher-resistance copper path for a weak 5 mm LED strip: 0.24 Ohm per meter."
+      "typical_12mm_144LPM": {
+        "name": "典型 12 mm 灯带 (144 LED/m)",
+        "description": "12 mm LED 灯带（每米144个LED）的典型铜箔路径：每米 0.06 欧姆。"
+      },
+      "good_10mm": {
+        "name": "优质 10 mm 灯带",
+        "description": "10 mm LED 灯带的优质铜箔路径：每米 0.09 欧姆。"
+      },
+      "poor_10mm": {
+        "name": "较差 10 mm 灯带",
+        "description": "10 mm LED 灯带中电阻较高的铜箔路径：每米 0.24 欧姆。"
+      },
+      "medium_10mm": {
+        "name": "中等 10 mm 灯带",
+        "description": "10 mm LED 灯带的中等铜箔路径：每米 0.18 欧姆。"
+      },
+      "typical_3mm": {
+        "name": "典型 3 mm 灯带",
+        "description": "3 mm LED 灯带的典型铜箔路径：每米 0.39 欧姆。"
       },
       "narrow_fcob_path_good": {
         "name": "优质窄 FCOB 铜箔路径",
@@ -109,8 +127,8 @@
     },
     "currentCurve": {
       "ws2814_24v_typical": {
-        "name": "Typical WS2814 24 V",
-        "description": "Typical voltage-dependent WS2814 24 V current curve."
+        "name": "WS2814 24 V（典型）",
+        "description": "WS2814 24 V 典型电压相关电流曲线。"
       },
       "ws2812b_5v_typical": {
         "name": "WS2812B 5 V（典型）",
@@ -123,6 +141,10 @@
       "ws2812b_eco_5v_typical": {
         "name": "WS2812B ECO 5 V（典型）",
         "description": "WS2812B RGB ECO 5 V，5050 LED 尺寸，典型版本。"
+      },
+      "sk6812_5v_typical": {
+        "name": "SK6812 5 V RGBW（典型）",
+        "description": "SK6812 RGBW 5 V，5050 LED 尺寸，典型版本。"
       },
       "ws2811_24v_typical": {
         "name": "WS2811 24 V（典型）",
@@ -147,6 +169,84 @@
       "sk6812_fcob_rgb_5v_240lpm_typical": {
         "name": "SK6812 FCOB RGB 5 V，240 LEDs/m（典型）",
         "description": "SK6812 FCOB RGB 5 V，240 LEDs/m，80 个逻辑 LED/m，典型版本。"
+      },
+      "apa102_5v_typical": {
+        "name": "APA102 5 V（典型）",
+        "description": "APA102 RGB 5 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2818_12v_typical": {
+        "name": "WS2818 12 V（典型）",
+        "description": "WS2818 RGB 12 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2805_12v_typical": {
+        "name": "WS2805 12 V（典型）",
+        "description": "WS2805 RGBW 12 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2805_24v_typical": {
+        "name": "WS2805 24 V（典型）",
+        "description": "WS2805 RGBW 24 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2813_5v_typical": {
+        "name": "WS2813 5 V（典型）",
+        "description": "WS2813 RGB 5 V，5050 LED 尺寸，典型版本。"
+      },
+      "ws2815_12v_typical": {
+        "name": "WS2815 12 V（典型）",
+        "description": "WS2815 RGB 12 V，5050 LED 尺寸，典型版本。"
+      }
+    }
+  },
+  "analogLedSimulationOptions": {
+    "title": "模拟 LED 仿真",
+    "recommended": "推荐",
+    "resetDefaults": "恢复默认值",
+    "whyButton": "为什么？",
+    "whyTitle": "为什么有选项？",
+    "whyExplanation": "模拟 LED 灯带的电气特性因制造商和批次而异。选项允许您调整电阻值和 LED 类型以匹配您的特定灯带。如果不确定，请使用推荐值。",
+    "fields": {
+      "supplyResistance": "供电路径电阻 (Ohm/m)",
+      "redResistance": "红色通道电阻 (Ohm/m)",
+      "greenResistance": "绿色通道电阻 (Ohm/m)",
+      "blueResistance": "蓝色通道电阻 (Ohm/m)",
+      "warmWhiteResistance": "暖白通道电阻 (Ohm/m)",
+      "whiteResistance": "白色通道电阻 (Ohm/m)",
+      "redSeriesResistance": "红色 LED 串联电阻 (Ohm)",
+      "greenSeriesResistance": "绿色 LED 串联电阻 (Ohm)",
+      "blueSeriesResistance": "蓝色 LED 串联电阻 (Ohm)",
+      "warmWhiteSeriesResistance": "暖白 LED 串联电阻 (Ohm)",
+      "whiteSeriesResistance": "白色 LED 串联电阻 (Ohm)",
+      "redCurrentCurve": "红色 LED 类型",
+      "greenCurrentCurve": "绿色 LED 类型",
+      "blueCurrentCurve": "蓝色 LED 类型",
+      "warmWhiteCurrentCurve": "暖白 LED 类型",
+      "whiteCurrentCurve": "白色 LED 类型",
+      "segmentsPerMeter": "每米段数",
+      "ledsInSeriesPerSegmentAndColor": "每段每色串联 LED 数"
+    },
+    "currentCurve": {
+      "white_SMD_LED_2835": {
+        "name": "白色 SMD 2835 LED",
+        "description": "典型白色 SMD LED 2.8x3.5 mm 尺寸"
+      },
+      "red_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的红色 SMD",
+        "description": "RGBWW LED 中的典型红色 SMD 5x5 mm 尺寸"
+      },
+      "green_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的绿色 SMD",
+        "description": "RGBWW LED 中的典型绿色 SMD 5050 5x5 mm 尺寸"
+      },
+      "blue_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的蓝色 SMD",
+        "description": "RGBWW LED 中的典型蓝色 SMD 5050 5x5 mm 尺寸"
+      },
+      "white_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的白色 SMD",
+        "description": "RGBWW LED 中的典型白色 SMD 5x5 mm 尺寸"
+      },
+      "warmWhite_SMD_RGBWW_LED_5050": {
+        "name": "RGBWW 5050 LED 中的暖白 SMD",
+        "description": "RGBWW LED 中的典型暖白 SMD 5050 5x5 mm 尺寸"
       }
     }
   },
@@ -158,27 +258,37 @@
       "new": "新建",
       "openCore": "打开内置组件",
       "openLocal": "打开本地草稿",
-      "saveLocal": "保存到本地",
+      "saveLocal": "保存为草稿",
       "importJson": "导入 JSON",
       "exportJson": "导出 JSON",
       "backToDesigner": "返回设计器",
-      "addHandle": "添加连接点",
-      "deleteHandle": "删除连接点",
+      "saveLocalComponent": "保存为本地组件",
+      "openLocalComponent": "打开本地组件",
+      "addHandle": "添加引脚",
+      "deleteHandle": "删除引脚",
       "addField": "添加字段",
       "deleteField": "删除字段",
       "addOption": "添加选项",
+      "addHideCondition": "添加条件",
+      "addTableRow": "添加行",
+      "undo": "撤销 (Ctrl+Z)",
+      "redo": "重做 (Ctrl+Shift+Z)",
       "addConnection": "添加连接",
       "deleteConnection": "删除连接",
       "addSimulationElement": "添加仿真元素",
-      "deleteSimulationElement": "删除仿真元素"
+      "deleteSimulationElement": "删除仿真元素",
+      "addSimulationPort": "添加仿真端口",
+      "deleteSimulationPort": "删除仿真端口",
+      "uploadImage": "上传图片",
+      "removeEmbeddedImage": "移除嵌入图片"
     },
     "tabs": {
       "basics": "基础",
       "geometry": "几何",
-      "handles": "连接点",
-      "fields": "字段",
+      "handles": "引脚",
+      "fields": "输入参数",
       "connections": "内部连接",
-      "simulation": "仿真",
+      "simulation": "仿真设置",
       "runtime": "运行时"
     },
     "fields": {
@@ -190,8 +300,9 @@
       "group": "分组",
       "showName": "显示名称",
       "imageUrl": "图片 URL",
-      "imageWidth": "图片宽度",
-      "imageHeight": "图片高度",
+      "imageUrlHint": "输入图片 URL 或上传图片（将嵌入组件）。",
+      "imageWidth": "组件宽度 (px)",
+      "imageHeight": "组件高度 (px)",
       "rotation": "旋转",
       "borderWidth": "边框宽度",
       "lengthStep": "物理长度步进",
@@ -199,36 +310,387 @@
       "resizableX": "可沿 X 调整",
       "resizableY": "可沿 Y 调整",
       "noBackgroundImage": "无背景图片",
-      "relatedToHandle": "相关连接点"
+      "handleId": "引脚 ID",
+      "handleType": "引脚类型",
+      "functions": "功能",
+      "vout": "最大输出电压",
+      "voutDependency": "输出电压取自",
+      "fieldId": "字段 ID",
+      "fieldType": "字段类型",
+      "fieldTypes": {
+        "number": "数字",
+        "select": "选择"
+      },
+      "fieldValue": "值",
+      "fieldMin": "最小值",
+      "fieldMax": "最大值",
+      "fieldStep": "步长",
+      "fieldWidth": "字段宽度",
+      "unit": "单位",
+      "selectedValue": "选中值",
+      "optionValue": "值",
+      "optionLabel": "标签",
+      "optionX": "位置 X",
+      "optionY": "位置 Y",
+      "optionImage": "图片",
+      "tableBy": "查找依据",
+      "tableDefault": "默认值",
+      "tableKey": "键",
+      "connectionKind": "连接类型",
+      "connectionKinds": {
+        "short": "短接",
+        "fuse": "保险丝"
+      },
+      "fuseId": "引用的输入字段",
+      "nominalCurrent": "额定电流 (A)",
+      "nominalCurrentField": "额定电流字段",
+      "nominalCurrentValue": "固定值",
+      "nominalCurrentFromField": "从字段",
+      "fromHandle": "起始引脚",
+      "toHandle": "目标引脚",
+      "elementId": "元素 ID",
+      "elementType": "元素类型",
+      "borderColor": "边框颜色",
+      "borderType": "边框样式",
+      "borderLineWidth": "边框线宽",
+      "borderRadius": "圆角半径",
+      "borderTypes": {
+        "solid": "实线",
+        "dashed": "虚线",
+        "dotted": "点线",
+        "double": "双线",
+        "none": "无边框",
+        "transparent": "透明"
+      },
+      "hideConditions": "隐藏条件",
+      "hideConditionField": "字段",
+      "hideConditionValues": "隐藏的值",
+      "relatedToHandle": "形成逻辑引脚组的引脚（例如GND引脚最近的电源引脚）",
+      "portId": "端口 ID",
+      "portType": "端口类型",
+      "portHandleId": "引脚",
+      "portPositiveTerminal": "正极端子",
+      "portNegativeTerminal": "负极端子",
+      "handleX": "位置 X",
+      "handleY": "位置 Y",
+      "handleWidth": "引脚宽度",
+      "handleHeight": "引脚高度",
+      "xalign": "水平对齐",
+      "yalign": "垂直对齐",
+      "postype": "导线起始点",
+      "postypeOptions": {
+        "centered": "居中",
+        "top": "顶部",
+        "bottom": "底部",
+        "left": "左侧",
+        "right": "右侧"
+      },
+      "position": "侧面",
+      "positionOptions": {
+        "left": "左",
+        "right": "右",
+        "top": "上",
+        "bottom": "下"
+      },
+      "position": "侧边",
+      "applyNodeResizer": "启用节点缩放器",
+      "putToBackground": "置于背景",
+      "onlyBorder": "仅显示边框",
+      "changableColor": "允许更改颜色",
+      "color": "颜色",
+      "changableTextColor": "允许更改文本颜色",
+      "textColor": "文本颜色",
+      "infoText": "信息文本",
+      "infoTextSize": "信息文本大小",
+      "infoTextFontFamily": "字体",
+      "infoTextBold": "粗体信息文本",
+      "infoTextAlign": "文本对齐",
+      "inputFieldsBox": "输入框",
+      "inputFieldsBoxBorderType": "边框类型",
+      "inputFieldsBoxBorderColor": "边框颜色",
+      "inputFieldsBoxBackgroundColor": "背景颜色",
+      "noBackgroundImageURL": "无背景图 (运行时)",
+      "wireInfoForNodeId": "导线信息节点 ID",
+      "correspondingWireSelected": "高亮对应导线",
+      "ledSimulationOptions": "LED 仿真选项",
+      "ledSimulationOptionValues": "LED 仿真值"
+    },
+    "tooltips": {
+      "vout": "最大生成输出电压（用于输出端）。",
+      "voutDependency": "输出电压取自另一个引脚（如供电输入），不是固定值。与最大输出电压互斥。",
+      "toleranceMin": "最小输入电压",
+      "toleranceMax": "最大输入电压",
+      "imax": "最大持续电流",
+      "crossSectionAbsolute": "错误限值",
+      "crossSectionWarning": "警告限值",
+      "crossSectionGroup": "连接导线最大允许截面积",
+      "repeated": "此引脚按物理段重复。",
+      "repeatAtFirst": "仅在第一段中重复引脚。",
+      "mustBeConnected": "必须始终连接",
+      "changeColorAutomatically": "此引脚的边框颜色自动从导线继承。",
+      "internallyProtected": "此引脚具有内部保护（例如防短路）。",
+      "controllableBy": "此输出由另一个引脚电控（例如继电器输出由控制输入控制）。",
+      "preferredLineWidth": "初始线宽 (px)",
+      "postype": "导线在此引脚上的起始位置。'居中'从中间开始，其他选项从边缘开始。应与连接输出方向一致。",
+      "preferredLineDirection": "连接输出方向",
+      "preferredLineDirections": {
+        "up": "向上",
+        "down": "向下",
+        "left": "向左",
+        "right": "向右"
+      },
+      "hideConditions": "隐藏此引脚的条件。",
+      "hide": "在非编辑模式下隐藏字段。",
+      "showNameIfSelected": "仅在选定字段时显示字段名称。",
+      "displayName": "在组件标签中显示字段名称。",
+      "customImage": "使用自定义图像代替默认控件。",
+      "nudgeHint": "微调 1 px（按住 Shift 键微调 10 px）"
+    },
+    "fieldUi": {
+      "displayName": "显示名称",
+      "hide": "隐藏",
+      "showNameIfSelected": "选中时显示名称",
+      "customImage": "自定义图片"
     },
     "sections": {
-      "applyHandles": "应用连接点",
+      "applyHandles": "应用引脚",
       "applyFields": "应用字段",
       "applyConnections": "应用内部连接",
       "applySimulation": "应用仿真",
       "applyRuntime": "应用运行时",
-      "handlesDescription": "以 schema JSON 编辑组件连接点。验证会检查 ID、尺寸、功能、隐藏条件和引用。",
+      "applyGlobalJson": "应用完整 JSON",
+      "handlesDescription": "以 schema JSON 编辑组件引脚。验证会检查 ID、尺寸、功能、隐藏条件和引用。",
       "fieldsDescription": "以 schema JSON 编辑数字字段和选择字段。选择项可以包含可选图片定义。",
       "connectionsDescription": "以 schema JSON 编辑内部短接和保险丝连接。",
       "simulationDescription": "以 schema JSON 编辑仿真定义；没有仿真数据时使用 null。",
       "runtimeDescription": "以 schema JSON 编辑已有的运行时 UI 选项；不需要时使用 null。"
     },
+    "handleFunctions": {
+      "dig_in": "数字输入",
+      "dig_out": "数字输出",
+      "dig_clock_in": "时钟输入",
+      "dig_clock_out": "时钟输出",
+      "dig_backup_in": "备份输入",
+      "dig_backup_out": "备份输出",
+      "not_connected": "未连接",
+      "passive": "无源",
+      "an_in": "模拟输入",
+      "an_out": "模拟输出",
+      "rst": "复位",
+      "suppl_in": "供电输入",
+      "suppl_out": "供电输出",
+      "gnd": "接地 (GND)",
+      "usb_full": "USB（数据+供电）",
+      "usb_power_out": "USB 供电输出",
+      "suppl_conn": "供电连接",
+      "general_conn": "通用连接",
+      "pe_in": "保护接地入",
+      "pe_out": "保护接地出",
+      "neutral_in": "中性线入",
+      "neutral_out": "中性线出",
+      "line_in": "相线入",
+      "line_out": "相线出",
+      "an_common": "模拟公共端",
+      "audio_in": "音频输入",
+      "audio_out": "音频输出",
+      "eth": "以太网连接",
+      "rs485_A": "RS-485 线路 A",
+      "rs485_B": "RS-485 线路 B",
+      "pwm_in_R": "模拟 LED PWM 红",
+      "pwm_in_G": "模拟 LED PWM 绿",
+      "pwm_in_B": "模拟 LED PWM 蓝",
+      "pwm_in_W": "模拟 LED PWM 白",
+      "pwm_in_WW": "模拟 LED PWM 暖白",
+      "pwm_out": "PWM 输出"
+    },
+    "simulationElementTypes": {
+      "resistor": "电阻",
+      "shortBridge": "短接桥",
+      "voltageSource": "电压源",
+      "currentSource": "电流源",
+      "constantPowerSink": "恒功率负载",
+      "fuse": "保险丝",
+      "digitalLed": "数字 LED",
+      "dcdcConverter": "DC/DC 转换器",
+      "diode": "二极管",
+      "analogLed": "模拟 LED"
+    },
+    "simulationTerminals": {
+      "a": "A",
+      "b": "B",
+      "positive": "正极",
+      "negative": "负极",
+      "supplyIn": "V+ 入",
+      "supplyOut": "V+ 出",
+      "gndIn": "GND 入",
+      "gndOut": "GND 出",
+      "inPositive": "输入 +",
+      "inNegative": "输入 -",
+      "outPositive": "输出 +",
+      "outNegative": "输出 -",
+      "anode": "阳极",
+      "cathode": "阴极"
+    },
+    "simulationParameters": {
+      "resistanceOhm": "电阻 (Ω)",
+      "voltageV": "电压 (V)",
+      "currentLimitA": "电流限制 (A)",
+      "voltageDropPctAt150Current": "150% 过流时压降 (%)",
+      "currentA": "电流 (A)",
+      "powerW": "功率 (W)",
+      "minVoltageV": "最小电压 (V)",
+      "nominalCurrentA": "额定电流 (A)",
+      "supplyResistanceOhm": "V+ 电阻 (Ω)",
+      "gndResistanceOhm": "GND 电阻 (Ω)",
+      "ledType": "LED 类型",
+      "ledsPerMeter": "每米 LED 数",
+      "physLedsPerLogicLed": "物理 LED / 逻辑 LED",
+      "currentCurve": "电流曲线",
+      "outputVoltageV": "输出电压 (V)",
+      "efficiency": "效率",
+      "outputCurrentLimitA": "输出电流限制 (A)",
+      "forwardVoltageV": "正向电压 (V)"
+    },
+    "portTypes": {
+      "usbPowerPair": "USB 供电对"
+    },
     "preview": {
-      "title": "预览"
+      "title": "预览",
+      "selectedHandle": "已选引脚",
+      "selectHandle": "选择引脚",
+      "nudge": "移动 1 px"
     },
     "validation": {
       "title": "验证",
-      "noIssues": "没有验证问题。"
+      "noIssues": "没有验证问题。",
+      "severity": "严重程度",
+      "path": "路径",
+      "message": "消息",
+      "actions": "操作",
+      "navigateUi": "在编辑器中显示",
+      "navigateJson": "在 JSON 中显示",
+      "navigationTargetMissing": "该条目已不存在。",
+      "navigationJsonTargetMissing": "未找到确切的 JSON 位置。",
+      "severityLevels": {
+        "error": "错误",
+        "warning": "警告"
+      },
+      "issueMessages": {
+        "schemaVersion": "仅支持组件 schemaVersion 1。",
+        "componentIdRequired": "组件 ID 为必填项。",
+        "componentVersionPositive": "组件版本必须是正整数。",
+        "displayNameRequired": "显示名称为必填项。",
+        "descriptionShortRequired": "简短描述为必填项。",
+        "imageUrlOrAssetRequired": "图片需要 url 或 assetId。",
+        "imageSizePositive": "图片宽度和高度必须为正数。",
+        "handleNameRequired": "引脚名称为必填项。",
+        "handleSizePositive": "引脚宽度和高度必须为正数。",
+        "imaxNonNegative": "Imax 必须是非负数。",
+        "maxCrossSectionAbsoluteNonNegative": "maxCrossSectionAbsolute 必须是非负数。",
+        "maxCrossSectionWarningNonNegative": "maxCrossSectionWarning 必须是非负数。",
+        "maxCrossSectionWarningSmaller": "maxCrossSectionWarning 必须小于 maxCrossSectionAbsolute。",
+        "fieldNameRequired": "字段名称为必填项。",
+        "numberFieldMinMax": "数字字段 min 必须小于或等于 max。",
+        "selectedValueExists": "选中值必须存在于选项中。",
+        "portTerminalsDifferent": "端口端子必须不同。",
+        "assetSizeLimit": "嵌入资源限制为 256 kB。",
+        "duplicateId": "{{label}} ID \"{{id}}\" 重复。",
+        "idRequired": "{{label}} ID 为必填项。",
+        "unknownComponentGroup": "未知组件分组 \"{{value}}\"。",
+        "referencedAssetMissing": "assets 中找不到引用的资源 \"{{id}}\"。",
+        "unknownHandleFunction": "未知引脚功能 \"{{value}}\"。",
+        "unknownHandle": "未知引脚 \"{{id}}\"。",
+        "unknownField": "未知字段 \"{{id}}\"。",
+        "unknownSelectField": "未知选择字段 \"{{id}}\"。",
+        "unknownSimulationPortType": "未知仿真端口类型 \"{{value}}\"。",
+        "unknownSimulationElementType": "未知仿真元素类型 \"{{value}}\"。"
+      }
+    },
+    "labels": {
+      "unnamed": "未命名",
+      "terminals": "端子",
+      "parameters": "参数",
+      "simulationPorts": "端口",
+      "translations": "翻译",
+      "done": "完成",
+      "positionAndSize": "位置和尺寸",
+      "inputFieldsBox": "输入框",
+      "ledSimulationOptions": "数字 LED 仿真选项",
+      "analogLedSimulationOptions": "模拟 LED 仿真选项",
+      "simulationOptions": "仿真选项",
+      "runtimeDisplay": "显示",
+      "runtimeInfoText": "信息文本（仅InfoText组件）",
+      "runtimeLineBox": "边框颜色（仅绘图元素组件）",
+      "runtimeLayout": "布局",
+      "runtimeConnection": "连接（仅WireInfo组件）",
+      "globalJson": "完整组件 JSON",
+      "handleIdentity": "标识",
+      "handleBorder": "边框",
+      "electricalLimits": "电气限制",
+      "handleBehavior": "行为",
+      "lineRouting": "已连接的连接",
+      "pinRelations": "引脚关系（电气）",
+      "resizableGroup": "用于可调整大小的组件（例如LED灯带）",
+      "hideConditionHint": "当所选字段具有指定值之一时，该引脚将被隐藏。",
+      "tableLookup": "表格查找",
+      "fieldIdentity": "字段标识",
+      "numericRange": "数值范围",
+      "uiOptions": "界面选项",
+      "connectionLabel": "连接",
+      "fuseProperties": "保险丝属性"
+    },
+    "editorModes": {
+      "ui": "界面",
+      "json": "JSON",
+      "label": "模式",
+      "simple": "简单",
+      "advanced": "高级",
+      "full": "完整"
     },
     "messages": {
       "savedLocal": "组件草稿已保存到本地。",
+      "savedLocalComponent": "本地组件已保存。",
+      "noDrafts": "没有草稿",
+      "deleteDraftConfirm": "删除此草稿？",
+      "saveLocalComponentFailed": "无法保存本地组件。",
+      "saveLocalIdMissing": "组件 ID 不能为空。",
+      "saveLocalIdConflictCore": "已存在同 ID 的内置组件。",
+      "saveLocalIdConflictLocal": "已存在同 ID 的其他本地组件。",
       "imported": "组件包已导入。",
       "importFailed": "无法导入组件包。",
       "invalidJson": "JSON 无效",
-      "noHandles": "还没有连接点。添加一个连接点后即可编辑其属性。",
+      "noHandles": "还没有引脚。添加一个引脚后即可编辑其属性。",
       "noFields": "还没有字段。添加一个字段后即可编辑其属性。",
+      "noOptions": "还没有选项。添加一个选项以开始。",
+      "duplicateValue": "重复的值",
       "noConnections": "还没有连接。添加一个连接后即可编辑其属性。",
-      "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。"
+      "noSimulationElements": "还没有仿真元素。添加一个仿真元素后即可编辑其属性。",
+      "imageUploadFailed": "图片上传失败。",
+      "noSimulationPorts": "还没有仿真端口。",
+      "complexRuntimeHint": "复杂的运行时选项（LED 仿真、输入框）现在位于各自的标签页中。",
+      "inputFieldsBoxHint": "输入框的位置和样式在下方配置。",
+      "noLedSimulationOptions": "未定义数字 LED 仿真选项。",
+      "noAnalogLedSimulationOptions": "未定义模拟 LED 仿真选项。",
+      "globalJsonHint": "以 JSON 编辑完整的组件定义。更改适用于所有标签页。",
+      "assetList": "资源",
+      "assetListHint": "此包中的所有嵌入资源。资源可通过 ID 从主图或选择选项图片中引用。",
+      "noAssets": "没有资源。上传图片以嵌入。",
+      "assetUsedAsMainImage": "主图",
+      "deleteAssetConfirm": "删除此资源？引用将被中断。",
+      "unsavedChangesTitle": "未保存的更改",
+      "unsavedChangesConfirm": "您有未保存的更改。是否要丢弃更改并加载新组件？",
+      "discardChanges": "丢弃更改",
+      "keepEditing": "继续编辑",
+      "editSchemas": "编辑架构",
+      "ledSimSchemaHint": "编辑每个仿真键的可用选项。值为选项 ID（如 'typical_10mm'）。",
+      "analogSimSchemaHint": "编辑每个仿真键的输入定义。Kind 决定输入类型（resistanceOhm、currentCurve、integer 等）。"
+    },
+    "autosave": {
+      "title": "找到自动保存的草稿",
+      "restore": "继续",
+      "discard": "新建组件",
+      "componentLabel": "组件",
+      "savedAt": "保存时间"
     }
   },
   "popover": {
@@ -263,11 +725,28 @@
     "componentUpdatesAvailableDescription": "此图纸中有 {{count}} 个组件可以更新到当前模板。现在更新所有组件吗？",
     "componentUpdatesApplyAll": "全部更新",
     "componentUpdatesSkip": "不更新",
-    "componentUpdatesAllApplied": "已应用 {{count}} 个组件更新。"
+    "componentUpdatesAllApplied": "已应用 {{count}} 个组件更新。",
+    "componentUpdatesPinGeometryHint": "部分组件已更换为新图片，其连接点可能略有移动。更新后受影响的连线将以颜色标记：请检查并在需要时调整。",
+    "componentUpdatesSkipRemembered": "“不更新”的选择会保存在图表中。只有在出现更新的模板时才会再次询问。您仍可在组件信息中通过“更新此组件”单独更新组件。",
+    "componentUpdatesWiresMovedTitle": "检查连线",
+    "componentUpdatesWiresMoved": "{{count}} 条连线已以颜色标记，因为其连接点发生了移动。请检查并在需要时调整。",
+    "componentUpdatesClearMarks": "清除标记",
+    "componentImportTitle": "组件模型",
+    "componentImportDescription": "该链接包含一个组件模型：",
+    "componentImportQuestion": "是否要将此组件添加到您的自定义组件中？",
+    "componentImportAdd": "添加",
+    "componentImportSuccess": "组件已添加到自定义组件。",
+    "componentImportValidationFailed": "组件模型无效，未保存。",
+    "componentImportSaveFailed": "无法保存组件模型。",
+    "componentImportConflictTitle": "组件已存在",
+    "componentImportConflictDescription": "ID 为 \"{{id}}\" 的自定义组件已存在。是否创建新副本？"
   },
   "sidebar": {
     "components": {
       "title": "组件",
+      "searchPlaceholder": "搜索组件...",
+      "allGroups": "全部",
+      "noResults": "未找到组件",
       "popoverTitle": "组件信息",
       "addButtonText": "添加到图纸",
       "updateButtonText": "更新此组件",
@@ -286,6 +765,41 @@
         "listOfConnectionsHeading2": "描述"
       }
     },
+    "localComponents": {
+      "title": "自定义组件",
+      "edit": "编辑",
+      "delete": "删除",
+      "empty": "暂无本地组件。",
+      "deleted": "本地组件已删除。",
+      "imported": "本地组件已导入。",
+      "importFailed": "导入失败。",
+      "importFromDiagram": "从图表导入",
+      "selectComponentFirst": "请在图表中选择一个组件，然后再次点击此按钮。",
+      "conflictTitle": "组件已存在",
+      "conflictDescription": "ID 为 \"{{id}}\" 的自定义组件已存在。是否要创建新副本？",
+      "createCopy": "创建新副本",
+      "cancel": "取消",
+      "importSuccess": "组件已保存为自定义组件。",
+      "copySuccess": "副本已保存为自定义组件。",
+      "validationFailed": "组件存在验证错误。请在组件编辑器中手动修正。",
+      "saveFailed": "组件无法保存。",
+      "share": "分享",
+      "shareTitle": "分享组件",
+      "shareConfirm": "生成链接",
+      "shareLink": "您的分享链接：",
+      "shareFailed": "无法生成链接。",
+      "shareCopied": "链接已复制到剪贴板。",
+      "close": "关闭",
+      "addShared": "添加共享组件",
+      "addSharedTitle": "添加共享组件",
+      "addSharedDescription": "其他用户可以创建自定义组件并与您分享。粘贴他们创建的链接或 ID：",
+      "addSharedInput": "粘贴链接或 ID",
+      "addSharedConfirm": "添加",
+      "addSharedInvalidLink": "链接或 ID 无效。请检查输入。",
+      "addSharedInvalidComponent": "该链接不包含有效组件。",
+      "addSharedLoadFailed": "无法加载组件。",
+      "addSharedIsDiagram": "该链接包含图表，而非组件。"
+    },
     "check": {
       "title": "检查布线图",
       "comingSoon": "基于规则的检查将在未来几个月内实现。敬请期待！",
@@ -295,7 +809,7 @@
       "notChecked": "尚未运行检查。",
       "noIssuesTitle": "未发现问题",
       "noIssuesDescription": "当前图纸检查未发现任何问题。",
-      "rulesButton": "规则",
+      "rulesButton": "查看规则",
       "rulesModalTitle": "已应用的检查规则",
       "rulesModalDescription": "检查布线图时当前会应用以下规则。",
       "issueCount": "发现 {{count}} 个结果",
@@ -330,8 +844,8 @@
         "audio_net_type": "音频",
         "eth_net_type": "以太网",
         "usb_net_type": "USB",
-        "rs485_a_net_type": "RS485 A",
-        "rs485_b_net_type": "RS485 B",
+        "rs485_a_net_type": "RS-485 A",
+        "rs485_b_net_type": "RS-485 B",
         "N_net_type": "零线",
         "L_net_type": "火线",
         "PE_net_type": "保护接地"
@@ -402,9 +916,9 @@
               "recommendation": "将 PE 与带电导体和信号连接分开。"
             },
             "rs485Mixed": {
-              "title": "RS485 A 和 B 被连接在一起",
-              "shortDescription": "一个网络将 RS485_A 与 RS485_B 相连。",
-              "description": "差分 RS485 线路 A 和 B 不得相互连接。",
+              "title": "RS-485 A 和 B 被连接在一起",
+              "shortDescription": "一个网络将 RS-485_A 与 RS-485_B 连接在一起。",
+              "description": "差分 RS-485 线路 A 和 B 不得相互连接。",
               "recommendation": "将 RS485_A 和 RS485_B 分成两个独立网络。"
             },
             "mixedClassifications": {
@@ -730,6 +1244,12 @@
               "description": "{{handle}} 具有这些功能：{{functions}}。",
               "recommendation": "检查连接，或选择更明确的引脚功能。"
             },
+            "customComponentUsed": {
+              "title": "使用了自定义组件",
+              "shortDescription": "图表中使用了至少一个自定义组件。",
+              "description": "图表中使用了自定义组件 {{component}}。如果该组件定义不正确或不完整，可能会影响检查结果。",
+              "recommendation": "请尽量使用内置组件。"
+            },
             "sn74Ahct125nUsedChannelInputMissing": {
               "title": "SN74AHCT125N 通道输入未被驱动",
               "shortDescription": "已使用的缓冲器输出存在未连接到数字输出源的输入，或 /OE 引脚既未由数字信号驱动也未接到 GND。",
@@ -806,29 +1326,29 @@
       "notRun": "尚未运行模拟。",
       "running": "正在运行模拟...",
       "invalidated": "图纸已更改，模拟结果已移除。",
-      "blockedTitle": "Simulation not started",
-      "blockedDescription": "Run a current diagram check without errors before starting the simulation.",
-      "diagramCheckDebugBypass": "Debug mode: simulation starts without diagram-check gating.",
+      "blockedTitle": "模拟未启动",
+      "blockedDescription": "请先运行布线图检查且无错误，然后再启动模拟。",
+      "diagramCheckDebugBypass": "调试模式：模拟无需布线图检查即可启动。",
       "diagramCheckSettingsBypass": "已启用高级设置：即使布线图检查存在错误，也会启动模拟。",
       "diagramCheckGate": {
         "not-checked": {
-          "title": "Diagram check required",
-          "description": "Run the diagram check before starting the simulation."
+          "title": "需要运行布线图检查",
+          "description": "请在启动模拟之前运行布线图检查。"
         },
         "stale": {
-          "title": "Diagram check is outdated",
-          "description": "The diagram changed after the last check. Run the diagram check again."
+          "title": "布线图检查已过时",
+          "description": "上次检查后图纸已更改。请重新运行布线图检查。"
         },
         "has-errors": {
-          "title": "Diagram check has {{count}} error(s)",
-          "description": "Fix the diagram-check errors before starting the simulation. Warnings do not block simulation."
+          "title": "布线图检查有 {{count}} 个错误",
+          "description": "请先修复布线图检查错误，然后再启动模拟。警告不会阻止模拟。"
         }
       },
       "modelReadyTitle": "模拟模型已创建",
       "modelReadyDescription": "{{components}} 个已模拟组件，{{wires}} 条已模拟导线。",
       "failedTitle": "模拟失败",
       "failedDescription": "无法创建模拟模型。请检查下面的消息。",
-      "workerFailedTitle": "Simulation worker failed",
+      "workerFailedTitle": "模拟工作线程失败",
       "noIssues": "没有模拟消息。",
       "issueCount": "{{count}} 条模拟消息",
       "affectedElements": "受影响的元素",
@@ -869,6 +1389,10 @@
         "fuseCurrent": {
           "title": "保险丝电流超标",
           "description": "保险丝电流 {{current}} A 超过额定电流 {{limit}} A。"
+        },
+        "analogLedPwmInfo": {
+          "title": "模拟 LED 以全亮度仿真",
+          "description": "模拟 LED 灯带始终以 100% 亮度（开启状态）仿真。显示的电压和电流为峰值。在亮度 {{brightness}}% 时，PWM 占空比为 {{dutyCycle}}%。平均值：I_avg = I_on × {{factor}}。"
         },
         "pinVoltageLow": {
           "title": "供电电压过低",
@@ -916,6 +1440,10 @@
           "title": "已忽略未供电子电路",
           "description": "一个有效的模拟子电路无法从任何电压源到达，因此已被忽略。"
         },
+        "missingSimdata": {
+          "title": "组件无仿真模型",
+          "description": "该组件已连接到模拟供电、GND 或 PWM 网络，但未定义仿真数据。"
+        },
         "solverFailed": {
           "title": "模拟求解器失败",
           "description": "求解器返回状态 {{status}}。"
@@ -923,6 +1451,11 @@
         "solverNotConverged": {
           "title": "模拟求解器未收敛",
           "description": "电压相关的 LED 电流在迭代限制内未收敛。"
+        },
+        "customComponentUsed": {
+          "title": "使用了自定义组件",
+          "description": "图表中使用了至少一个自定义组件。如果该组件定义不正确或不完整，可能会影响仿真结果。",
+          "recommendation": "请尽量使用内置组件。"
         }
       },
       "severity": {
@@ -956,7 +1489,12 @@
       "rerouteAllDisabledPF": "仅在 Auto/PF 连接模式下可用",
       "rerouteAllDisabledEmpty": "图中没有导线",
       "rerouteAllDescription": "优先布线距离较短的组件对，并保留导线 ID、连接和属性。",
-      "rerouteAllSuccess": "所有导线已重新布线。"
+      "rerouteAllSuccess": "所有导线已重新布线。",
+      "selectedComponent": "已选组件",
+      "editLocalComponent": "编辑组件",
+      "copyAsLocalComponent": "复制为本地组件",
+      "copiedAsLocal": "已复制为本地组件。",
+      "copyAsLocalFailed": "复制失败。"
     },
     "advancedSettings": {
       "title": "高级设置",
@@ -1012,6 +1550,7 @@
       "title": "数据隐私",
       "text1": "此页面作为 'Github Pages' 的一部分托管和运营。Github 可能收集和处理个人数据，这也可能影响 wled-compile.github.io 网页的访问者。但是，我们对此没有影响。请阅读 Github 隐私声明：",
       "text2": "此外，一旦您使用'分享'功能，您的 IP 地址、您创建的模型以及您输入的所有数据将被转发到 https://myhome-control.de 和 https://github.com/wled-development/wled-wiring-store。这对于此功能是绝对必要的。https://myhome-control.de 的数据保护声明可在以下位置找到",
+      "text4": "打开 Wiring Designer 时，会一次性调用 https://wled-api.myhome-control.de/counter-api/counter.php 来统计应用使用情况。不会设置 Cookie 或本地标识符。此服务的错误、不可用情况和返回值都会被忽略。",
       "text3": "我们的网站包含指向我们无法控制的外部网站的链接。我们不能对此第三方内容承担任何责任。相应页面的提供者或运营商始终对链接页面的内容负责。链接页面在链接时已检查可能的法律违规行为。当时无法识别非法内容。如果我们发现任何法律违规行为，我们将立即删除相关链接。"
     },
     "links": {
@@ -1182,6 +1721,11 @@
       "description": "广泛使用的弹簧夹端子，三向。",
       "descriptionShort": "弹簧夹"
     },
+    "WAGO_5X": {
+      "name": "WAGO 端子 5x",
+      "description": "广泛使用的弹簧夹端子，五向。",
+      "descriptionShort": "弹簧夹"
+    },
     "WireInfoNode": {
       "name": "导线信息",
       "description": "关于导线的信息。",
@@ -1191,6 +1735,31 @@
       "name": "WS2812B RGB",
       "description": "WS2812 RGB LED 灯带，5V，每米 30 个 LED，可单独寻址的 LED。",
       "descriptionShort": "5V, 30 LEDs/m"
+    },
+    "WS2812B_5V_74LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED 灯带，5V，每米 74 个 LED，可单独寻址的 LED。",
+      "descriptionShort": "5V, 74 LEDs/m"
+    },
+    "WS2812B_5V_96LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED 灯带，5V，每米 96 个 LED，可单独寻址的 LED。",
+      "descriptionShort": "5V, 96 LEDs/m"
+    },
+    "WS2812B_5V_144LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED 灯带，5V，每米 144 个 LED，可单独寻址的 LED。",
+      "descriptionShort": "5V, 144 LEDs/m"
+    },
+    "SK6812_5V_30LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED 灯带，5V，每米 30 个 LED，可单独寻址的 LED，带独立白光通道。",
+      "descriptionShort": "5V RGBW, 30 LEDs/m"
+    },
+    "SK6812_5V_144LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED 灯带，5V，每米 144 个 LED，可单独寻址的 LED，带独立白光通道。",
+      "descriptionShort": "5V RGBW, 144 LEDs/m"
     },
     "MHC_V43": {
       "name": "WLED V43 控制器",
@@ -1216,6 +1785,11 @@
       "name": "RS-485 接收器",
       "description": "RS-485 接收器，用作 RS-485 适配器的范围扩展器接收器。",
       "descriptionShort": "RS-485 接收器"
+    },
+    "MHC_RS485_T": {
+      "name": "RS-485 发送器",
+      "description": "RS-485 发送器，例如可与 RS-485 接收器配合作为范围扩展器使用。",
+      "descriptionShort": "RS-485 发送器"
     },
     "MHC_Relay5V": {
       "name": "5V 继电器板",
@@ -1266,6 +1840,16 @@
       "name": "WS2815 RGB",
       "description": "带备份线的 RGB LED 灯带。",
       "descriptionShort": "12V, 30 LEDs/m"
+    },
+    "WS2815_12V_96LPM": {
+      "name": "WS2815 RGB",
+      "description": "带备份线的 RGB LED 灯带。",
+      "descriptionShort": "12V, 96 LEDs/m"
+    },
+    "WS2815_12V_144LPM": {
+      "name": "WS2815 RGB",
+      "description": "带备份线的 RGB LED 灯带。",
+      "descriptionShort": "12V, 144 LEDs/m"
     },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",

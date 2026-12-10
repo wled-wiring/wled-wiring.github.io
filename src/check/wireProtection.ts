@@ -120,7 +120,7 @@ const hasAnyFunction = (handle: CheckHandle, functions: string[]) => (
 );
 
 const isPureConnector = (node: Node<ComponentDataType>) => (
-  ['SolderJoint', 'WAGO_2X', 'WAGO_3X'].includes(node.data.technicalID)
+  ['SolderJoint', 'WAGO_2X', 'WAGO_3X', 'WAGO_5X'].includes(node.data.technicalID)
 );
 
 const getNodeFieldNumber = (node: Node<ComponentDataType>, technicalId: string) => {

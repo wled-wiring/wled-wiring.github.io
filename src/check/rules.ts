@@ -188,7 +188,7 @@ const isTechnicalComponent = (node: Node<ComponentDataType>) => (
 );
 
 const isPassiveConnectorComponent = (node: Node<ComponentDataType>) => (
-  ['SolderJoint', 'WAGO_2X', 'WAGO_3X'].includes(node.data.technicalID)
+  ['SolderJoint', 'WAGO_2X', 'WAGO_3X', 'WAGO_5X'].includes(node.data.technicalID)
 );
 
 const diagramIssueOptions = (
@@ -2496,6 +2496,38 @@ const runNetworkRules = (context: DiagramCheckContext, settings: DiagramCheckSet
   return issues;
 };
 
+const checkCustomComponentsUsed = (context: DiagramCheckContext): DiagramCheckIssue[] => {
+  const issues: DiagramCheckIssue[] = [];
+  const customNodes = context.nodes.filter((node) => {
+    return node.data?.componentRef?.source === 'local';
+  });
+
+  if (customNodes.length > 0) {
+    const componentNames = customNodes.map((node) => componentName(node)).join(', ');
+    customNodes.forEach((node) => {
+      issues.push(translatedIssue(
+        'component-rules',
+        'customComponentUsed',
+        `custom-component-used-${node.id}`,
+        'warning',
+        { component: componentNames },
+        [nodeTarget(node)],
+        {
+          priority: 1,
+          specificity: 10,
+          fingerprint: {
+            scope: 'diagram',
+            key: 'custom-component-used',
+            problem: 'custom-component-used',
+          },
+        },
+      ));
+    });
+  }
+
+  return issues;
+};
+
 const runComponentRules = (context: DiagramCheckContext) => {
   const issues: DiagramCheckIssue[] = [];
   const mainsInputRequirements: {
@@ -2653,6 +2685,7 @@ const runComponentRules = (context: DiagramCheckContext) => {
 
   return [
     ...issues,
+    ...checkCustomComponentsUsed(context),
     ...checkUnusedRequiredFunctionalGroup(context),
     ...checkDigitalLedSignalGroupGroundMissing(context),
     ...checkControlledOutputWithoutControlInput(context),
@@ -2723,6 +2756,7 @@ export const diagramCheckRules: DiagramCheckRule[] = [
     get title() { return ruleText('component-rules', 'title'); },
     get description() { return ruleText('component-rules', 'description'); },
     issueKeys: [
+      'customComponentUsed',
       'requiredPinUnconnected',
       'groundMissing',
       'powerMissing',

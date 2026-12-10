@@ -22,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./MHC_PWMBoard.jpg",
+        "url": "./MHC_PWMBoard.svg",
         "width": 332,
         "height": 198
       },
@@ -37,11 +37,11 @@ export default defineComponent({
         "name": "Power supply input +",
         "description": "power supply in +",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 43,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -62,18 +62,18 @@ export default defineComponent({
         "behavior": {
           "preferredLineWidth": 4
         },
-        internallyProtected: true
+        "internallyProtected": true
       },
       {
         "id": "GND",
         "name": "GND (input)",
         "description": "GND",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 65,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -101,11 +101,11 @@ export default defineComponent({
         "name": "PWM input 1",
         "description": "PWM input 1",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 87,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -133,11 +133,11 @@ export default defineComponent({
         "name": "PWM input 2",
         "description": "PWM input 2",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 109,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -165,11 +165,11 @@ export default defineComponent({
         "name": "PWM input 3",
         "description": "PWM input 3",
         "type": "source",
-        "x": 20,
+        "x": 23.5,
         "y": 131,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "left",
         "position": "left",
@@ -197,11 +197,11 @@ export default defineComponent({
         "name": "Power output +",
         "description": "Power output + (fused)",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 48,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -229,11 +229,11 @@ export default defineComponent({
         "name": "PWM output 1",
         "description": "PWM Output 1",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 70,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -262,11 +262,11 @@ export default defineComponent({
         "name": "PWM output 2",
         "description": "PWM Output 2",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 91,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -295,11 +295,11 @@ export default defineComponent({
         "name": "PWM output 3",
         "description": "PWM Output 3",
         "type": "source",
-        "x": 312,
+        "x": 308.5,
         "y": 113,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -336,7 +336,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -347,7 +347,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -358,7 +358,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -369,7 +369,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -380,7 +380,7 @@ export default defineComponent({
             "value": 7.5,
             "label": "7.5 A",
             "image": {
-              "url": "./miniOTO_7.5A_top.jpg",
+              "url": "./miniOTO_7.5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -391,7 +391,7 @@ export default defineComponent({
             "value": 10,
             "label": "10 A",
             "image": {
-              "url": "./miniOTO_10A_top.jpg",
+              "url": "./miniOTO_10A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -402,7 +402,7 @@ export default defineComponent({
             "value": 15,
             "label": "15 A",
             "image": {
-              "url": "./miniOTO_15A_top.jpg",
+              "url": "./miniOTO_15A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -430,18 +430,18 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
-            "x": 88,
-            "y": 40
+            "x": 198,
+            "y": 84
           },
           {
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -452,7 +452,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -463,7 +463,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -491,7 +491,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -502,7 +502,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -513,7 +513,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -524,7 +524,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -552,7 +552,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -563,7 +563,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -574,7 +574,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -585,7 +585,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -612,6 +612,63 @@ export default defineComponent({
         "nominalCurrentField": "Fuse"
       }
     ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "fuse-supply",
+          "type": "fuse",
+          "terminals": {"a": "VIN", "b": "VOUT"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045, "7.5": 0.038, "10": 0.0308, "15": 0.0265},
+              "by": {"select": "Fuse"},
+              "default": 0.0265
+            },
+            "nominalCurrentA": {"select": "Fuse"}
+          }
+        },
+        {
+          "id": "fuse-pwm1",
+          "type": "fuse",
+          "terminals": {"a": "GND", "b": "PWMOUT1"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045},
+              "by": {"select": "Fuse1"},
+              "default": 0.045
+            },
+            "nominalCurrentA": {"select": "Fuse1"}
+          }
+        },
+        {
+          "id": "fuse-pwm2",
+          "type": "fuse",
+          "terminals": {"a": "GND", "b": "PWMOUT2"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045},
+              "by": {"select": "Fuse2"},
+              "default": 0.045
+            },
+            "nominalCurrentA": {"select": "Fuse2"}
+          }
+        },
+        {
+          "id": "fuse-pwm3",
+          "type": "fuse",
+          "terminals": {"a": "GND", "b": "PWMOUT3"},
+          "parameters": {
+            "resistanceOhm": {
+              "table": {"2": 0.105, "3": 0.071, "4": 0.05, "5": 0.045},
+              "by": {"select": "Fuse3"},
+              "default": 0.045
+            },
+            "nominalCurrentA": {"select": "Fuse3"}
+          }
+        }
+      ]
+    },
     "runtime": {
       "inputFieldsBox": {
         "x": 156,

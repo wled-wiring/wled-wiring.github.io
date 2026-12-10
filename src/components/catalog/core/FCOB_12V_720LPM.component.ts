@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./FCOB_12V_720LPM.png",
+        "url": "./FCOB_12V_720LPM.svg",
         "width": 107,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.05
     },
     "handles": [
       {
@@ -43,8 +43,8 @@ export default defineComponent({
         "y": 2,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -76,8 +76,8 @@ export default defineComponent({
         "y": 19,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 4,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -109,8 +109,8 @@ export default defineComponent({
         "y": 22.8,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -139,8 +139,8 @@ export default defineComponent({
         "y": 2,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -172,8 +172,8 @@ export default defineComponent({
         "y": 19,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 4,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -205,8 +205,8 @@ export default defineComponent({
         "y": 22.8,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -235,8 +235,8 @@ export default defineComponent({
         "y": 2,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 11,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -269,8 +269,8 @@ export default defineComponent({
         "y": 19,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 11,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -299,11 +299,11 @@ export default defineComponent({
         "description": "GND",
         "type": "source",
         "x": 0,
-        "y": 22.4,
+        "y": 22.8,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 11,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {

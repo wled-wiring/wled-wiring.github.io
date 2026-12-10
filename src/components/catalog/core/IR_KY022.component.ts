@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./IR_KY022.png",
+        "url": "./IR_KY022.svg",
         "width": 106,
         "height": 62
       },
@@ -32,7 +32,7 @@ export default defineComponent({
         "description": "GND",
         "type": "source",
         "x": 5,
-        "y": 28,
+        "y": 20.4,
         "xalign": "start",
         "yalign": "start",
         "width": 10,
@@ -66,7 +66,7 @@ export default defineComponent({
         "description": "Supply voltage",
         "type": "source",
         "x": 5,
-        "y": 38.4,
+        "y": 31,
         "xalign": "start",
         "yalign": "start",
         "width": 10,
@@ -99,7 +99,7 @@ export default defineComponent({
         "description": "Output",
         "type": "source",
         "x": 5,
-        "y": 49.2,
+        "y": 41.6,
         "xalign": "start",
         "yalign": "start",
         "width": 10,

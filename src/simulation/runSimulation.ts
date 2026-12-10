@@ -21,6 +21,8 @@ import { getLedCurrentA, getLedCurrentCurveParameters } from "./ledCurrentLookup
 import { logSimulationDiodeStateChanges } from "./simulationDebug";
 import type {
   LinearSystem,
+  SimulationAnalogLedChannelVoltagePoint,
+  SimulationAnalogLedChannelVoltageResult,
   SimulationCheckIssue,
   SimulationElement,
   SimulationIssueFormattedNumber,
@@ -46,6 +48,7 @@ export type RunSimulationResult =
 const MIN_RESISTANCE_OHM = 1e-9;
 const MAX_NONLINEAR_ITERATIONS = 100;
 const LED_CURRENT_CONVERGENCE_A = 0.000005;
+const ANALOG_LED_CURRENT_CONVERGENCE_A = 0.000005;
 const CONSTANT_POWER_CURRENT_CONVERGENCE_A = 0.000005;
 const SOURCE_VOLTAGE_CONVERGENCE_V = 0.00005;
 const DIODE_VOLTAGE_TOLERANCE_V = 0.0005;
@@ -72,6 +75,7 @@ type LinearDcModel = {
 };
 
 type LedCurrentByElementId = Map<string, number>;
+type AnalogLedCurrentByElementId = Map<string, number>;
 type ConstantPowerCurrentByElementId = Map<string, number>;
 
 type VoltageSourceState = {
@@ -425,6 +429,99 @@ const relaxedCurrents = <CurrentMap extends Map<string, number>>(
   });
 
   return relaxed as CurrentMap;
+};
+
+const createInitialAnalogLedCurrents = (model: SimulationModel): AnalogLedCurrentByElementId => {
+  const currents = new Map<string, number>();
+
+  model.elements.forEach((element) => {
+    if(element.type !== "currentSource" || !element.analogLedPosition) return;
+    currents.set(element.id, 0);
+  });
+
+  return currents;
+};
+
+const computeAnalogLedCurrentsFromVoltages = (
+  model: SimulationModel,
+  circuitVoltages: Map<string, number>,
+  _previousCurrents: AnalogLedCurrentByElementId = new Map(),
+): AnalogLedCurrentByElementId => {
+  const currents = new Map<string, number>();
+
+  model.elements.forEach((element) => {
+    if(element.type !== "currentSource" || !element.analogLedPosition) return;
+
+    const positiveVoltage = circuitVoltages.get(element.terminals.positive);
+    const negativeVoltage = circuitVoltages.get(element.terminals.negative);
+    if(positiveVoltage === undefined || negativeVoltage === undefined) return;
+
+    const Vtotal = positiveVoltage - negativeVoltage;
+    const is = numberParameter(element.parameters, "_analogLedIs") ?? 0;
+    const k = numberParameter(element.parameters, "_analogLedK") ?? 0;
+    const Rs = numberParameter(element.parameters, "_analogLedRs") ?? 0;
+    const seriesR = numberParameter(element.parameters, "_analogLedSeriesR") ?? 0;
+    const N = Math.max(1, numberParameter(element.parameters, "_analogLedN") ?? 1);
+
+    if(is <= 0 || k <= 0 || Vtotal <= 0) {
+      currents.set(element.id, 0);
+      return;
+    }
+
+    // Find I such that: I = Is * (exp(k * V_led(I)) - 1)
+    // where V_led(I) = (Vtotal - I*seriesR)/N - I*Rs
+    // Use bisection for guaranteed convergence.
+    const f = (I: number): number => {
+      const Vled = Math.max(0, (Vtotal - I * seriesR) / N - I * Rs);
+      if(Vled > 5) return I - is * 1e200;
+      return I - is * (Math.exp(k * Vled) - 1);
+    };
+
+    // Find upper bound where f(I) > 0 (LED current is less than I)
+    let Ilo = 0;
+    let Ihi = Vtotal / (seriesR + Rs * N + 0.001);
+    while(f(Ihi) < 0 && Ihi < 1e6) Ihi *= 2;
+
+    if(f(Ihi) < 0) {
+      currents.set(element.id, Ihi);
+      return;
+    }
+
+    // Bisection
+    for(let iter = 0; iter < 60; iter++) {
+      const Imid = (Ilo + Ihi) / 2;
+      if(Ihi - Ilo < 1e-15) break;
+      if(f(Imid) < 0) {
+        Ilo = Imid;
+      } else {
+        Ihi = Imid;
+      }
+    }
+
+    currents.set(element.id, Math.max(0, (Ilo + Ihi) / 2));
+  });
+
+  return currents;
+};
+
+const maxAnalogLedCurrentDeltaA = (
+  current: AnalogLedCurrentByElementId,
+  next: AnalogLedCurrentByElementId,
+) => {
+  const elementIds = new Set([...current.keys(), ...next.keys()]);
+  let maxDeltaA = 0;
+
+  elementIds.forEach((elementId) => {
+    maxDeltaA = Math.max(maxDeltaA, Math.abs((current.get(elementId) ?? 0) - (next.get(elementId) ?? 0)));
+  });
+
+  return maxDeltaA;
+};
+
+const calculateAnalogLedDutyCycle = (brightnessPercent: number): number => {
+  const BRI = brightnessPercent * 255 / 100;
+  if(BRI < 21) return BRI / 2300;
+  return Math.pow((BRI + 41) / 296, 3);
 };
 
 const voltageSourceNominalVoltage = (element: SimulationElement) => {
@@ -841,6 +938,7 @@ const buildLinearDcModel = (
   voltageSourceStates: VoltageSourceStateByElementId = new Map(),
   dcdcInputStates: DcdcInputStateByElementId = new Map(),
   diodeStates: DiodeStateByElementId = new Map(),
+  analogLedCurrentByElementId: AnalogLedCurrentByElementId = new Map(),
 ): LinearDcModel => {
   const activeCircuitNodeIds = collectActiveCircuitNodeIds(model, diodeStates);
   const circuitNodeIndexById = createCircuitNodeIndexById({
@@ -885,12 +983,15 @@ const buildLinearDcModel = (
 
     if(element.type === "currentSource") {
       if(terminalsAreActive(activeCircuitNodeIds, element.terminals.positive, element.terminals.negative)) {
+        const currentA = element.analogLedPosition
+          ? (analogLedCurrentByElementId.get(element.id) ?? 0)
+          : numberParameter(element.parameters, "currentA");
         stampCurrentSource(
           rhs,
           circuitNodeIndexById,
           element.terminals.positive,
           element.terminals.negative,
-          numberParameter(element.parameters, "currentA"),
+          currentA,
         );
       }
     }
@@ -1056,6 +1157,108 @@ const createLedElementVoltageResults = (
     ...inputResults,
     ...outputResults,
   ];
+};
+
+const createAnalogLedChannelVoltageResults = (
+  model: SimulationModel,
+  circuitVoltages: Map<string, number>,
+): SimulationAnalogLedChannelVoltageResult[] => {
+  const channelPoints = new Map<string, SimulationAnalogLedChannelVoltagePoint[]>();
+
+  // Collect segment midpoint data from current source elements
+  model.elements.forEach((element) => {
+    if(!element.analogLedPosition || element.analogLedPosition.colorChannel === "supply") return;
+
+    const pos = element.analogLedPosition;
+    const key = `${element.componentId}:${element.sourceElementId ?? ""}:${pos.colorChannel}`;
+
+    const positiveVoltage = circuitVoltages.get(element.terminals.positive);
+    const negativeVoltage = circuitVoltages.get(element.terminals.negative);
+
+    if(!channelPoints.has(key)) channelPoints.set(key, []);
+    channelPoints.get(key)!.push({
+      distanceM: pos.distanceM,
+      segmentIndex: pos.segmentIndex,
+      channel: pos.colorChannel,
+      supplyVoltageV: positiveVoltage,
+      colorVoltageV: negativeVoltage,
+      deltaVoltageV: positiveVoltage !== undefined && negativeVoltage !== undefined
+        ? positiveVoltage - negativeVoltage
+        : undefined,
+    });
+  });
+
+  // Add boundary point at section start (distanceM=0)
+  // using virtual pin voltages. The last segment output IS the strip end,
+  // so no additional end boundary point is needed.
+  model.virtualPins.forEach((vp) => {
+    if(vp.kind !== "ledBoundary") return;
+
+    const handleId = vp.handleId;
+    const channelMatch = /^([A-Z]+)_(start)$/.exec(handleId);
+    if(!channelMatch) return;
+    const channel = channelMatch[1];
+
+    const component = model.components.find((c) => c.nodeId === vp.nodeId);
+    if(!component) return;
+
+    const sourceElementId = component.elementIds.find((eid) => {
+      const el = model.elements.find((e) => e.id === eid);
+      return el?.analogLedPosition?.colorChannel === channel;
+    });
+    const sourceEl = model.elements.find((e) => e.id === sourceElementId);
+    if(!sourceEl?.componentId) return;
+
+    const key = `${sourceEl.componentId}:${sourceEl.sourceElementId ?? ""}:${channel}`;
+    if(!channelPoints.has(key)) return;
+
+    const existingPoints = channelPoints.get(key)!;
+    if(existingPoints.length === 0) return;
+
+    // Get supply voltage from the corresponding supply virtual pin at start
+    const supplyVp = model.virtualPins.find((svp) =>
+      svp.kind === "ledBoundary" &&
+      svp.nodeId === vp.nodeId &&
+      svp.role === "supply" &&
+      /^\d+V_start$/.test(svp.handleId)
+    );
+
+    const colorVoltageV = circuitVoltages.get(vp.circuitNodeId ?? "");
+    const supplyVoltageV = supplyVp?.circuitNodeId ? circuitVoltages.get(supplyVp.circuitNodeId) : undefined;
+
+    const alreadyExists = existingPoints.some((p) => Math.abs(p.distanceM) < 0.001);
+    if(alreadyExists) return;
+
+    existingPoints.push({
+      distanceM: 0,
+      segmentIndex: -1,
+      channel,
+      supplyVoltageV,
+      colorVoltageV,
+      deltaVoltageV: supplyVoltageV !== undefined && colorVoltageV !== undefined
+        ? supplyVoltageV - colorVoltageV
+        : undefined,
+    });
+  });
+
+  const results: SimulationAnalogLedChannelVoltageResult[] = [];
+  channelPoints.forEach((points, key) => {
+    const [nodeId, sourceElementId, channel] = key.split(":");
+    const sortedPoints = points.sort((a, b) => a.distanceM - b.distanceM);
+    const deltaVoltages = sortedPoints
+      .map((p) => p.deltaVoltageV)
+      .filter((v): v is number => v !== undefined);
+
+    results.push({
+      nodeId,
+      sourceElementId: sourceElementId || undefined,
+      channel,
+      points: sortedPoints,
+      minDeltaVoltageV: deltaVoltages.length > 0 ? Math.min(...deltaVoltages) : undefined,
+    });
+  });
+
+  return results;
 };
 
 const createLedStripVoltageSummaryResults = (
@@ -1572,10 +1775,12 @@ const createSimulationResult = (
   values: number[],
   voltageSourceStates: VoltageSourceStateByElementId,
   dcdcInputStates: DcdcInputStateByElementId,
+  analogLedDutyCycle?: number,
 ): SimulationResult => {
   const circuitVoltages = createCircuitVoltages(model, linearModel, values);
   const ledElementVoltageResults = createLedElementVoltageResults(model, circuitVoltages);
   const ledStripVoltageSummaryResults = createLedStripVoltageSummaryResults(ledElementVoltageResults);
+  const analogLedChannelVoltageResults = createAnalogLedChannelVoltageResults(model, circuitVoltages);
   const pinCurrentById = createPinCurrentById(model, circuitVoltages);
 
   const rawWireResults = model.wires.map((wire) => {
@@ -1667,6 +1872,23 @@ const createSimulationResult = (
     ...wireAmpacityIssues,
   ];
 
+  // Info check: analog LEDs simulated at 100% when brightness < 100%
+  if(analogLedDutyCycle !== undefined && analogLedDutyCycle < 1) {
+    const brightnessPct = model.settings.brightnessPercent;
+    const dutyPct = (analogLedDutyCycle * 100).toFixed(1);
+    allCheckIssues.push(issue(
+      "analog-led-pwm-info",
+      simulationIssueText("analogLedPwmInfo.title"),
+      simulationIssueText("analogLedPwmInfo.description", {
+        brightness: brightnessPct,
+        dutyCycle: dutyPct,
+        factor: analogLedDutyCycle.toFixed(3),
+      }),
+      undefined,
+      "info",
+    ));
+  }
+
   return {
     modelVersion: 1,
     settings: model.settings,
@@ -1692,6 +1914,8 @@ const createSimulationResult = (
     wireResults,
     ledElementVoltageResults,
     ledStripVoltageSummaryResults,
+    analogLedChannelVoltageResults,
+    analogLedDutyCycle,
     checkIssues: allCheckIssues,
     status: allCheckIssues.some((item) => item.severity === "error")
       ? "error"
@@ -1718,7 +1942,21 @@ export const runSimulation = (
     };
   }
 
+  const customComponentIssues: SimulationCheckIssue[] = [];
+  const customNodes = nodes.filter((node) => node.data?.componentRef?.source === 'local');
+  if (customNodes.length > 0) {
+    const componentNames = customNodes.map((node) => node.data?.componentRef?.componentId ?? 'unknown').join(', ');
+    customComponentIssues.push(issue(
+      "simulation:custom-component-used",
+      simulationIssueText("customComponentUsed.title"),
+      simulationIssueText("customComponentUsed.description", { component: componentNames }),
+      undefined,
+      "warning",
+    ));
+  }
+
   let ledCurrentByElementId = createInitialLedCurrents(modelResult.model);
+  let analogLedCurrentByElementId = createInitialAnalogLedCurrents(modelResult.model);
   let constantPowerCurrentByElementId = createInitialConstantPowerCurrents(modelResult.model);
   let voltageSourceStates = createInitialVoltageSourceStates(modelResult.model);
   let dcdcInputStates = createInitialDcdcInputStates(modelResult.model);
@@ -1730,6 +1968,7 @@ export const runSimulation = (
     voltageSourceStates,
     dcdcInputStates,
     diodeStates,
+    analogLedCurrentByElementId,
   );
   let solverResult = sparseLinearSystemSolver.solve(linearModel.system);
   let converged = false;
@@ -1787,6 +2026,11 @@ export const runSimulation = (
       diodeStates,
       iteration,
     );
+    const rawNextAnalogLedCurrentByElementId = computeAnalogLedCurrentsFromVoltages(modelResult.model, circuitVoltages, analogLedCurrentByElementId);
+    const nextAnalogLedCurrentByElementId = relaxedCurrents(
+      analogLedCurrentByElementId,
+      rawNextAnalogLedCurrentByElementId,
+    );
 
     if(
       maxLedCurrentDeltaA(ledCurrentByElementId, rawNextLedCurrentByElementId) <= LED_CURRENT_CONVERGENCE_A &&
@@ -1794,11 +2038,13 @@ export const runSimulation = (
         constantPowerCurrentByElementId,
         rawNextConstantPowerCurrentByElementId,
       ) <= CONSTANT_POWER_CURRENT_CONVERGENCE_A &&
+      maxAnalogLedCurrentDeltaA(analogLedCurrentByElementId, rawNextAnalogLedCurrentByElementId) <= ANALOG_LED_CURRENT_CONVERGENCE_A &&
       sourceUpdate.maxVoltageDeltaV <= SOURCE_VOLTAGE_CONVERGENCE_V &&
       dcdcInputUpdate.maxCurrentDeltaA <= DCDC_INPUT_CURRENT_CONVERGENCE_A &&
       !diodeUpdate.changed
     ) {
       ledCurrentByElementId = rawNextLedCurrentByElementId;
+      analogLedCurrentByElementId = rawNextAnalogLedCurrentByElementId;
       constantPowerCurrentByElementId = rawNextConstantPowerCurrentByElementId;
       voltageSourceStates = sourceUpdate.nextStates;
       dcdcInputStates = dcdcInputUpdate.nextStates;
@@ -1808,6 +2054,7 @@ export const runSimulation = (
     }
 
     ledCurrentByElementId = nextLedCurrentByElementId;
+    analogLedCurrentByElementId = nextAnalogLedCurrentByElementId;
     constantPowerCurrentByElementId = nextConstantPowerCurrentByElementId;
     voltageSourceStates = sourceUpdate.nextStates;
     dcdcInputStates = dcdcInputUpdate.nextStates;
@@ -1819,6 +2066,7 @@ export const runSimulation = (
       voltageSourceStates,
       dcdcInputStates,
       diodeStates,
+      analogLedCurrentByElementId,
     );
     solverResult = sparseLinearSystemSolver.solve(linearModel.system);
   }
@@ -1856,6 +2104,9 @@ export const runSimulation = (
     };
   }
 
+  const analogLedDutyCycle = calculateAnalogLedDutyCycle(modelResult.model.settings.brightnessPercent);
+  const hasAnalogLeds = analogLedCurrentByElementId.size > 0;
+
   const result = createSimulationResult(
     edges,
     modelResult.model,
@@ -1866,12 +2117,13 @@ export const runSimulation = (
     solverResult.values ?? [],
     voltageSourceStates,
     dcdcInputStates,
+    hasAnalogLeds ? analogLedDutyCycle : undefined,
   );
 
   return {
     ok: true,
     model: modelResult.model,
     result,
-    issues: result.checkIssues,
+    issues: [...customComponentIssues, ...result.checkIssues],
   };
 };

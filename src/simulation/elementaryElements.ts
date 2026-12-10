@@ -69,6 +69,16 @@ export const ELEMENTARY_ELEMENT_METADATA = {
     requiredParameters: ["forwardVoltageV"],
     optionalParameters: [],
   },
+  analogLed: {
+    type: "analogLed",
+    terminals: ["supplyIn", "supplyOut"],
+    requiredParameters: [
+      "supplyResistanceOhm",
+      "segmentsPerMeter",
+      "ledsInSeriesPerSegmentAndColor",
+    ],
+    optionalParameters: [],
+  },
 } as const satisfies Record<ComponentSimulationElementType, ElementaryElementMetadata>;
 
 export const ELEMENTARY_ELEMENT_TYPES = Object.keys(

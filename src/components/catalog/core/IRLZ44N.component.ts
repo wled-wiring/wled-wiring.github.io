@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./IRLZ44N.jpg",
+        "url": "./IRLZ44N.svg",
         "width": 40,
         "height": 115
       },

@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./Router.png",
+        "url": "./Router.svg",
         "width": 200,
         "height": 132
       },
@@ -35,12 +35,12 @@ export default defineComponent({
         "name": "Ethernet",
         "description": "Ethernet (LAN)",
         "type": "source",
-        "x": 192,
+        "x": 198,
         "y": 100.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 16,
-        "height": 30,
+        "width": 6,
+        "height": 7,
         "postype": "right",
         "position": "left",
         "border": {

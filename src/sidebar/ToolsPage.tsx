@@ -1,12 +1,13 @@
-import { Button, Space, Tooltip, Typography, message } from 'antd';
-import { BranchesOutlined } from '@ant-design/icons';
-import { useEdges, useReactFlow, type Edge, type Node } from '@xyflow/react';
+import { Button, Space, Tooltip, Typography, message, Divider } from 'antd';
+import { BranchesOutlined, EditOutlined, CopyOutlined } from '@ant-design/icons';
+import { useEdges, useNodes, useReactFlow, type Edge, type Node } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
 
 import type { ComponentDataType, EdgeDataType } from '../types';
 import { useZustandStore } from '../utils/pathfinder_functions';
 import { rerouteAllWiresWithPathfinder } from '../utils/rotateWireRouting';
 import { useUndoRedo } from '../utils/undoRedo';
+import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 
 export const ToolsPage = () => {
   const {t} = useTranslation(['main']);
@@ -15,11 +16,22 @@ export const ToolsPage = () => {
   const [messageApi, messageContextHolder] = message.useMessage();
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
   const edges = useEdges();
+  const allNodes = useNodes();
   const wireCount = edges.filter((edge) => edge.type === 'editable-wire-type').length;
   const disabled = !pathFindingEnabled || wireCount === 0;
   const disabledTooltip = !pathFindingEnabled
     ? t('sidebar.tools.rerouteAllDisabledPF')
     : t('sidebar.tools.rerouteAllDisabledEmpty');
+
+  const selectedNode = allNodes.filter((n) => n.selected);
+  const hasSingleSelectedNode = selectedNode.length === 1;
+  const selectedCompData = hasSingleSelectedNode
+    ? (selectedNode[0].data as ComponentDataType)
+    : null;
+  const selectedCompDef = selectedCompData
+    ? getAllComponentDefinitions().find((def) => def.componentId === selectedCompData.technicalID)
+    : null;
+  const isSelectedLocal = selectedCompDef?.source.type === 'local';
 
   const rerouteAllWires = () => {
     if(disabled) return;
@@ -34,6 +46,19 @@ export const ToolsPage = () => {
       content: t('sidebar.tools.rerouteAllSuccess'),
       duration: 5,
     });
+  };
+
+  const handleEditSelectedComponent = () => {
+    if (!selectedCompDef) return;
+    const pkgId = selectedCompDef.source.type === 'local' && 'packageId' in selectedCompDef.source
+      ? selectedCompDef.source.packageId
+      : selectedCompDef.componentId;
+    window.open(`./?componentEditor=1&mode=editLocalTemplate&localPackageId=${encodeURIComponent(pkgId ?? selectedCompDef.componentId)}`, '_blank');
+  };
+
+  const handleCopyAsLocal = () => {
+    if (!selectedCompDef) return;
+    window.open(`./?componentEditor=1&mode=copyCoreAsLocal&coreComponentId=${encodeURIComponent(selectedCompDef.componentId)}`, '_blank');
   };
 
   return (
@@ -53,6 +78,27 @@ export const ToolsPage = () => {
         <Typography.Text type="secondary">
           {t('sidebar.tools.rerouteAllDescription')}
         </Typography.Text>
+
+        {hasSingleSelectedNode && selectedCompDef && (
+          <>
+            <Divider />
+            <Typography.Text strong style={{ fontSize: 13 }}>
+              {t('sidebar.tools.selectedComponent')}
+            </Typography.Text>
+            <Typography.Text>{selectedCompDef.componentId}</Typography.Text>
+            <Space>
+              {isSelectedLocal ? (
+                <Button icon={<EditOutlined />} onClick={handleEditSelectedComponent} block>
+                  {t('sidebar.tools.editLocalComponent')}
+                </Button>
+              ) : (
+                <Button icon={<CopyOutlined />} onClick={handleCopyAsLocal} block>
+                  {t('sidebar.tools.copyAsLocalComponent')}
+                </Button>
+              )}
+            </Space>
+          </>
+        )}
       </Space>
     </>
   );

@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./DCDC_mini.jpg",
+        "url": "./DCDC_mini.svg",
         "width": 57,
         "height": 36
       },
@@ -138,8 +138,8 @@ export default defineComponent({
         "y": 33,
         "xalign": "start",
         "yalign": "start",
-        "width": 3,
-        "height": 3,
+        "width": 6,
+        "height": 6,
         "postype": "centered",
         "position": "left",
         "border": {

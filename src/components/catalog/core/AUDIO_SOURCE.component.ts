@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./Audio_source.png",
+        "url": "./Audio_source.svg",
         "width": 200,
         "height": 111
       },
@@ -36,12 +36,12 @@ export default defineComponent({
         "name": "Line-Out",
         "description": "Audio output",
         "type": "source",
-        "x": 193.5,
-        "y": 78,
+        "x": 178,
+        "y": 95.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 16,
+        "width": 13,
+        "height": 13,
         "postype": "right",
         "position": "left",
         "border": {

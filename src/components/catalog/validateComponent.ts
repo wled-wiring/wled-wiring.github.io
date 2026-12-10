@@ -73,6 +73,7 @@ const KNOWN_SIMULATION_ELEMENT_TYPES: readonly ComponentSimulationElementUse['ty
   'digitalLed',
   'dcdcConverter',
   'diode',
+  'analogLed',
 ];
 
 const KNOWN_SIMULATION_PORT_TYPES = ['usbPowerPair'] as const;
@@ -105,11 +106,13 @@ const hasUniqueId = (
   });
 };
 
-const collectParameterRefs = (value: SimulationParameterRef, refs: {field: string[]; select: string[]}): void => {
+const collectParameterRefs = (value: SimulationParameterRef, refs: {field: string[]; select: string[]; ledSimulationOption: string[]; analogLedSimulationValue: string[]}): void => {
   if (typeof value !== 'object' || value === null) return;
   if ('field' in value) refs.field.push(value.field);
   if ('select' in value) refs.select.push(value.select);
   if ('table' in value) collectParameterRefs(value.by, refs);
+  if ('ledSimulationOption' in value) refs.ledSimulationOption.push(value.ledSimulationOption);
+  if ('analogLedSimulationValue' in value) refs.analogLedSimulationValue.push(value.analogLedSimulationValue);
 };
 
 export const validateComponentPackage = (componentPackage: ComponentPackage): ComponentValidationResult => {
@@ -137,6 +140,12 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
     if (definition.geometry.image.width <= 0 || definition.geometry.image.height <= 0) {
       addIssue(issues, 'error', 'component.geometry.image', 'Image width and height must be positive.');
     }
+  }
+
+  const assetIdSet = new Set(componentPackage.assets?.map((a) => a.id) ?? []);
+
+  if (definition.geometry.image?.assetId && !assetIdSet.has(definition.geometry.image.assetId)) {
+    addIssue(issues, 'error', 'component.geometry.image.assetId', `Referenced asset "${definition.geometry.image.assetId}" not found in assets.`);
   }
 
   const handleIds = definition.handles.map((handle) => handle.id);
@@ -210,6 +219,11 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
       if (!field.options.some((option) => option.value === field.selectedValue)) {
         addIssue(issues, 'error', `component.fields[${index}].selectedValue`, 'Selected value must exist in options.');
       }
+      field.options.forEach((option, optIndex) => {
+        if (option.image?.assetId && !assetIdSet.has(option.image.assetId)) {
+          addIssue(issues, 'error', `component.fields[${index}].options[${optIndex}].image.assetId`, `Referenced asset "${option.image.assetId}" not found in assets.`);
+        }
+      });
     }
   });
 
@@ -258,7 +272,7 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
         addIssue(issues, 'error', `component.simulation.elements[${index}].terminals`, `Unknown handle "${handleId}".`);
       }
     });
-    const refs = {field: [] as string[], select: [] as string[]};
+    const refs = {field: [] as string[], select: [] as string[], ledSimulationOption: [] as string[], analogLedSimulationValue: [] as string[]};
     Object.values(element.parameters ?? {}).forEach((parameter) => collectParameterRefs(parameter, refs));
     refs.field.forEach((fieldId) => {
       if (!fieldIdSet.has(fieldId)) addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `Unknown field "${fieldId}".`);
@@ -266,11 +280,23 @@ export const validateComponentPackage = (componentPackage: ComponentPackage): Co
     refs.select.forEach((fieldId) => {
       if (!fieldIdSet.has(fieldId)) addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `Unknown select field "${fieldId}".`);
     });
+    const ledSimOptions = componentPackage.component.runtime?.ledSimulationOptions;
+    refs.ledSimulationOption.forEach((optionKey) => {
+      if (!ledSimOptions || !(optionKey in ledSimOptions)) {
+        addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `LED simulation option "${optionKey}" not defined in runtime.ledSimulationOptions.`);
+      }
+    });
+    const analogInputs = componentPackage.component.runtime?.analogLedSimulationInputs;
+    refs.analogLedSimulationValue.forEach((inputKey) => {
+      if (!analogInputs || !(inputKey in analogInputs)) {
+        addIssue(issues, 'error', `component.simulation.elements[${index}].parameters`, `Analog LED simulation input "${inputKey}" not defined in runtime.analogLedSimulationInputs.`);
+      }
+    });
   });
 
   componentPackage.assets?.forEach((asset, index) => {
-    if (asset.dataUrl && asset.dataUrl.length > 1024) {
-      addIssue(issues, 'error', `assets[${index}].dataUrl`, 'Embedded assets are limited to 1 kB.');
+    if (asset.dataUrl && asset.dataUrl.length > 262144) {
+      addIssue(issues, 'error', `assets[${index}].dataUrl`, 'Embedded assets are limited to 256 kB.');
     }
   });
 

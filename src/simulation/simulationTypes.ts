@@ -33,7 +33,8 @@ export type SimulationParameterRef =
   | {select: string; default?: SimulationParameterPrimitive}
   | {table: Record<string, number>; by: SimulationParameterRef; default?: number}
   | {ledCurve: string; colorMode: "settings.ledColorMode"}
-  | {ledSimulationOption: "supplyResistance" | "gndResistance" | "currentCurve"};
+  | {ledSimulationOption: "supplyResistance" | "gndResistance" | "currentCurve"}
+  | {analogLedSimulationValue: string};
 
 export type ComponentSimulationElementType =
   | "resistor"
@@ -44,7 +45,8 @@ export type ComponentSimulationElementType =
   | "fuse"
   | "digitalLed"
   | "dcdcConverter"
-  | "diode";
+  | "diode"
+  | "analogLed";
 
 type ComponentSimulationElementBase<
   TypeName extends ComponentSimulationElementType,
@@ -137,6 +139,12 @@ export type DiodeSimulationElementUse = ComponentSimulationElementBase<
   {forwardVoltageV: SimulationParameterRef}
 >;
 
+export type AnalogLedSimulationElementUse = ComponentSimulationElementBase<
+  "analogLed",
+  Record<string, string>,
+  Record<string, SimulationParameterRef>
+>;
+
 export type ComponentSimulationElementUse =
   | ResistorSimulationElementUse
   | ShortBridgeSimulationElementUse
@@ -146,7 +154,8 @@ export type ComponentSimulationElementUse =
   | FuseSimulationElementUse
   | DigitalLedSimulationElementUse
   | DcdcConverterSimulationElementUse
-  | DiodeSimulationElementUse;
+  | DiodeSimulationElementUse
+  | AnalogLedSimulationElementUse;
 
 export type ComponentSimulationElementTerminalMap = ComponentSimulationElementUse["terminals"];
 
@@ -235,6 +244,11 @@ export type SimulationElement = {
     sectionIndex: number;
     logicLedIndex: number;
     physicalLedCount: number;
+  };
+  analogLedPosition?: {
+    distanceM: number;
+    segmentIndex: number;
+    colorChannel: string;
   };
 };
 
@@ -334,6 +348,23 @@ export type SimulationLedStripVoltageSummaryResult = {
   elementCount: number;
 };
 
+export type SimulationAnalogLedChannelVoltagePoint = {
+  distanceM: number;
+  segmentIndex: number;
+  channel: string;
+  supplyVoltageV?: number;
+  colorVoltageV?: number;
+  deltaVoltageV?: number;
+};
+
+export type SimulationAnalogLedChannelVoltageResult = {
+  nodeId: string;
+  sourceElementId?: string;
+  channel: string;
+  points: SimulationAnalogLedChannelVoltagePoint[];
+  minDeltaVoltageV?: number;
+};
+
 export type SimulationTarget =
   | {type: "node"; nodeId: string}
   | {type: "pin"; nodeId: string; handleId: string}
@@ -372,6 +403,8 @@ export type SimulationResult = {
   wireResults: SimulationWireResult[];
   ledElementVoltageResults: SimulationLedElementVoltageResult[];
   ledStripVoltageSummaryResults: SimulationLedStripVoltageSummaryResult[];
+  analogLedChannelVoltageResults: SimulationAnalogLedChannelVoltageResult[];
+  analogLedDutyCycle?: number;
   checkIssues: SimulationCheckIssue[];
   status: SimulationStatus;
 };

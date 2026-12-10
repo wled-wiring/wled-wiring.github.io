@@ -1,7 +1,7 @@
 
-import { useReactFlow, useUpdateNodeInternals, getViewportForBounds, Rect, type Node} from '@xyflow/react';
+import { useReactFlow, getViewportForBounds, Rect, type Edge, type Node} from '@xyflow/react';
 import { Flex, Button, Divider, theme, Modal, Tooltip, message, Select, Input, Typography } from 'antd';
-import {CopyOutlined} from '@ant-design/icons'
+import {CopyOutlined, SaveOutlined, FileAddOutlined, FolderOpenOutlined, DownloadOutlined, LinkOutlined} from '@ant-design/icons'
 import { useState } from 'react';
 
 import { useTranslation } from "react-i18next";
@@ -14,12 +14,14 @@ import {
 import { useDiagramCheckResultStore } from '../check/diagramCheckResultStore';
 import { getCurrentURL, getAdaptedBounds } from '../utils/utils_functions';
 import { createDiagramExportJson } from '../utils/exportModel';
-import { applyComponentTemplateUpdatesToNodes, findNodeComponentTemplateUpdates } from '../utils/componentTemplateUpdates';
+import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore';
 import { useUndoRedo } from '../utils/undoRedo';
 import { parseImportedFlow, type ImportedFlow } from '../utils/diagramModel';
 import { markAutosaveManuallySaved } from '../utils/autosaveStorage';
 import { useAutosaveSettingsStore } from '../utils/autosaveSettingsStore';
 import { useDiagramSaveStatusStore } from '../utils/diagramSaveStatusStore';
+import { createDiagramSaveFingerprint } from '../utils/diagramSaveFingerprint';
+import type { ComponentDataType, EdgeDataType } from '../types';
 
 type WritableFileHandle = {
   name: string;
@@ -110,10 +112,8 @@ export const ImportExportPage = () => {
   const {t} = useTranslation(['main']);
   const { token } = theme.useToken();
   const reactFlow = useReactFlow();
-  const updateNodeInternals = useUpdateNodeInternals();
   const [messageApi, messageContextHolder] = message.useMessage();
-  const [modalApi, modalContextHolder] = Modal.useModal();
-  const { clearHistory, takeSnapshot } = useUndoRedo();
+  const { clearHistory } = useUndoRedo();
   const setDiagramCheckSettingsFromExport = useDiagramCheckSettingsStore((state) => state.setSettingsFromExport);
   const clearDiagramCheckResult = useDiagramCheckResultStore((state) => state.clearResult);
   const autosaveEnabled = useAutosaveSettingsStore((state) => state.autosaveEnabled);
@@ -123,34 +123,8 @@ export const ImportExportPage = () => {
   const [saveAsModalOpen, setSaveAsModalOpen] = useState(false);
   const [saveAsFileName, setSaveAsFileName] = useState(DefaultModelFileName);
 
-  const askForComponentTemplateUpdates = (loadedNodes: Node[]) => {
-    const updateInfos = findNodeComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
-    if(updateInfos.length===0) return;
-
-    modalApi.confirm({
-      title: t('message.componentUpdatesAvailableTitle'),
-      content: t('message.componentUpdatesAvailableDescription', { count: updateInfos.length }),
-      okText: t('message.componentUpdatesApplyAll'),
-      cancelText: t('message.componentUpdatesSkip'),
-      onOk: () => {
-        let updatedNodeIds: string[] = [];
-        takeSnapshot('component template update');
-        reactFlow.setNodes((currentNodes) => {
-          const result = applyComponentTemplateUpdatesToNodes(currentNodes);
-          updatedNodeIds = result.updatedNodeIds;
-          return result.nodes;
-        });
-        setTimeout(() => {
-          updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
-        }, 0);
-        messageApi.open({
-          type: 'success',
-          content: t('message.componentUpdatesAllApplied', { count: updateInfos.length }),
-          duration: 5,
-        });
-      },
-    });
-  };
+  // The diagram (App.tsx) owns the update dialog, so both load paths behave the same.
+  const askForComponentTemplateUpdates = useComponentUpdateRequestStore((state) => state.requestUpdatePrompt);
 
   function createInfoElement(nodesBounds:Rect, textScalefactor:number, textOffset:number):HTMLElement{
     const element=document.createElement('div');
@@ -296,6 +270,22 @@ export const ImportExportPage = () => {
     new Blob([createDiagramExportJson(reactFlow)], { type: 'application/json' })
   );
 
+  const markCurrentDiagramSaved = () => {
+    markDiagramSaved(createDiagramSaveFingerprint(
+      reactFlow.getNodes() as Node<ComponentDataType>[],
+      reactFlow.getEdges() as Edge<EdgeDataType>[],
+      useDiagramCheckSettingsStore.getState().settings,
+    ));
+  };
+
+  const markImportedDiagramSaved = (flow: ImportedFlow) => {
+    markDiagramSaved(createDiagramSaveFingerprint(
+      flow.nodes as Node<ComponentDataType>[],
+      flow.edges as Edge<EdgeDataType>[],
+      flow.checkSettings,
+    ));
+  };
+
   const markCurrentModelAsManuallySaved = (fileName: string) => {
     if(!autosaveEnabled) return;
 
@@ -317,7 +307,7 @@ export const ImportExportPage = () => {
     downloadBlob(createModelBlob(), nextFileName);
     setDocumentFileName(nextFileName);
     markCurrentModelAsManuallySaved(nextFileName);
-    markDiagramSaved();
+    markCurrentDiagramSaved();
     messageApi.open({
       type: 'success',
       content: t('message.saveModelDownloadStarted'),
@@ -332,7 +322,7 @@ export const ImportExportPage = () => {
         const nextFileName = sanitizeModelFileName(modelFileHandle.name);
         setDocumentFileName(nextFileName);
         markCurrentModelAsManuallySaved(nextFileName);
-        markDiagramSaved();
+        markCurrentDiagramSaved();
         messageApi.open({
           type: 'success',
           content: t('message.saveModelSuccess'),
@@ -360,7 +350,7 @@ export const ImportExportPage = () => {
         const nextFileName = sanitizeModelFileName(fileHandle.name);
         setDocumentFileName(nextFileName);
         markCurrentModelAsManuallySaved(nextFileName);
-        markDiagramSaved();
+        markCurrentDiagramSaved();
         messageApi.open({
           type: 'success',
           content: t('message.saveModelSuccess'),
@@ -390,7 +380,7 @@ export const ImportExportPage = () => {
     clearHistory();
     setDocumentFileName(sanitizeModelFileName(fileName));
     setModelFileHandle(fileHandle);
-    markDiagramSaved();
+    markImportedDiagramSaved(flow);
     messageApi.open({
       type: 'success',
       content: t('message.loadModelSuccess'),
@@ -512,7 +502,6 @@ export const ImportExportPage = () => {
 
     return <div id="componentPageDiv">
       {messageContextHolder}
-      {modalContextHolder}
       <Flex  gap="small" id="componentPageFlexDiv" vertical>
         <Divider key={"Divider1" }
             style={{fontSize: token.fontSize}}
@@ -523,13 +512,16 @@ export const ImportExportPage = () => {
           {t('sidebar.export.currentFile', { name: documentFileName })}
         </Typography.Text>
         <Button
+          icon={<SaveOutlined />}
           onClick={handleSave}
         >{t('sidebar.export.buttonSave')}</Button>
         <Button
+          icon={<FileAddOutlined />}
           onClick={handleSaveAs}
         >{t('sidebar.export.buttonSaveAs')}</Button>
         <Button
-           onClick={handleOpenFile}
+          icon={<FolderOpenOutlined />}
+          onClick={handleOpenFile}
         >{t('sidebar.export.buttonOpen')}</Button>
         <Divider key={"Divider2" }
             style={{fontSize: token.fontSize}}
@@ -537,12 +529,15 @@ export const ImportExportPage = () => {
             {t('sidebar.export.dividerExport')}
         </Divider>
         <Button
+           icon={<DownloadOutlined />}
            onClick={() => { void exportDiagramImage('png', toPng); }}
         >{t('sidebar.export.buttonExportPNG')}</Button>
         <Button
+           icon={<DownloadOutlined />}
            onClick={() => { void exportDiagramImage('jpg', toJpeg); }}
         >{t('sidebar.export.buttonExportJPEG')}</Button>
         <Button
+           icon={<DownloadOutlined />}
            onClick={() => { void exportDiagramImage('svg', toSvg); }}
         >{t('sidebar.export.buttonExportSVG')}</Button>
         
@@ -553,6 +548,7 @@ export const ImportExportPage = () => {
         {t('sidebar.export.dividerShare')}
       </Divider>
       <Button
+          icon={<LinkOutlined />}
           onClick={() => {
             setShareLink("");
             setOpen(true);

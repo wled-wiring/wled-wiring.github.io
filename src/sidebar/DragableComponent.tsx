@@ -35,7 +35,7 @@ export const DragableComponent: FC<FlowNodeProps> = function Box({data}) {
       isDragging: monitor.isDragging(),
       handlerId: monitor.getHandlerId(),
     }),
-  }))
+  }), [data])
 
   const opacity = isDragging ? 0.4 : 1
   return (

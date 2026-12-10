@@ -38,6 +38,54 @@ html, body {
   flex-direction: column;
 }
 
+.component-page-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #fff;
+}
+
+.component-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.component-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  background: #fafafa;
+  color: rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.component-pill:hover {
+  color: #1677ff;
+  border-color: #1677ff;
+}
+
+.component-pill--active {
+  color: #fff;
+  background: #1677ff;
+  border-color: #1677ff;
+}
+
+.component-pill--active:hover {
+  color: #fff;
+  background: #4096ff;
+  border-color: #4096ff;
+}
+
 .component-group-grid {
   display: grid;
   gap: 10px;
@@ -137,12 +185,20 @@ html, body {
   grid-template-columns: minmax(360px, 1fr) minmax(340px, 0.85fr);
   min-height: 0;
   padding: 12px;
+  align-items: start;
 }
 
-.component-editor-form,
-.component-editor-preview {
+.component-editor-form {
   min-width: 0;
   overflow: auto;
+}
+
+.component-editor-preview {
+  min-width: 0;
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
 }
 
 .component-editor-flow {
@@ -310,4 +366,15 @@ textarea.info-node-textarea {
   height: 4px;
   padding: 2px;
   font-size: 10px;
+}
+
+.select-option-table-selected-row td {
+  background-color: #e6f4ff !important;
+}
+
+.validation-highlight {
+  outline: 2px solid #ff4d4f;
+  outline-offset: 3px;
+  border-radius: 4px;
+  transition: outline-color 0.2s ease;
 }

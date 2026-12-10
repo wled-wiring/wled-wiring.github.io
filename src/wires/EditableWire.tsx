@@ -13,7 +13,7 @@ import {
 
 import { useTranslation } from "react-i18next";
 
-import {InputNumber, Flex, Tooltip, Popover, ColorPicker, ColorPickerProps, Radio, Select} from 'antd';
+import {InputNumber, Flex, Tooltip, Popover, ColorPicker, Radio, Select} from 'antd';
 
 import {DeleteOutlined, ColumnWidthOutlined, InfoCircleOutlined, ShareAltOutlined, BranchesOutlined} from '@ant-design/icons'
 import Icon from '@ant-design/icons';
@@ -21,7 +21,7 @@ import Icon from '@ant-design/icons';
 import LineWidthSvg from '../icons/linewidth.svg?react';
 import CrosssectionSvg from '../icons/crosssection.svg?react';
 
-import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
+import { WIRE_COLOR_PICKER_PRESETS, customColorPanelRender } from "../utils/wireColors";
 
 import "./EditableWire.css";
 import { WireInfoNode } from "../components/catalog/internalTemplates.ts";
@@ -371,6 +371,8 @@ export default function EditableWire ({
   const edgeData = data as EdgeDataType;
   const checkHighlighted=Boolean(edgeData.checkHighlighted);
   const simulationHighlighted=Boolean(edgeData.simulationHighlighted);
+  const componentUpdateHighlighted=Boolean(edgeData.componentUpdateHighlighted);
+  const wideHighlighted=checkHighlighted || simulationHighlighted || componentUpdateHighlighted;
 
   const edgePoints = edgeData.edgePoints ?? [];
 
@@ -431,13 +433,13 @@ export default function EditableWire ({
     window.localStorage.getItem(SEGMENT_DRAG_DEBUG_STORAGE_KEY) === '1'
   );
 
-  const debugSegmentDrag = (message: string, details?: unknown) => {
+  const debugSegmentDrag = useCallback((message: string, details?: unknown) => {
     if(!segmentDragDebugEnabled) return;
 
     const timestamp = new Date().toLocaleTimeString();
     setSegmentDragDebugMessage(`${timestamp} ${message}`);
     console.debug('[wire-segment-drag]', message, details ?? '');
-  };
+  }, [segmentDragDebugEnabled]);
 
   const cloneSegmentDragNodes = (nodes: Node[]) => nodes.map((node) => ({
     ...node,
@@ -781,7 +783,7 @@ export default function EditableWire ({
   }
 
 
-  const cleanupSegmentDrag = () => {
+  const cleanupSegmentDrag = useCallback(() => {
     const hadTouchDrag = segmentDragRef.current?.inputType === 'touch';
     globalSegmentDragSession += 1;
     globalSegmentDragCleanup?.();
@@ -796,7 +798,7 @@ export default function EditableWire ({
       suppressSegmentTouchDragUntilRef.current = window.performance.now() + SEGMENT_TOUCH_DRAG_RESTART_SUPPRESS_MS;
     }
     debugSegmentDrag('cleanup segment drag');
-  };
+  }, [debugSegmentDrag]);
 
   const snapActive = (index: number) => {
     if(!edgePointDragSnapshotTakenRef.current) {
@@ -810,10 +812,19 @@ export default function EditableWire ({
     reactFlowInstance.updateEdgeData(id, new_data, {replace: true});
   }
 
-  const releaseAllActive = (index?: number) => {
+  const releaseAllActive = useCallback((index?: number) => {
     const edge = reactFlowInstance.getEdge(id);
     const currentEdgeData = edge?.data as EdgeDataType | undefined;
     if(!edge || !currentEdgeData) return;
+
+    const hasActivePoint = index === undefined
+      ? (currentEdgeData.edgePoints ?? []).some((p) => p.active !== -1)
+      : (currentEdgeData.edgePoints ?? [])[index]?.active !== -1;
+
+    if(!hasActivePoint) {
+      edgePointDragSnapshotTakenRef.current = false;
+      return;
+    }
 
     const nextEdgePoints = (currentEdgeData.edgePoints ?? []).map((point, pointIndex) => ({
       ...point,
@@ -828,7 +839,7 @@ export default function EditableWire ({
       },
     });
     edgePointDragSnapshotTakenRef.current = false;
-  }
+  }, [id, reactFlowInstance]);
 
   const moveEdge = (activeEdge: number,  clientX: number, clientY: number, index: number) => {
     if (activeEdge === -1) {
@@ -1736,11 +1747,6 @@ export default function EditableWire ({
     </>
   );
 
-
-  const customColorPanelRender: ColorPickerProps['panelRender'] = (_,{ components: { Presets } }) => (
-        <Presets />
-  );
-
   useEffect(() => {
     setNotMooved(Boolean(selected));
   }, [selected]);
@@ -1781,7 +1787,7 @@ export default function EditableWire ({
       window.removeEventListener('touchcancel', handleRelease);
       window.removeEventListener('blur', handleRelease);
     };
-  });
+  }, [cleanupSegmentDrag, releaseAllActive]);
 
   const [openColorPicker, setOpenColorPicker] = useState(false);
   const [openWireCrosssection, setOpenWireCrosssection] = useState(false);
@@ -1820,7 +1826,7 @@ export default function EditableWire ({
             interactionWidth={0}
             style = {{
               stroke: selected ? `${edgeData.color_selected}` : `${edgeData?.color}`,
-              strokeWidth: (checkHighlighted || simulationHighlighted) ? edgeData.width + 3 : edgeData.width,
+              strokeWidth: wideHighlighted ? edgeData.width + 3 : edgeData.width,
               strokeLinecap: "round",
               strokeLinejoin: "round",
               //fill: "none",
@@ -1828,7 +1834,9 @@ export default function EditableWire ({
                 ? "drop-shadow(0px 0px 4px #1677ff)"
                 : checkHighlighted
                   ? "drop-shadow(0px 0px 4px #faad14)"
-                  : (edgeData.correspondingInfoNodeSelected?"drop-shadow(0px 0px 2px)":""), //url(/filters.svg#double)
+                  : componentUpdateHighlighted
+                    ? "drop-shadow(0px 0px 4px #eb2f96)"
+                    : (edgeData.correspondingInfoNodeSelected?"drop-shadow(0px 0px 2px)":""), //url(/filters.svg#double)
             }}
           />
           <path
@@ -1870,7 +1878,7 @@ export default function EditableWire ({
           key={`edge${id}_corner${index}`}
           cx={x}
           cy={y}
-          r={((checkHighlighted || simulationHighlighted) ? edgeData.width + 3 : edgeData.width) / 2}
+          r={(wideHighlighted ? edgeData.width + 3 : edgeData.width) / 2}
           fill={selected ? `${edgeData.color_selected}` : `${edgeData.color}`}
           stroke={selected ? `${edgeData.color_selected}` : `${edgeData.color}`}
           strokeWidth={0}
@@ -1880,7 +1888,9 @@ export default function EditableWire ({
               ? "drop-shadow(0px 0px 4px #1677ff)"
               : checkHighlighted
                 ? "drop-shadow(0px 0px 4px #faad14)"
-                : (edgeData.correspondingInfoNodeSelected ? "drop-shadow(0px 0px 2px)" : ""),
+                : componentUpdateHighlighted
+                  ? "drop-shadow(0px 0px 4px #eb2f96)"
+                  : (edgeData.correspondingInfoNodeSelected ? "drop-shadow(0px 0px 2px)" : ""),
           }}
         />
       ))}
@@ -1940,12 +1950,7 @@ export default function EditableWire ({
             <ColorPicker
               defaultValue={colorNameToRGBString(edgeData.color as string)}
               //styles={{ popupOverlayInner: { width: 480 } }}
-              presets={[
-                {label: <span>Power wires (+V, +5V, +12V etc.)</span>, colors: [red[3], red[5], red[7]]},
-                {label: <span>Ground wire (GND)</span>, colors: [gray[9]]},
-                {label: <span>Data/Clock wire etc.</span>, colors: [green[5], green[7], blue[5], blue[7]]},
-                {label: <span>Other</span>, colors: [cyan[5], magenta[5], purple[5], gold[5], "#8c8c8c", "#ccff33", "#996600", "#005ce6"]},
-              ]}
+              presets={WIRE_COLOR_PICKER_PRESETS}
               panelRender={customColorPanelRender}
               size={"small"}
               //disabledAlpha={true}

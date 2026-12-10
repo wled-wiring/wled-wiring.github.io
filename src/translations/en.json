@@ -36,7 +36,7 @@
     "putWireInfoNode": "Add cable info box",
     "rerouteWire": "Re-route wire with Pathfinder",
     "startConnection": "Start connection",
-    "closeConnection": "Finish connectionn",
+    "closeConnection": "Finish connection",
     "rotateLeft": "Rotate left",
     "rotateRight": "Rotate right",
     "delete": "Delete",
@@ -54,8 +54,10 @@
     "selectMulti": "multiple select",
     "deleteSelected": "delete selected",
     "componentInfo": "Component info",
+    "simulatable": "Simulatable",
     "switchConnLineType": "change connection type",
-    "ledSimulationOptions": "LED simulation settings"
+    "ledSimulationOptions": "LED simulation settings",
+    "editComponent": "Open component editor"
   },
   "ledSimulationOptions": {
     "title": "LED simulation",
@@ -70,17 +72,33 @@
       "currentCurve": "LED current curve"
     },
     "resistance": {
-      "typical_5mm": {
-        "name": "Typical 5 mm strip",
-        "description": "Typical copper path for a 5 mm LED strip: 0.12 Ohm per meter."
+      "typical_10mm": {
+        "name": "Typical 10 mm strip",
+        "description": "Typical copper path for a 10 mm LED strip: 0.12 Ohm per meter."
       },
-      "good_5mm": {
-        "name": "Good 5 mm strip",
-        "description": "Better copper path for a 5 mm LED strip: 0.09 Ohm per meter."
+      "fair_10mm": {
+        "name": "Fair 10 mm strip",
+        "description": "Fair copper path for a 10 mm LED strip: 0.14 Ohm per meter."
       },
-      "poor_5mm": {
-        "name": "Poor 5 mm strip",
-        "description": "Higher-resistance copper path for a weak 5 mm LED strip: 0.24 Ohm per meter."
+      "typical_12mm_144LPM": {
+        "name": "Typical 12 mm strip (144 LED/m)",
+        "description": "Typical copper path for a 12 mm LED strip with 144 LEDs per meter: 0.06 Ohm per meter."
+      },
+      "good_10mm": {
+        "name": "Good 10 mm strip",
+        "description": "Better copper path for a 10 mm LED strip: 0.09 Ohm per meter."
+      },
+      "poor_10mm": {
+        "name": "Poor 10 mm strip",
+        "description": "Higher-resistance copper path for a weak 10 mm LED strip: 0.24 Ohm per meter."
+      },
+      "medium_10mm": {
+        "name": "Medium 10 mm strip",
+        "description": "Medium copper path for a 10 mm LED strip: 0.18 Ohm per meter."
+      },
+      "typical_3mm": {
+        "name": "Typical 3 mm strip",
+        "description": "Typical copper path for a 3 mm LED strip: 0.39 Ohm per meter."
       },
       "narrow_fcob_path_good": {
         "name": "Good narrow FCOB path",
@@ -124,6 +142,10 @@
         "name": "WS2812B ECO 5 V (typical)",
         "description": "WS2812B RGB ECO 5 V, 5050 LED size, typical version."
       },
+      "sk6812_5v_typical": {
+        "name": "SK6812 5 V RGBW (typical)",
+        "description": "SK6812 RGBW 5 V, 5050 LED size, typical version."
+      },
       "ws2811_24v_typical": {
         "name": "WS2811 24 V (typical)",
         "description": "WS2811 RGB 24 V, 5050 LED size, typical version."
@@ -147,6 +169,84 @@
       "sk6812_fcob_rgb_5v_240lpm_typical": {
         "name": "SK6812 FCOB RGB 5 V, 240 LEDs/m (typical)",
         "description": "SK6812 FCOB RGB 5 V, 240 LEDs/m, 80 logical LEDs/m, typical version."
+      },
+      "apa102_5v_typical": {
+        "name": "APA102 5 V (typical)",
+        "description": "APA102 RGB 5 V, 5050 LED size, typical version."
+      },
+      "ws2818_12v_typical": {
+        "name": "WS2818 12 V (typical)",
+        "description": "WS2818 RGB 12 V, 5050 LED size, typical version."
+      },
+      "ws2805_12v_typical": {
+        "name": "WS2805 12 V (typical)",
+        "description": "WS2805 RGBW 12 V, 5050 LED size, typical version."
+      },
+      "ws2805_24v_typical": {
+        "name": "WS2805 24 V (typical)",
+        "description": "WS2805 RGBW 24 V, 5050 LED size, typical version."
+      },
+      "ws2813_5v_typical": {
+        "name": "WS2813 5 V (typical)",
+        "description": "WS2813 RGB 5 V, 5050 LED size, typical version."
+      },
+      "ws2815_12v_typical": {
+        "name": "WS2815 12 V (typical)",
+        "description": "WS2815 RGB 12 V, 5050 LED size, typical version."
+      }
+    }
+  },
+  "analogLedSimulationOptions": {
+    "title": "Analog LED simulation",
+    "recommended": "recommended",
+    "resetDefaults": "Reset to defaults",
+    "whyButton": "Why?",
+    "whyTitle": "Why are there options?",
+    "whyExplanation": "Analog LED strips vary in electrical properties depending on manufacturer and batch. The options let you adjust resistance values and LED types to match your specific strip. If unsure, start with the recommended values.",
+    "fields": {
+      "supplyResistance": "Supply path resistance (Ohm/m)",
+      "redResistance": "Red channel resistance (Ohm/m)",
+      "greenResistance": "Green channel resistance (Ohm/m)",
+      "blueResistance": "Blue channel resistance (Ohm/m)",
+      "warmWhiteResistance": "Warm white channel resistance (Ohm/m)",
+      "whiteResistance": "White channel resistance (Ohm/m)",
+      "redSeriesResistance": "Red LED series resistor (Ohm)",
+      "greenSeriesResistance": "Green LED series resistor (Ohm)",
+      "blueSeriesResistance": "Blue LED series resistor (Ohm)",
+      "warmWhiteSeriesResistance": "Warm white LED series resistor (Ohm)",
+      "whiteSeriesResistance": "White LED series resistor (Ohm)",
+      "redCurrentCurve": "Red LED type",
+      "greenCurrentCurve": "Green LED type",
+      "blueCurrentCurve": "Blue LED type",
+      "warmWhiteCurrentCurve": "Warm white LED type",
+      "whiteCurrentCurve": "White LED type",
+      "segmentsPerMeter": "Segments per meter",
+      "ledsInSeriesPerSegmentAndColor": "LEDs in series per segment"
+    },
+    "currentCurve": {
+      "white_SMD_LED_2835": {
+        "name": "White SMD 2835 LED",
+        "description": "Typical white SMD LED 2.8x3.5 mm size"
+      },
+      "red_SMD_RGBWW_LED_5050": {
+        "name": "Red SMD in RGBWW 5050 LED",
+        "description": "Typical red SMD in an RGBWW LED 5x5 mm size"
+      },
+      "green_SMD_RGBWW_LED_5050": {
+        "name": "Green SMD in RGBWW 5050 LED",
+        "description": "Typical green SMD 5050 in an RGBWW LED 5x5 mm size"
+      },
+      "blue_SMD_RGBWW_LED_5050": {
+        "name": "Blue SMD in RGBWW 5050 LED",
+        "description": "Typical blue SMD 5050 in an RGBWW LED 5x5 mm size"
+      },
+      "white_SMD_RGBWW_LED_5050": {
+        "name": "White SMD in RGBWW 5050 LED",
+        "description": "Typical white SMD in an RGBWW LED 5x5 mm size"
+      },
+      "warmWhite_SMD_RGBWW_LED_5050": {
+        "name": "Warm white SMD in RGBWW 5050 LED",
+        "description": "Typical warm white SMD 5050 in an RGBWW LED 5x5 mm size"
       }
     }
   },
@@ -158,27 +258,37 @@
       "new": "New",
       "openCore": "Open built-in component",
       "openLocal": "Open local draft",
-      "saveLocal": "Save locally",
+      "saveLocal": "Save as draft",
       "importJson": "Import JSON",
       "exportJson": "Export JSON",
       "backToDesigner": "Back to designer",
-      "addHandle": "Add handle",
-      "deleteHandle": "Delete handle",
+      "saveLocalComponent": "Save as Local Component",
+      "openLocalComponent": "Open local component",
+      "addHandle": "Add pin",
+      "deleteHandle": "Delete pin",
       "addField": "Add field",
       "deleteField": "Delete field",
       "addOption": "Add option",
+      "addHideCondition": "Add condition",
+      "addTableRow": "Add row",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Shift+Z)",
       "addConnection": "Add connection",
       "deleteConnection": "Delete connection",
       "addSimulationElement": "Add simulation element",
-      "deleteSimulationElement": "Delete simulation element"
+      "deleteSimulationElement": "Delete simulation element",
+      "addSimulationPort": "Add simulation port",
+      "deleteSimulationPort": "Delete simulation port",
+      "uploadImage": "Upload image",
+      "removeEmbeddedImage": "Remove embedded image"
     },
     "tabs": {
       "basics": "Basics",
       "geometry": "Geometry",
-      "handles": "Handles",
-      "fields": "Fields",
+      "handles": "Pins",
+      "fields": "Input parameters",
       "connections": "Connections",
-      "simulation": "Simulation",
+      "simulation": "Simulation settings",
       "runtime": "Runtime"
     },
     "fields": {
@@ -190,8 +300,9 @@
       "group": "Group",
       "showName": "Show name",
       "imageUrl": "Image URL",
-      "imageWidth": "Image width",
-      "imageHeight": "Image height",
+      "imageUrlHint": "Enter an image URL or upload an image (will be embedded).",
+      "imageWidth": "Component width (px)",
+      "imageHeight": "Component height (px)",
       "rotation": "Rotation",
       "borderWidth": "Border width",
       "lengthStep": "Physical length step",
@@ -199,65 +310,386 @@
       "resizableX": "Resizable X",
       "resizableY": "Resizable Y",
       "noBackgroundImage": "No background image",
-      "handleId": "Handle ID",
-      "handleType": "Handle type",
+      "handleId": "Pin ID",
+      "handleType": "Pin type",
       "functions": "Functions",
-      "relatedToHandle": "Related handles",
+      "vout": "Max. output voltage",
+      "voutDependency": "Inherit output voltage from",
+      "relatedToHandle": "Pins forming a logical group (e.g., reference to nearest supply pin for GND pin)",
       "borderColor": "Border color",
       "borderType": "Border type",
       "borderLineWidth": "Border line width",
-      "borderRadius": "Border radius",
+      "borderRadius": "Corner radius",
+      "borderTypes": {
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted",
+        "double": "Double",
+        "none": "None",
+        "transparent": "Transparent"
+      },
       "hideConditions": "Hide conditions",
+      "hideConditionField": "Field",
+      "hideConditionValues": "Values to hide",
+      "handleX": "Position X",
+      "handleY": "Position Y",
+      "handleWidth": "Pin width",
+      "handleHeight": "Pin height",
+      "xalign": "Horizontal align",
+      "yalign": "Vertical align",
+      "postype": "Wire start point",
+      "postypeOptions": {
+        "centered": "Centered",
+        "top": "Top",
+        "bottom": "Bottom",
+        "left": "Left",
+        "right": "Right"
+      },
+      "position": "Side",
+      "positionOptions": {
+        "left": "Left",
+        "right": "Right",
+        "top": "Top",
+        "bottom": "Bottom"
+      },
       "fieldId": "Field ID",
       "fieldType": "Field type",
+      "fieldTypes": {
+        "number": "Number",
+        "select": "Select"
+      },
+      "fieldValue": "Value",
+      "fieldMin": "Minimum",
+      "fieldMax": "Maximum",
+      "fieldStep": "Step",
+      "fieldWidth": "Field width",
       "unit": "Unit",
       "selectedValue": "Selected value",
+      "optionValue": "Value",
+      "optionLabel": "Label",
+      "optionX": "Position X",
+      "optionY": "Position Y",
+      "optionImage": "Image",
+      "tableBy": "Lookup by",
+      "tableDefault": "Default",
+      "tableKey": "Key",
       "connectionKind": "Connection kind",
-      "fromHandle": "From handle",
-      "toHandle": "To handle",
+      "connectionKinds": {
+        "short": "Short",
+        "fuse": "Fuse"
+      },
+      "fuseId": "Referenced input field",
+      "nominalCurrent": "Nominal current (A)",
+      "nominalCurrentField": "Nominal current field",
+      "nominalCurrentValue": "Fixed value",
+      "nominalCurrentFromField": "From field",
+      "fromHandle": "From pin",
+      "toHandle": "To pin",
       "elementId": "Element ID",
-      "elementType": "Element type"
+      "elementType": "Element type",
+      "portId": "Port ID",
+      "portType": "Port type",
+      "portHandleId": "Pin",
+      "portPositiveTerminal": "Positive terminal",
+      "portNegativeTerminal": "Negative terminal",
+      "applyNodeResizer": "Enable node resizer",
+      "putToBackground": "Put to background",
+      "onlyBorder": "Show only border",
+      "changableColor": "Allow color change",
+      "color": "Color",
+      "changableTextColor": "Allow text color change",
+      "textColor": "Text color",
+      "infoText": "Info text",
+      "infoTextSize": "Info text size",
+      "infoTextFontFamily": "Font family",
+      "infoTextBold": "Bold info text",
+      "infoTextAlign": "Text alignment",
+      "inputFieldsBox": "Input fields box",
+      "inputFieldsBoxBorderType": "Border type",
+      "inputFieldsBoxBorderColor": "Border color",
+      "inputFieldsBoxBackgroundColor": "Background color",
+      "noBackgroundImageURL": "No background image (runtime)",
+      "wireInfoForNodeId": "Wire info node ID",
+      "correspondingWireSelected": "Highlight corresponding wire",
+      "ledSimulationOptions": "LED simulation options",
+      "ledSimulationOptionValues": "LED simulation values"
+    },
+    "tooltips": {
+      "vout": "Maximum generated output voltage (for outputs).",
+      "voutDependency": "Output voltage is taken from another pin (e.g., supply input) and is not a fixed value. Mutually exclusive with max. output voltage.",
+      "toleranceMin": "Min. applied voltage",
+      "toleranceMax": "Max. applied voltage",
+      "imax": "Max. continuous current",
+      "crossSectionAbsolute": "Error limit",
+      "crossSectionWarning": "Warning limit",
+      "crossSectionGroup": "Max. allowed cross-section of connected wire",
+      "repeated": "This pin is repeated per physical segment.",
+      "repeatAtFirst": "Only repeat pin in the first segment.",
+      "mustBeConnected": "Must always be connected",
+      "changeColorAutomatically": "The border color of this pin is taken automatically from the wire.",
+      "internallyProtected": "This pin is internally protected (e.g., short-circuit proof).",
+      "controllableBy": "This output is electrically controlled by another pin (e.g., relay output controlled by control input).",
+      "preferredLineWidth": "Initial line width (px)",
+      "postype": "Where the wire starts on this pin. 'Centered' starts in the middle, other options start at the edge. Should match the connection output direction.",
+      "preferredLineDirection": "Connection output direction",
+      "preferredLineDirections": {
+        "up": "Upward",
+        "down": "Downward",
+        "left": "To the left",
+        "right": "To the right"
+      },
+      "hideConditions": "Conditions under which this pin is hidden.",
+      "hide": "Hide field in non-editing mode.",
+      "showNameIfSelected": "Show field name only when the field is selected.",
+      "displayName": "Show field name in the component label.",
+      "customImage": "Use a custom image instead of the default control.",
+      "nudgeHint": "Move 1 px (hold Shift for 10 px)"
+    },
+    "fieldUi": {
+      "displayName": "Show name",
+      "hide": "Hide",
+      "showNameIfSelected": "Name if selected",
+      "customImage": "Custom image"
     },
     "editorModes": {
       "ui": "UI",
-      "json": "JSON"
+      "json": "JSON",
+      "label": "Mode",
+      "simple": "Simple",
+      "advanced": "Advanced",
+      "full": "Full"
     },
     "labels": {
       "unnamed": "Unnamed",
       "terminals": "Terminals",
-      "parameters": "Parameters"
+      "parameters": "Parameters",
+      "simulationPorts": "Ports",
+      "translations": "Translations",
+      "done": "Done",
+      "positionAndSize": "Position and size",
+      "inputFieldsBox": "Input Fields Box",
+      "ledSimulationOptions": "Digital LED Simulation Options",
+      "analogLedSimulationOptions": "Analog LED Simulation Options",
+      "simulationOptions": "Simulation Options",
+      "runtimeDisplay": "Display",
+      "runtimeInfoText": "Info text (only for InfoText component)",
+      "runtimeLineBox": "Border color (only for drawing element component)",
+      "runtimeLayout": "Layout",
+      "runtimeConnection": "Connection (only for WireInfo component)",
+      "globalJson": "Complete Component JSON",
+      "handleIdentity": "Identity",
+      "handleBorder": "Border",
+      "electricalLimits": "Electrical Limits",
+      "handleBehavior": "Behavior",
+      "lineRouting": "Connected connection",
+      "pinRelations": "Pin relations (electrical)",
+      "resizableGroup": "For resizable components (e.g. LED strips)",
+      "hideConditionHint": "The pin is hidden when the selected field has one of the specified values.",
+      "tableLookup": "Table lookup",
+      "fieldIdentity": "Field Identity",
+      "numericRange": "Numeric Range",
+      "uiOptions": "UI Options",
+      "connectionLabel": "Connection",
+      "fuseProperties": "Fuse Properties"
     },
     "sections": {
-      "applyHandles": "Apply handles",
+      "applyHandles": "Apply pins",
       "applyFields": "Apply fields",
       "applyConnections": "Apply connections",
       "applySimulation": "Apply simulation",
       "applyRuntime": "Apply runtime",
-      "handlesDescription": "Edit the component handles as schema JSON. The validator checks IDs, sizes, functions, hide conditions, and references.",
+      "applyGlobalJson": "Apply complete JSON",
+      "handlesDescription": "Edit the component pins as schema JSON. The validator checks IDs, sizes, functions, hide conditions, and references.",
       "fieldsDescription": "Edit number and select fields as schema JSON. Select options may include optional image definitions.",
       "connectionsDescription": "Edit internal short and fuse connections as schema JSON.",
       "simulationDescription": "Edit the simulation definition as schema JSON, or use null for no simulation data.",
       "runtimeDescription": "Edit existing runtime-only UI options as schema JSON, or use null when none are needed."
     },
+    "handleFunctions": {
+      "dig_in": "Digital input",
+      "dig_out": "Digital output",
+      "dig_clock_in": "Clock input",
+      "dig_clock_out": "Clock output",
+      "dig_backup_in": "Backup input",
+      "dig_backup_out": "Backup output",
+      "not_connected": "Not connected",
+      "passive": "Passive",
+      "an_in": "Analog input",
+      "an_out": "Analog output",
+      "rst": "Reset",
+      "suppl_in": "Supply input",
+      "suppl_out": "Supply output",
+      "gnd": "Ground (GND)",
+      "usb_full": "USB (data+power)",
+      "usb_power_out": "USB power output",
+      "suppl_conn": "Supply connection",
+      "general_conn": "General connection",
+      "pe_in": "Protective earth in",
+      "pe_out": "Protective earth out",
+      "neutral_in": "Neutral in",
+      "neutral_out": "Neutral out",
+      "line_in": "Line in",
+      "line_out": "Line out",
+      "an_common": "Analog common",
+      "audio_in": "Audio input",
+      "audio_out": "Audio output",
+      "eth": "Ethernet connection",
+      "rs485_A": "RS-485 line A",
+      "rs485_B": "RS-485 line B",
+      "pwm_in_R": "Analog LED PWM red",
+      "pwm_in_G": "Analog LED PWM green",
+      "pwm_in_B": "Analog LED PWM blue",
+      "pwm_in_W": "Analog LED PWM white",
+      "pwm_in_WW": "Analog LED PWM warm white",
+      "pwm_out": "PWM output"
+    },
+    "simulationElementTypes": {
+      "resistor": "Resistor",
+      "shortBridge": "Short bridge",
+      "voltageSource": "Voltage source",
+      "currentSource": "Current source",
+      "constantPowerSink": "Constant power sink",
+      "fuse": "Fuse",
+      "digitalLed": "Digital LED",
+      "dcdcConverter": "DC/DC converter",
+      "diode": "Diode",
+      "analogLed": "Analog LED"
+    },
+    "simulationTerminals": {
+      "a": "A",
+      "b": "B",
+      "positive": "Positive",
+      "negative": "Negative",
+      "supplyIn": "V+ in",
+      "supplyOut": "V+ out",
+      "gndIn": "GND in",
+      "gndOut": "GND out",
+      "inPositive": "In +",
+      "inNegative": "In -",
+      "outPositive": "Out +",
+      "outNegative": "Out -",
+      "anode": "Anode",
+      "cathode": "Cathode"
+    },
+    "simulationParameters": {
+      "resistanceOhm": "Resistance (Ohm)",
+      "voltageV": "Voltage (V)",
+      "currentLimitA": "Current limit (A)",
+      "voltageDropPctAt150Current": "Voltage drop in % at 150% overcurrent",
+      "currentA": "Current (A)",
+      "powerW": "Power (W)",
+      "minVoltageV": "Min. voltage (V)",
+      "nominalCurrentA": "Nominal current (A)",
+      "supplyResistanceOhm": "V+ resistance (Ohm)",
+      "gndResistanceOhm": "GND resistance (Ohm)",
+      "ledType": "LED type",
+      "ledsPerMeter": "LEDs per meter",
+      "physLedsPerLogicLed": "Phys. LEDs per logic LED",
+      "currentCurve": "Current curve",
+      "outputVoltageV": "Output voltage (V)",
+      "efficiency": "Efficiency",
+      "outputCurrentLimitA": "Output current limit (A)",
+      "forwardVoltageV": "Forward voltage (V)"
+    },
+    "portTypes": {
+      "usbPowerPair": "USB power pair"
+    },
     "preview": {
       "title": "Preview",
-      "selectedHandle": "Selected handle",
-      "selectHandle": "Select handle",
+      "selectedHandle": "Selected pin",
+      "selectHandle": "Select pin",
       "nudge": "Move by 1 px"
     },
     "validation": {
       "title": "Validation",
-      "noIssues": "No validation issues."
+      "noIssues": "No validation issues.",
+      "severity": "Severity",
+      "path": "Path",
+      "message": "Message",
+      "actions": "Actions",
+      "navigateUi": "Show in editor",
+      "navigateJson": "Show in JSON",
+      "navigationTargetMissing": "The affected entry no longer exists.",
+      "navigationJsonTargetMissing": "The exact JSON position was not found.",
+      "severityLevels": {
+        "error": "Error",
+        "warning": "Warning"
+      },
+      "issueMessages": {
+        "schemaVersion": "Only component schemaVersion 1 is supported.",
+        "componentIdRequired": "Component id is required.",
+        "componentVersionPositive": "Component version must be a positive integer.",
+        "displayNameRequired": "Display name is required.",
+        "descriptionShortRequired": "Short description is required.",
+        "imageUrlOrAssetRequired": "Image needs either url or assetId.",
+        "imageSizePositive": "Image width and height must be positive.",
+        "handleNameRequired": "Pin name is required.",
+        "handleSizePositive": "Pin width and height must be positive.",
+        "imaxNonNegative": "Imax must be a non-negative number.",
+        "maxCrossSectionAbsoluteNonNegative": "maxCrossSectionAbsolute must be a non-negative number.",
+        "maxCrossSectionWarningNonNegative": "maxCrossSectionWarning must be a non-negative number.",
+        "maxCrossSectionWarningSmaller": "maxCrossSectionWarning must be smaller than maxCrossSectionAbsolute.",
+        "fieldNameRequired": "Field name is required.",
+        "numberFieldMinMax": "Number field min must be smaller than or equal to max.",
+        "selectedValueExists": "Selected value must exist in options.",
+        "portTerminalsDifferent": "Port terminals must be different.",
+        "assetSizeLimit": "Embedded assets are limited to 256 kB.",
+        "duplicateId": "Duplicate {{label}} id \"{{id}}\".",
+        "idRequired": "{{label}} id is required.",
+        "unknownComponentGroup": "Unknown component group \"{{value}}\".",
+        "referencedAssetMissing": "Referenced asset \"{{id}}\" not found in assets.",
+        "unknownHandleFunction": "Unknown pin function \"{{value}}\".",
+        "unknownHandle": "Unknown pin \"{{id}}\".",
+        "unknownField": "Unknown field \"{{id}}\".",
+        "unknownSelectField": "Unknown select field \"{{id}}\".",
+        "unknownSimulationPortType": "Unknown simulation port type \"{{value}}\".",
+        "unknownSimulationElementType": "Unknown simulation element type \"{{value}}\"."
+      }
     },
     "messages": {
       "savedLocal": "Component draft saved locally.",
+      "savedLocalComponent": "Local component saved.",
+      "noDrafts": "No drafts",
+      "deleteDraftConfirm": "Delete this draft?",
+      "saveLocalComponentFailed": "Local component could not be saved.",
+      "saveLocalIdMissing": "Component ID must not be empty.",
+      "saveLocalIdConflictCore": "A built-in component with this ID already exists.",
+      "saveLocalIdConflictLocal": "Another local component with this ID already exists.",
       "imported": "Component package imported.",
       "importFailed": "Component package could not be imported.",
       "invalidJson": "Invalid JSON",
-      "noHandles": "No handles yet. Add one to edit its properties.",
+      "noHandles": "No pins yet. Add one to edit its properties.",
       "noFields": "No fields yet. Add one to edit its properties.",
+      "noOptions": "No options defined. Add one to get started.",
+      "duplicateValue": "Duplicate value",
       "noConnections": "No connections yet. Add one to edit its properties.",
-      "noSimulationElements": "No simulation elements yet. Add one to edit its properties."
+      "noSimulationElements": "No simulation elements yet. Add one to edit its properties.",
+      "noSimulationPorts": "No simulation ports yet.",
+      "imageUploadFailed": "Failed to upload image.",
+      "complexRuntimeHint": "Complex runtime options (LED simulation, input fields box) are now in their respective tabs.",
+      "inputFieldsBoxHint": "Position and styling of the input fields box is configured below.",
+      "noLedSimulationOptions": "No digital LED simulation options defined.",
+      "noAnalogLedSimulationOptions": "No analog LED simulation options defined.",
+      "globalJsonHint": "Edit the complete component definition as JSON. Changes apply to all tabs.",
+      "assetList": "Assets",
+      "assetListHint": "All embedded assets in this package. Assets can be referenced by ID from the main image or select option images.",
+      "noAssets": "No assets. Upload an image to embed it.",
+      "assetUsedAsMainImage": "Main image",
+      "deleteAssetConfirm": "Delete this asset? References will be broken.",
+      "unsavedChangesTitle": "Unsaved changes",
+      "unsavedChangesConfirm": "You have unsaved changes. Do you want to discard them and load the new component?",
+      "discardChanges": "Discard changes",
+      "keepEditing": "Keep editing",
+      "editSchemas": "Edit schemas",
+      "ledSimSchemaHint": "Edit the available options per simulation key. Values are option IDs (e.g. 'typical_10mm').",
+      "analogSimSchemaHint": "Edit the input definitions per simulation key. Kind determines the input type (resistanceOhm, currentCurve, integer, etc.)."
+    },
+    "autosave": {
+      "title": "Autosaved draft found",
+      "restore": "Continue",
+      "discard": "New component",
+      "componentLabel": "Component",
+      "savedAt": "Saved at"
     }
   },
   "popover": {
@@ -292,11 +724,28 @@
     "componentUpdatesAvailableDescription": "{{count}} component(s) in this diagram can be updated to the current template. Update all components now?",
     "componentUpdatesApplyAll": "Update all",
     "componentUpdatesSkip": "Do not update",
-    "componentUpdatesAllApplied": "{{count}} component update(s) were applied."
+    "componentUpdatesAllApplied": "{{count}} component update(s) were applied.",
+    "componentUpdatesPinGeometryHint": "Some components got new images, and their connection points may have moved slightly. Affected wires are highlighted after the update: please check them and adjust if needed.",
+    "componentUpdatesSkipRemembered": "\"Do not update\" is saved in the diagram. You will only be asked again when newer templates are available. You can still update single components in their info with \"Update this component\".",
+    "componentUpdatesWiresMovedTitle": "Check wires",
+    "componentUpdatesWiresMoved": "{{count}} wire(s) are highlighted because their connection point moved. Please check them and adjust if needed.",
+    "componentUpdatesClearMarks": "Remove highlight",
+    "componentImportTitle": "Component model",
+    "componentImportDescription": "The link contains a component model:",
+    "componentImportQuestion": "Do you want to add this component to your custom components?",
+    "componentImportAdd": "Add",
+    "componentImportSuccess": "Component added to custom components.",
+    "componentImportValidationFailed": "The component model is invalid and was not saved.",
+    "componentImportSaveFailed": "The component model could not be saved.",
+    "componentImportConflictTitle": "Component already exists",
+    "componentImportConflictDescription": "A custom component with the ID \"{{id}}\" already exists. Do you want to create a new copy?"
   },
   "sidebar": {
     "components": {
       "title": "Components",
+      "searchPlaceholder": "Search components...",
+      "allGroups": "All",
+      "noResults": "No components found",
       "popoverTitle": "Component info",
       "addButtonText": "Add to diagramm",
       "updateButtonText": "Update this component",
@@ -315,6 +764,41 @@
         "listOfConnectionsHeading2": "Description"
       }
     },
+    "localComponents": {
+      "title": "Custom Components",
+      "edit": "Edit",
+      "delete": "Delete",
+      "empty": "No local components yet.",
+      "deleted": "Local component deleted.",
+      "imported": "Local component imported.",
+      "importFailed": "Import failed.",
+      "importFromDiagram": "Import from diagram",
+      "selectComponentFirst": "Please select exactly one component in the diagram and then click this button again.",
+      "conflictTitle": "Component already exists",
+      "conflictDescription": "A custom component with the ID \"{{id}}\" already exists. Do you want to create a new copy?",
+      "createCopy": "Create new copy",
+      "cancel": "Cancel",
+      "importSuccess": "Component saved as custom component.",
+      "copySuccess": "Copy saved as custom component.",
+      "validationFailed": "The component has validation errors. Please correct them manually in the component editor.",
+      "saveFailed": "Component could not be saved.",
+      "share": "Share",
+      "shareTitle": "Share component",
+      "shareConfirm": "Generate link",
+      "shareLink": "Your link to share:",
+      "shareFailed": "Link could not be generated.",
+      "shareCopied": "Link copied to clipboard.",
+      "close": "Close",
+      "addShared": "Add shared component",
+      "addSharedTitle": "Add shared component",
+      "addSharedDescription": "Another user can create a custom component and share it with you. Paste the link or ID they created:",
+      "addSharedInput": "Paste link or ID",
+      "addSharedConfirm": "Add",
+      "addSharedInvalidLink": "Invalid link or ID. Please check your input.",
+      "addSharedInvalidComponent": "The link does not contain a valid component.",
+      "addSharedLoadFailed": "Component could not be loaded.",
+      "addSharedIsDiagram": "The link contains a diagram, not a component."
+    },
     "check": {
       "title": "Check wiring diagramm",
       "comingSoon": "Rule-based check will be implemented in next months. Stay tuned!",
@@ -324,7 +808,7 @@
       "notChecked": "No check has been run yet.",
       "noIssuesTitle": "No issues found",
       "noIssuesDescription": "The current diagram check did not find any issues.",
-      "rulesButton": "Rules",
+      "rulesButton": "View rules",
       "rulesModalTitle": "Applied check rules",
       "rulesModalDescription": "These rules are currently applied when checking the wiring diagram.",
       "issueCount": "{{count}} result(s) found",
@@ -359,8 +843,8 @@
         "audio_net_type": "audio",
         "eth_net_type": "Ethernet",
         "usb_net_type": "USB",
-        "rs485_a_net_type": "RS485 A",
-        "rs485_b_net_type": "RS485 B",
+        "rs485_a_net_type": "RS-485 A",
+        "rs485_b_net_type": "RS-485 B",
         "N_net_type": "neutral",
         "L_net_type": "line",
         "PE_net_type": "protective earth"
@@ -431,9 +915,9 @@
               "recommendation": "Separate PE from active conductors and signal connections."
             },
             "rs485Mixed": {
-              "title": "RS485 A and B are connected",
-              "shortDescription": "A net connects RS485_A to RS485_B.",
-              "description": "The differential RS485 lines A and B must not be connected to each other.",
+              "title": "RS-485 A and B are connected",
+              "shortDescription": "A net connects RS-485_A with RS-485_B.",
+              "description": "The differential RS-485 lines A and B must not be connected to each other.",
               "recommendation": "Separate RS485_A and RS485_B into two distinct nets."
             },
             "mixedClassifications": {
@@ -759,6 +1243,12 @@
               "description": "{{handle}} has these functions: {{functions}}.",
               "recommendation": "Check whether this function combination is intentional and unambiguous for checks."
             },
+            "customComponentUsed": {
+              "title": "Custom component used",
+              "shortDescription": "The diagram uses at least one custom component.",
+              "description": "The diagram uses the custom component {{component}}. This may affect check results if the component is not correctly or sufficiently defined.",
+              "recommendation": "Use built-in components whenever possible."
+            },
             "sn74Ahct125nUsedChannelInputMissing": {
               "title": "SN74AHCT125N channel input is not driven",
               "shortDescription": "A used buffer output has an input without a digital output source or an /OE pin that is neither digitally driven nor tied to GND.",
@@ -899,6 +1389,10 @@
           "title": "Fuse current exceeded",
           "description": "Fuse current {{current}} A exceeds nominal current {{limit}} A."
         },
+        "analogLedPwmInfo": {
+          "title": "Analog LEDs simulated at full brightness",
+          "description": "Analog LED strips are always simulated at 100% brightness (ON-state). Displayed voltages and currents are peak values. At brightness {{brightness}}%, PWM duty cycle is {{dutyCycle}}%. For average values: I_avg = I_on × {{factor}}."
+        },
         "pinVoltageLow": {
           "title": "Supply voltage is too low",
           "description": "Supply voltage is {{voltage}} V, below the minimum {{limit}} V."
@@ -945,6 +1439,10 @@
           "title": "Unpowered subcircuit ignored",
           "description": "A valid simulation subcircuit is not reachable from a voltage source and was ignored."
         },
+        "missingSimdata": {
+          "title": "Component has no simulation model",
+          "description": "This component is connected to a simulated supply, GND, or PWM net, but it does not define simulation data."
+        },
         "solverFailed": {
           "title": "Simulation solver failed",
           "description": "Solver returned status {{status}}."
@@ -952,6 +1450,11 @@
         "solverNotConverged": {
           "title": "Simulation solver did not converge",
           "description": "Voltage-dependent LED currents did not converge within the iteration limit."
+        },
+        "customComponentUsed": {
+          "title": "Custom component used",
+          "description": "The diagram uses at least one custom component. This may affect simulation results if the component is not correctly or sufficiently defined.",
+          "recommendation": "Use built-in components whenever possible."
         }
       },
       "severity": {
@@ -985,7 +1488,12 @@
       "rerouteAllDisabledPF": "Only available in Auto/PF connection mode",
       "rerouteAllDisabledEmpty": "There are no wires in the diagram",
       "rerouteAllDescription": "Routes short component pairs first and keeps wire IDs, connections, and properties.",
-      "rerouteAllSuccess": "All wires were re-routed."
+      "rerouteAllSuccess": "All wires were re-routed.",
+      "selectedComponent": "Selected Component",
+      "editLocalComponent": "Edit Component",
+      "copyAsLocalComponent": "Copy as Local Component",
+      "copiedAsLocal": "Copied as local component.",
+      "copyAsLocalFailed": "Copy failed."
     },
     "advancedSettings": {
       "title": "Advanced settings",
@@ -1041,6 +1549,7 @@
       "title": "Data privacy",
       "text1": "This page is hosted and operated as part of 'Github Pages'. It is possible and probable that Github collects and processes personal data, which then also affects visitors of the wled-compile.github.io web page. We have, however, no influence on it. Please read the Github privacy statement:",
       "text2": "In addition, as soon as you use 'Share' functionality, your IP address, the model you created and all the data you entered forwarded to https://myhome-control.de and to https://github.com/wled-development/wled-wiring-store. This is absolutely necessary for this functionality. The data protection declaration for https://myhome-control.de can be found at",
+      "text4": "When the Wiring Designer is opened, https://wled-api.myhome-control.de/counter-api/counter.php is called once to count application usage. No cookies or local identifiers are set. Errors, unavailability, and response values from this service are ignored.",
       "text3": "Our website contains links to external websites over which we have no control. We cannot accept any liability for this third-party content. The respective provider or operator of the pages is always responsible for the content of the linked pages. The linked pages were checked for possible legal violations at the time of linking. Illegal content was not recognizable at that time. If we become aware of any legal violations, we will remove the relevant link immediately."
     },
     "links": {
@@ -1211,6 +1720,11 @@
       "description": "Widely used spring clamp connector, three-way.",
       "descriptionShort": "spring clamp"
     },
+    "WAGO_5X": {
+      "name": "WAGO Connector 5x",
+      "description": "Widely used spring clamp connector, five-way.",
+      "descriptionShort": "spring clamp"
+    },
     "WireInfoNode": {
       "name": "Wire Info",
       "description": "Information about the wire.",
@@ -1220,6 +1734,31 @@
       "name": "WS2812B RGB",
       "description": "WS2812 RGB LED strip, 5V, 30 LEDs per meter, individually addressable LEDs.",
       "descriptionShort": "5V, 30 LEDs/m"
+    },
+    "WS2812B_5V_74LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED strip, 5V, 74 LEDs per meter, individually addressable LEDs.",
+      "descriptionShort": "5V, 74 LEDs/m"
+    },
+    "WS2812B_5V_96LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED strip, 5V, 96 LEDs per meter, individually addressable LEDs.",
+      "descriptionShort": "5V, 96 LEDs/m"
+    },
+    "WS2812B_5V_144LPM": {
+      "name": "WS2812B RGB",
+      "description": "WS2812 RGB LED strip, 5V, 144 LEDs per meter, individually addressable LEDs.",
+      "descriptionShort": "5V, 144 LEDs/m"
+    },
+    "SK6812_5V_30LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED strip, 5V, 30 LEDs per meter, individually addressable LEDs with separate white channel.",
+      "descriptionShort": "5V RGBW, 30 LEDs/m"
+    },
+    "SK6812_5V_144LPM": {
+      "name": "SK6812 RGBW",
+      "description": "SK6812 RGBW LED strip, 5V, 144 LEDs per meter, individually addressable LEDs with separate white channel.",
+      "descriptionShort": "5V RGBW, 144 LEDs/m"
     },
     "MHC_V43": {
       "name": "WLED V43 Controller",
@@ -1245,6 +1784,11 @@
       "name": "RS-485 receiver",
       "description": "RS-485 receiver for use as a range extender receiver with the RS-485 adapter.",
       "descriptionShort": "RS-485 receiver"
+    },
+    "MHC_RS485_T": {
+      "name": "RS-485 transmitter",
+      "description": "RS-485 transmitter for use e.g. as a range extender in combination with the RS-485 receiver.",
+      "descriptionShort": "RS-485 transmitter"
     },
     "MHC_Relay5V": {
       "name": "5V Relay Board",
@@ -1295,6 +1839,16 @@
       "name": "WS2815 RGB",
       "description": "RGB LED strip with backup-line.",
       "descriptionShort": "12V, 30 LEDs/m"
+    },
+    "WS2815_12V_96LPM": {
+      "name": "WS2815 RGB",
+      "description": "RGB LED strip with backup-line.",
+      "descriptionShort": "12V, 96 LEDs/m"
+    },
+    "WS2815_12V_144LPM": {
+      "name": "WS2815 RGB",
+      "description": "RGB LED strip with backup-line.",
+      "descriptionShort": "12V, 144 LEDs/m"
     },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",

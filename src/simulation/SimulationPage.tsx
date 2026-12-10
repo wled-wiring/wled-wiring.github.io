@@ -259,6 +259,30 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
     })));
   }, [reactFlow]);
 
+  // Invalidate simulation results when brightness or color mode changes
+  const prevBrightnessRef = useRef(settings.brightnessPercent);
+  const prevColorModeRef = useRef(settings.ledColorMode);
+  useEffect(() => {
+    if(
+      prevBrightnessRef.current !== settings.brightnessPercent ||
+      prevColorModeRef.current !== settings.ledColorMode
+    ) {
+      prevBrightnessRef.current = settings.brightnessPercent;
+      prevColorModeRef.current = settings.ledColorMode;
+
+      if(resultFingerprint) {
+        setStatus("idle");
+        setIssues(null);
+        setModelStats(null);
+        setResultFingerprint(null);
+        setWasInvalidated(true);
+        setSimulationOverlayResult(null);
+        setActiveIssueKeys([]);
+        clearSimulationHighlights();
+      }
+    }
+  }, [settings.brightnessPercent, settings.ledColorMode, resultFingerprint, setSimulationOverlayResult, clearSimulationHighlights]);
+
   const highlightSimulationTargets = useCallback((targets: SimulationTarget[] = []) => {
     const highlightedNodeIds = new Set<string>();
     const highlightedHandleIdsByNodeId = new Map<string, Set<string>>();
@@ -478,28 +502,13 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
 
   return (
     <Flex gap="small" vertical>
-      <Alert
-        type="info"
-        showIcon
-        message={t("sidebar.simulation.betaNoticeTitle")}
-        description={
-          <>
-            <Button
-              size="small"
-              icon={<InfoCircleOutlined />}
-              onClick={() => setSimulationInfoOpen(true)}
-              style={{
-                float: "inline-end",
-                marginInlineStart: 8,
-                marginBlockEnd: 4,
-              }}
-            >
-              {t("sidebar.simulation.infoButton")}
-            </Button>
-            {t("sidebar.simulation.betaNoticeDescription")}
-          </>
-        }
-      />
+      <Button
+        size="small"
+        icon={<InfoCircleOutlined />}
+        onClick={() => setSimulationInfoOpen(true)}
+      >
+        {t("sidebar.simulation.infoButton")}
+      </Button>
 
       <Modal
         title={t("sidebar.simulation.infoModalTitle")}
@@ -636,7 +645,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="warning"
           showIcon
-          message={t("sidebar.simulation.diagramCheckDebugBypass")}
+          title={t("sidebar.simulation.diagramCheckDebugBypass")}
         />
       }
 
@@ -644,7 +653,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="warning"
           showIcon
-          message={t("sidebar.simulation.diagramCheckSettingsBypass")}
+          title={t("sidebar.simulation.diagramCheckSettingsBypass")}
         />
       }
 
@@ -652,7 +661,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="warning"
           showIcon
-          message={t(`sidebar.simulation.diagramCheckGate.${simulationGate.state}.title`, {
+          title={t(`sidebar.simulation.diagramCheckGate.${simulationGate.state}.title`, {
             count: simulationGate.errorCount,
           })}
           description={t(`sidebar.simulation.diagramCheckGate.${simulationGate.state}.description`, {
@@ -667,7 +676,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
             <Alert
               type="info"
               showIcon
-              message={t("sidebar.simulation.invalidated")}
+              title={t("sidebar.simulation.invalidated")}
             />
           }
           <Empty
@@ -681,7 +690,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="info"
           showIcon
-          message={t("sidebar.simulation.running")}
+          title={t("sidebar.simulation.running")}
         />
       }
 
@@ -689,7 +698,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="success"
           showIcon
-          message={t("sidebar.simulation.modelReadyTitle")}
+          title={t("sidebar.simulation.modelReadyTitle")}
           description={modelStats
             ? t("sidebar.simulation.modelReadyDescription", modelStats)
             : undefined
@@ -701,7 +710,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="error"
           showIcon
-          message={t("sidebar.simulation.failedTitle")}
+          title={t("sidebar.simulation.failedTitle")}
           description={t("sidebar.simulation.failedDescription")}
         />
       }
@@ -710,7 +719,7 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
         <Alert
           type="warning"
           showIcon
-          message={t("sidebar.simulation.blockedTitle")}
+          title={t("sidebar.simulation.blockedTitle")}
           description={t("sidebar.simulation.blockedDescription")}
         />
       }

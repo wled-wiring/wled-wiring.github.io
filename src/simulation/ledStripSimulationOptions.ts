@@ -45,23 +45,47 @@ export type LedStripSimulationOptionSelection = {
 export type LedStripSimulationOptionValues = Record<LedStripSimulationOptionKey, string>;
 
 export const LED_STRIP_RESISTANCE_OPTIONS: Record<string, LedStripResistanceOption> = {
-  typical_5mm: {
-    id: "typical_5mm",
-    name: "ledSimulationOptions.resistance.typical_5mm.name",
-    description: "ledSimulationOptions.resistance.typical_5mm.description",
+  typical_10mm: {
+    id: "typical_10mm",
+    name: "ledSimulationOptions.resistance.typical_10mm.name",
+    description: "ledSimulationOptions.resistance.typical_10mm.description",
     resistanceOhm: 0.115,
   },
-  good_5mm: {
-    id: "good_5mm",
-    name: "ledSimulationOptions.resistance.good_5mm.name",
-    description: "ledSimulationOptions.resistance.good_5mm.description",
+  fair_10mm: {
+    id: "fair_10mm",
+    name: "ledSimulationOptions.resistance.fair_10mm.name",
+    description: "ledSimulationOptions.resistance.fair_10mm.description",
+    resistanceOhm: 0.14,
+  },
+  typical_12mm_144LPM: {
+    id: "typical_12mm_144LPM",
+    name: "ledSimulationOptions.resistance.typical_12mm_144LPM.name",
+    description: "ledSimulationOptions.resistance.typical_12mm_144LPM.description",
+    resistanceOhm: 0.06,
+  },
+  good_10mm: {
+    id: "good_10mm",
+    name: "ledSimulationOptions.resistance.good_10mm.name",
+    description: "ledSimulationOptions.resistance.good_10mm.description",
     resistanceOhm: 0.08,
   },
-  poor_5mm: {
-    id: "poor_5mm",
-    name: "ledSimulationOptions.resistance.poor_5mm.name",
-    description: "ledSimulationOptions.resistance.poor_5mm.description",
+  poor_10mm: {
+    id: "poor_10mm",
+    name: "ledSimulationOptions.resistance.poor_10mm.name",
+    description: "ledSimulationOptions.resistance.poor_10mm.description",
     resistanceOhm: 0.24,
+  },
+  medium_10mm: {
+    id: "medium_10mm",
+    name: "ledSimulationOptions.resistance.medium_10mm.name",
+    description: "ledSimulationOptions.resistance.medium_10mm.description",
+    resistanceOhm: 0.18,
+  },
+  typical_3mm: {
+    id: "typical_3mm",
+    name: "ledSimulationOptions.resistance.typical_3mm.name",
+    description: "ledSimulationOptions.resistance.typical_3mm.description",
+    resistanceOhm: 0.39,
   },
   narrow_fcob_path_good: {
     id: "narrow_fcob_path_good",
@@ -154,6 +178,19 @@ export const LED_STRIP_CURRENT_CURVE_OPTIONS: Record<string, LedStripCurrentCurv
       SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.03612, k: 2.300, v0: 3.340, kUI: 0.0000000},
     },
   },
+  sk6812_5v_typical: {
+    id: "sk6812_5v_typical",
+    name: "ledSimulationOptions.currentCurve.sk6812_5v_typical.name",
+    description: "ledSimulationOptions.currentCurve.sk6812_5v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00800, k: 4.643, v0: 2.230, kUI: 0.0001275},
+      G: {i0A: 0.0000000, iLimitA: 0.00869, k: 4.654, v0: 2.710, kUI: 0.0000074},
+      B: {i0A: 0.0000000, iLimitA: 0.00813, k: 6.441, v0: 2.890, kUI: 0.0000869},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.02291, k: 4.217, v0: 2.650, kUI: 0.0003350},
+      SEPARATE_WHITE: {i0A: 0.0000800, iLimitA: 0.01668, k: 7.989, v0: 2.920, kUI: 0.0000016},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.03773, k: 4.889, v0: 2.790, kUI: 0.0006022},
+    },
+  },
   ws2811_24v_typical: {
     id: "ws2811_24v_typical",
     name: "ledSimulationOptions.currentCurve.ws2811_24v_typical.name",
@@ -230,6 +267,84 @@ export const LED_STRIP_CURRENT_CURVE_OPTIONS: Record<string, LedStripCurrentCurv
       RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.01785, k: 1.873, v0: 3.460, kUI: 0.0000000},
       SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
       SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.01785, k: 1.873, v0: 3.460, kUI: 0.0000000},
+    },
+  },
+  apa102_5v_typical: {
+    id: "apa102_5v_typical",
+    name: "ledSimulationOptions.currentCurve.apa102_5v_typical.name",
+    description: "ledSimulationOptions.currentCurve.apa102_5v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.01817, k: 4.191, v0: 2.440, kUI: 0.0000429},
+      G: {i0A: 0.0000000, iLimitA: 0.01852, k: 3.249, v0: 3.030, kUI: 0.0000000},
+      B: {i0A: 0.0000000, iLimitA: 0.01827, k: 4.014, v0: 3.110, kUI: 0.0000000},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.05088, k: 3.202, v0: 2.850, kUI: 0.0000589},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.05088, k: 3.202, v0: 2.850, kUI: 0.0000589},
+    },
+  },
+  ws2818_12v_typical: {
+    id: "ws2818_12v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2818_12v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2818_12v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00249, k: 2.779, v0: 6.490, kUI: 0.0001103},
+      G: {i0A: 0.0000000, iLimitA: 0.00336, k: 1.771, v0: 8.330, kUI: 0.0000539},
+      B: {i0A: 0.0000000, iLimitA: 0.00338, k: 1.805, v0: 8.890, kUI: 0.0000551},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00872, k: 1.027, v0: 7.860, kUI: 0.0000041},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00872, k: 1.027, v0: 7.860, kUI: 0.0000041},
+    },
+  },
+  ws2805_12v_typical: {
+    id: "ws2805_12v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2805_12v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2805_12v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00599, k: 0.777, v0: 8.500, kUI: 0.0000000},
+      G: {i0A: 0.0000000, iLimitA: 0.00587, k: 1.369, v0: 8.570, kUI: 0.0000000},
+      B: {i0A: 0.0000000, iLimitA: 0.00575, k: 1.719, v0: 9.050, kUI: 0.0000055},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.01575, k: 1.239, v0: 8.590, kUI: 0.0000029},
+      SEPARATE_WHITE: {i0A: 0.0000100, iLimitA: 0.00572, k: 2.119, v0: 8.710, kUI: 0.0000051},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000800, iLimitA: 0.02037, k: 1.480, v0: 8.580, kUI: 0.0000034},
+    },
+  },
+  ws2805_24v_typical: {
+    id: "ws2805_24v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2805_24v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2805_24v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00300, k: 0.431, v0: 16.270, kUI: 0.0000022},
+      G: {i0A: 0.0000000, iLimitA: 0.00309, k: 0.482, v0: 18.270, kUI: 0.0000003},
+      B: {i0A: 0.0000000, iLimitA: 0.00299, k: 0.557, v0: 19.430, kUI: 0.0000039},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00821, k: 0.490, v0: 17.860, kUI: 0.0000000},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00289, k: 0.680, v0: 18.650, kUI: 0.0000047},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000900, iLimitA: 0.01022, k: 0.574, v0: 17.860, kUI: 0.0000000},
+    },
+  },
+  ws2813_5v_typical: {
+    id: "ws2813_5v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2813_5v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2813_5v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.01392, k: 2.008, v0: 3.470, kUI: 0.0000000},
+      G: {i0A: 0.0000000, iLimitA: 0.01360, k: 2.047, v0: 3.490, kUI: 0.0000000},
+      B: {i0A: 0.0000000, iLimitA: 0.01376, k: 2.033, v0: 3.510, kUI: 0.0000000},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.04079, k: 1.821, v0: 3.600, kUI: 0.0000000},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.04079, k: 1.821, v0: 3.600, kUI: 0.0000000},
+    },
+  },
+  ws2815_12v_typical: {
+    id: "ws2815_12v_typical",
+    name: "ledSimulationOptions.currentCurve.ws2815_12v_typical.name",
+    description: "ledSimulationOptions.currentCurve.ws2815_12v_typical.description",
+    curve: {
+      R: {i0A: 0.0000000, iLimitA: 0.00817, k: 3.592, v0: 4.020, kUI: 0.0002361},
+      G: {i0A: 0.0000000, iLimitA: 0.00850, k: 2.576, v0: 4.640, kUI: 0.0001981},
+      B: {i0A: 0.0000000, iLimitA: 0.00807, k: 3.169, v0: 3.660, kUI: 0.0002311},
+      RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00926, k: 2.529, v0: 7.560, kUI: 0.0001346},
+      SEPARATE_WHITE: {i0A: 0.0000000, iLimitA: 0.00000, k: 0.000, v0: 0.000, kUI: 0.0000000},
+      SEPARATE_AND_RGB_WHITE: {i0A: 0.0000000, iLimitA: 0.00926, k: 2.529, v0: 7.560, kUI: 0.0001346},
     },
   },
 };

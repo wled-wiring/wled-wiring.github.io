@@ -182,6 +182,7 @@ const buildMergedEdge = (wireA: OrientedWire, wireB: OrientedWire): Edge | undef
     correspondingInfoNodeSelected: false,
     checkHighlighted: Boolean(dataA.checkHighlighted || dataB.checkHighlighted),
     simulationHighlighted: Boolean(dataA.simulationHighlighted || dataB.simulationHighlighted),
+    componentUpdateHighlighted: Boolean(dataA.componentUpdateHighlighted || dataB.componentUpdateHighlighted),
   } as EdgeDataType;
 
   return mergedEdge;
