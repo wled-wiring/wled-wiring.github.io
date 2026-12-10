@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./WS2818_12V_30LPM.png",
+        "url": "./WS2818_12V_30LPM.svg",
         "width": 253,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.1
     },
     "handles": [
       {
@@ -39,12 +39,12 @@ export default defineComponent({
         "name": "12V pin",
         "description": "12V supply input",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 3.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -72,12 +72,12 @@ export default defineComponent({
         "name": "Backup input",
         "description": "Must be tied to GND",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 16,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -105,12 +105,12 @@ export default defineComponent({
         "name": "DATA input",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 9.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -138,12 +138,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 22,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -168,12 +168,12 @@ export default defineComponent({
         "name": "12V pin",
         "description": "12V supply input",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 3.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -201,12 +201,12 @@ export default defineComponent({
         "name": "Backup output",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 16,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -234,12 +234,12 @@ export default defineComponent({
         "name": "DATA output",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 9.6,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -267,12 +267,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 22,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -301,8 +301,8 @@ export default defineComponent({
         "y": 3.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -335,8 +335,8 @@ export default defineComponent({
         "y": 16,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -368,8 +368,8 @@ export default defineComponent({
         "y": 9.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -401,8 +401,8 @@ export default defineComponent({
         "y": 22,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -423,6 +423,68 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "digitalLed",
+          "terminals": {
+            "supplyIn": "12V_start",
+            "supplyOut": "12V_end",
+            "gndIn": "GND_start",
+            "gndOut": "GND_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {
+              "ledSimulationOption": "supplyResistance"
+            },
+            "gndResistanceOhm": {
+              "ledSimulationOption": "gndResistance"
+            },
+            "ledType": "WS2818_12V",
+            "ledsPerMeter": 30,
+            "physLedsPerLogicLed": 3,
+            "currentCurve": {
+              "ledSimulationOption": "currentCurve"
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "ledSimulationOptions": {
+        "supplyResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "medium_10mm"
+        },
+        "gndResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "medium_10mm"
+        },
+        "currentCurve": {
+          "options": [
+            "ws2818_12v_typical"
+          ],
+          "recommended": "ws2818_12v_typical"
+        }
+      },
+      "ledSimulationOptionValues": {
+        "supplyResistance": "medium_10mm",
+        "gndResistance": "medium_10mm",
+        "currentCurve": "ws2818_12v_typical"
+      }
+    }
   }
 });

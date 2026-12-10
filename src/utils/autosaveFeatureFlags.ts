@@ -1,1 +1,2 @@
 export const ENABLE_DIAGRAM_AUTOSAVE = true;
+export const ENABLE_COMPONENT_EDITOR_AUTOSAVE = true;

@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./ESP32_38P.jpg",
+        "url": "./ESP32_38P.svg",
         "width": 119,
         "height": 239
       },

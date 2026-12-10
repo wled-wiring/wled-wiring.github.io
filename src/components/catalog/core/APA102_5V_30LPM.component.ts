@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./APA102_5V_30LPM.png",
+        "url": "./APA102_5V_30LPM.svg",
         "width": 85,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.0333334
     },
     "handles": [
       {
@@ -39,12 +39,12 @@ export default defineComponent({
         "name": "5V pin",
         "description": "5V supply input",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 21.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -72,12 +72,12 @@ export default defineComponent({
         "name": "Clock input",
         "description": "Must be tied to GND",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 15.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -105,12 +105,12 @@ export default defineComponent({
         "name": "DATA input",
         "description": "",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 9.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -138,12 +138,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 3.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -168,12 +168,12 @@ export default defineComponent({
         "name": "5V pin",
         "description": "5V supply input",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 21.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -201,12 +201,12 @@ export default defineComponent({
         "name": "Clock output",
         "description": "",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 15.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -234,12 +234,12 @@ export default defineComponent({
         "name": "DATA output",
         "description": "",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 9.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -267,12 +267,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 2.7,
+        "x": 2.55,
         "y": 3.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5.1,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -301,8 +301,8 @@ export default defineComponent({
         "y": 21.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.2,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -335,8 +335,8 @@ export default defineComponent({
         "y": 15.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.2,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -368,8 +368,8 @@ export default defineComponent({
         "y": 9.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.2,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -401,8 +401,8 @@ export default defineComponent({
         "y": 3.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 5,
+        "width": 10.2,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -423,6 +423,68 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "digitalLed",
+          "terminals": {
+            "supplyIn": "5V_start",
+            "supplyOut": "5V_end",
+            "gndIn": "GND_start",
+            "gndOut": "GND_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {
+              "ledSimulationOption": "supplyResistance"
+            },
+            "gndResistanceOhm": {
+              "ledSimulationOption": "gndResistance"
+            },
+            "ledType": "APA102_5V",
+            "ledsPerMeter": 30,
+            "physLedsPerLogicLed": 1,
+            "currentCurve": {
+              "ledSimulationOption": "currentCurve"
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "ledSimulationOptions": {
+        "supplyResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "gndResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "currentCurve": {
+          "options": [
+            "apa102_5v_typical"
+          ],
+          "recommended": "apa102_5v_typical"
+        }
+      },
+      "ledSimulationOptionValues": {
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
+        "currentCurve": "apa102_5v_typical"
+      }
+    }
   }
 });

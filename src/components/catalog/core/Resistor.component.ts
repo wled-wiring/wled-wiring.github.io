@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./Resistor.jpg",
+        "url": "./Resistor.svg",
         "width": 74,
         "height": 26
       },

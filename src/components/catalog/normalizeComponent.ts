@@ -1,4 +1,5 @@
 import { Position } from '@xyflow/react';
+import i18n from '../../i18n';
 import type {
   CompInputFieldDataType,
   CompSelectFieldDataType,
@@ -17,6 +18,27 @@ import type {
 const localizedToRuntimeText = (text: LocalizedText | undefined): string => {
   if (typeof text === 'string') return text;
   return text?.default ?? '';
+};
+
+const registerCustomComponentTranslation = (
+  componentId: string,
+  field: string,
+  value: LocalizedText | undefined,
+): string => {
+  const key = `customComp.${componentId}.${field}`;
+
+  if (typeof value === 'object' && value) {
+    for (const locale of ['de', 'en', 'zh'] as const) {
+      if (value[locale]) {
+        i18n.addResource(locale, 'main', key, value[locale]!);
+      }
+    }
+    if (!value.en && value.default) {
+      i18n.addResource('en', 'main', key, value.default);
+    }
+  }
+
+  return key;
 };
 
 const positionToReactFlow = (position: ComponentHandleDefinition['position']): Position => {
@@ -62,7 +84,7 @@ const normalizeHandle = (handle: ComponentHandleDefinition): HandleDataType => {
     maxCrossSectionWarning: handle.maxCrossSectionWarning,
     relatedToHandle: handle.relatedToHandle,
     controllableBy: handle.behavior?.controllableBy,
-    internallyProtected: handle.behavior?.internallyProtected,
+    internallyProtected: handle.internallyProtected ?? handle.behavior?.internallyProtected,
     functions: handle.functions,
     prefferedLineWidth: handle.behavior?.preferredLineWidth,
     hideConditions: handle.behavior?.hideConditions?.map((condition) => ({
@@ -97,7 +119,16 @@ const normalizeNumberField = (
 
 const normalizeSelectField = (
   field: Extract<ComponentFieldDefinition, {type: 'select'}>,
+  assets: ComponentPackage['assets'],
 ): CompSelectFieldDataType => {
+  const resolveOptionImage = (option: Extract<ComponentFieldDefinition, {type: 'select'}>['options'][number]) => {
+    if (!option.image) return undefined;
+    const url = option.image.assetId
+      ? assets?.find((a) => a.id === option.image!.assetId)?.dataUrl
+      : option.image.url;
+    return url ? { url, width: option.image.width ?? 0, height: option.image.height ?? 0 } : undefined;
+  };
+
   const runtimeField: CompSelectFieldDataType = {
     technicalID: field.id,
     name: localizedToRuntimeText(field.name),
@@ -110,13 +141,7 @@ const normalizeSelectField = (
     options: field.options.map((option) => ({
       value: option.value,
       label: localizedToRuntimeText(option.label),
-      img: option.image
-        ? {
-            url: option.image.url ?? '',
-            width: option.image.width ?? 0,
-            height: option.image.height ?? 0,
-          }
-        : undefined,
+      img: resolveOptionImage(option),
       x: option.x,
       y: option.y,
     })),
@@ -139,19 +164,35 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
     .map(normalizeNumberField);
   const selectFields = definition.fields
     ?.filter((field): field is Extract<ComponentFieldDefinition, {type: 'select'}> => field.type === 'select')
-    .map(normalizeSelectField);
+    .map((field) => normalizeSelectField(field, componentPackage.assets));
+
+  const imageUrl = geometry.image?.assetId
+    ? componentPackage.assets?.find((a) => a.id === geometry.image?.assetId)?.dataUrl
+    : geometry.image?.url;
+
+  const name = typeof display.name === 'object' && display.name
+    ? registerCustomComponentTranslation(definition.id, 'name', display.name)
+    : localizedToRuntimeText(display.name);
+
+  const description = typeof display.descriptionShort === 'object' && display.descriptionShort
+    ? registerCustomComponentTranslation(definition.id, 'descriptionShort', display.descriptionShort)
+    : localizedToRuntimeText(display.descriptionShort);
+
+  const popoverDescription = typeof display.description === 'object' && display.description
+    ? registerCustomComponentTranslation(definition.id, 'description', display.description)
+    : localizedToRuntimeText(display.description);
 
   return {
-    name: localizedToRuntimeText(display.name),
-    description: localizedToRuntimeText(display.descriptionShort),
+    name,
+    description,
     technicalID: definition.id,
     technicalVersion: definition.version,
     group: display.group,
-    image: geometry.image?.url
+    image: imageUrl
       ? {
-          url: geometry.image.url,
-          width: geometry.image.width,
-          height: geometry.image.height,
+          url: imageUrl,
+          width: geometry.image!.width,
+          height: geometry.image!.height,
         }
       : undefined,
     noBackgroundImage: geometry.noBackgroundImage,
@@ -168,7 +209,7 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
     simdata: definition.simulation,
     popover: {
       buyLinks: display.buyLinks,
-      description: localizedToRuntimeText(display.description),
+      description: popoverDescription,
     },
     showName: display.showName,
     componentRef: {

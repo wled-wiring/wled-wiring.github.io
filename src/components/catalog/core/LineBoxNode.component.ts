@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./LineBox.jpg",
+        "url": "./LineBox.svg",
         "width": 100,
         "height": 10
       },

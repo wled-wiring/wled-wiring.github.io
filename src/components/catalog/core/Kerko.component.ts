@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./Kerko.jpg",
+        "url": "./Kerko.svg",
         "width": 52,
         "height": 26
       },

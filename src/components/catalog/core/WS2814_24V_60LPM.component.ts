@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./WS2814_24V_60LPM.png",
+        "url": "./WS2814_24V_60LPM.svg",
         "width": 253,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.1
     },
     "handles": [
       {
@@ -43,8 +43,8 @@ export default defineComponent({
         "y": 4.35,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 6,
+        "width": 5.5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -76,8 +76,8 @@ export default defineComponent({
         "y": 12,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 6,
+        "width": 5.5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -109,7 +109,7 @@ export default defineComponent({
         "y": 19.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
+        "width": 5.5,
         "height": 4,
         "postype": "centered",
         "position": "left",
@@ -139,8 +139,8 @@ export default defineComponent({
         "y": 4.35,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 6,
+        "width": 5.5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -172,8 +172,8 @@ export default defineComponent({
         "y": 12,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 6,
+        "width": 5.5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -205,7 +205,7 @@ export default defineComponent({
         "y": 19.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
+        "width": 5.5,
         "height": 4,
         "postype": "centered",
         "position": "left",
@@ -235,8 +235,8 @@ export default defineComponent({
         "y": 4.35,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 6,
+        "width": 11,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -269,8 +269,8 @@ export default defineComponent({
         "y": 12,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 6,
+        "width": 11,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -302,8 +302,8 @@ export default defineComponent({
         "y": 19.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 10,
-        "height": 6,
+        "width": 11,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -358,19 +358,19 @@ export default defineComponent({
       "ledSimulationOptions": {
         "supplyResistance": {
           "options": [
-            "typical_5mm",
-            "good_5mm",
-            "poor_5mm"
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm"
           ],
-          "recommended": "typical_5mm"
+          "recommended": "typical_10mm"
         },
         "gndResistance": {
           "options": [
-            "typical_5mm",
-            "good_5mm",
-            "poor_5mm"
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm"
           ],
-          "recommended": "typical_5mm"
+          "recommended": "typical_10mm"
         },
         "currentCurve": {
           "options": [
@@ -380,8 +380,8 @@ export default defineComponent({
         }
       },
       "ledSimulationOptionValues": {
-        "supplyResistance": "typical_5mm",
-        "gndResistance": "typical_5mm",
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
         "currentCurve": "ws2814_24v_typical"
       }
     }

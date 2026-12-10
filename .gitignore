@@ -25,3 +25,9 @@ ltspice-regression-tmp
 *.sln
 *.sw?
 .qodo
+
+# Token usage output
+token-usage-output.txt
+
+# api scripts
+api/*

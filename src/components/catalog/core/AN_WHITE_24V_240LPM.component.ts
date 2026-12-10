@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./AN_WHITE_24V_240LPM.jpg",
+        "url": "./AN_WHITE_24V_240LPM.svg",
         "width": 62,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.025
     },
     "handles": [
       {
@@ -39,12 +39,12 @@ export default defineComponent({
         "name": "24V pin",
         "description": "24V supply input",
         "type": "source",
-        "x": 2.7,
+        "x": 2.5,
         "y": 21.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -71,12 +71,12 @@ export default defineComponent({
         "name": "W pin",
         "description": "W",
         "type": "source",
-        "x": 2.7,
+        "x": 2.5,
         "y": 4,
         "xalign": "start",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -100,12 +100,12 @@ export default defineComponent({
         "name": "24V pin",
         "description": "24V supply input",
         "type": "source",
-        "x": 2.7,
+        "x": 2.5,
         "y": 21.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -132,12 +132,12 @@ export default defineComponent({
         "name": "W pin",
         "description": "W",
         "type": "source",
-        "x": 2.7,
+        "x": 2.5,
         "y": 4,
         "xalign": "end",
         "yalign": "start",
-        "width": 6,
-        "height": 5,
+        "width": 5,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -165,8 +165,8 @@ export default defineComponent({
         "y": 21.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 10,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -198,8 +198,8 @@ export default defineComponent({
         "y": 4,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 10,
+        "height": 4,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -219,6 +219,47 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "analogLed",
+          "terminals": {
+            "supplyIn": "24V_start",
+            "supplyOut": "24V_end",
+            "W_In": "W_start",
+            "W_Out": "W_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {"analogLedSimulationValue": "supplyResistance"},
+            "segmentsPerMeter": {"analogLedSimulationValue": "segmentsPerMeter"},
+            "ledsInSeriesPerSegmentAndColor": {"analogLedSimulationValue": "ledsInSeriesPerSegmentAndColor"},
+            "whiteResistanceOhm": {"analogLedSimulationValue": "whiteResistance"},
+            "whiteSeriesResistanceOhm": {"analogLedSimulationValue": "whiteSeriesResistance"},
+            "whiteCurrentCurve": {"analogLedSimulationValue": "whiteCurrentCurve"}
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "analogLedSimulationInputs": {
+        "supplyResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.173}},
+        "whiteResistance": {"kind": "resistanceOhmPerMeter", "range": {"minValueOhmPerMeter": 0.05, "maxValueOhmPerMeter": 1, "recommendedValueOhmPerMeter": 0.161}},
+        "whiteSeriesResistance": {"kind": "resistanceOhm", "range": {"minValueOhm": 62, "maxValueOhm": 2200, "recommendedValueOhm": 330}},
+        "whiteCurrentCurve": {"kind": "currentCurve", "options": ["white_SMD_LED_2835"], "recommended": "white_SMD_LED_2835"},
+        "segmentsPerMeter": {"kind": "integer", "min": 1, "max": 100, "recommended": 40},
+        "ledsInSeriesPerSegmentAndColor": {"kind": "integer", "min": 1, "max": 20, "recommended": 6}
+      },
+      "analogLedSimulationValues": {
+        "supplyResistance": 0.173,
+        "whiteResistance": 0.161,
+        "whiteSeriesResistance": 330,
+        "whiteCurrentCurve": "white_SMD_LED_2835",
+        "segmentsPerMeter": 40,
+        "ledsInSeriesPerSegmentAndColor": 6
+      }
+    }
   }
 });

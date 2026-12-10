@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./WAGO_2X.jpg",
+        "url": "./WAGO_2X.svg",
         "width": 40,
         "height": 56
       },

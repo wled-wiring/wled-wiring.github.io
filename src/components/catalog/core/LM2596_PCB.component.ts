@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./LM2596_PCB.jpg",
+        "url": "./LM2596_PCB.svg",
         "width": 170,
         "height": 81
       },

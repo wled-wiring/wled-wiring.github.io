@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./WS2805_24V_60LPM.png",
+        "url": "./WS2805_24V_60LPM.svg",
         "width": 253,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.1
     },
     "handles": [
       {
@@ -39,12 +39,12 @@ export default defineComponent({
         "name": "24V pin",
         "description": "24V supply input",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 4,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -72,12 +72,12 @@ export default defineComponent({
         "name": "Backup input",
         "description": "Must be tied to GND",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 15.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -105,12 +105,12 @@ export default defineComponent({
         "name": "DATA input",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 9.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -138,12 +138,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 21,
         "xalign": "start",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -168,12 +168,12 @@ export default defineComponent({
         "name": "24V pin",
         "description": "24V supply input",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 4,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -201,12 +201,12 @@ export default defineComponent({
         "name": "Backup output",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 15.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -234,12 +234,12 @@ export default defineComponent({
         "name": "DATA output",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 9.6,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -267,12 +267,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 3.2,
+        "x": 2.75,
         "y": 21,
         "xalign": "end",
         "yalign": "start",
-        "width": 7,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -301,8 +301,8 @@ export default defineComponent({
         "y": 4,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -335,8 +335,8 @@ export default defineComponent({
         "y": 15.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -368,8 +368,8 @@ export default defineComponent({
         "y": 9.6,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -401,8 +401,8 @@ export default defineComponent({
         "y": 21,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.8,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -423,6 +423,68 @@ export default defineComponent({
           "repeatAtFirst": false
         }
       }
-    ]
+    ],
+    "simulation": {
+      "version": 1,
+      "elements": [
+        {
+          "id": "strip-led",
+          "type": "digitalLed",
+          "terminals": {
+            "supplyIn": "24V_start",
+            "supplyOut": "24V_end",
+            "gndIn": "GND_start",
+            "gndOut": "GND_end"
+          },
+          "parameters": {
+            "supplyResistanceOhm": {
+              "ledSimulationOption": "supplyResistance"
+            },
+            "gndResistanceOhm": {
+              "ledSimulationOption": "gndResistance"
+            },
+            "ledType": "WS2805_24V",
+            "ledsPerMeter": 60,
+            "physLedsPerLogicLed": 6,
+            "currentCurve": {
+              "ledSimulationOption": "currentCurve"
+            }
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "ledSimulationOptions": {
+        "supplyResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "gndResistance": {
+          "options": [
+            "typical_10mm",
+            "good_10mm",
+            "poor_10mm",
+            "medium_10mm"
+          ],
+          "recommended": "typical_10mm"
+        },
+        "currentCurve": {
+          "options": [
+            "ws2805_24v_typical"
+          ],
+          "recommended": "ws2805_24v_typical"
+        }
+      },
+      "ledSimulationOptionValues": {
+        "supplyResistance": "typical_10mm",
+        "gndResistance": "typical_10mm",
+        "currentCurve": "ws2805_24v_typical"
+      }
+    }
   }
 });

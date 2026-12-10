@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./Button.jpg",
+        "url": "./Button.svg",
         "width": 80,
         "height": 29
       },

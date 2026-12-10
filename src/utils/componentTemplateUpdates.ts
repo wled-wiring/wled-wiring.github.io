@@ -1,8 +1,15 @@
-import type { Node } from '@xyflow/react';
+import type { Edge, Node } from '@xyflow/react';
 
-import { ComponentList } from '../components/ComponentList.ts';
+import { getComponentList } from '../components/ComponentList.ts';
 import { ComponentDataType } from '../types';
 import { withUpdatedLedSimulationOptionDefaults } from '../simulation/ledStripSimulationOptions';
+import { withUpdatedAnalogLedSimulationDefaults } from '../simulation/analogLedSimulationOptions';
+import { getRenderedWireEndpoint } from './utils_functions';
+import { rebuildRepeatedHandleArray } from './repeatedHandles';
+
+// Node data key that remembers a skipped template update (hash of the changes the user declined).
+// Stored in the diagram, so the decision travels with exports, autosave and shared links.
+export const TEMPLATE_UPDATE_SKIPPED_KEY = "templateUpdateSkippedHash";
 
 const ignoredComponentDataKeys = new Set([
     "rotation",
@@ -26,6 +33,7 @@ const ignoredComponentDataKeys = new Set([
     "wireInfo_crosssectionUnit",
     "wireInfo_color",
     "ledSimulationOptionValues",
+    TEMPLATE_UPDATE_SKIPPED_KEY,
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> => (
@@ -50,6 +58,8 @@ export type ComponentUpdateChange = {
     path: string;
     currentValue: string;
     templateValue: string;
+    // Full template value as JSON (not shortened, language independent), used for the skip hash.
+    templateJson: string;
 }
 
 export type ComponentTemplateUpdateInfo = {
@@ -145,6 +155,7 @@ const buildUpdateChanges = (
                 path: formatUpdatePath(context.path),
                 currentValue: formatUpdateValue(currentValue, missingText),
                 templateValue: formatUpdateValue(templateValue, missingText),
+                templateJson: JSON.stringify(templateValue ?? null),
             }] : [];
         }
 
@@ -178,6 +189,7 @@ const buildUpdateChanges = (
                 path: formatUpdatePath(context.path),
                 currentValue: formatUpdateValue(currentValue, missingText),
                 templateValue: formatUpdateValue(templateValue, missingText),
+                templateJson: JSON.stringify(templateValue ?? null),
             }];
         }
 
@@ -191,6 +203,7 @@ const buildUpdateChanges = (
                 path: formatUpdatePath(context.path),
                 currentValue: formatUpdateValue(currentValue, missingText),
                 templateValue: formatUpdateValue(templateValue, missingText),
+                templateJson: JSON.stringify(templateValue ?? null),
             }];
         }
 
@@ -211,11 +224,12 @@ const buildUpdateChanges = (
         path: formatUpdatePath(context.path),
         currentValue: formatUpdateValue(currentValue, missingText),
         templateValue: formatUpdateValue(templateValue, missingText),
+        templateJson: JSON.stringify(templateValue ?? null),
     }];
 };
 
 export const getComponentTemplateData = (technicalID: string) => (
-    ComponentList.find((component) => (
+    getComponentList().find((component) => (
         (component.data as ComponentDataType).technicalID === technicalID
     ))?.data as ComponentDataType | undefined
 );
@@ -300,21 +314,29 @@ const mergeTemplateValueIntoCurrent = (
     return structuredClone(templateValue);
 };
 
+// Repeated handles (segments of resizable components) are derived from the updated templates.
+const withRebuiltRepeatedHandles = (componentData: ComponentDataType): ComponentDataType => {
+    if(!componentData.repeatedHandleArray) return componentData;
+    return { ...componentData, repeatedHandleArray: rebuildRepeatedHandleArray(componentData) };
+};
+
 export const buildUpdatedComponentData = (
     currentComponentData: ComponentDataType,
     templateComponentData: ComponentDataType,
-) => withUpdatedLedSimulationOptionDefaults(
-    mergeTemplateValueIntoCurrent(
-        currentComponentData,
-        templateComponentData,
-        {
-            componentTechnicalID: currentComponentData.technicalID,
+) => withoutSkippedMarker(withRebuiltRepeatedHandles(withUpdatedAnalogLedSimulationDefaults(
+    withUpdatedLedSimulationOptionDefaults(
+        mergeTemplateValueIntoCurrent(
             currentComponentData,
             templateComponentData,
-            path: [],
-        },
-    ) as ComponentDataType,
-);
+            {
+                componentTechnicalID: currentComponentData.technicalID,
+                currentComponentData,
+                templateComponentData,
+                path: [],
+            },
+        ) as ComponentDataType,
+    ),
+)));
 
 export const getNodeComponentTemplateUpdateInfo = (
     node: Node,
@@ -344,10 +366,112 @@ export const findNodeComponentTemplateUpdates = (
     .map((node) => getNodeComponentTemplateUpdateInfo(node, missingText))
     .filter((info): info is ComponentTemplateUpdateInfo => Boolean(info));
 
-export const applyComponentTemplateUpdatesToNodes = (nodes: Node[]) => {
+// FNV-1a over the offered changes (path and template value): the dialog asks again only when the
+// catalog brings a change the user has not declined yet. Changes in ignored fields do not count.
+export const getComponentUpdateChangesHash = (changes: ComponentUpdateChange[]) => {
+    const text = JSON.stringify(changes.map((change) => [change.path, change.templateJson])) ?? "";
+    let hash = 0x811c9dc5;
+    for(let index = 0; index < text.length; index++) {
+        hash ^= text.charCodeAt(index);
+        hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(16).padStart(8, "0");
+};
+
+const wasTemplateUpdateSkipped = (node: Node, changes: ComponentUpdateChange[]) => (
+    (node.data as Record<string, unknown> | undefined)?.[TEMPLATE_UPDATE_SKIPPED_KEY] === getComponentUpdateChangesHash(changes)
+);
+
+// Updates the user has not declined yet for the current catalog version.
+export const findPendingComponentTemplateUpdates = (
+    nodes: Node[],
+    missingText: string,
+) => {
+    const nodesById = new Map(nodes.map((node) => [node.id, node]));
+    return findNodeComponentTemplateUpdates(nodes, missingText).filter((info) => {
+        const node = nodesById.get(info.nodeId);
+        return !node || !wasTemplateUpdateSkipped(node, info.changes);
+    });
+};
+
+export const markComponentTemplateUpdatesSkipped = (
+    nodes: Node[],
+    updateInfos: ComponentTemplateUpdateInfo[],
+) => {
+    const hashByNodeId = new Map(updateInfos.map((info) => [info.nodeId, getComponentUpdateChangesHash(info.changes)]));
+    return nodes.map((node) => {
+        const hash = hashByNodeId.get(node.id);
+        if(!hash) return node;
+        return {
+            ...node,
+            data: {
+                ...node.data,
+                [TEMPLATE_UPDATE_SKIPPED_KEY]: hash,
+            },
+        };
+    });
+};
+
+const withoutSkippedMarker = (componentData: ComponentDataType) => {
+    const data = { ...componentData } as Record<string, unknown>;
+    delete data[TEMPLATE_UPDATE_SKIPPED_KEY];
+    return data as ComponentDataType;
+};
+
+// Changes that move pins: a new image, image size or handle geometry.
+const PIN_GEOMETRY_HANDLE_KEYS = new Set(["x", "y", "xalign", "yalign", "width", "height", "postype"]);
+
+export const updateInfosChangePinGeometry = (updateInfos: ComponentTemplateUpdateInfo[]) => (
+    updateInfos.some((info) => info.changes.some((change) => {
+        const parts = change.path.split(".");
+        if(parts[0]==="image") return true;
+        return parts[0]==="handles" && (parts.length<3 || PIN_GEOMETRY_HANDLE_KEYS.has(parts[2]));
+    }))
+);
+
+// Edge data flag for wires whose end moved because a component update shifted its pin.
+export const COMPONENT_UPDATE_HIGHLIGHT_KEY = "componentUpdateHighlighted";
+
+const endpointMoved = (before: Node | undefined, after: Node | undefined, handleId: string | null | undefined) => {
+    const beforePoint = getRenderedWireEndpoint(before, handleId);
+    const afterPoint = getRenderedWireEndpoint(after, handleId);
+    if(!beforePoint || !afterPoint) return Boolean(beforePoint) !== Boolean(afterPoint);
+    return Math.abs(beforePoint.x - afterPoint.x) > 0.01 || Math.abs(beforePoint.y - afterPoint.y) > 0.01;
+};
+
+// Compares the rendered wire end before and after the update (same formula the wires use).
+export const findWiresMovedByComponentUpdate = (
+    nodesBefore: Node[],
+    nodesAfter: Node[],
+    edges: Edge[],
+    updatedNodeIds: string[],
+) => {
+    const updated = new Set(updatedNodeIds);
+    const beforeById = new Map(nodesBefore.map((node) => [node.id, node]));
+    const afterById = new Map(nodesAfter.map((node) => [node.id, node]));
+    return edges
+        .filter((edge) => (
+            (updated.has(edge.source) && endpointMoved(beforeById.get(edge.source), afterById.get(edge.source), edge.sourceHandle)) ||
+            (updated.has(edge.target) && endpointMoved(beforeById.get(edge.target), afterById.get(edge.target), edge.targetHandle))
+        ))
+        .map((edge) => edge.id);
+};
+
+export const setComponentUpdateHighlight = (edges: Edge[], highlightedEdgeIds: Set<string>) => edges.map((edge) => {
+    const highlighted = highlightedEdgeIds.has(edge.id);
+    if(Boolean(edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY]) === highlighted) return edge;
+    const data = { ...edge.data } as Record<string, unknown>;
+    if(highlighted) data[COMPONENT_UPDATE_HIGHLIGHT_KEY] = true;
+    else delete data[COMPONENT_UPDATE_HIGHLIGHT_KEY];
+    return { ...edge, data };
+});
+
+// onlyNodeIds: restrict to the nodes offered in the dialog (skipped ones stay as they are).
+export const applyComponentTemplateUpdatesToNodes = (nodes: Node[], onlyNodeIds?: Set<string>) => {
     const updatedNodeIds: string[] = [];
 
     const updatedNodes = nodes.map((node) => {
+        if(onlyNodeIds && !onlyNodeIds.has(node.id)) return node;
         const componentData = node.data as ComponentDataType | undefined;
         if(!componentData?.technicalID) return node;
 

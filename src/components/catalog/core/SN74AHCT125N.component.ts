@@ -16,7 +16,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./SN74AHCT125N.jpg",
+        "url": "./SN74AHCT125N.svg",
         "width": 40,
         "height": 97
       },

@@ -8,6 +8,7 @@ import { useDrop } from 'react-dnd';
 import { type HandleDataType, PhysLengthType, ItemTypes, ComponentDataType, EdgeDataType} from './types';
 import "./i18n"
 import LocaleSwitcher from "./utils/LocaleSwitcher";
+import { triggerWiringDesignerOpenCounter } from './utils/openCounter.ts';
 import Sidebar from './sidebar/Sidebar';
 import { ComponentDragPreviewLayer } from './sidebar/ComponentDragPreviewLayer.tsx';
 import type { SidebarComponentDragItem } from './sidebar/dragTypes.ts';
@@ -19,7 +20,17 @@ import {
   useZustandStore,
 } from './utils/pathfinder_functions.ts';
 import ConnectionLine from './wires/ConnectionLine.tsx';
-import { applyComponentTemplateUpdatesToNodes, findNodeComponentTemplateUpdates } from './utils/componentTemplateUpdates.ts';
+import {
+  COMPONENT_UPDATE_HIGHLIGHT_KEY,
+  applyComponentTemplateUpdatesToNodes,
+  findPendingComponentTemplateUpdates,
+  findWiresMovedByComponentUpdate,
+  markComponentTemplateUpdatesSkipped,
+  setComponentUpdateHighlight,
+  updateInfosChangePinGeometry,
+} from './utils/componentTemplateUpdates.ts';
+import { useComponentUpdateRequestStore } from './utils/componentUpdateRequestStore.ts';
+import { refreshComponentList } from './components/ComponentList';
 import { collapseMergeableSolderJoints, collapseMergeableSolderJointsAfterWireDelete } from './utils/wireMerge.ts';
 import {
   adjustOrthogonalWiresForMovedNodes,
@@ -78,7 +89,8 @@ import {initialNodes, nodeTypes } from './components';
 import {edgeTypes} from './wires';
 import { SimulationOverlay } from './simulation/SimulationOverlay.tsx';
 import { initializeLedSimulationOptionValues } from './simulation/ledStripSimulationOptions.ts';
-import { ENABLE_COMPONENT_EDITOR_FOOTER_LINK } from './editor/componentEditorFeatureFlags.ts';
+import { initializeAnalogLedSimulationValues } from './simulation/analogLedSimulationOptions.ts';
+import { ENABLE_COMPONENT_EDITOR } from './editor/componentEditorFeatureFlags.ts';
 import { wirePhysicalDefaultsForConnection } from './wires/wireDefaults.ts';
 import { useDiagramCheckSettingsStore } from './check/checkSettingsStore.ts';
 import { useDiagramCheckResultStore } from './check/diagramCheckResultStore.ts';
@@ -91,6 +103,14 @@ import {
 import { useAutosaveSettingsStore } from './utils/autosaveSettingsStore.ts';
 import { useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
 import { ENABLE_DIAGRAM_AUTOSAVE } from './utils/autosaveFeatureFlags.ts';
+import { createDiagramSaveFingerprint } from './utils/diagramSaveFingerprint.ts';
+import { getShareStoreRawUrl, isShareStoreId } from './utils/shareStore.ts';
+import { isSharedComponentPackagePayload, type SharedComponentPackagePayload } from './components/catalog/sharedComponentPackage.ts';
+import { saveLocalPackage, listLocalPackages } from './components/catalog/localComponentStorage.ts';
+import { refreshLocalComponents } from './components/catalog/componentRegistry.ts';
+import { validateComponentPackage } from './components/catalog/validateComponent.ts';
+import { generateUniqueComponentId, generateUniquePackageId } from './sidebar/diagramToPackage.ts';
+import { dispatchOpenLocalComponents, cleanupComponentLinkFromUrl } from './utils/sidebarEvents.ts';
 
 const defaultEdgeOptions = {
   type: "editable-wire-type",
@@ -107,6 +127,8 @@ const defaultEdgeOptions = {
 };
 
 const snapGrid: [number, number] = [1, 1];
+
+const COMPONENT_UPDATE_NOTIFICATION_KEY = 'component-update-moved-wires';
 
 const ComponentEditorApp = lazy(() => import('./editor/EditorApp.tsx'));
 
@@ -220,6 +242,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const autosaveRestoreCheckedRef = useRef(false);
   const diagramDirtyTrackingReadyRef = useRef(false);
   const skipNextDirtyMarkRef = useRef(false);
+  const importedFlowBaselineSettlingRef = useRef(false);
 
   const [panOnDrag, setPanOnDrag] = useState(true);
   const [autosaveReady, setAutosaveReady] = useState(false);
@@ -243,8 +266,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const clearDiagramCheckResult = useDiagramCheckResultStore((state) => state.clearResult);
   const autosaveEnabled = useAutosaveSettingsStore((state) => state.autosaveEnabled);
   const hasUnsavedChanges = useDiagramSaveStatusStore((state) => state.hasUnsavedChanges);
-  const markDiagramUnsaved = useDiagramSaveStatusStore((state) => state.markUnsaved);
   const markDiagramSaved = useDiagramSaveStatusStore((state) => state.markSaved);
+  const updateDiagramDirtyStatus = useDiagramSaveStatusStore((state) => state.updateDirtyStatus);
 
   const getDiagramSnapshot = useCallback((): DiagramSnapshot => ({
     nodes: reactFlow.getNodes(),
@@ -254,12 +277,28 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const restoreDiagramSnapshot = useCallback((snapshot: DiagramSnapshot) => {
     clearDiagramCheckResult();
     setNodes(snapshot.nodes);
-    setEdges(snapshot.edges);
+    // The update highlight is transient: snapshots never carry it. Wires the user has not checked yet
+    // keep their current mark; the hint closes when none is left.
+    // Undoing the update itself changes the pins, then the mark goes.
+    const pinGeometry = (node: Node | undefined) => JSON.stringify([
+      node?.data?.image, node?.data?.handles, node?.data?.repeatedHandleArray,
+    ]);
+    const currentNodesById = new Map(reactFlow.getNodes().map((node) => [node.id, node]));
+    const snapshotNodesById = new Map(snapshot.nodes.map((node) => [node.id, node]));
+    const samePins = (nodeId: string) => pinGeometry(currentNodesById.get(nodeId)) === pinGeometry(snapshotNodesById.get(nodeId));
+    const markedEdgeIds = new Set(reactFlow.getEdges()
+      .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY] && samePins(edge.source) && samePins(edge.target))
+      .map((edge) => edge.id));
+    const restoredEdges = setComponentUpdateHighlight(snapshot.edges, markedEdgeIds);
+    if(!restoredEdges.some((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])) {
+      notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
+    }
+    setEdges(restoredEdges);
     setTimeout(() => {
       snapshot.nodes.forEach((node) => updateNodeInternals(node.id));
     }, 0);
     SetTriggerState((value) => value + 1);
-  }, [clearDiagramCheckResult, setEdges, setNodes, updateNodeInternals]);
+  }, [clearDiagramCheckResult, notificationApi, reactFlow, setEdges, setNodes, updateNodeInternals]);
 
   useImperativeHandle(ref, () => ({
     getDiagramSnapshot,
@@ -268,34 +307,113 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
   const url_params_object = new URLSearchParams( window.location.search );
   const link=url_params_object.get("link");
+  const componentLink=url_params_object.get("component");
+
+  const [pendingSharedComponent, setPendingSharedComponent] = useState<SharedComponentPackagePayload | null>(null);
+  const [componentImportModalOpen, setComponentImportModalOpen] = useState(false);
+  const [componentConflictModalOpen, setComponentConflictModalOpen] = useState(false);
+  const [componentConflictPackage, setComponentConflictPackage] = useState<SharedComponentPackagePayload | null>(null);
+  const [componentConflictId, setComponentConflictId] = useState('');
+
+  const clearComponentUpdateHighlights = useCallback(() => {
+    setEdges((currentEdges) => setComponentUpdateHighlight(currentEdges, new Set()));
+  }, [setEdges]);
+
+  // Marks wires whose end moved with a component update until the user dismisses the hint.
+  const highlightWiresMovedByUpdate = useCallback((edgeIds: string[]) => {
+    if(edgeIds.length===0) return;
+
+    const notificationKey = COMPONENT_UPDATE_NOTIFICATION_KEY;
+    const highlightedEdgeIds = new Set(
+      reactFlow.getEdges()
+        .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])
+        .map((edge) => edge.id)
+        .concat(edgeIds),
+    );
+    setEdges((currentEdges) => setComponentUpdateHighlight(currentEdges, highlightedEdgeIds));
+    notificationApi.warning({
+      key: notificationKey,
+      title: t('message.componentUpdatesWiresMovedTitle'),
+      description: t('message.componentUpdatesWiresMoved', { count: highlightedEdgeIds.size }),
+      duration: 0,
+      actions: (
+        <Button
+          size="small"
+          onClick={() => {
+            clearComponentUpdateHighlights();
+            notificationApi.destroy(notificationKey);
+          }}
+        >
+          {t('message.componentUpdatesClearMarks')}
+        </Button>
+      ),
+      onClose: clearComponentUpdateHighlights,
+    });
+  }, [clearComponentUpdateHighlights, notificationApi, reactFlow, setEdges, t]);
 
   const askForComponentTemplateUpdates = useCallback((loadedNodes: Node[]) => {
-    const updateInfos = findNodeComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
+    const updateInfos = findPendingComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
     if(updateInfos.length===0) return;
 
+    const offeredNodeIds = new Set(updateInfos.map((info) => info.nodeId));
     modalApi.confirm({
       title: t('message.componentUpdatesAvailableTitle'),
-      content: t('message.componentUpdatesAvailableDescription', { count: updateInfos.length }),
+      content: (
+        <>
+          <p>{t('message.componentUpdatesAvailableDescription', { count: updateInfos.length })}</p>
+          {updateInfosChangePinGeometry(updateInfos) && <p>{t('message.componentUpdatesPinGeometryHint')}</p>}
+          <p>{t('message.componentUpdatesSkipRemembered')}</p>
+        </>
+      ),
       okText: t('message.componentUpdatesApplyAll'),
       cancelText: t('message.componentUpdatesSkip'),
+      // Only the buttons decide; Esc must not store "do not update" in the diagram.
+      keyboard: false,
       onOk: () => {
-        let updatedNodeIds: string[] = [];
         undoRedo.takeSnapshot('component template update');
-        setNodes((currentNodes) => {
-          const result = applyComponentTemplateUpdatesToNodes(currentNodes);
-          updatedNodeIds = result.updatedNodeIds;
-          return result.nodes;
-        });
+        const nodesBefore = reactFlow.getNodes();
+        const result = applyComponentTemplateUpdatesToNodes(nodesBefore, offeredNodeIds);
+        setNodes(result.nodes);
         setTimeout(() => {
-          updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
+          result.updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
         }, 0);
         notificationApi['success']({
-          message: t('message.componentUpdatesAppliedShort'),
-          description: t('message.componentUpdatesAllApplied', { count: updateInfos.length }),
+          title: t('message.componentUpdatesAppliedShort'),
+          description: t('message.componentUpdatesAllApplied', { count: result.updatedNodeIds.length }),
         });
+        highlightWiresMovedByUpdate(findWiresMovedByComponentUpdate(
+          nodesBefore,
+          result.nodes,
+          reactFlow.getEdges(),
+          result.updatedNodeIds,
+        ));
+      },
+      onCancel: () => {
+        // Remember the decision in the diagram; ask again only for a newer catalog version.
+        setNodes((currentNodes) => markComponentTemplateUpdatesSkipped(currentNodes, updateInfos));
       },
     });
-  }, [modalApi, notificationApi, setNodes, t, undoRedo, updateNodeInternals]);
+  }, [highlightWiresMovedByUpdate, modalApi, notificationApi, reactFlow, setNodes, t, undoRedo, updateNodeInternals]);
+
+  const promptRequest = useComponentUpdateRequestStore((state) => state.promptRequest);
+  const highlightRequest = useComponentUpdateRequestStore((state) => state.highlightRequest);
+
+  const handledPromptSeqRef = useRef(0);
+  const handledHighlightSeqRef = useRef(0);
+
+  useEffect(() => {
+    if(!promptRequest || promptRequest.seq <= handledPromptSeqRef.current) return;
+    handledPromptSeqRef.current = promptRequest.seq;
+    // A diagram was loaded from the sidebar: the hint of a previous diagram is stale.
+    notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
+    askForComponentTemplateUpdates(promptRequest.nodes);
+  }, [askForComponentTemplateUpdates, notificationApi, promptRequest]);
+
+  useEffect(() => {
+    if(!highlightRequest || highlightRequest.seq <= handledHighlightSeqRef.current) return;
+    handledHighlightSeqRef.current = highlightRequest.seq;
+    highlightWiresMovedByUpdate(highlightRequest.edgeIds);
+  }, [highlightRequest, highlightWiresMovedByUpdate]);
 
   const applyImportedFlow = useCallback((
     flow: ImportedFlow,
@@ -308,10 +426,12 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   ) => {
     if(options?.markSaved) {
       skipNextDirtyMarkRef.current = true;
+      importedFlowBaselineSettlingRef.current = true;
     }
 
     const targetFlow = options?.rflow ?? reactFlow;
     clearDiagramCheckResult();
+    notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
     setNodes(flow.nodes);
     setEdges(flow.edges);
     targetFlow.setViewport(flow.viewport);
@@ -327,13 +447,17 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
     if(options?.notify) {
       notificationApi['success']({
-        message: t('message.loadModelSuccessShort'),
+        title: t('message.loadModelSuccessShort'),
         description: t('message.loadModelSuccess'),
       });
     }
 
     if(options?.markSaved) {
-      markDiagramSaved();
+      markDiagramSaved(createDiagramSaveFingerprint(
+        flow.nodes as Node<ComponentDataType>[],
+        flow.edges as Edge<EdgeDataType>[],
+        flow.checkSettings,
+      ));
     }
   }, [
     askForComponentTemplateUpdates,
@@ -373,7 +497,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           });
           messageApi.destroy();
           notificationApi['success']({
-            message: t('message.loadModelSuccessShort'),
+            title: t('message.loadModelSuccessShort'),
             description: t('message.loadModelSuccess'),
           });
           setTimeout(() => {
@@ -384,25 +508,158 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         .catch(() => {
           messageApi.destroy();
           notificationApi['error']({
-            message: t('message.loadModelErrorShort'),
+            title: t('message.loadModelErrorShort'),
             description: t('message.loadModelError'),
           });
           setAutosaveReady(true);
         });
     } else {
       notificationApi['error']({
-        message: t('message.loadModelErrorShort'),
+        title: t('message.loadModelErrorShort'),
         description: t('message.loadModelWrongLink'),
       });
       setAutosaveReady(true);
     }
   }, [applyImportedFlow, askForComponentTemplateUpdates, messageApi, notificationApi, reactFlow, t]);
 
-  const onInit:OnInit = useCallback((rflow) => {
-    if(link) {
-      loadModelFromLink(link, rflow);
+  const loadSharedStorePayload = useCallback((idOrPath: string, requestedKind: 'diagram' | 'component', rflow: ReactFlowInstance = reactFlow) => {
+    const url = getShareStoreRawUrl(idOrPath);
+    messageApi.open({
+      type: 'loading',
+      content: t('message.loadingModel'),
+      duration: 0,
+    });
+    fetch(url)
+      .then((response) => {
+        if (response.ok) return response.json();
+        throw new Error('Model file could not be loaded');
+      })
+      .then((data) => {
+        messageApi.destroy();
+        if (isSharedComponentPackagePayload(data)) {
+          setPendingSharedComponent(data);
+          setComponentImportModalOpen(true);
+          setAutosaveReady(true);
+        } else if (requestedKind === 'component') {
+          notificationApi['error']({
+            title: t('message.loadModelErrorShort'),
+            description: t('message.loadModelError'),
+          });
+          setAutosaveReady(true);
+        } else {
+          const flow = parseImportedFlowObject(data);
+          applyImportedFlow(flow, { askForUpdates: false, markSaved: true, rflow });
+          notificationApi['success']({
+            title: t('message.loadModelSuccessShort'),
+            description: t('message.loadModelSuccess'),
+          });
+          setTimeout(() => askForComponentTemplateUpdates(flow.nodes), 0);
+          setAutosaveReady(true);
+        }
+      })
+      .catch(() => {
+        messageApi.destroy();
+        notificationApi['error']({
+          title: t('message.loadModelErrorShort'),
+          description: t('message.loadModelError'),
+        });
+        setAutosaveReady(true);
+      });
+  }, [applyImportedFlow, askForComponentTemplateUpdates, messageApi, notificationApi, reactFlow, t]);
+
+  const handleImportSharedComponent = useCallback(() => {
+    if (!pendingSharedComponent) return;
+    const pkg = pendingSharedComponent.componentPackage;
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setPendingSharedComponent(null);
+      setComponentImportModalOpen(false);
+      cleanupComponentLinkFromUrl();
+      return;
     }
-  }, [link, loadModelFromLink]);
+    const componentId = pkg.component.id;
+    const existingPackages = listLocalPackages();
+    const existingLocalWithSameId = existingPackages.find((p) => {
+      try {
+        const raw = localStorage.getItem(`wled-wiring-component-local-${p.id}`);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        return parsed?.component?.id === componentId;
+      } catch { return false; }
+    });
+    if (existingLocalWithSameId) {
+      setComponentConflictId(componentId);
+      setComponentConflictPackage(pendingSharedComponent);
+      setComponentImportModalOpen(false);
+      setComponentConflictModalOpen(true);
+    } else {
+      const id = saveLocalPackage(pkg);
+      if (id) {
+        refreshLocalComponents();
+        dispatchOpenLocalComponents();
+        messageApi.success(t('sidebar.localComponents.importSuccess'));
+      } else {
+        messageApi.error(t('sidebar.localComponents.saveFailed'));
+      }
+      setPendingSharedComponent(null);
+      setComponentImportModalOpen(false);
+      cleanupComponentLinkFromUrl();
+    }
+  }, [pendingSharedComponent, messageApi, t]);
+
+  const handleCreateSharedComponentCopy = useCallback(() => {
+    if (!componentConflictPackage) return;
+    const pkg = structuredClone(componentConflictPackage.componentPackage);
+    const existingPackages = listLocalPackages();
+    const existingIds = new Set(existingPackages.map((p) => p.id));
+    const existingComponentIds = new Set(
+      existingPackages.map((p) => {
+        try {
+          const raw = localStorage.getItem(`wled-wiring-component-local-${p.id}`);
+          if (!raw) return null;
+          return JSON.parse(raw)?.component?.id;
+        } catch { return null; }
+      }).filter(Boolean),
+    );
+    const newComponentId = generateUniqueComponentId(pkg.component.id, existingComponentIds);
+    const newPackageId = generateUniquePackageId(`local-${newComponentId}`, existingIds);
+    pkg.component.id = newComponentId;
+    pkg.source = { type: 'local', packageId: newPackageId };
+    if (pkg.component.display.name && typeof pkg.component.display.name === 'object') {
+      const currentDefault = pkg.component.display.name.default || componentConflictId;
+      pkg.component.display.name = { ...pkg.component.display.name, default: `${currentDefault} (Kopie)` };
+    }
+    const validation = validateComponentPackage(pkg);
+    if (!validation.valid) {
+      messageApi.warning(t('sidebar.localComponents.validationFailed'));
+      setComponentConflictModalOpen(false);
+      setComponentConflictPackage(null);
+      return;
+    }
+    const id = saveLocalPackage(pkg);
+    if (id) {
+      refreshLocalComponents();
+      dispatchOpenLocalComponents();
+      messageApi.success(t('sidebar.localComponents.copySuccess'));
+    } else {
+      messageApi.error(t('sidebar.localComponents.saveFailed'));
+    }
+    setComponentConflictModalOpen(false);
+    setComponentConflictPackage(null);
+    cleanupComponentLinkFromUrl();
+  }, [componentConflictPackage, componentConflictId, messageApi, t]);
+
+  const onInit:OnInit = useCallback((rflow) => {
+    const activeLink = componentLink || link;
+    if(activeLink) {
+      if (isShareStoreId(activeLink)) {
+        loadSharedStorePayload(activeLink, componentLink ? 'component' : 'diagram', rflow);
+      } else {
+        loadModelFromLink(activeLink, rflow);
+      }
+    }
+  }, [link, componentLink, loadModelFromLink, loadSharedStorePayload]);
 
   useEffect(() => {
     if(autosaveRestoreCheckedRef.current) return;
@@ -413,7 +670,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       return;
     }
 
-    if(link) return;
+    if(link || componentLink) return;
 
     if(!autosaveEnabled) {
       setAutosaveReady(true);
@@ -456,12 +713,16 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       },
       onCancel: () => {
         clearAutosave();
-        markDiagramSaved();
+        markDiagramSaved(createDiagramSaveFingerprint(
+          nodes as Node<ComponentDataType>[],
+          edges as Edge<EdgeDataType>[],
+          diagramCheckSettings,
+        ));
         setAutosaveReady(true);
       },
     });
 
-  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t]);
+  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t, componentLink, diagramCheckSettings, edges, nodes]);
 
   const saveAutosaveNow = useCallback(() => {
     if(!ENABLE_DIAGRAM_AUTOSAVE) return;
@@ -471,7 +732,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       writeReactFlowAutosave(reactFlow);
     } catch {
       notificationApi['warning']({
-        message: t('autosave.saveFailedTitle'),
+        title: t('autosave.saveFailedTitle'),
         description: t('autosave.saveFailedDescription'),
       });
     }
@@ -488,20 +749,47 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   useEffect(() => {
     if(!autosaveReady) return;
 
+    const currentFingerprint = createDiagramSaveFingerprint(
+      nodes as Node<ComponentDataType>[],
+      edges as Edge<EdgeDataType>[],
+      diagramCheckSettings,
+    );
+
     if(!diagramDirtyTrackingReadyRef.current) {
       diagramDirtyTrackingReadyRef.current = true;
-      markDiagramSaved();
+      markDiagramSaved(currentFingerprint);
       return;
     }
 
     if(skipNextDirtyMarkRef.current) {
       skipNextDirtyMarkRef.current = false;
-      markDiagramSaved();
+      markDiagramSaved(currentFingerprint);
       return;
     }
 
-    markDiagramUnsaved();
-  }, [autosaveReady, diagramCheckSettings, edges, markDiagramSaved, markDiagramUnsaved, nodes]);
+    if(importedFlowBaselineSettlingRef.current) {
+      markDiagramSaved(currentFingerprint);
+      return;
+    }
+
+    updateDiagramDirtyStatus(currentFingerprint);
+  }, [autosaveReady, diagramCheckSettings, edges, markDiagramSaved, nodes, updateDiagramDirtyStatus]);
+
+  useEffect(() => {
+    const finishImportedFlowBaselineSettling = () => {
+      importedFlowBaselineSettlingRef.current = false;
+    };
+
+    window.addEventListener('pointerdown', finishImportedFlowBaselineSettling, {capture: true});
+    window.addEventListener('keydown', finishImportedFlowBaselineSettling, {capture: true});
+    window.addEventListener('wheel', finishImportedFlowBaselineSettling, {capture: true});
+
+    return () => {
+      window.removeEventListener('pointerdown', finishImportedFlowBaselineSettling, {capture: true});
+      window.removeEventListener('keydown', finishImportedFlowBaselineSettling, {capture: true});
+      window.removeEventListener('wheel', finishImportedFlowBaselineSettling, {capture: true});
+    };
+  }, []);
 
   useEffect(() => {
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -534,6 +822,24 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     };
   }, [saveAutosaveNow]);
 
+  useEffect(() => {
+    const handleLocalComponentChange = () => {
+      refreshComponentList();
+      const currentNodes = reactFlow.getNodes();
+      if (currentNodes.length === 0) return;
+      askForComponentTemplateUpdates(currentNodes);
+    };
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key?.startsWith('wled-wiring-component-local-') || event.key === 'wled-wiring-local-components-v1') {
+        handleLocalComponentChange();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, [askForComponentTemplateUpdates, reactFlow]);
+
   //const [{ canDrop, isOver }, drop] = useDrop(() => ({
   const [,drop] = useDrop(() => ({
     accept: ItemTypes.NODE,
@@ -553,7 +859,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         id: String(Math.random()),
         type,
         position,
-        data: initializeLedSimulationOptionValues(structuredClone(componentData)),
+        data: initializeAnalogLedSimulationValues(initializeLedSimulationOptionValues(structuredClone(componentData))),
       };
       undoRedo.takeSnapshot('add component');
       setNodes((nds) => nds.concat(newNode));
@@ -1118,6 +1424,30 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           </Panel>
         }
       </ReactFlow>
+      <Modal
+        title={t('message.componentImportTitle')}
+        open={componentImportModalOpen}
+        onOk={handleImportSharedComponent}
+        onCancel={() => { setComponentImportModalOpen(false); setPendingSharedComponent(null); cleanupComponentLinkFromUrl(); }}
+        okText={t('message.componentImportAdd')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('message.componentImportDescription')}</p>
+        {pendingSharedComponent && (
+          <p><strong>{pendingSharedComponent.componentPackage.component.id}</strong></p>
+        )}
+        <p>{t('message.componentImportQuestion')}</p>
+      </Modal>
+      <Modal
+        title={t('message.componentImportConflictTitle')}
+        open={componentConflictModalOpen}
+        onOk={handleCreateSharedComponentCopy}
+        onCancel={() => { setComponentConflictModalOpen(false); setComponentConflictPackage(null); cleanupComponentLinkFromUrl(); }}
+        okText={t('sidebar.localComponents.createCopy')}
+        cancelText={t('sidebar.localComponents.cancel')}
+      >
+        <p>{t('message.componentImportConflictDescription', { id: componentConflictId })}</p>
+      </Modal>
     </div>
   );
 });
@@ -1218,11 +1548,11 @@ const FlowApp = () => {
                 setIsLinksModalOpen(true);
               }}
             >{t('footRow.links.title')}</Button>
-            {ENABLE_COMPONENT_EDITOR_FOOTER_LINK && (
+            {ENABLE_COMPONENT_EDITOR && (
               <Button
                 type="link"
                 onClick={() => {
-                  window.location.href = './?componentEditor=1';
+                  window.location.href = './?componentEditor=1&mode=new';
                 }}
               >{t('componentEditor.title')}</Button>
             )}
@@ -1275,6 +1605,7 @@ const FlowApp = () => {
             >
             {t('footRow.dataPrivacy.text1')}&nbsp;<a target="_blank" rel="noopener noreferrer" href='https://docs.github.com/en/github/site-policy/github-privacy-statement'>https://docs.github.com/en/github/site-policy/github-privacy-statement</a><br/><br/>
             {t('footRow.dataPrivacy.text2')}&nbsp;<a target="_blank" rel="noopener noreferrer" href='https://shop.myhome-control.de/Information/Datenschutz/'>https://shop.myhome-control.de/Information/Datenschutz/</a><br/><br/>
+            {t('footRow.dataPrivacy.text4')}<br/><br/>
             {t('footRow.dataPrivacy.text3')}<br/><br/>
             </div>
           </div>
@@ -1340,7 +1671,14 @@ const FlowApp = () => {
 
 const App = () => {
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('componentEditor') === '1') {
+  const isComponentEditor = urlParams.get('componentEditor') === '1';
+
+  useEffect(() => {
+    if(isComponentEditor) return;
+    triggerWiringDesignerOpenCounter();
+  }, [isComponentEditor]);
+
+  if (isComponentEditor) {
     return (
       <Suspense fallback={null}>
         <ComponentEditorApp />

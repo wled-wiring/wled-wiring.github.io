@@ -14,7 +14,7 @@ const wireInfoNodePackage = defineComponent({
       group: 'special',
     },
     geometry: {
-      image: {url: './WireInfo.jpg', width: 100, height: 50},
+      image: {url: './WireInfo.svg', width: 100, height: 50},
       nodeOrigin: [0.5, 0.5],
       noBackgroundImage: true,
       rotation: 0,

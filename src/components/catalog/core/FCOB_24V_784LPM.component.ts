@@ -17,7 +17,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./FCOB_24V_784LPM.jpg",
+        "url": "./FCOB_24V_784LPM.svg",
         "width": 182,
         "height": 25
       },
@@ -31,7 +31,7 @@ export default defineComponent({
       ]
     },
     "physical": {
-      "lengthStep": 0.016667
+      "lengthStep": 0.071428
     },
     "handles": [
       {
@@ -39,12 +39,12 @@ export default defineComponent({
         "name": "24V pin",
         "description": "24V supply input",
         "type": "source",
-        "x": 3.7,
+        "x": 2.75,
         "y": 2.8,
         "xalign": "start",
         "yalign": "start",
-        "width": 8,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -72,12 +72,12 @@ export default defineComponent({
         "name": "DATA input",
         "description": "",
         "type": "source",
-        "x": 3.7,
+        "x": 2.75,
         "y": 18,
         "xalign": "start",
         "yalign": "start",
-        "width": 8,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -105,12 +105,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 3.7,
+        "x": 2.75,
         "y": 22.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 8,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -135,12 +135,12 @@ export default defineComponent({
         "name": "24V pin",
         "description": "24V supply input",
         "type": "source",
-        "x": 3.7,
+        "x": 2.75,
         "y": 2.8,
         "xalign": "end",
         "yalign": "start",
-        "width": 8,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -168,12 +168,12 @@ export default defineComponent({
         "name": "DATA output",
         "description": "",
         "type": "source",
-        "x": 3.7,
+        "x": 2.75,
         "y": 18,
         "xalign": "end",
         "yalign": "start",
-        "width": 8,
-        "height": 4,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -201,12 +201,12 @@ export default defineComponent({
         "name": "GND pin",
         "description": "",
         "type": "source",
-        "x": 3.7,
+        "x": 2.75,
         "y": 22.5,
         "xalign": "end",
         "yalign": "start",
-        "width": 8,
-        "height": 5,
+        "width": 5.5,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -235,8 +235,8 @@ export default defineComponent({
         "y": 2.8,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -269,8 +269,8 @@ export default defineComponent({
         "y": 18,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {
@@ -302,8 +302,8 @@ export default defineComponent({
         "y": 22.5,
         "xalign": "start",
         "yalign": "start",
-        "width": 12,
-        "height": 5,
+        "width": 11,
+        "height": 3.2,
         "postype": "centered",
         "position": "left",
         "border": {

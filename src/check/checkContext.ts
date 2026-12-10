@@ -123,7 +123,7 @@ const getNodeHandleById = (node: Node<ComponentDataType>, handleId: string) => (
 );
 
 const isPassiveJoinNode = (node: Node<ComponentDataType>) => (
-  ['SolderJoint', 'WAGO_2X', 'WAGO_3X'].includes(node.data.technicalID)
+  ['SolderJoint', 'WAGO_2X', 'WAGO_3X', 'WAGO_5X'].includes(node.data.technicalID)
 );
 
 const isHiddenByCondition = (node: Node<ComponentDataType>, handle: HandleDataType) => (

@@ -22,7 +22,7 @@ export default defineComponent({
     },
     "geometry": {
       "image": {
-        "url": "./MHC_SwitchBoard.png",
+        "url": "./MHC_SwitchBoard.svg",
         "width": 332,
         "height": 198
       },
@@ -37,12 +37,12 @@ export default defineComponent({
         "name": "Power supply input +",
         "description": "power supply in +",
         "type": "source",
-        "x": 25,
+        "x": 28.5,
         "y": 145,
         "xalign": "start",
         "yalign": "start",
-        "width": 40,
-        "height": 22,
+        "width": 26,
+        "height": 24,
         "postype": "left",
         "position": "left",
         "border": {
@@ -71,12 +71,12 @@ export default defineComponent({
         "name": "GND (input)",
         "description": "GND",
         "type": "source",
-        "x": 25,
+        "x": 28.5,
         "y": 116,
         "xalign": "start",
         "yalign": "start",
-        "width": 40,
-        "height": 22,
+        "width": 26,
+        "height": 24,
         "postype": "left",
         "position": "left",
         "border": {
@@ -105,7 +105,7 @@ export default defineComponent({
         "name": "Enable input",
         "description": "Enable input",
         "type": "source",
-        "x": 21,
+        "x": 23.5,
         "y": 75,
         "xalign": "start",
         "yalign": "start",
@@ -136,7 +136,7 @@ export default defineComponent({
         "name": "Enable input",
         "description": "Enable input",
         "type": "source",
-        "x": 21,
+        "x": 23.5,
         "y": 91,
         "xalign": "start",
         "yalign": "start",
@@ -166,11 +166,11 @@ export default defineComponent({
         "name": "Power output 1",
         "description": "Power output 1 (fused, switched)",
         "type": "source",
-        "x": 314,
+        "x": 308.5,
         "y": 151,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -199,11 +199,11 @@ export default defineComponent({
         "name": "GND (output 1)",
         "description": "GND (output 1)",
         "type": "source",
-        "x": 314,
+        "x": 308.5,
         "y": 129,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -233,11 +233,11 @@ export default defineComponent({
         "name": "Power output 2",
         "description": "Power output 2 (fused, switched)",
         "type": "source",
-        "x": 314,
+        "x": 308.5,
         "y": 107,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -266,11 +266,11 @@ export default defineComponent({
         "name": "GND (output 2)",
         "description": "GND (output 2)",
         "type": "source",
-        "x": 314,
+        "x": 308.5,
         "y": 85,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -300,11 +300,11 @@ export default defineComponent({
         "name": "Power output 3",
         "description": "Power output 3 (fused, switched)",
         "type": "source",
-        "x": 314,
+        "x": 308.5,
         "y": 63,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -333,11 +333,11 @@ export default defineComponent({
         "name": "GND (output 3)",
         "description": "GND (output 3)",
         "type": "source",
-        "x": 314,
+        "x": 308.5,
         "y": 41,
         "xalign": "start",
         "yalign": "start",
-        "width": 30,
+        "width": 20,
         "height": 18,
         "postype": "right",
         "position": "left",
@@ -375,7 +375,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -386,7 +386,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -397,7 +397,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -408,7 +408,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -436,7 +436,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -447,7 +447,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -458,7 +458,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -469,7 +469,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -480,7 +480,7 @@ export default defineComponent({
             "value": 7.5,
             "label": "7.5 A",
             "image": {
-              "url": "./miniOTO_7.5A_top.jpg",
+              "url": "./miniOTO_7.5A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -491,7 +491,7 @@ export default defineComponent({
             "value": 10,
             "label": "10 A",
             "image": {
-              "url": "./miniOTO_10A_top.jpg",
+              "url": "./miniOTO_10A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -519,7 +519,7 @@ export default defineComponent({
             "value": 2,
             "label": "2 A",
             "image": {
-              "url": "./miniOTO_2A_top.jpg",
+              "url": "./miniOTO_2A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -530,7 +530,7 @@ export default defineComponent({
             "value": 3,
             "label": "3 A",
             "image": {
-              "url": "./miniOTO_3A_top.jpg",
+              "url": "./miniOTO_3A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -541,7 +541,7 @@ export default defineComponent({
             "value": 4,
             "label": "4 A",
             "image": {
-              "url": "./miniOTO_4A_top.jpg",
+              "url": "./miniOTO_4A_top.svg",
               "width": 60,
               "height": 20
             },
@@ -552,7 +552,7 @@ export default defineComponent({
             "value": 5,
             "label": "5 A",
             "image": {
-              "url": "./miniOTO_5A_top.jpg",
+              "url": "./miniOTO_5A_top.svg",
               "width": 60,
               "height": 20
             },

@@ -276,7 +276,7 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
             <Alert
               type="info"
               showIcon
-              message={t('sidebar.check.recommendation')}
+              title={t('sidebar.check.recommendation')}
               description={issue.recommendation}
             />
           }
@@ -410,21 +410,13 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
 
   return (
     <Flex gap="small" vertical>
-      <Alert
-        type="info"
-        showIcon
-        message={t('sidebar.check.betaNoticeTitle')}
-        description={t('sidebar.check.betaNoticeDescription')}
-        action={
-          <Button
-            size="small"
-            icon={<UnorderedListOutlined />}
-            onClick={() => setRulesModalOpen(true)}
-          >
-            {t('sidebar.check.rulesButton')}
-          </Button>
-        }
-      />
+      <Button
+        size="small"
+        icon={<UnorderedListOutlined />}
+        onClick={() => setRulesModalOpen(true)}
+      >
+        {t('sidebar.check.rulesButton')}
+      </Button>
 
       <Modal
         title={t('sidebar.check.rulesModalTitle')}
@@ -490,7 +482,7 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
         <Alert
           type="success"
           showIcon
-          message={t('sidebar.check.noIssuesTitle')}
+          title={t('sidebar.check.noIssuesTitle')}
           description={t('sidebar.check.noIssuesDescription')}
         />
       }
