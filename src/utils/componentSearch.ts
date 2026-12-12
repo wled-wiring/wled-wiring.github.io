@@ -8,10 +8,14 @@ export function normalizeSearchText(text: string): string {
   return text.toLowerCase().replace(SEPARATORS, ' ').trim();
 }
 
+// Separators are ignored entirely when comparing, so a word written together also finds the hyphenated or
+// spaced form and vice versa ("Relaisboard" finds "Relais-Board", "Relais Board" finds "Relaisboard").
+const compactSearchText = (text: string): string => normalizeSearchText(text).replace(/ /g, '');
+
 export function matchesSearch(query: string, ...texts: string[]): boolean {
-  const normalizedQuery = normalizeSearchText(query);
-  if (!normalizedQuery) {
+  const compactQuery = compactSearchText(query);
+  if (!compactQuery) {
     return false;
   }
-  return texts.some((text) => normalizeSearchText(text).includes(normalizedQuery));
+  return texts.some((text) => compactSearchText(text).includes(compactQuery));
 }

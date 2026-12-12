@@ -29,6 +29,15 @@ describe('sidebar component search (TODO 88)', () => {
     expect(findComponents('WS2812 LED').length).toBeGreaterThan(0);
   });
 
+  it('finds words written together, hyphenated or spaced alike (TODO 89)', () => {
+    expect(findComponents('Relaisboard')).toEqual(
+      expect.arrayContaining(['MHC_Relay5V', 'MHC_Relay12V', 'MHC_Relay24V']),
+    );
+    expect(findComponents('DC-Verbinder')).toContain('DC_JACK_FEMALE');
+    expect(matchesSearch('Relais Board', 'Relaisboard')).toBe(true);
+    expect(matchesSearch('relaisboard', 'Relais-Board')).toBe(true);
+  });
+
   it('keeps plain substring behaviour', () => {
     expect(matchesSearch('relais', 'Relais-Board')).toBe(true);
     expect(matchesSearch('5V-Relais-Board', '5V Relais Board')).toBe(true);
