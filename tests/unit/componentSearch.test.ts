@@ -38,6 +38,14 @@ describe('sidebar component search (TODO 88)', () => {
     expect(matchesSearch('relaisboard', 'Relais-Board')).toBe(true);
   });
 
+  it('does not match across words when the match starts inside a word (TODO 89 review)', () => {
+    expect(findComponents('WLED')).not.toContain('SK6812_5V_30LPM');
+    expect(findComponents('C3')).not.toContain('ESP32_30P');
+    expect(matchesSearch('wled', 'RGBW LED-Streifen')).toBe(false);
+    expect(matchesSearch('5a', 'RS-485 Adapter')).toBe(false);
+    expect(matchesSearch('rs485', 'RS-485 Adapter')).toBe(true);
+  });
+
   it('keeps plain substring behaviour', () => {
     expect(matchesSearch('relais', 'Relais-Board')).toBe(true);
     expect(matchesSearch('5V-Relais-Board', '5V Relais Board')).toBe(true);
