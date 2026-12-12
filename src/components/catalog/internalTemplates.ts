@@ -25,7 +25,6 @@ const wireInfoNodePackage = defineComponent({
     handles: [],
     runtime: {
       wireInfoForNodeId: '',
-      correspondingWireSelected: false,
     },
   },
 });

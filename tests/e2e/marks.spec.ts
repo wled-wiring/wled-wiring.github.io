@@ -14,7 +14,10 @@ import {
 
 // Regression test for the display marks (WR5): diagram check, simulation, wire network, component update,
 // wire info box and its wire. After each step the mark styles of every node and wire are compared with a
-// stored reference (tests/e2e/golden/marks.*.json). The saved diagram must never contain a display mark.
+// stored reference (tests/e2e/golden/marks.*.json). While marks are shown, the model file written by "Save model"
+// must not contain a display mark (checked where opening the export panel keeps the marks: wire info box, wire
+// network, component update; check and simulation marks end with their panel). tests/unit/wr5.test.ts guards
+// the sources against writing the keys again.
 // Refresh the reference only for intended changes: `npm run e2e:update -- -g marks`.
 
 const GOLDEN_DIR = path.resolve('tests/e2e/golden');
@@ -70,12 +73,27 @@ const readMarks = (page: Page, knownIds: string[]) => page.evaluate((known) => {
   return marks;
 }, knownIds);
 
-const savedDisplayKeys = async (page: Page) => {
-  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
-  const raw = await page.evaluate((key) => localStorage.getItem(key), AUTOSAVE_KEY) ?? '';
+// Display keys in the model file of "Save model" (download; the file picker API is removed in the test).
+const exportedDisplayKeys = async (page: Page) => {
+  // The panel is open after loading; open it again if another panel replaced it (accordion).
+  const exportPanel = page.locator('.ant-collapse-item', { has: page.locator('.ant-collapse-header', { hasText: 'Save / export / examples' }) }).first();
+  if (!(await exportPanel.evaluate((element) => element.classList.contains('ant-collapse-item-active')))) {
+    await exportPanel.locator('.ant-collapse-header').click();
+    await page.waitForTimeout(400);
+  }
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Save model$/ }).click(),
+  ]);
+  const raw = fs.readFileSync(await download.path(), 'utf8');
+  expect(raw, 'saved model file').toContain('"nodes"');
   return DISPLAY_KEYS.filter((key) => raw.includes(`"${key}"`))
     .concat(/"active"\s*:/.test(raw) ? ['edgePoints[].active'] : []);
 };
+
+const withoutSavePicker = (page: Page) => page.addInitScript(() => {
+  delete (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker;
+});
 
 // Screen point in the middle of the first visible wire that ends at a solder joint.
 const wireAtSolderJoint = async (page: Page) => {
@@ -131,6 +149,7 @@ const compareWithGolden = (name: string, steps: Record<string, Marks>, update: b
 test('marks of check, network and wire info', async ({ page, context }, testInfo) => {
   await isolate(context);
   const pageProblems = collectPageProblems(page);
+  await withoutSavePicker(page);
   await openExample(page, 'example7.json', 'skip');
   const knownIds = await page.evaluate(() => [
     ...[...document.querySelectorAll<HTMLElement>('.react-flow__node[data-id]')].map((node) => node.dataset.id as string),
@@ -138,10 +157,12 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
   ]);
   const steps: Record<string, Marks> = {};
   const savedKeys: string[] = [];
+  const checkExport = async (name: string) => {
+    savedKeys.push(...(await exportedDisplayKeys(page)).map((key) => `${name}: ${key}`));
+  };
   const record = async (name: string) => {
     await settle(page);
     steps[name] = await readMarks(page, knownIds);
-    savedKeys.push(...(await savedDisplayKeys(page)).map((key) => `${name}: ${key}`));
   };
 
   await record('01-loaded');
@@ -157,6 +178,7 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
   await page.mouse.click(wire.x, wire.y);
   await page.waitForTimeout(400);
   await record('02-wire-selected-marks-info-box');
+  await checkExport('02-wire-selected-marks-info-box');
   const infoBox = await page.evaluate((known) => {
     const node = [...document.querySelectorAll<HTMLElement>('.react-flow__node[data-id]')]
       .find((candidate) => !known.includes(candidate.dataset.id as string));
@@ -177,6 +199,7 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
   await page.mouse.click(infoBox.x, infoBox.y);
   await page.waitForTimeout(400);
   await record('03-info-box-selected-marks-wire');
+  await checkExport('03-info-box-selected-marks-wire');
   await clickEmptyCanvas(page);
   await record('04-nothing-selected');
 
@@ -189,6 +212,7 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
   await page.locator('button:has(.anticon-share-alt)').first().click();
   await page.waitForTimeout(300);
   await record('05-network-selected');
+  await checkExport('05-network-selected');
   await page.locator('button:has(.anticon-share-alt)').first().click();
   await page.waitForTimeout(300);
   await record('06-network-cleared');
@@ -220,15 +244,13 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
 
   expect(pageProblems, 'page and console errors').toEqual([]);
   compareWithGolden('example7', steps, testInfo.config.updateSnapshots === 'all' || testInfo.config.updateSnapshots === 'changed');
-  testInfo.annotations.push({ type: 'saved display keys', description: savedKeys.join('; ') || 'none' });
-  if (process.env.MARKS_ALLOW_SAVED_KEYS !== '1') {
-    expect(savedKeys, 'display marks in the saved diagram').toEqual([]);
-  }
+  expect(savedKeys, 'display marks in the saved diagram').toEqual([]);
 });
 
 test('marks of wires moved by a component update', async ({ page, context }, testInfo) => {
   await isolate(context);
   const pageProblems = collectPageProblems(page);
+  await withoutSavePicker(page);
   await openExample(page, 'example1.json', 'update');
   const knownIds = await page.evaluate(() => [
     ...[...document.querySelectorAll<HTMLElement>('.react-flow__node[data-id]')].map((node) => node.dataset.id as string),
@@ -236,13 +258,16 @@ test('marks of wires moved by a component update', async ({ page, context }, tes
   ]);
   const steps: Record<string, Marks> = {};
   const savedKeys: string[] = [];
+  const checkExport = async (name: string) => {
+    savedKeys.push(...(await exportedDisplayKeys(page)).map((key) => `${name}: ${key}`));
+  };
   const record = async (name: string) => {
     await settle(page);
     steps[name] = await readMarks(page, knownIds);
-    savedKeys.push(...(await savedDisplayKeys(page)).map((key) => `${name}: ${key}`));
   };
 
   await record('01-updated');
+  await checkExport('01-updated');
   expect(Object.keys(steps['01-updated']).some((key) => key.startsWith('edge:')), 'marked wires').toBe(true);
   // openExample hides the notification; show it again to use its button.
   await page.evaluate(() => document.querySelectorAll<HTMLElement>('.ant-notification').forEach((element) => { element.style.display = ''; }));
@@ -251,15 +276,13 @@ test('marks of wires moved by a component update', async ({ page, context }, tes
 
   expect(pageProblems, 'page and console errors').toEqual([]);
   compareWithGolden('example1-update', steps, testInfo.config.updateSnapshots === 'all' || testInfo.config.updateSnapshots === 'changed');
-  testInfo.annotations.push({ type: 'saved display keys', description: savedKeys.join('; ') || 'none' });
-  if (process.env.MARKS_ALLOW_SAVED_KEYS !== '1') {
-    expect(savedKeys, 'display marks in the saved diagram').toEqual([]);
-  }
+  expect(savedKeys, 'display marks in the saved diagram').toEqual([]);
 });
 
 test('marks of simulation findings', async ({ page, context }, testInfo) => {
   await isolate(context);
   const pageProblems = collectPageProblems(page);
+  await withoutSavePicker(page);
   await openExample(page, 'example5.json', 'skip');
   const knownIds = await page.evaluate(() => [
     ...[...document.querySelectorAll<HTMLElement>('.react-flow__node[data-id]')].map((node) => node.dataset.id as string),
@@ -267,10 +290,12 @@ test('marks of simulation findings', async ({ page, context }, testInfo) => {
   ]);
   const steps: Record<string, Marks> = {};
   const savedKeys: string[] = [];
+  const checkExport = async (name: string) => {
+    savedKeys.push(...(await exportedDisplayKeys(page)).map((key) => `${name}: ${key}`));
+  };
   const record = async (name: string) => {
     await settle(page);
     steps[name] = await readMarks(page, knownIds);
-    savedKeys.push(...(await savedDisplayKeys(page)).map((key) => `${name}: ${key}`));
   };
 
   // The simulation needs a passed diagram check.
@@ -296,11 +321,9 @@ test('marks of simulation findings', async ({ page, context }, testInfo) => {
   await page.waitForTimeout(300);
   await openPanel(page, 'Simulate current flow');
   await record('03-panel-closed');
+  await checkExport('03-panel-closed');
 
   expect(pageProblems, 'page and console errors').toEqual([]);
   compareWithGolden('example5-simulation', steps, testInfo.config.updateSnapshots === 'all' || testInfo.config.updateSnapshots === 'changed');
-  testInfo.annotations.push({ type: 'saved display keys', description: savedKeys.join('; ') || 'none' });
-  if (process.env.MARKS_ALLOW_SAVED_KEYS !== '1') {
-    expect(savedKeys, 'display marks in the saved diagram').toEqual([]);
-  }
+  expect(savedKeys, 'display marks in the saved diagram').toEqual([]);
 });

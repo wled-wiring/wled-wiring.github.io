@@ -39,6 +39,7 @@ import { useZustandStore } from "../utils/pathfinder_functions.ts";
 import { routeWireWithPathfinder } from "../utils/rotateWireRouting.ts";
 import { useSimulationResultStore } from "../simulation/simulationResultStore.ts";
 import { createElementId } from "../utils/elementIds.ts";
+import { useActiveWirePointIndex, useUiStore, useWireMarks } from "../utils/uiStore.ts";
 import {
   DEFAULT_USB_WIRE_AWG,
   GENERAL_WIRE_AWG_PRESETS,
@@ -370,9 +371,13 @@ export default function EditableWire ({
 
   const {t} = useTranslation(['main']);
   const edgeData = data as EdgeDataType;
-  const checkHighlighted=Boolean(edgeData.checkHighlighted);
-  const simulationHighlighted=Boolean(edgeData.simulationHighlighted);
-  const componentUpdateHighlighted=Boolean(edgeData.componentUpdateHighlighted);
+  const {
+    checkHighlighted,
+    simulationHighlighted,
+    componentUpdateHighlighted,
+    correspondingInfoNodeSelected,
+  } = useWireMarks(id);
+  const activePointIndex = useActiveWirePointIndex(id);
   const wideHighlighted=checkHighlighted || simulationHighlighted || componentUpdateHighlighted;
 
   const edgePoints = edgeData.edgePoints ?? [];
@@ -805,41 +810,21 @@ export default function EditableWire ({
       takeSnapshot('move wire point');
       edgePointDragSnapshotTakenRef.current = true;
     }
-    const edges = reactFlowInstance.getEdges();
-    const edgeIndex = edges.findIndex((edge) => edge.id === id);
-    const new_data=edgeData;
-    new_data.edgePoints[index].active=edgeIndex;
-    reactFlowInstance.updateEdgeData(id, new_data, {replace: true});
+    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
   }
 
   const releaseAllActive = useCallback((index?: number) => {
-    const edge = reactFlowInstance.getEdge(id);
-    const currentEdgeData = edge?.data as EdgeDataType | undefined;
-    if(!edge || !currentEdgeData) return;
-
-    const hasActivePoint = index === undefined
-      ? (currentEdgeData.edgePoints ?? []).some((p) => p.active !== -1)
-      : (currentEdgeData.edgePoints ?? [])[index]?.active !== -1;
-
-    if(!hasActivePoint) {
-      edgePointDragSnapshotTakenRef.current = false;
-      return;
+    const activePoint = useUiStore.getState().activeWirePoint;
+    if(activePoint?.edgeId === id && (index === undefined || activePoint.index === index)) {
+      useUiStore.getState().setActiveWirePoint(null);
     }
-
-    const nextEdgePoints = (currentEdgeData.edgePoints ?? []).map((point, pointIndex) => ({
-      ...point,
-      active: index === undefined || pointIndex === index ? -1 : point.active,
-    }));
-
-    reactFlowInstance.updateEdge(id, {
-      ...edge,
-      data: {
-        ...currentEdgeData,
-        edgePoints: nextEdgePoints,
-      },
-    });
     edgePointDragSnapshotTakenRef.current = false;
-  }, [id, reactFlowInstance]);
+  }, [id]);
+
+  // A dragged corner point is released at the latest when the wire is no longer selected.
+  useEffect(() => {
+    if(!selected && activePointIndex !== -1) releaseAllActive();
+  }, [activePointIndex, releaseAllActive, selected]);
 
   const moveEdge = (activeEdge: number,  clientX: number, clientY: number, index: number) => {
     if (activeEdge === -1) {
@@ -878,7 +863,6 @@ export default function EditableWire ({
       (new_edge.data?.edgePoints  as Array<edgePoint>)[index] = {
         x: snappedPosition.x,
         y: snappedPosition.y,
-        active: activeEdge,
       };
       reactFlowInstance.updateEdge(id, new_edge);
     }
@@ -1395,6 +1379,7 @@ export default function EditableWire ({
       candidateSolderJointIds: getSolderJointEndpointIds(nodes, changedEdge),
     });
 
+    useUiStore.getState().applyWireMerges(collapseResult.wireMerges);
     reactFlowInstance.setNodes(collapseResult.nodes);
     reactFlowInstance.setEdges(collapseResult.edges);
   };
@@ -1412,55 +1397,17 @@ export default function EditableWire ({
     const net = findElementaryNetForWire();
     if(!net) return;
 
-    const networkEdgeIds = new Set(net.edges.map((edge) => edge.id));
-    setSelectedNetworkEdgeIds(Array.from(networkEdgeIds));
-    reactFlowInstance.setNodes((nodes) => nodes.map((node) => (
-      node.data.checkHighlighted
-        ? {
-          ...node,
-          data: {
-            ...node.data,
-            checkHighlighted: false,
-          },
-        }
-        : node
-    )));
-    reactFlowInstance.setEdges((edges) => edges.map((edge) => ({
-      ...edge,
-      data: {
-        ...(edge.data as EdgeDataType),
-        checkHighlighted: networkEdgeIds.has(edge.id),
-      },
-    })));
+    const networkEdgeIds = net.edges.map((edge) => edge.id);
+    setSelectedNetworkEdgeIds(networkEdgeIds);
+    useUiStore.getState().setCheckMarks([], networkEdgeIds);
   };
 
 
 
   const clearSelectedWireNetwork = useCallback(() => {
     setSelectedNetworkEdgeIds(null);
-    reactFlowInstance.setNodes((nodes) => nodes.map((node) => (
-      node.data.checkHighlighted
-        ? {
-          ...node,
-          data: {
-            ...node.data,
-            checkHighlighted: false,
-          },
-        }
-        : node
-    )));
-    reactFlowInstance.setEdges((edges) => edges.map((edge) => (
-      edge.data?.checkHighlighted
-        ? {
-          ...edge,
-          data: {
-            ...(edge.data as EdgeDataType),
-            checkHighlighted: false,
-          },
-        }
-        : edge
-    )));
-  }, [setSelectedNetworkEdgeIds, reactFlowInstance]);
+    useUiStore.getState().setCheckMarks([], []);
+  }, [setSelectedNetworkEdgeIds]);
 
   const getSolderJointHandleIdsForEdges = (
     nodes: Node<ComponentDataType>[],
@@ -1551,7 +1498,6 @@ export default function EditableWire ({
         data: {
           ...(edge.data as EdgeDataType),
           ...patch,
-          checkHighlighted: true,
         },
       };
       changedEdges.push(changedEdge);
@@ -1566,11 +1512,16 @@ export default function EditableWire ({
       candidateSolderJointIds,
     });
 
+    // The network stays marked; wires merged at a removed solder joint keep the mark.
+    const ui = useUiStore.getState();
+    ui.setCheckMarks(ui.checkNodeIds, [...ui.checkEdgeIds, ...networkEdgeIds]);
+    ui.applyWireMerges(collapseResult.wireMerges);
     reactFlowInstance.setNodes(collapseResult.nodes);
     reactFlowInstance.setEdges(collapseResult.edges);
+    const markedEdgeIds = useUiStore.getState().checkEdgeIds;
     setSelectedNetworkEdgeIds(
       collapseResult.edges
-        .filter((edge) => edge.data?.checkHighlighted)
+        .filter((edge) => markedEdgeIds.has(edge.id))
         .map((edge) => edge.id),
     );
   };
@@ -1841,7 +1792,7 @@ export default function EditableWire ({
                   ? "drop-shadow(0px 0px 4px #faad14)"
                   : componentUpdateHighlighted
                     ? "drop-shadow(0px 0px 4px #eb2f96)"
-                    : (edgeData.correspondingInfoNodeSelected?"drop-shadow(0px 0px 2px)":""), //url(/filters.svg#double)
+                    : (correspondingInfoNodeSelected?"drop-shadow(0px 0px 2px)":""), //url(/filters.svg#double)
             }}
           />
           <path
@@ -1895,7 +1846,7 @@ export default function EditableWire ({
                 ? "drop-shadow(0px 0px 4px #faad14)"
                 : componentUpdateHighlighted
                   ? "drop-shadow(0px 0px 4px #eb2f96)"
-                  : (edgeData.correspondingInfoNodeSelected ? "drop-shadow(0px 0px 2px)" : ""),
+                  : (correspondingInfoNodeSelected ? "drop-shadow(0px 0px 2px)" : ""),
           }}
         />
       ))}
@@ -2261,8 +2212,8 @@ export default function EditableWire ({
                     (new_edge.data?.edgePoints as Array<edgePoint>).splice(index, 0, {
                       x: labelX,
                       y: labelY,
-                      active: index,
                     });
+                    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
                     reactFlowInstance.updateEdge(id, new_edge);
                   }
                 }}
@@ -2282,8 +2233,8 @@ export default function EditableWire ({
                     (new_edge.data?.edgePoints as Array<edgePoint>).splice(index, 0, {
                       x: labelX,
                       y: labelY,
-                      active: index,
                     });
+                    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
                     reactFlowInstance.updateEdge(id, new_edge);
                   }
                 }}
@@ -2297,7 +2248,10 @@ export default function EditableWire ({
     }
 
     { selected && !multipleSelect && edgePoints.length>0 && 
-      edgePoints.map(({x, y, active}, index) => (
+      edgePoints.map(({x, y}, index) => {
+        // Data attribute of the dragged point: >= 0 while dragged (read by moveEdge), else -1.
+        const active = index === activePointIndex ? index : -1;
+        return (
         <EdgeLabelRenderer
           key={`edge${id}_labelrenderer${index}`}
         >
@@ -2312,12 +2266,12 @@ export default function EditableWire ({
             }}
           >
             <div
-              className={`${active ?? -1} ${`${active ?? -1}` !== "-1" ? "active" : ""}`}
-              data-active={active ?? -1}
+              className={`${active} ${active !== -1 ? "active" : ""}`}
+              data-active={active}
               key={`edge${id}_actiondiv${index}`}
               style = {{
-                width: (typeof(active)==="number" && active>=0)? "500px": `${handleWidth}px`,
-                height: (typeof(active)==="number" && active>=0)? "500px": `${handleWidth}px`,
+                width: active>=0 ? "500px": `${handleWidth}px`,
+                height: active>=0 ? "500px": `${handleWidth}px`,
                 borderRadius: "50%",
                 //border: "1px solid #AAAAAA",
                 display: "flex",
@@ -2342,7 +2296,7 @@ export default function EditableWire ({
             >
               <div
                 key={`edge${id}_handlerdiv${index}`}
-                data-active={active ?? -1}
+                data-active={active}
                 style = {{
                   backgroundColor: `${edgeData.color_selected}`,
                   padding: `${handleWidth}px`,
@@ -2368,7 +2322,8 @@ export default function EditableWire ({
             </div>
           </div>
         </EdgeLabelRenderer>
-      ))
+        );
+      })
     }
 
 

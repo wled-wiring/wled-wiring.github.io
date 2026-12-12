@@ -35,7 +35,7 @@ const getEdgeData = (edge: Edge | undefined) => edge?.data as EdgeDataType | und
 
 const pointFromEdgePoint = (point: edgePoint): XYPoint => ({x: point.x, y: point.y});
 
-const edgePointFromPoint = (point: XYPoint): edgePoint => ({...point, active: -1});
+const edgePointFromPoint = (point: XYPoint): edgePoint => ({x: point.x, y: point.y});
 
 const sameNumber = (a: number, b: number) => Math.abs(a - b) <= EPSILON;
 

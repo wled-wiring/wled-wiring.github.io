@@ -21,12 +21,10 @@ import {
 } from './utils/pathfinder_functions.ts';
 import ConnectionLine from './wires/ConnectionLine.tsx';
 import {
-  COMPONENT_UPDATE_HIGHLIGHT_KEY,
   applyComponentTemplateUpdatesToNodes,
   findPendingComponentTemplateUpdates,
   findWiresMovedByComponentUpdate,
   markComponentTemplateUpdatesSkipped,
-  setComponentUpdateHighlight,
   updateInfosChangePinGeometry,
 } from './utils/componentTemplateUpdates.ts';
 import { useComponentUpdateRequestStore } from './utils/componentUpdateRequestStore.ts';
@@ -100,6 +98,7 @@ import { wirePhysicalDefaultsForConnection } from './wires/wireDefaults.ts';
 import { useDiagramCheckSettingsStore } from './check/checkSettingsStore.ts';
 import { useDiagramCheckResultStore } from './check/diagramCheckResultStore.ts';
 import { parseImportedFlowObject, type ImportedFlow } from './utils/diagramModel.ts';
+import { useUiStore } from './utils/uiStore.ts';
 import {
   clearAutosave,
   readAutosave,
@@ -293,14 +292,17 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     const currentNodesById = new Map(reactFlow.getNodes().map((node) => [node.id, node]));
     const snapshotNodesById = new Map(snapshot.nodes.map((node) => [node.id, node]));
     const samePins = (nodeId: string) => pinGeometry(currentNodesById.get(nodeId)) === pinGeometry(snapshotNodesById.get(nodeId));
-    const markedEdgeIds = new Set(reactFlow.getEdges()
-      .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY] && samePins(edge.source) && samePins(edge.target))
-      .map((edge) => edge.id));
-    const restoredEdges = setComponentUpdateHighlight(snapshot.edges, markedEdgeIds);
-    if(!restoredEdges.some((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])) {
+    const currentEdgesById = new Map(reactFlow.getEdges().map((edge) => [edge.id, edge]));
+    const snapshotEdgeIds = new Set(snapshot.edges.map((edge) => edge.id));
+    const markedEdgeIds = [...useUiStore.getState().componentUpdateEdgeIds].filter((edgeId) => {
+      const edge = currentEdgesById.get(edgeId);
+      return edge && snapshotEdgeIds.has(edgeId) && samePins(edge.source) && samePins(edge.target);
+    });
+    useUiStore.getState().setComponentUpdateEdgeIds(markedEdgeIds);
+    if(markedEdgeIds.length===0) {
       notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
     }
-    setEdges(restoredEdges);
+    setEdges(snapshot.edges);
     setTimeout(() => {
       snapshot.nodes.forEach((node) => updateNodeInternals(node.id));
     }, 0);
@@ -323,21 +325,21 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const [componentConflictId, setComponentConflictId] = useState('');
 
   const clearComponentUpdateHighlights = useCallback(() => {
-    setEdges((currentEdges) => setComponentUpdateHighlight(currentEdges, new Set()));
-  }, [setEdges]);
+    useUiStore.getState().setComponentUpdateEdgeIds([]);
+  }, []);
 
   // Marks wires whose end moved with a component update until the user dismisses the hint.
   const highlightWiresMovedByUpdate = useCallback((edgeIds: string[]) => {
     if(edgeIds.length===0) return;
 
     const notificationKey = COMPONENT_UPDATE_NOTIFICATION_KEY;
+    const existingEdgeIds = new Set(reactFlow.getEdges().map((edge) => edge.id));
     const highlightedEdgeIds = new Set(
-      reactFlow.getEdges()
-        .filter((edge) => edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY])
-        .map((edge) => edge.id)
-        .concat(edgeIds),
+      [...useUiStore.getState().componentUpdateEdgeIds]
+        .concat(edgeIds)
+        .filter((edgeId) => existingEdgeIds.has(edgeId)),
     );
-    setEdges((currentEdges) => setComponentUpdateHighlight(currentEdges, highlightedEdgeIds));
+    useUiStore.getState().setComponentUpdateEdgeIds(highlightedEdgeIds);
     notificationApi.warning({
       key: notificationKey,
       title: t('message.componentUpdatesWiresMovedTitle'),
@@ -356,7 +358,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       ),
       onClose: clearComponentUpdateHighlights,
     });
-  }, [clearComponentUpdateHighlights, notificationApi, reactFlow, setEdges, t]);
+  }, [clearComponentUpdateHighlights, notificationApi, reactFlow, t]);
 
   const askForComponentTemplateUpdates = useCallback((loadedNodes: Node[]) => {
     const updateInfos = findPendingComponentTemplateUpdates(loadedNodes, t('sidebar.components.updateValueMissing'));
@@ -428,6 +430,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
     const targetFlow = options?.rflow ?? reactFlow;
     clearDiagramCheckResult();
+    // A different diagram: no mark of the previous one may stay (ids can repeat).
+    useUiStore.getState().reset();
     notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
     setNodes(withoutStoredMeasurements(flow.nodes));
     setEdges(flow.edges);
@@ -1000,6 +1004,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           });
 
           if(collapseResult.collapsedSolderJointIds.length>0) {
+            useUiStore.getState().applyWireMerges(collapseResult.wireMerges);
             setNodes(collapseResult.nodes);
             setEdges(collapseResult.edges);
             SetTriggerState((value) => value + 1);
@@ -1216,41 +1221,24 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     setPanOnDrag(true);
     setSelectedNodes(nodes);
     setSelectedEdges(edges);
-    // if just one node selected and this node is WireInfoNode, then
+    // One selected wire info box marks its wire; one selected wire marks its wire info boxes.
+    // As before WR5: one selected node that is not a wire info box keeps the current wire mark (TODO 91).
+    const ui = useUiStore.getState();
+    let wireIds: Iterable<string> = [];
     if(nodes.length==1) {
-      if(nodes[0].data.technicalID=="WireInfoNode" && nodes[0].data.wireInfoForNodeId !=="") {
-        const alledges=reactFlow.getEdges();
-        alledges.filter((edge)=>edge.data?.correspondingInfoNodeSelected==true).map((edge)=>{
-          reactFlow.updateEdgeData(edge.id, {correspondingInfoNodeSelected: false});
-        })
-        alledges.filter((edge)=>edge.id==nodes[0].data.wireInfoForNodeId).map((edge)=>{
-          reactFlow.updateEdgeData(edge.id, {correspondingInfoNodeSelected: true});
-        })
-      }
-    } else {
-      const alledges=reactFlow.getEdges();
-        alledges.filter((edge)=>edge.data?.correspondingInfoNodeSelected==true).map((edge)=>{
-          reactFlow.updateEdgeData(edge.id, {correspondingInfoNodeSelected: false});
-        })
+      wireIds = nodes[0].data.technicalID=="WireInfoNode" && nodes[0].data.wireInfoForNodeId !==""
+        ? [String(nodes[0].data.wireInfoForNodeId)]
+        : ui.wireIdsOfSelectedInfoNode;
     }
-    if(edges.length==1) {
-      // if just one edge selected, then find corresponding WireInfoNode and set its correspondingWireSelected to true
-      const allnodes=reactFlow.getNodes();
-      allnodes.filter((node)=>(node.data.technicalID=="WireInfoNode" && node.data.correspondingWireSelected)).map((node)=>{
-          reactFlow.updateNodeData(node.id, {correspondingWireSelected: false});
-        });
-      allnodes.filter((node)=>(node.data.technicalID=="WireInfoNode" && node.data.wireInfoForNodeId==edges[0].id)).map((node)=>{
-          reactFlow.updateNodeData(node.id, {correspondingWireSelected: true});
-        });
-    } else {
-      // if more than one or none edge selected, then set all WireInfoNode correspondingWireSelected to false
-      const allnodes=reactFlow.getNodes();
-      allnodes.filter((node)=>(node.data.technicalID=="WireInfoNode" && node.data.correspondingWireSelected)).map((node)=>{
-        reactFlow.updateNodeData(node.id, {correspondingWireSelected: false});
-      });
-      
-    }
-
+    const selectedWireId = edges.length==1 ? edges[0].id : undefined;
+    ui.setSelectionMarks(
+      selectedWireId
+        ? reactFlow.getNodes()
+          .filter((node) => node.data.technicalID=="WireInfoNode" && node.data.wireInfoForNodeId==selectedWireId)
+          .map((node) => node.id)
+        : [],
+      wireIds,
+    );
   }, [reactFlow]);
 
   const onDeleteNodeOrEdge: OnDelete= useCallback((params)=> {
@@ -1312,6 +1300,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       deletedNodes: params.nodes,
     });
 
+    useUiStore.getState().applyWireMerges(solderJointCollapseResult.wireMerges);
     setNodes(solderJointCollapseResult.nodes);
     setEdges(solderJointCollapseResult.edges);
     if(solderJointCollapseResult.collapsedSolderJointIds.length>0) {

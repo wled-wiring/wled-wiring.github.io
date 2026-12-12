@@ -39,7 +39,6 @@ const pointFromEdgePoint = (point: edgePoint): XYPoint => ({ x: point.x, y: poin
 const edgePointFromPoint = (point: XYPoint): edgePoint => ({
   x: point.x,
   y: point.y,
-  active: -1,
 });
 
 const isHorizontal = (a: XYPoint, b: XYPoint) => sameNumber(a.y, b.y);
