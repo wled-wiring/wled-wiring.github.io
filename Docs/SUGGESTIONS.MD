@@ -7,10 +7,10 @@ Sammlung offener Vorschläge zum Konzept und zur Umsetzung, die noch nicht freig
 ## Bereits umgesetzt (zur Einordnung)
 
 - Tests, CI und Fixtures, Tempo beim Ziehen, kleine Fehler, Katalogtest, Umstieg auf React Flow 13 (Stufen WR0–WR4, 2026-12-11).
+- Anzeigezustand getrennt (I-11, zweiter Teil von I-04; Stufe WR5, 2026-12-12), siehe `UI_STATE_CONCEPT.MD`.
 
 ## Architektur
 
-- **Anzeigezustand trennen (I-11):** Markierungen von Prüfung, Simulation und Komponenten-Update sowie Auswahlhilfen (`checkHighlighted`, `simulationHighlighted`, `componentUpdateHighlighted`, `selectedHid` …) in einen eigenen UI-Store statt in Knoten- und Leitungsdaten. Gespeicherte Dateien enthalten dann keine Anzeigeschlüssel mehr; die Filterlisten der Fingerprints entfallen. Dazu gehört auch, den Fingerprint der Simulationsseite nur bei geöffneter Seite zu berechnen (zweiter Teil von I-04).
 - **Geometrie-Schicht für Leitungen (I-10, I-02):** Endpunkte, Eckpunkte und Kreuzungen einmal zentral berechnen und je Leitung zwischenspeichern. `EditableWire` schreibt beim Rendern nichts mehr; erzwungene Neuzeichnungen entfallen. Ziel: Ziehen unabhängig von der Leitungszahl.
 - **Diagramm-Aktionen und unveränderliche Daten (I-12, I-13, I-07):** ein Diagramm-Store mit Aktionen (`moveNodes`, `connectPins`, `updateWire`, `rotateComponent`, `resizeStrip`, `deleteElements` …) statt direkter Mutationen; Undo als Liste von Referenzen; „geändert?“ als Referenzvergleich.
 - **Bedienkomponenten (I-16 bis I-20, I-08):** Leitungseditor nur für die ausgewählte Leitung mit Pointer-Capture; Leitungs-Werkzeugleiste auf `EdgeToolbar`; `GeneralComponent` und `EditableWire.tsx` in Darstellung und Bedienteil aufteilen.

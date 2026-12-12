@@ -2,20 +2,6 @@ import type { Edge, Node } from "@xyflow/react";
 
 import type { ComponentDataType, EdgeDataType } from "../types";
 
-const TRANSIENT_NODE_DATA_KEYS = new Set([
-  "checkHighlighted",
-  "simulationHighlighted",
-  "simulationHighlightedHandleIds",
-  "correspondingWireSelected",
-]);
-
-const TRANSIENT_EDGE_DATA_KEYS = new Set([
-  "checkHighlighted",
-  "simulationHighlighted",
-  "componentUpdateHighlighted",
-  "correspondingInfoNodeSelected",
-]);
-
 const stableValue = (value: unknown): unknown => {
   if(Array.isArray(value)) {
     return value.map(stableValue);
@@ -35,17 +21,6 @@ const stableValue = (value: unknown): unknown => {
 
 const stableStringify = (value: unknown) => JSON.stringify(stableValue(value));
 
-const stripTransientDataKeys = <Data extends Record<string, unknown>>(
-  data: Data | undefined,
-  transientKeys: Set<string>,
-) => {
-  if(!data) return {};
-
-  return Object.fromEntries(
-    Object.entries(data).filter(([key]) => !transientKeys.has(key)),
-  );
-};
-
 const normalizeNode = (node: Node<ComponentDataType>) => ({
   id: node.id,
   type: node.type,
@@ -53,10 +28,7 @@ const normalizeNode = (node: Node<ComponentDataType>) => ({
   width: node.width,
   height: node.height,
   measured: node.measured,
-  data: stripTransientDataKeys(
-    node.data as unknown as Record<string, unknown>,
-    TRANSIENT_NODE_DATA_KEYS,
-  ),
+  data: node.data,
 });
 
 const normalizeEdge = (edge: Edge<EdgeDataType>) => ({
@@ -66,10 +38,7 @@ const normalizeEdge = (edge: Edge<EdgeDataType>) => ({
   sourceHandle: edge.sourceHandle,
   target: edge.target,
   targetHandle: edge.targetHandle,
-  data: stripTransientDataKeys(
-    edge.data as unknown as Record<string, unknown> | undefined,
-    TRANSIENT_EDGE_DATA_KEYS,
-  ),
+  data: edge.data ?? {},
 });
 
 export const createDiagramFingerprint = (

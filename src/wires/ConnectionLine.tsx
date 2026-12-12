@@ -34,14 +34,13 @@ const sameEdgePoints = (a: edgePoint[], b: edgePoint[]) => (
   a.length === b.length &&
   a.every((point, index) => (
     sameNumber(point.x, b[index].x) &&
-    sameNumber(point.y, b[index].y) &&
-    point.active === b[index].active
+    sameNumber(point.y, b[index].y)
   ))
 );
 
 const edgePointsKey = (points: edgePoint[]) => (
   points
-    .map((point) => `${String(point.x)}:${String(point.y)}:${String(point.active)}`)
+    .map((point) => `${String(point.x)}:${String(point.y)}`)
     .join('|')
 );
 
@@ -49,19 +48,15 @@ const numberFromKey = (value: string) => (
   value === 'NaN' ? NaN : Number(value)
 );
 
-const activeFromKey = (value: string) => (
-  value === 'undefined' ? undefined : Number(value)
-);
 
 const edgePointsFromKey = (key: string) => (
   key === ''
     ? []
     : key.split('|').map((pointKey) => {
-      const [x, y, active] = pointKey.split(':');
+      const [x, y] = pointKey.split(':');
       return {
         x: numberFromKey(x),
         y: numberFromKey(y),
-        active: activeFromKey(active),
       } as edgePoint;
     })
 );

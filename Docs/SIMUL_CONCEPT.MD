@@ -1081,11 +1081,8 @@ Entscheidung:
 Empfehlung:
 
 - Simulationsergebnis enthaelt `diagramFingerprint`.
-- Der Fingerprint wird aus Nodes und Edges erzeugt, aber ohne transienten UI-Zustand:
-  - `selected`
-  - `dragging`
-  - `checkHighlighted`
-  - Simulation-Overlay-Daten
+- Der Fingerprint wird aus Nodes und Edges erzeugt, aber ohne transienten UI-Zustand (`selected`, `dragging`, Simulation-Overlay-Daten). Markierungen liegen seit WR5 nicht mehr in den Daten (`src/utils/uiStore.ts`), deshalb braucht der Fingerprint keine Filterliste.
+- Die Simulationsseite berechnet den Fingerprint nur, solange er gebraucht wird: bei geoeffneter Seite, waehrend eine Simulation laeuft und solange ein Ergebnis angezeigt wird.
 - Bei jeder Nodes-/Edges-Aenderung wird der aktuelle Fingerprint verglichen.
 - Wenn er abweicht, wird `simulationResult` auf `null` gesetzt.
 
@@ -1209,8 +1206,8 @@ Elemente:
    - Accordion-Collapse-Liste analog Diagramm-Checks: initial sichtbar sind Severity und Titel, Beschreibung und betroffene Elemente erscheinen erst nach Expand; beim Oeffnen einer Meldung schliessen sich alle anderen automatisch.
    - Simulation-Issues zeigen keine Recommendation.
    - Das Expandieren einer Issue-Meldung aktiviert die Markierung der betroffenen Pins/Komponenten/Wires. Beim Schliessen der Meldung, beim Schliessen des Simulation-Sidebar-Abschnitts, bei neuer Simulation, beim Loeschen oder beim Invalidieren der Ergebnisse wird die Markierung entfernt.
-   - Simulation-Issue-Highlights verwenden eigene `simulationHighlighted`-Flags auf Nodes/Edges und ueberschreiben nicht die Diagramm-Check-Highlights.
-   - Pin-Ziele setzen zusaetzlich `simulationHighlightedHandleIds` am betroffenen Node, damit die UI nicht nur die Komponente, sondern auch den konkreten Pin markieren kann.
+   - Simulation-Issue-Highlights liegen im Anzeige-Store (`uiStore.simulationNodeIds`/`simulationEdgeIds`) getrennt von den Diagramm-Check-Highlights (`checkNodeIds`/`checkEdgeIds`) und ueberschreiben diese nicht.
+   - Pin-Ziele setzen zusaetzlich `uiStore.simulationHandleIds` fuer den betroffenen Node, damit die UI nicht nur die Komponente, sondern auch den konkreten Pin markieren kann. Loetpunkte erhalten nur Pin-, keine Komponentenmarkierung.
 
 Debug-Modus:
 

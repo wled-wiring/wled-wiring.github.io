@@ -11,6 +11,7 @@ import type { DiagramCheckDeduplicationMode, DiagramCheckIssue, DiagramCheckSeve
 import { useDiagramCheckResultStore } from '../check/diagramCheckResultStore';
 import { createDiagramExportJson } from '../utils/exportModel';
 import { createDiagramFingerprint } from '../utils/diagramFingerprint';
+import { useUiStore } from '../utils/uiStore';
 import {
   effectiveSignalRoleDiagnosticsForNet,
   getDiagramCheckRuleInfos,
@@ -82,44 +83,33 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
   const previousLanguageRef = useRef(i18n.resolvedLanguage);
 
   const clearHighlights = useCallback(() => {
-    reactFlow.setNodes((nodes) => nodes.map((node) => ({
-      ...node,
-      selected: node.data.checkHighlighted ? false : node.selected,
-      data: {
-        ...node.data,
-        checkHighlighted: false,
-      },
-    })));
-
-    reactFlow.setEdges((edges) => edges.map((edge) => ({
-      ...edge,
-      selected: edge.data?.checkHighlighted ? false : edge.selected,
-      data: {
-        ...edge.data,
-        checkHighlighted: false,
-      },
-    })));
+    // Marked elements that are also selected lose the selection (as before WR5).
+    const { checkNodeIds, checkEdgeIds, setCheckMarks } = useUiStore.getState();
+    if (checkNodeIds.size > 0) {
+      reactFlow.setNodes((nodes) => (
+        nodes.some((node) => node.selected && checkNodeIds.has(node.id))
+          ? nodes.map((node) => (node.selected && checkNodeIds.has(node.id) ? { ...node, selected: false } : node))
+          : nodes
+      ));
+    }
+    if (checkEdgeIds.size > 0) {
+      reactFlow.setEdges((edges) => (
+        edges.some((edge) => edge.selected && checkEdgeIds.has(edge.id))
+          ? edges.map((edge) => (edge.selected && checkEdgeIds.has(edge.id) ? { ...edge, selected: false } : edge))
+          : edges
+      ));
+    }
+    setCheckMarks([], []);
   }, [reactFlow]);
 
   const highlightTargets = useCallback((targets: DiagramCheckTarget[] = []) => {
-    const highlightedNodeIds = new Set(targets.filter((target) => target.type === 'node').map((target) => target.id));
-    const highlightedEdgeIds = new Set(targets.filter((target) => target.type === 'edge').map((target) => target.id));
-
-    reactFlow.setNodes((nodes) => nodes.map((node) => ({
-      ...node,
-      data: {
-        ...node.data,
-        checkHighlighted: node.data.technicalID !== 'SolderJoint' && highlightedNodeIds.has(node.id),
-      },
-    })));
-
-    reactFlow.setEdges((edges) => edges.map((edge) => ({
-      ...edge,
-      data: {
-        ...edge.data,
-        checkHighlighted: highlightedEdgeIds.has(edge.id),
-      },
-    })));
+    const solderJointIds = new Set(reactFlow.getNodes()
+      .filter((node) => node.data.technicalID === 'SolderJoint')
+      .map((node) => node.id));
+    useUiStore.getState().setCheckMarks(
+      targets.filter((target) => target.type === 'node' && !solderJointIds.has(target.id)).map((target) => target.id),
+      targets.filter((target) => target.type === 'edge').map((target) => target.id),
+    );
   }, [reactFlow]);
 
   const updateIssues = useCallback((

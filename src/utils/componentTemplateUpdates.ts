@@ -13,10 +13,6 @@ export const TEMPLATE_UPDATE_SKIPPED_KEY = "templateUpdateSkippedHash";
 
 const ignoredComponentDataKeys = new Set([
     "rotation",
-    "selectedHid",
-    "checkHighlighted",
-    "simulationHighlighted",
-    "simulationHighlightedHandleIds",
     "nodeLength",
     "repeatedHandleArray",
     "physLengths",
@@ -429,9 +425,6 @@ export const updateInfosChangePinGeometry = (updateInfos: ComponentTemplateUpdat
     }))
 );
 
-// Edge data flag for wires whose end moved because a component update shifted its pin.
-export const COMPONENT_UPDATE_HIGHLIGHT_KEY = "componentUpdateHighlighted";
-
 const endpointMoved = (before: Node | undefined, after: Node | undefined, handleId: string | null | undefined) => {
     const beforePoint = getRenderedWireEndpoint(before, handleId);
     const afterPoint = getRenderedWireEndpoint(after, handleId);
@@ -456,15 +449,6 @@ export const findWiresMovedByComponentUpdate = (
         ))
         .map((edge) => edge.id);
 };
-
-export const setComponentUpdateHighlight = (edges: Edge[], highlightedEdgeIds: Set<string>) => edges.map((edge) => {
-    const highlighted = highlightedEdgeIds.has(edge.id);
-    if(Boolean(edge.data?.[COMPONENT_UPDATE_HIGHLIGHT_KEY]) === highlighted) return edge;
-    const data = { ...edge.data } as Record<string, unknown>;
-    if(highlighted) data[COMPONENT_UPDATE_HIGHLIGHT_KEY] = true;
-    else delete data[COMPONENT_UPDATE_HIGHLIGHT_KEY];
-    return { ...edge, data };
-});
 
 // onlyNodeIds: restrict to the nodes offered in the dialog (skipped ones stay as they are).
 export const applyComponentTemplateUpdatesToNodes = (nodes: Node[], onlyNodeIds?: Set<string>) => {

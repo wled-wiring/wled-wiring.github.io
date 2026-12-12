@@ -42,6 +42,7 @@ import { getAllComponentDefinitions } from '../components/catalog/componentRegis
 import ConnectionIcon from '../icons/connection.svg?react';
 import StartConnectionIcon from '../icons/startconnection.svg?react';
 import SimulationIcon from '../icons/simulation.svg?react';
+import { useNodeMarks, useUiStore } from '../utils/uiStore';
 
 const { TextArea } = Input;
 
@@ -117,9 +118,12 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
     const rotatable=compData.rotatable;
     const rotation=rotatable?compData.rotation:0;
-    const checkHighlighted=Boolean(compData.checkHighlighted);
-    const simulationHighlighted=Boolean(compData.simulationHighlighted);
-    const simulationHighlightedHandleIds = new Set(compData.simulationHighlightedHandleIds || []);
+    const {
+        checkHighlighted,
+        simulationHighlighted,
+        simulationHandleIds: simulationHighlightedHandleIds,
+        correspondingWireSelected,
+    } = useNodeMarks(id);
     const isInfoNode=compData.technicalID=="InfoNode";
 
     const nodeLength=(compData?.nodeLength || 1);
@@ -1320,11 +1324,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     content: t('message.startPinSelected'),
                     duration: 2,
                   });
-                  const allNodes=reactFlowInstance.getNodes();
-                  allNodes.filter((node)=>node.id!=id).map((node)=>{
-                    reactFlowInstance.updateNodeData(node.id, {selectedHid:null})
-                  })
-                  reactFlowInstance.updateNodeData(id, {selectedHid: value})
+                  useUiStore.getState().setConnectionStart({nodeId: id, handleId: String(value)});
                   setOpenStartConnection(false);
             }}
         >
@@ -1338,9 +1338,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
             optionFilterProp="label"
             options={connectionOptions}
             onSelect={(value,_) => {
-                const allNodes=reactFlowInstance.getNodes();
-                const startNodes  = allNodes.filter((node)=> (node.data.selectedHid && node.data.selectedHid!=""));
-                if(startNodes.length==0) {
+                const connectionStart = useUiStore.getState().connectionStart;
+                const startNode = connectionStart ? reactFlowInstance.getNode(connectionStart.nodeId) : undefined;
+                if(!connectionStart || !startNode) {
                     messageApi.open({
                         type: 'error',
                         content: t('message.startPinFirst'),
@@ -1349,9 +1349,8 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     setOpenCloseConnection(false);
                     return;
                 }
-                const startNode=startNodes[0];
                 const startNodeID=startNode.id;
-                const startNodeHid=(startNode.data as ComponentDataType).selectedHid;
+                const startNodeHid=connectionStart.handleId;
                 console.log("startNodeHid", startNodeHid);
 
                 if(startNodeID==id && (startNodeHid  as string)==(value as string)) {
@@ -1991,7 +1990,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                 style={{
                     fontSize: "10px",
                     color: compData.wireInfo_color || "black",
-                    textShadow: (compData.correspondingWireSelected?"0px 0px 2px #333333":""),
+                    textShadow: (correspondingWireSelected?"0px 0px 2px #333333":""),
                 }}>{t('compData.WireInfoNode.name')}:<br/>
                 L = {compData.wireInfo_length || "xx"} m, 
                 &#8855; = {compData.wireInfo_crosssection || "xx"}{compData.wireInfo_crosssectionUnit}<br/>

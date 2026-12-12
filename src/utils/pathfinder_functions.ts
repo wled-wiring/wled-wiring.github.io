@@ -956,7 +956,6 @@ const simplifyOrthogonalPath = (
 const edgePointFromPoint = (point: XYPoint): edgePoint => ({
   x: point.x,
   y: point.y,
-  active: -1,
 });
 
 const isHorizontalDirection = (direction: DirectionType) => (

@@ -97,7 +97,6 @@ const pointFromEdgePoint = (point: edgePoint): XYPoint => ({x: point.x, y: point
 const edgePointFromPoint = (point: XYPoint): edgePoint => ({
   x: point.x,
   y: point.y,
-  active: -1,
 });
 
 const sameNumber = (a: number, b: number) => Math.abs(a - b) <= EPSILON;
