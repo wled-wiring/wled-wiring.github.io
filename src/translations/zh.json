@@ -1702,7 +1702,7 @@
     },
     "DC_JACK_FEMALE": {
       "name": "DC 端子",
-      "description": "用于将带 DC 端子的电源分离出正极（+）和负极（-）导线。",
+      "description": "用于将带 DC 端子的电源分离出正极（+）和负极（−）导线。",
       "descriptionShort": "最高 3A"
     },
     "Elko": {
