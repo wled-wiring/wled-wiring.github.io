@@ -22,9 +22,48 @@ export const exampleFiles = () => fs.readdirSync(EXAMPLES_DIR)
   .filter((file) => /^example\d+\.json$/.test(file))
   .sort((a, b) => Number(a.match(/\d+/)?.[0]) - Number(b.match(/\d+/)?.[0]));
 
-// The example as stored in test_examples.
-export const readStoredExample = (file: string): Example => (
+// Copies of a diagram side by side (2 per row), with new ids: a larger diagram for timing measurements.
+const tileExample = (example: Example, copies: number): Example => {
+  const bounds = diagramBounds(example);
+  const ids = new Set([...example.nodes.map((node) => node.id), ...example.edges.map((edge) => edge.id)]);
+  const copyValue = (value: unknown, prefix: string, dx: number, dy: number, key?: string): unknown => {
+    if (typeof value === 'string') return ids.has(value) ? prefix + value : value;
+    if (Array.isArray(value)) return value.map((item) => copyValue(item, prefix, dx, dy, key));
+    if (value && typeof value === 'object') {
+      const entries = Object.entries(value).map(([entryKey, entry]) => [entryKey, copyValue(entry, prefix, dx, dy, entryKey)]);
+      const copied = Object.fromEntries(entries) as Record<string, unknown>;
+      const isPoint = key === 'position' || key === 'startXY' || key === 'endXY' || key === 'edgePoints';
+      if (isPoint && typeof copied.x === 'number' && typeof copied.y === 'number') {
+        return { ...copied, x: copied.x + dx, y: copied.y + dy };
+      }
+      return copied;
+    }
+    return value;
+  };
+  const tiles = Array.from({ length: copies }, (_, index) => ({
+    prefix: `c${index}-`,
+    dx: (index % 2) * (bounds.width + 200),
+    dy: Math.floor(index / 2) * (bounds.height + 200),
+  }));
+  return {
+    ...example,
+    nodes: tiles.flatMap(({ prefix, dx, dy }) => example.nodes.map((node) => copyValue(node, prefix, dx, dy) as Example['nodes'][number])),
+    edges: tiles.flatMap(({ prefix, dx, dy }) => example.edges.map((edge) => copyValue(edge, prefix, dx, dy) as Example['edges'][number])),
+  };
+};
+
+// Diagrams built from the stored examples (not in test_examples, not part of the interaction tests).
+const GENERATED_EXAMPLES: Record<string, () => Example> = {
+  'example1x4.json': () => tileExample(readFileExample('example1.json'), 4),
+};
+
+const readFileExample = (file: string): Example => (
   JSON.parse(fs.readFileSync(path.join(EXAMPLES_DIR, file), 'utf8').replace(/^\uFEFF/, '')) as Example
+);
+
+// The example as stored in test_examples (or generated from it, see GENERATED_EXAMPLES).
+export const readStoredExample = (file: string): Example => (
+  GENERATED_EXAMPLES[file]?.() ?? readFileExample(file)
 );
 
 // Examples whose stored viewport does not show the whole diagram in the 1440x900 test window. The app fits
@@ -32,7 +71,7 @@ export const readStoredExample = (file: string): Example => (
 // interaction steps work with screen distances. These examples are therefore used with a viewport defined here
 // that shows the whole diagram inside WORK_AREA (with a margin), so the app keeps it on every platform.
 // Fitting on load is tested in viewport.spec.ts.
-const EXAMPLES_WITH_TEST_VIEWPORT = new Set(['example2.json', 'example6.json', 'example7.json']);
+const EXAMPLES_WITH_TEST_VIEWPORT = new Set(['example2.json', 'example6.json', 'example7.json', 'example1x4.json']);
 const TEST_VIEWPORT_MARGIN = 40;
 
 const diagramBounds = (example: Example) => {

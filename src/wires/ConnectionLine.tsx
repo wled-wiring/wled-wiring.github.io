@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ConnectionLineComponentProps, useConnection, useReactFlow} from '@xyflow/react';
+import { ConnectionLineComponentProps, useConnection, useReactFlow, useReactFlowStoreApi} from '@xyflow/react';
 import { ComponentDataType, edgePoint, DirectionType} from '../types';
 
 import {postypeToAdjustedXYConn, getNearestEdgePoint, nearestPoint, getRenderedWireEndpoint} from "../utils/utils_functions.ts";
@@ -15,6 +15,7 @@ import {
 } from "../utils/pathfinder_functions.ts";
 
 import {GridNode} from "../utils/astar.ts";
+import { withComputedWireEndpoints } from "./wireGeometry.ts";
 
 const sameNumber = (a: number | undefined, b: number | undefined) => (
   Object.is(a, b)
@@ -65,6 +66,9 @@ const edgePointsFromKey = (key: string) => (
 const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps) => {
   const connection = useConnection();
   const reactFlow=useReactFlow();
+  const {nodesStore, edgesStore} = useReactFlowStoreApi();
+  // Store arrays (not the copies from getNodes()/getEdges()), so the cached wire geometry is used.
+  const edgesWithEndpoints = () => withComputedWireEndpoints(nodesStore.getState().nodes, edgesStore.getState().edges);
 
   const PFEnabled=useZustandStore((state)=>state.pathFindingEnabled);
 
@@ -134,7 +138,8 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps)
   let retval={pType: undefined, x:0, y:0, edgeID:"",  segmentNumber: 0, distance: 1000,  color: ""} as nearestPoint;
 
   if(!connection.toHandle) {
-    const edges=reactFlow.getEdges();
+    // Wire endpoints from the component data (WR6).
+    const edges=edgesWithEndpoints();
     //console.log("ConnLineCall", fromXadapted, fromYadapted);
     //console.log(toX, toY, edges, fromXadapted, fromYadapted);
     retval=getNearestEdgePoint(toX, toY, edges, fromXadapted, fromYadapted);
@@ -192,7 +197,8 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps)
     start_matrix_index_y=rev1.start_matrix_index_y;
 
     // build path itself from the result
-    const edges=reactFlow.getEdges();
+    // Wire endpoints from the component data (WR6).
+    const edges=edgesWithEndpoints();
     const myPath = buildPath(
       edges,
       result,

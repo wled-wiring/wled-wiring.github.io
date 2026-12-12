@@ -5,7 +5,8 @@ import { findDraggableComponent, findEmptyCanvasPoint, isolate, nextFrame, openE
 // Timing report, no pass/fail limit (values depend on the machine). Run: `npm run build && npm run perf`.
 // Reports JavaScript time per mouse step while dragging a component, per selection click and per zoom step.
 
-const EXAMPLES = ['example1.json', 'example7.json'];
+// example1x4.json: four copies of example 1 (generated in helpers.ts), to see how dragging scales with the wire count.
+const EXAMPLES = ['example1.json', 'example1x4.json', 'example7.json'];
 
 for (const file of EXAMPLES) {
   test(`timing: ${file}`, async ({ page, context }, testInfo) => {

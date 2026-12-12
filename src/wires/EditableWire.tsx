@@ -2,10 +2,10 @@ import {useState, useEffect, useRef, useCallback} from 'react';
 
 import {
   EdgeProps,
-  getStraightPath,
   BaseEdge,
   EdgeLabelRenderer,
   useReactFlow,
+  useReactFlowStoreApi,
   useInternalNode,
   type Edge,
   type Node,
@@ -26,8 +26,8 @@ import { WIRE_COLOR_PICKER_PRESETS, customColorPanelRender } from "../utils/wire
 import "./EditableWire.css";
 import { WireInfoNode } from "../components/catalog/internalTemplates.ts";
 
-import {ComponentDataType, EdgeDataType, edgePoint, XYPoint, intersectionPoint, segmentData, type EditableWire} from "../types.ts";
-import {canonicalizeColorForCompare, colorNameToRGBString, findHandleData, getRenderedWireEndpoint, postypeToAdjustedXY} from "../utils/utils_functions.ts";
+import {ComponentDataType, EdgeDataType, edgePoint, XYPoint, segmentData, type EditableWire} from "../types.ts";
+import {colorNameToRGBString} from "../utils/utils_functions.ts";
 import { collapseMergeableSolderJoints, getSolderJointEndpointIds } from "../utils/wireMerge.ts";
 import { getSegmentOrientation, moveWireSegment, type SegmentOrientation } from "../utils/wireSegmentMove.ts";
 import { applySolderJointSegmentMove } from "../utils/solderJointSegmentMove.ts";
@@ -40,6 +40,9 @@ import { routeWireWithPathfinder } from "../utils/rotateWireRouting.ts";
 import { useSimulationResultStore } from "../simulation/simulationResultStore.ts";
 import { createElementId } from "../utils/elementIds.ts";
 import { useActiveWirePointIndex, useUiStore, useWireMarks } from "../utils/uiStore.ts";
+import { createWireGeometry, withComputedWireEndpoints } from "./wireGeometry.ts";
+import { drawWire } from "./wireJumps.ts";
+import { useWireDrawing, useWireGeometry } from "./useWireLayout.ts";
 import {
   DEFAULT_USB_WIRE_AWG,
   GENERAL_WIRE_AWG_PRESETS,
@@ -48,8 +51,9 @@ import {
   USB_WIRE_MM2_PRESETS,
 } from "./wireDefaults.ts";
 
-const ROUNDN=1;
 const SEGMENT_DRAG_THRESHOLD = 4;
+// Segment midpoint handles are never "active" (only corner points are dragged as points).
+const INACTIVE_SEGMENT = -1;
 const PIN_STUB_LENGTH = 12;
 const SEGMENT_DRAG_HANDLE_GAP_PX = 16;
 const SEGMENT_DRAG_CENTER_GAP_PX = 20;
@@ -62,28 +66,13 @@ const WIRE_TOOLBAR_GAP_PX = 12;
 const WIRE_TOOLBAR_VIEWPORT_MARGIN_PX = 12;
 const WIRE_TOOLBAR_HANDLE_CLEARANCE_PX = 14;
 const WIRE_TOOLBAR_OVERLAP_PENALTY = 10000;
-const WIRE_JUMP_MIN_RADIUS = 3;
-const WIRE_JUMP_MAX_RADIUS = 18;
-const WIRE_JUMP_BASE_RADIUS = 1.5;
-const WIRE_JUMP_CLEARANCE = 1;
-const WIRE_JUMP_MIN_SIN_ANGLE = 0.35;
-const WIRE_JUMP_SPLINE_SIN_ANGLE = 0.58;
-const WIRE_JUMP_SPLINE_MAX_LENGTH_FACTOR = 1.6;
-const WIRE_JUMP_SPLINE_HEIGHT_FACTOR = 0.85;
 const WIRE_JUMP_HALO_COLOR = '#fff';
-const WIRE_JUMP_HALO_WIDTH_EXTRA = 3;
-const WIRE_JUMP_MERGE_GAP = 2;
-const WIRE_JUMP_MERGED_HEIGHT_EXTRA = 1.5;
 const MIXED_WIRE_VALUE_PLACEHOLDER = "-";
 
 let globalSegmentDragSession = 0;
 let globalSegmentDragCleanup: (() => void) | null = null;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-
-const finiteNumberOr = (value: unknown, fallback: number) => (
-  typeof value === 'number' && Number.isFinite(value) ? value : fallback
-);
 
 type AggregatedWireValue<T> =
   | {kind: 'empty'}
@@ -268,60 +257,7 @@ type WireToolbarAnchor = XYPoint & {
   segmentIndex?: number;
 };
 
-const calculateWireJumpRadius = (
-  upperWireWidth: unknown,
-  lowerWireWidth: unknown,
-  sinAngle: number,
-) => {
-  const upperWidth = finiteNumberOr(upperWireWidth, 1);
-  const lowerWidth = finiteNumberOr(lowerWireWidth, 1);
-  const angleFactor = 1 / Math.max(sinAngle, WIRE_JUMP_MIN_SIN_ANGLE);
-  const rawRadius = WIRE_JUMP_BASE_RADIUS
-    + WIRE_JUMP_CLEARANCE
-    + lowerWidth * 0.55 * angleFactor
-    + upperWidth * 0.55;
-
-  return clamp(rawRadius, WIRE_JUMP_MIN_RADIUS, WIRE_JUMP_MAX_RADIUS);
-};
-
-const calculateSegmentSinAngle = (
-  upperSegment: {x0: number; y0: number; x1: number; y1: number},
-  lowerSegment: {x0: number; y0: number; x1: number; y1: number},
-) => {
-  const upperDx = upperSegment.x1 - upperSegment.x0;
-  const upperDy = upperSegment.y1 - upperSegment.y0;
-  const lowerDx = lowerSegment.x1 - lowerSegment.x0;
-  const lowerDy = lowerSegment.y1 - lowerSegment.y0;
-  const upperLength = Math.sqrt(upperDx ** 2 + upperDy ** 2);
-  const lowerLength = Math.sqrt(lowerDx ** 2 + lowerDy ** 2);
-  return upperLength > 0 && lowerLength > 0
-    ? Math.abs(upperDx * lowerDy - upperDy * lowerDx) / (upperLength * lowerLength)
-    : 1;
-};
-
-const getEdgeRenderLayer = (edge: Edge, edgeIndex: number) => (
-  typeof edge.zIndex === 'number' && Number.isFinite(edge.zIndex)
-    ? edge.zIndex
-    : edgeIndex
-);
-
-const isWireRenderedAbove = (edgeId: string, otherEdge: Edge, edges: Edge[]) => {
-  const edgeIndex = edges.findIndex((edge) => edge.id === edgeId);
-  const otherEdgeIndex = edges.findIndex((edge) => edge.id === otherEdge.id);
-  if(edgeIndex < 0 || otherEdgeIndex < 0) return false;
-
-  const edgeLayer = getEdgeRenderLayer(edges[edgeIndex], edgeIndex);
-  const otherEdgeLayer = getEdgeRenderLayer(otherEdge, otherEdgeIndex);
-  if(edgeLayer !== otherEdgeLayer) return edgeLayer > otherEdgeLayer;
-
-  return edgeIndex > otherEdgeIndex;
-};
-
 const POINT_LINE_EPSILON = 0.001;
-
-const arePointsCollinear = (a: XYPoint, b: XYPoint, c: XYPoint) => (
-  Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) <= POINT_LINE_EPSILON
-);
 
 const closestPointOnLine = (point: XYPoint, lineStart: XYPoint, lineEnd: XYPoint) => {
   const dx = lineEnd.x - lineStart.x;
@@ -364,8 +300,6 @@ export default function EditableWire ({
   selected,
   source,
   target,
-  sourceHandleId,
-  targetHandleId,
   data
 }: EdgeProps<EditableWire>) {
 
@@ -380,29 +314,24 @@ export default function EditableWire ({
   const activePointIndex = useActiveWirePointIndex(id);
   const wideHighlighted=checkHighlighted || simulationHighlighted || componentUpdateHighlighted;
 
-  const edgePoints = edgeData.edgePoints ?? [];
-
-  // if edge is not selected, check if some edge points can be removed since they are on a straight line
-  if(!selected && edgeData.startXY && edgeData.endXY) {
-      let i=-1;
-      while(i<edgePoints.length-1) {
-        let deleted=true;
-        while(deleted && i<edgePoints.length-1) {
-          const p0=(i==-1)?edgeData.startXY:edgePoints[i];
-          const p1=edgePoints[i+1];
-          const p2=(i==edgePoints.length-2)?edgeData.endXY:edgePoints[i+2];
-          if(arePointsCollinear(p0, p1, p2)){
-            edgePoints.splice(i+1,1);
-          } else {
-            deleted=false;
-            i=i+1;
-          }
-        }
-      }
-  }
-
-  const edgeSegmentsCount = edgePoints.length + 1;
-  const edgeSegmentsArray = [] as Array<segmentData>;
+  // Geometry and drawing come from the shared wire layout (WR6); rendering stores nothing in the data.
+  const layoutGeometry = useWireGeometry(id);
+  const layoutDrawing = useWireDrawing(id);
+  const wireGeometry = layoutGeometry ?? createWireGeometry(
+    {x: Math.round(sourceX), y: Math.round(sourceY)},
+    edgeData.edgePoints ?? [],
+    {x: Math.round(targetX), y: Math.round(targetY)},
+    Boolean(selected),
+  );
+  const wireDrawing = (layoutGeometry && layoutDrawing) ? layoutDrawing : drawWire(wireGeometry.segments, edgeData, []);
+  // Corner points as drawn: for a wire that is not selected without points on a straight line.
+  const edgePoints = wireGeometry.cornerPoints;
+  const edgeSegmentsArray: segmentData[] = wireGeometry.segments.map((segment, index) => ({
+    ...segment,
+    edgePath: wireDrawing.segmentPaths[index] ?? '',
+    active: INACTIVE_SEGMENT,
+  }));
+  const wireJumpHaloPaths = wireDrawing.haloPaths;
 
   const [notMooved, setNotMooved] = useState(true);
   const [activeSegmentIndex, setActiveSegmentIndex] = useState(-1);
@@ -411,6 +340,7 @@ export default function EditableWire ({
   const [selectedNetworkEdgeIds, setSelectedNetworkEdgeIds] = useState<string[] | null>(null);
 
   const reactFlowInstance=useReactFlow();
+  const {nodesStore, edgesStore} = useReactFlowStoreApi();
   const { takeSnapshot } = useUndoRedo();
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
   const setSimulationWireHover = useSimulationResultStore((state) => state.setWireHover);
@@ -474,318 +404,10 @@ export default function EditableWire ({
 
   const sourceNode = useInternalNode(source);
   const preserveStartPinStub = (sourceNode?.data as ComponentDataType | undefined)?.technicalID !== 'SolderJoint';
-  const sourceHandle=sourceNode?.internals.handleBounds?.source?.filter((handle)=>(handle.id==sourceHandleId))[0];
-  //console.log("Computed from data", [(sourceHandle?.x || 0)+(sourceHandle?.width || 0)/2+(sourceNode?.position.x || 0), (sourceHandle?.y || 0)+(sourceNode?.position.y || 0)]);
-  //console.log(sourceHandle);
-  //console.log("Edge original sourceX, sourceY = ", [sourceX, sourceY])
-
-  const sourceHandleDef = findHandleData(sourceNode, sourceHandleId);
-  
-  let sourceXadjusted=Math.round(sourceX/ROUNDN)*ROUNDN;
-  let sourceYadjusted=Math.round(sourceY/ROUNDN)*ROUNDN;
-  const sourceNodeRotation = (sourceNode?.data.rotation as number);
-
-  const renderedSourceEndpoint = getRenderedWireEndpoint(sourceNode, sourceHandleId);
-  if(renderedSourceEndpoint) {
-    sourceXadjusted = renderedSourceEndpoint.x;
-    sourceYadjusted = renderedSourceEndpoint.y;
-  } else if(sourceHandleDef!=undefined) {
-    [sourceXadjusted, sourceYadjusted] = postypeToAdjustedXY(
-      sourceHandleDef.postype,
-      sourceX,
-      sourceY,
-      sourceHandle?.width || 0,
-      sourceHandle?.height || 0,
-      sourceNodeRotation
-    );
-  }
-
   const targetNode = useInternalNode(target);
   const preserveEndPinStub = (targetNode?.data as ComponentDataType | undefined)?.technicalID !== 'SolderJoint';
-  const targetHandle=targetNode?.internals.handleBounds?.source?.filter((handle)=>(handle.id==targetHandleId))[0];
-  const targetHandleDef = findHandleData(targetNode, targetHandleId);
-  
-  let targetXadjusted=Math.round(targetX/ROUNDN)*ROUNDN;
-  let targetYadjusted=Math.round(targetY/ROUNDN)*ROUNDN;
-  const targetNodeRotation = (targetNode?.data.rotation as number);
-  
-  const renderedTargetEndpoint = getRenderedWireEndpoint(targetNode, targetHandleId);
-  if(renderedTargetEndpoint) {
-    targetXadjusted = renderedTargetEndpoint.x;
-    targetYadjusted = renderedTargetEndpoint.y;
-  } else if(targetHandleDef!=undefined) {
-    [targetXadjusted, targetYadjusted] = postypeToAdjustedXY(
-      targetHandleDef.postype,
-      targetX,
-      targetY,
-      targetHandle?.width || 0,
-      targetHandle?.height || 0,
-      targetNodeRotation,
-    );
-  }
-
-
- 
-  // calculate the origin and destination of all the segments
-  for (let i = 0; i < edgeSegmentsCount; i++) {
-    let segmentSourceX, segmentSourceY, segmentTargetX, segmentTargetY;
-
-    if (i === 0) {
-      segmentSourceX = sourceXadjusted; // sourceX;
-      segmentSourceY = sourceYadjusted;
-    } else {
-      const edgePoint = edgePoints[i - 1];
-      segmentSourceX = edgePoint.x;
-      segmentSourceY = edgePoint.y;
-    }
-
-    if (i === edgeSegmentsCount - 1) {
-      segmentTargetX = targetXadjusted;
-      segmentTargetY = targetYadjusted;
-    } else {
-      const edgePoint = edgePoints[i];
-      segmentTargetX = edgePoint.x;
-      segmentTargetY = edgePoint.y;
-    }
-
-    const [edgePath, labelX, labelY] = getStraightPath({
-      sourceX: segmentSourceX,
-      sourceY: segmentSourceY,
-      targetX: segmentTargetX,
-      targetY: segmentTargetY
-    });
-
-    //console.log("x1="+String(segmentSourceX) + ", y1=" + String(segmentSourceY) + "x2="+String(segmentTargetX) + ", y2=" + String(segmentTargetY) + " PATH="+ edgePath);
-    
-    const active=-1;
-    edgeSegmentsArray.push({ edgePath, labelX, labelY, active, segmentSourceX, segmentSourceY, segmentTargetX, segmentTargetY });
-  }
-
-  // store start and end in data to acces them easily later
-  if(edgeData!=null) {
-    Object.assign(edgeData, {
-      startXY: {
-        x: sourceXadjusted,
-        y: sourceYadjusted
-      },
-      endXY: {x: targetXadjusted, y: targetYadjusted}
-    });
-  }
-
-
-  
-  // find intersections
-  const intersections = [] as Array<intersectionPoint>;
-  const wireJumpHaloPaths = [] as Array<{path: string; width: number}>;
-  const edges = reactFlowInstance.getEdges();
-  for (let i = 0; i < edges.length; i++) {
-    if(edges[i].id !==id && (edges[i].data != undefined) && (edges[i].data?.startXY != undefined) && (edges[i].data?.endXY != undefined) ) {
-      //check all segments of another edge with segments of this edge
-      //console.log(edges[i].data);
-      const edgePoints2 = edges[i].data?.edgePoints as Array<edgePoint> ?? [];
-      const edgeSegmentsCount2 = edgePoints2.length + 1;
-      const edgeSegmentsArray2 = [];
-      for (let ii = 0; ii < edgeSegmentsCount2; ii++) {
-        let segmentSourceX, segmentSourceY, segmentTargetX, segmentTargetY;
-    
-        if (ii === 0) {
-          segmentSourceX = (edges[i].data?.startXY as XYPoint).x;
-          segmentSourceY = (edges[i].data?.startXY as XYPoint).y;
-        } else {
-          const edgePoint = edgePoints2[ii - 1];
-          segmentSourceX = edgePoint.x;
-          segmentSourceY = edgePoint.y;
-        }
-    
-        if (ii === edgeSegmentsCount2 - 1) {
-          segmentTargetX = (edges[i].data?.endXY as XYPoint).x;
-          segmentTargetY = (edges[i].data?.endXY as XYPoint).y;
-        } else {
-          const edgePoint = edgePoints2[ii];
-          segmentTargetX = edgePoint.x;
-          segmentTargetY = edgePoint.y;
-        }
-        edgeSegmentsArray2.push({
-          segmentSourceX,
-          segmentSourceY,
-          segmentTargetX,
-          segmentTargetY
-        });
-      }
-      for (let k = 0; k < edgeSegmentsCount; k++) {
-        for (let m = 0; m < edgeSegmentsCount2; m++) {
-          //check if crossed
-          const x0=edgeSegmentsArray[k].segmentSourceX;
-          const x1=edgeSegmentsArray[k].segmentTargetX;
-          const y0=edgeSegmentsArray[k].segmentSourceY;
-          const y1=edgeSegmentsArray[k].segmentTargetY;
-
-          const x2=edgeSegmentsArray2[m].segmentSourceX;
-          const x3=edgeSegmentsArray2[m].segmentTargetX;
-          const y2=edgeSegmentsArray2[m].segmentSourceY;
-          const y3=edgeSegmentsArray2[m].segmentTargetY;
-          //for that first calculate
-          const p0=(y3-y2)*(x3-x0)-(x3-x2)*(y3-y0);
-          const p1=(y3-y2)*(x3-x1)-(x3-x2)*(y3-y1);
-          const p2=(y1-y0)*(x1-x2)-(x1-x0)*(y1-y2);
-          const p3=(y1-y0)*(x1-x3)-(x1-x0)*(y1-y3);
-            if(p0*p1<0 && p2*p3<0) {
-              const denom = (x0-x1)*(y2-y3)-(y0-y1)*(x2-x3);
-              if(denom !=0) {
-                const px=Math.round(((x0*y1-y0*x1)*(x2-x3)-(x2*y3-y2*x3)*(x0-x1))/denom*100)/100;
-                const py=Math.round(((x0*y1-y0*x1)*(y2-y3)-(x2*y3-y2*x3)*(y0-y1))/denom*100)/100;
-                //calculate squared distances to the cross point to shorten the path
-                const a1=(x0-px)*(x0-px)+(y0-py)*(y0-py);
-                const a2=(x1-px)*(x1-px)+(y1-py)*(y1-py);
-                const upperSegmentLength = Math.sqrt((x1-x0) ** 2 + (y1-y0) ** 2);
-                const ux = upperSegmentLength > 0 ? (x1-x0) / upperSegmentLength : 1;
-                const uy = upperSegmentLength > 0 ? (y1-y0) / upperSegmentLength : 0;
-                const sinAngle = calculateSegmentSinAngle(
-                  {x0, y0, x1, y1},
-                  {x0: x2, y0: y2, x1: x3, y1: y3},
-                );
-                const jumpRadius = calculateWireJumpRadius(
-                  edgeData?.width,
-                  edges[i].data?.width,
-                  sinAngle,
-                );
-                const useSplineBridge = sinAngle < WIRE_JUMP_SPLINE_SIN_ANGLE;
-                const bridgeHalfLength = useSplineBridge
-                  ? jumpRadius * clamp(1 / Math.max(sinAngle, WIRE_JUMP_MIN_SIN_ANGLE), 1.15, WIRE_JUMP_SPLINE_MAX_LENGTH_FACTOR)
-                  : jumpRadius;
-                const min_a=bridgeHalfLength*bridgeHalfLength;
-                // only draw intersection jumps on the wire that is visually above the crossing partner.
-                if (a1>min_a && a2>min_a && isWireRenderedAbove(id, edges[i], edges)) {
-                  //console.log("INTERSECTION at ["+String(px)+", "+String(py)+"]");
-                  const xs1 = px - ux * bridgeHalfLength;
-                  const ys1 = py - uy * bridgeHalfLength;
-                  const xs2 = px + ux * bridgeHalfLength;
-                  const ys2 = py + uy * bridgeHalfLength;
-                  const normalX = -uy;
-                  const normalY = ux;
-                  const bridgeHeight = useSplineBridge
-                    ? clamp(jumpRadius * WIRE_JUMP_SPLINE_HEIGHT_FACTOR, 3, 12)
-                    : jumpRadius;
-                  const bridgePath = useSplineBridge
-                    ? `Q ${px + normalX * bridgeHeight} ${py + normalY * bridgeHeight} ${xs2} ${ys2}`
-                    : `A ${jumpRadius} ${jumpRadius} 0 0 0 ${xs2} ${ys2}`;
-
-                  const distanceFromSegmentStart = Math.sqrt(a1);
-                  const shouldDrawHalo = (
-                    canonicalizeColorForCompare(edgeData?.color) ===
-                    canonicalizeColorForCompare(edges[i].data?.color)
-                  );
-                  
-                  intersections.push({
-                    x:px,
-                    y: py,
-                    segmentIndex: k,
-                    partnerId: edges[i].id,
-                    partnerSegmentIndex: m,
-                    xs1,
-                    xs2,
-                    ys1,
-                    ys2,
-                    radius: jumpRadius,
-                    bridgePath,
-                    bridgeStartDistance: distanceFromSegmentStart - bridgeHalfLength,
-                    bridgeEndDistance: distanceFromSegmentStart + bridgeHalfLength,
-                    bridgeHeight,
-                    shouldDrawHalo,
-                    distanceFromSegmentStart,
-                  });
-
-                }
-              }
-            }
-        }
-      }
-    }    
-  }
-
-  for (let i = 0; i < edgeSegmentsCount; i++) {
-    //
-    edgeSegmentsArray[i].edgePath = `M${edgeSegmentsArray[i].segmentSourceX} ${edgeSegmentsArray[i].segmentSourceY}`;
-    const this_intersect = intersections.filter((value)=>(value.segmentIndex==i));
-    this_intersect.sort((a, b)=>(a.distanceFromSegmentStart - b.distanceFromSegmentStart));
-
-    const segmentSourceX = edgeSegmentsArray[i].segmentSourceX;
-    const segmentSourceY = edgeSegmentsArray[i].segmentSourceY;
-    const segmentTargetX = edgeSegmentsArray[i].segmentTargetX;
-    const segmentTargetY = edgeSegmentsArray[i].segmentTargetY;
-    const segmentLength = Math.sqrt((segmentTargetX - segmentSourceX) ** 2 + (segmentTargetY - segmentSourceY) ** 2);
-    const ux = segmentLength > 0 ? (segmentTargetX - segmentSourceX) / segmentLength : 1;
-    const uy = segmentLength > 0 ? (segmentTargetY - segmentSourceY) / segmentLength : 0;
-    const normalX = -uy;
-    const normalY = ux;
-    const mergeGap = Math.max(WIRE_JUMP_MERGE_GAP, finiteNumberOr(edgeData?.width, 1) * 0.5);
-    let intersectionGroup = [] as Array<intersectionPoint>;
-
-    const appendIntersectionGroup = (group: Array<intersectionPoint>) => {
-      if(group.length===0) return;
-
-      if(group.length===1) {
-        const intersection = group[0];
-        const bridgeSegmentPath = `M${intersection.xs1} ${intersection.ys1} ${intersection.bridgePath}`;
-        edgeSegmentsArray[i].edgePath = edgeSegmentsArray[i].edgePath + ` L${intersection.xs1} ${intersection.ys1} ${intersection.bridgePath}`;
-        if(intersection.shouldDrawHalo) {
-          wireJumpHaloPaths.push({
-            path: bridgeSegmentPath,
-            width: finiteNumberOr(edgeData?.width, 1) + WIRE_JUMP_HALO_WIDTH_EXTRA,
-          });
-        }
-        return;
-      }
-
-      const startDistance = clamp(
-        Math.min(...group.map((intersection) => intersection.bridgeStartDistance)),
-        0,
-        segmentLength,
-      );
-      const endDistance = clamp(
-        Math.max(...group.map((intersection) => intersection.bridgeEndDistance)),
-        0,
-        segmentLength,
-      );
-      const startX = segmentSourceX + ux * startDistance;
-      const startY = segmentSourceY + uy * startDistance;
-      const endX = segmentSourceX + ux * endDistance;
-      const endY = segmentSourceY + uy * endDistance;
-      const centerDistance = (startDistance + endDistance) / 2;
-      const centerX = segmentSourceX + ux * centerDistance;
-      const centerY = segmentSourceY + uy * centerDistance;
-      const bridgeHeight = clamp(
-        Math.max(...group.map((intersection) => intersection.bridgeHeight)) +
-          Math.min(group.length - 1, 2) * WIRE_JUMP_MERGED_HEIGHT_EXTRA,
-        WIRE_JUMP_MIN_RADIUS,
-        WIRE_JUMP_MAX_RADIUS,
-      );
-      const bridgePath = `Q ${centerX + normalX * bridgeHeight} ${centerY + normalY * bridgeHeight} ${endX} ${endY}`;
-      const bridgeSegmentPath = `M${startX} ${startY} ${bridgePath}`;
-      edgeSegmentsArray[i].edgePath = edgeSegmentsArray[i].edgePath + ` L${startX} ${startY} ${bridgePath}`;
-      if(group.some((intersection) => intersection.shouldDrawHalo)) {
-        wireJumpHaloPaths.push({
-          path: bridgeSegmentPath,
-          width: finiteNumberOr(edgeData?.width, 1) + WIRE_JUMP_HALO_WIDTH_EXTRA,
-        });
-      }
-    };
-
-    for(let j = 0; j < this_intersect.length; j++) {
-      const intersection = this_intersect[j];
-      const groupEndDistance = intersectionGroup.length > 0
-        ? Math.max(...intersectionGroup.map((groupIntersection) => groupIntersection.bridgeEndDistance))
-        : undefined;
-      if(groupEndDistance !== undefined && intersection.bridgeStartDistance > groupEndDistance + mergeGap) {
-        appendIntersectionGroup(intersectionGroup);
-        intersectionGroup = [];
-      }
-      intersectionGroup.push(intersection);
-    }
-    appendIntersectionGroup(intersectionGroup);
-
-    edgeSegmentsArray[i].edgePath = edgeSegmentsArray[i].edgePath + ` L${edgeSegmentsArray[i].segmentTargetX} ${edgeSegmentsArray[i].segmentTargetY}`;
-  }
+  const {x: sourceXadjusted, y: sourceYadjusted} = wireGeometry.start;
+  const {x: targetXadjusted, y: targetYadjusted} = wireGeometry.end;
 
 
   const cleanupSegmentDrag = useCallback(() => {
@@ -866,9 +488,6 @@ export default function EditableWire ({
       };
       reactFlowInstance.updateEdge(id, new_edge);
     }
-    // update all edges to force them redraw considering possible new/changed intersection posints
-    const new_edges=reactFlowInstance.getEdges();
-    reactFlowInstance.setEdges(new_edges);
 
     //console.log("moved to x="+String(position.x)+" and y="+String(position.y) + ", eventX="+String(event.clientX)+", eventY="+String(event.clientY));
    }
@@ -1082,9 +701,10 @@ export default function EditableWire ({
       return;
     }
 
+    // Store edges, not reactFlowInstance.getEdges() (copies every edge, so every wire would be drawn again).
     const latestEdges = drag.usedSolderJointMove
       ? cloneSegmentDragEdges(drag.initialEdges)
-      : reactFlowInstance.getEdges();
+      : edgesStore.getState().edges;
     const currentEdge = latestEdges.find((edge) => edge.id === id);
     const currentEdgeData = currentEdge?.data as EdgeDataType | undefined;
     if(!currentEdge || !currentEdgeData) {
@@ -1106,7 +726,7 @@ export default function EditableWire ({
       latestEdges.map((edge) => (
         edge.id === id
           ? updatedEdge
-          : {...edge}
+          : edge
       )),
     );
     debugSegmentDrag('segment moved', {
@@ -1344,7 +964,8 @@ export default function EditableWire ({
     shouldTakeSnapshot = true,
   ) => {
     if(shouldTakeSnapshot) takeSnapshot('update wire');
-    const nodes = reactFlowInstance.getNodes().map((node) => {
+    // Store arrays, not getNodes()/getEdges() (copies): unchanged elements keep their objects and are not drawn again.
+    const nodes = nodesStore.getState().nodes.map((node) => {
       if(!wireInfoPatch || node.data.wireInfoForNodeId!==id || node.data.technicalID!=="WireInfoNode") return node;
 
       return {
@@ -1355,7 +976,7 @@ export default function EditableWire ({
         },
       };
     });
-    const currentEdges = reactFlowInstance.getEdges();
+    const currentEdges = edgesStore.getState().edges;
     let changedEdge: Edge | undefined;
 
     const nextEdges = currentEdges.map((edge) => {
@@ -1559,11 +1180,13 @@ export default function EditableWire ({
     const edgeData = edge?.data as EdgeDataType | undefined;
     if(!edge || !edgeData) return;
 
-    const routingEdges = reactFlowInstance.getEdges().filter((candidate) => candidate.id !== id);
+    const currentNodes = reactFlowInstance.getNodes() as Node<ComponentDataType>[];
+    const edgesWithEndpoints = withComputedWireEndpoints(currentNodes, reactFlowInstance.getEdges());
+    const routingEdges = edgesWithEndpoints.filter((candidate) => candidate.id !== id);
     const route = routeWireWithPathfinder(
-      reactFlowInstance.getNodes() as Node<ComponentDataType>[],
+      currentNodes,
       routingEdges,
-      edge,
+      edgesWithEndpoints.find((candidate) => candidate.id === id) ?? edge,
     );
     if(!route) return;
 

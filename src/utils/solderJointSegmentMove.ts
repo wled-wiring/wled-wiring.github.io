@@ -3,6 +3,7 @@ import type { Edge, Node } from '@xyflow/react';
 import type { ComponentDataType, EdgeDataType, XYPoint, edgePoint } from '../types';
 import { simplifyWirePath } from './wireMerge';
 import { moveWireSegment, type SegmentOrientation } from './wireSegmentMove';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 
 const EPSILON = 0.001;
 const GLIDE_LIMIT_PADDING = 1;
@@ -314,8 +315,10 @@ const tryApplyForEndpoint = (
 };
 
 export const applySolderJointSegmentMove = (
-  params: ApplySolderJointSegmentMoveParams,
+  givenParams: ApplySolderJointSegmentMoveParams,
 ): ApplySolderJointSegmentMoveResult => {
+  // Wire endpoints from the component data (WR6), not from values stored earlier.
+  const params = {...givenParams, edges: withComputedWireEndpoints(givenParams.nodes, givenParams.edges)};
   const {movedPoints, segmentIndex} = params;
   const segmentTouchesStart = segmentIndex === 0;
   const segmentTouchesEnd = segmentIndex === movedPoints.length - 2;
