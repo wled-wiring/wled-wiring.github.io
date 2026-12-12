@@ -1905,18 +1905,18 @@
       "descriptionShort": "RS-485 Sender"
     },
     "MHC_Relay5V": {
-      "name": "5V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 5V-adressierbaren LEDs. Es erlaubt, die 5V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "name": "5V-Relais-Board",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit adressierbaren 5V-LEDs. Es erlaubt, die 5V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 5V LEDs"
     },
     "MHC_Relay12V": {
-      "name": "12V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 12V-adressierbaren LEDs. Es erlaubt, die 12V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "name": "12V-Relais-Board",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit adressierbaren 12V-LEDs. Es erlaubt, die 12V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 12V LEDs"
     },
     "MHC_Relay24V": {
-      "name": "24V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 24V-adressierbaren LEDs. Es erlaubt, die 24V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "name": "24V-Relais-Board",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit adressierbaren 24V-LEDs. Es erlaubt, die 24V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 24V LEDs"
     },
     "AUDIO_SOURCE": {

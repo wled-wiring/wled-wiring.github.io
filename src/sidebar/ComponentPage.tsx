@@ -18,6 +18,7 @@ import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags
 import SimulationIcon from '../icons/simulation.svg?react';
 
 import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
+import { matchesSearch, normalizeSearchText } from '../utils/componentSearch';
 
 const ComponentGroups=["controller", "led", "psu", "levelshifter", "electronics", "others", "special"];
 const touchCapablePointerQuery = '(hover: none), (pointer: coarse), (any-pointer: coarse)';
@@ -41,6 +42,8 @@ export const ComponentPage = () => {
   const [selectedGroup, setSelectedGroup] = useState('all');
   const [componentList, setComponentList] = useState(getCoreComponentList);
   const debouncedSearchText = useDeferredValue(searchText);
+  // Empty after normalization (e.g. only spaces or hyphens) counts as no search.
+  const searchQuery = normalizeSearchText(debouncedSearchText);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(touchCapablePointerQuery);
@@ -85,20 +88,17 @@ export const ComponentPage = () => {
   }, [nonEmptyGroups, t]);
 
   const filteredComponents = useMemo(() => {
-    if (!debouncedSearchText) {
+    if (!searchQuery) {
       return null;
     }
-    const query = debouncedSearchText.toLowerCase();
     return componentList.filter((component) => {
       const compData = component.data as ComponentDataType;
-      const name = t(compData.name).toLowerCase();
-      const desc = t(compData.description).toLowerCase();
-      return name.includes(query) || desc.includes(query);
+      return matchesSearch(searchQuery, t(compData.name), t(compData.description));
     });
-  }, [debouncedSearchText, t, componentList]);
+  }, [searchQuery, t, componentList]);
 
   const displayedComponents = useMemo(() => {
-    if (debouncedSearchText) {
+    if (searchQuery) {
       return filteredComponents ?? [];
     }
     if (selectedGroup === 'all') {
@@ -107,7 +107,7 @@ export const ComponentPage = () => {
     return componentList.filter(
       (component) => (component.data as ComponentDataType).group === selectedGroup,
     );
-  }, [debouncedSearchText, filteredComponents, selectedGroup, componentList]);
+  }, [searchQuery, filteredComponents, selectedGroup, componentList]);
 
   const connectionListColumns=[
     {
@@ -263,7 +263,7 @@ export const ComponentPage = () => {
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          {!debouncedSearchText && (
+          {!searchQuery && (
             <div className="component-pills">
               {groupOptions.map((opt) => (
                 <span
@@ -277,7 +277,7 @@ export const ComponentPage = () => {
             </div>
           )}
         </div>
-        {debouncedSearchText && filteredComponents && filteredComponents.length === 0 ? (
+        {searchQuery && filteredComponents && filteredComponents.length === 0 ? (
           <Empty
             description={t('sidebar.components.noResults')}
             style={{ marginTop: 24 }}
