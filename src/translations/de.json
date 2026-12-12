@@ -1886,7 +1886,7 @@
     },
     "MHC_SwitchBoard": {
       "name": "WLED Switch Board",
-      "description": "Eine bessere/moderne Alternative für Relais-Boards, um LEDs im Aus-Zustand komplett auszuschalten. Beinhaltet Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
+      "description": "Eine bessere/moderne Alternative zu Relais-Boards, um LEDs im Aus-Zustand komplett auszuschalten. Beinhaltet Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
       "descriptionShort": "universell für 5-24V"
     },
     "MHC_PWMBoard": {
