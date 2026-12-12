@@ -15,6 +15,7 @@ import {
 } from "../utils/pathfinder_functions.ts";
 
 import {GridNode} from "../utils/astar.ts";
+import { withComputedWireEndpoints } from "./wireGeometry.ts";
 
 const sameNumber = (a: number | undefined, b: number | undefined) => (
   Object.is(a, b)
@@ -134,7 +135,8 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps)
   let retval={pType: undefined, x:0, y:0, edgeID:"",  segmentNumber: 0, distance: 1000,  color: ""} as nearestPoint;
 
   if(!connection.toHandle) {
-    const edges=reactFlow.getEdges();
+    // Wire endpoints from the component data (WR6).
+    const edges=withComputedWireEndpoints(reactFlow.getNodes(), reactFlow.getEdges());
     //console.log("ConnLineCall", fromXadapted, fromYadapted);
     //console.log(toX, toY, edges, fromXadapted, fromYadapted);
     retval=getNearestEdgePoint(toX, toY, edges, fromXadapted, fromYadapted);
@@ -192,7 +194,8 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps)
     start_matrix_index_y=rev1.start_matrix_index_y;
 
     // build path itself from the result
-    const edges=reactFlow.getEdges();
+    // Wire endpoints from the component data (WR6).
+    const edges=withComputedWireEndpoints(reactFlow.getNodes(), reactFlow.getEdges());
     const myPath = buildPath(
       edges,
       result,

@@ -1,6 +1,7 @@
 import type { Edge, Node } from '@xyflow/react';
 
 import type { EdgeDataType, XYPoint, edgePoint } from '../types';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 
 type DragNodeSnapshot = {
   id: string;
@@ -281,7 +282,8 @@ export const createOrthogonalWireDragSnapshot = (
     id: node.id,
     position: { ...node.position },
   })),
-  edges: edges.map(cloneEdge),
+  // Wire endpoints at the start of the drag, from the component data (WR6).
+  edges: withComputedWireEndpoints(nodes, edges).map(cloneEdge),
 });
 
 export const adjustOrthogonalWiresForMovedNodes = (

@@ -2,6 +2,7 @@ import type { Edge, Node } from '@xyflow/react';
 
 import type { ComponentDataType, EdgeDataType, edgePoint, XYPoint } from '../types';
 import type { WireMerge } from './uiStore';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 
 type SolderJointWireEnd = {
   nodeId: string;
@@ -209,7 +210,8 @@ export const collapseMergeableSolderJoints = ({
   candidateSolderJointIds,
 }: CollapseSolderJointsParams): CollapseSolderJointsResult => {
   let nextNodes = nodes;
-  let nextEdges = edges;
+  // Wire endpoints from the component data (WR6), not from values stored earlier.
+  let nextEdges = withComputedWireEndpoints(nodes, edges);
   const collapsedSolderJointIds: string[] = [];
   const wireMerges: WireMerge[] = [];
 

@@ -20,6 +20,12 @@ const stableValue = (value: unknown): unknown => {
   return value;
 };
 
+const withoutWireEndpoints = (data: EdgeDataType | undefined) => {
+  if(!data) return {};
+  const {startXY: _startXY, endXY: _endXY, ...rest} = data;
+  return rest;
+};
+
 const stableStringify = (value: unknown) => JSON.stringify(stableValue(value));
 
 const normalizeNodeForSaveStatus = (node: Node<ComponentDataType>) => ({
@@ -36,7 +42,8 @@ const normalizeEdgeForSaveStatus = (edge: Edge<EdgeDataType>) => ({
   sourceHandle: edge.sourceHandle,
   target: edge.target,
   targetHandle: edge.targetHandle,
-  data: edge.data ?? {},
+  // startXY/endXY are derived from the components (WR6), so they do not count as a change.
+  data: withoutWireEndpoints(edge.data),
 });
 
 export const createDiagramSaveFingerprint = (

@@ -116,6 +116,7 @@ import { validateComponentPackage } from './components/catalog/validateComponent
 import { generateUniqueComponentId, generateUniquePackageId } from './sidebar/diagramToPackage.ts';
 import { dispatchOpenLocalComponents, cleanupComponentLinkFromUrl } from './utils/sidebarEvents.ts';
 import { createElementId, nextWireZIndex } from './utils/elementIds.ts';
+import { withoutCollinearCornerPoints } from './wires/wireGeometry.ts';
 
 const defaultEdgeOptions = {
   type: "editable-wire-type",
@@ -257,10 +258,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
   const togglePF=useZustandStore((state)=>state.togglePF);
 
-  // trigger state is used to trigger edges to redraw
-  // its value will be changed by node change (like mooving)
-  // then it is used inside if hook 
-  const [triggerState, SetTriggerState] = useState(0);  
 
   const {t} = useTranslation(['main']);
   const { token } = theme.useToken();
@@ -306,7 +303,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     setTimeout(() => {
       snapshot.nodes.forEach((node) => updateNodeInternals(node.id));
     }, 0);
-    SetTriggerState((value) => value + 1);
   }, [clearDiagramCheckResult, notificationApi, reactFlow, setEdges, setNodes, updateNodeInternals]);
 
   useImperativeHandle(ref, () => ({
@@ -447,7 +443,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         askForComponentTemplateUpdates(flow.nodes);
       }
     }, 0);
-    SetTriggerState((value) => value + 1);
 
     if(options?.notify) {
       notificationApi['success']({
@@ -978,7 +973,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
               physLength: 0.1,
               ...wirePhysicalDefaultsForConnection(nodes as Node<ComponentDataType>[], params),
           }}, edges);
-          SetTriggerState((value) => value + 1);
           return edg;
         }
       );
@@ -1007,7 +1001,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
             useUiStore.getState().applyWireMerges(collapseResult.wireMerges);
             setNodes(collapseResult.nodes);
             setEdges(collapseResult.edges);
-            SetTriggerState((value) => value + 1);
           }
         }, 0);
       }
@@ -1132,7 +1125,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     (changes) => setNodes((nds1) => {
       const nds = changes.applyTo(nds1);
       //console.log(nds);
-      SetTriggerState((value) => value + 1);
       return nds;
     }),
     [setNodes],
@@ -1206,7 +1198,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       ));
     }
     orthogonalWireDragSnapshotRef.current = null;
-    SetTriggerState((value) => value + 1);
   }, [PFEnabled, getNodesWithDraggedPositions, reactFlow, setEdges, setNodes]);
 
   const onBeforeDelete: OnBeforeDelete = useCallback(async ({ nodes, edges }) => {
@@ -1303,19 +1294,15 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     useUiStore.getState().applyWireMerges(solderJointCollapseResult.wireMerges);
     setNodes(solderJointCollapseResult.nodes);
     setEdges(solderJointCollapseResult.edges);
-    if(solderJointCollapseResult.collapsedSolderJointIds.length>0) {
-      SetTriggerState((value) => value + 1);
-    }
     //console.log("Some Edge or Node deleted");
   },[edges, nodes, reactFlow, setEdges, setNodes]);
 
-  // ensures that edges are redrawn if triggerState changes
+  // Corner points on a straight line are removed from wires that are not selected (WR6: after rendering, as a
+  // state change; earlier the wire removed them from its data while rendering).
   useEffect(() => {
-    setEdges((eds) => 
-      //return new object (but indentical to the previous) to indicate to reactflow to redraw
-      eds.map((edge) => ({...edge})),
-    );
-  }, [triggerState, setEdges]);
+    const cleaned = withoutCollinearCornerPoints(nodes, edges);
+    if(cleaned !== edges) setEdges(cleaned);
+  }, [edges, nodes]);
 
   const getDiagramBounds = useCallback(() => {
     const NodesBounds=reactFlow.getNodes().map((node) => ({id: node.id, rect: reactFlow.getNodesBounds([node.id])}));

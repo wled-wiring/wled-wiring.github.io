@@ -1,6 +1,7 @@
 import type { Edge, Node } from '@xyflow/react';
 
 import type { ComponentDataType, DirectionType, EdgeDataType, XYPoint, edgePoint } from '../types';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 import {
   buildPath,
   createMatrix,
@@ -618,8 +619,10 @@ export const routeWireWithPathfinder = (
 
 export const rerouteAllWiresWithPathfinder = (
   nodes: Node[],
-  edges: Edge[],
+  givenEdges: Edge[],
 ) => {
+  // Wire endpoints from the component data (WR6), not from values stored earlier.
+  const edges = withComputedWireEndpoints(nodes, givenEdges);
   const sortedItems = getSortedRerouteWireItems(nodes, edges);
   const updatedEdgeById = new Map<string, Edge>();
   let workingRoutingEdges: Edge[] = [];
@@ -717,11 +720,13 @@ const routeWithStubs = (
 
 export const rotateComponentWires = ({
   nodes,
-  edges,
+  edges: givenEdges,
   nodeId,
   newRotation,
   pathFindingEnabled,
 }: RotateComponentWiresParams) => {
+  // Wire endpoints before the rotation, from the component data (WR6).
+  const edges = withComputedWireEndpoints(nodes, givenEdges);
   const updatedNodes = nodes.map((node) => (
     node.id === nodeId
       ? (() => {
@@ -758,7 +763,7 @@ export const rotateComponentWires = ({
   );
 
   if(!pathFindingEnabled) {
-    return edges;
+    return givenEdges;
   }
 
   if(pathfinderActive) {

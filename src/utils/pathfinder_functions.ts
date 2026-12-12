@@ -3,6 +3,7 @@ import {ComponentDataType, type edgePoint, type EdgeDataType, DirectionType, XYP
 
 import {Graph, astar, GridNode} from "../utils/astar.ts"
 import { create } from 'zustand';
+import { withComputedWireEndpoints } from '../wires/wireGeometry.ts';
 
 import { pDistance, type nearestPoint, postypeToAdjustedXYConn, rotatePrefferedLineDirection, getHandleMiddleRealPosition} from './utils_functions.ts';
 
@@ -1529,7 +1530,8 @@ export function findPathBetweenTwoHandles(reactFlow:ReactFlowInstance, fromNodeI
     const start_matrix_index_y=rev1.start_matrix_index_y;
 
     // build path itself from the result
-    const edges=reactFlow.getEdges();
+    // wire endpoints from the component data (WR6)
+    const edges=withComputedWireEndpoints(reactFlow.getNodes(), reactFlow.getEdges());
     const myPath = buildPath(
       edges,
       result,
