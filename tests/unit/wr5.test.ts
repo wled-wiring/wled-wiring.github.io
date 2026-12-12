@@ -193,3 +193,22 @@ describe('sources (WR5)', () => {
     expect(found).toEqual([]);
   });
 });
+
+// TODO 92: older own component packages may still carry the removed editor field in `runtime`.
+describe('component packages with legacy display keys (TODO 92)', () => {
+  it('leave them out of the template, so loading reports no component update', async () => {
+    const { normalizeComponentPackage } = await import('../../src/components/catalog/normalizeComponent');
+    const { getComponentUpdateChanges } = await import('../../src/utils/componentTemplateUpdates');
+    const elko = (await import('../../src/components/catalog/core/Elko.component')).default;
+    const legacyPackage = structuredClone(elko);
+    legacyPackage.component.runtime = {
+      ...legacyPackage.component.runtime,
+      correspondingWireSelected: true,
+      checkHighlighted: true,
+    } as typeof legacyPackage.component.runtime;
+    const template = normalizeComponentPackage(legacyPackage).templateData as unknown as Record<string, unknown>;
+    expect(Object.keys(template).filter((key) => NODE_DISPLAY_KEYS.includes(key))).toEqual([]);
+    const current = normalizeComponentPackage(elko).templateData as unknown as Record<string, unknown>;
+    expect(getComponentUpdateChanges(current as never, template as never, 'missing')).toEqual([]);
+  });
+});

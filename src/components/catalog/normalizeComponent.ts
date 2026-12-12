@@ -1,5 +1,6 @@
 import { Position } from '@xyflow/react';
 import i18n from '../../i18n';
+import { LEGACY_NODE_DISPLAY_KEYS } from '../../utils/diagramModel';
 import type {
   CompInputFieldDataType,
   CompSelectFieldDataType,
@@ -218,9 +219,19 @@ const createTemplateData = (componentPackage: ComponentPackage): ComponentDataTy
       componentId: definition.id,
       version: definition.version,
     },
-    ...definition.runtime,
+    ...withoutLegacyDisplayKeys(definition.runtime),
   };
 };
+
+// Older component packages may still carry display keys in `runtime` (e.g. `correspondingWireSelected` from the
+// removed editor field, TODO 92). The loader strips them from diagrams, so the template must not carry them either,
+// otherwise every load would report a component update.
+function withoutLegacyDisplayKeys<T extends object>(runtime: T | undefined): Partial<T> {
+  if (!runtime) return {};
+  const next = { ...runtime } as Record<string, unknown>;
+  LEGACY_NODE_DISPLAY_KEYS.forEach((key) => { delete next[key]; });
+  return next as Partial<T>;
+}
 
 export const normalizeComponentPackage = (
   componentPackage: ComponentPackage,

@@ -374,8 +374,9 @@ function colorStringToRgbString(color: string):  string | undefined {
             if(dist<=maxDist) {
               if((retval.pType==undefined) || (retval.distance>dist)) {
                 retval.distance=dist;
-                retval.x=point.x;
-                retval.y=point.y;
+                // Whole pixels as on a segment (TODO 93); the corner point itself is dropped when the wire is split.
+                retval.x=Math.round(point.x);
+                retval.y=Math.round(point.y);
                 retval.edgeID=edge.id;
                 retval.segmentNumber=i;
                 retval.pType = "corner";

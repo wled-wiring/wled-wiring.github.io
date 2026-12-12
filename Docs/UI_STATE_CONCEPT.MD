@@ -37,7 +37,7 @@ Knoten und Leitungen lesen nur ihren eigenen Wert (`useNodeMarks(id)`, `useWireM
 
 Frühere Versionen speicherten den Anzeigezustand in den Daten (`checkHighlighted`, `simulationHighlighted`, `simulationHighlightedHandleIds`, `componentUpdateHighlighted`, `correspondingWireSelected`, `correspondingInfoNodeSelected`, `selectedHid`, `edgePoints[].active`). `parseImportedFlowObject` (`diagramModel.ts`) entfernt diese Schlüssel beim Öffnen von Dateien, Autosaves und geteilten Links. Dateien ohne diese Schlüssel lassen sich auch mit dem bisherigen Live-Stand öffnen.
 
-Das frühere Feld „Entsprechende Leitung markieren“ (`correspondingWireSelected`) des Komponenten-Editors ist entfernt (TODO 92): Es hatte keine Wirkung auf die Anzeige. Der Loader entfernt den Schlüssel weiterhin aus alten Diagrammdateien; ältere eigene Komponentenpakete, die ihn noch enthalten, laden weiter, der Wert bleibt ohne Wirkung.
+Das frühere Feld „Entsprechende Leitung markieren“ (`correspondingWireSelected`) des Komponenten-Editors ist entfernt (TODO 92): Es hatte keine Wirkung auf die Anzeige. Der Loader entfernt den Schlüssel weiterhin aus alten Diagrammdateien; ältere eigene Komponentenpakete, die ihn noch enthalten, laden weiter. `normalizeComponent.ts` lässt ihn (wie alle früheren Anzeigeschlüssel) beim Erzeugen der Vorlage weg, damit kein Komponenten-Update gemeldet wird.
 
 ## Tests
 

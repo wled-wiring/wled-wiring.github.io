@@ -213,7 +213,7 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
       const x = rect.left + rect.width / 2;
       const y = rect.top + rect.height / 2;
       if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
-      if (document.elementFromPoint(x, y)?.closest('.react-flow__node') === node) return { x, y };
+      if (document.elementFromPoint(x, y)?.closest('.react-flow__node') === node) return { id: node.dataset.id as string, x, y };
     }
     return null;
   }, knownIds);
@@ -221,6 +221,10 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
   if (!otherComponent) return;
   await page.mouse.click(otherComponent.x, otherComponent.y);
   await page.waitForTimeout(400);
+  // Exactly this one component is selected (a click that deselects everything would not test TODO 91).
+  await expect(page.locator('.react-flow__node.selected')).toHaveCount(1);
+  await expect(page.locator('.react-flow__node.selected')).toHaveAttribute('data-id', otherComponent.id);
+  await expect(page.locator('.react-flow__edge.selected')).toHaveCount(0);
   await settle(page);
   expect(wireMarks(await readMarks(page, knownIds)), 'wire marks after selecting another component').toEqual([]);
   await clickEmptyCanvas(page);
