@@ -27,7 +27,7 @@ Bei einer nicht ausgewählten Leitung lässt die Zeichnung Eckpunkte weg, die zw
 
 ## `startXY` und `endXY`
 
-- Werden nur noch geschrieben von Export und Autosave (berechnet, nur `{x, y}`, damit der bisherige Live-Stand die Dateien lesen kann) und von Routing-Ergebnissen. Im Zustand können sie veraltet sein.
+- Export und Autosave schreiben sie berechnet (nur `{x, y}`, damit der bisherige Live-Stand die Dateien lesen kann). In den Zustand gelangen sie außerdem über Routing-Ergebnisse, das Teilen einer Leitung beim Verbinden (`App.tsx`) und die Rückgaben der Hilfsfunktionen unten. Im Zustand können sie veraltet sein; gelesen wird nur über die Geometrie.
 - Hilfsfunktionen, die einen Leitungszug aus `startXY`/`endXY` bilden (Lötpunkte zusammenführen, Segment mit Lötpunkt ziehen, orthogonales Nachführen beim Ziehen, Drehen, Neu-Verlegen, Pfadfinder, Fangen an Leitungen), bekommen die Kanten über `withComputedWireEndpoints`. Beim Drehen gelten die Knoten vor der Drehung.
 - Rückfall, wenn ein Pin unbekannt ist: gespeicherter Wert, sonst Knotenposition.
 - Die Fingerprints für „geändert?“ ignorieren `startXY`/`endXY`.
