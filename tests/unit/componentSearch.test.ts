@@ -29,6 +29,23 @@ describe('sidebar component search (TODO 88)', () => {
     expect(findComponents('WS2812 LED').length).toBeGreaterThan(0);
   });
 
+  it('finds words written together, hyphenated or spaced alike (TODO 89)', () => {
+    expect(findComponents('Relaisboard')).toEqual(
+      expect.arrayContaining(['MHC_Relay5V', 'MHC_Relay12V', 'MHC_Relay24V']),
+    );
+    expect(findComponents('DC-Verbinder')).toContain('DC_JACK_FEMALE');
+    expect(matchesSearch('Relais Board', 'Relaisboard')).toBe(true);
+    expect(matchesSearch('relaisboard', 'Relais-Board')).toBe(true);
+  });
+
+  it('does not match across words when the match starts inside a word (TODO 89 review)', () => {
+    expect(findComponents('WLED')).not.toContain('SK6812_5V_30LPM');
+    expect(findComponents('C3')).not.toContain('ESP32_30P');
+    expect(matchesSearch('wled', 'RGBW LED-Streifen')).toBe(false);
+    expect(matchesSearch('5a', 'RS-485 Adapter')).toBe(false);
+    expect(matchesSearch('rs485', 'RS-485 Adapter')).toBe(true);
+  });
+
   it('keeps plain substring behaviour', () => {
     expect(matchesSearch('relais', 'Relais-Board')).toBe(true);
     expect(matchesSearch('5V-Relais-Board', '5V Relais Board')).toBe(true);

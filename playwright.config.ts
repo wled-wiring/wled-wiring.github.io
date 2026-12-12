@@ -20,7 +20,7 @@ export default defineConfig({
     actionTimeout: 15_000,
   },
   projects: [
-    { name: 'e2e', testMatch: /(diagram|viewport|reactflow)\.spec\.ts$/ },
+    { name: 'e2e', testMatch: /(diagram|viewport|reactflow|search)\.spec\.ts$/ },
     { name: 'perf', testMatch: /perf\.spec\.ts$/ },
   ],
   webServer: {
