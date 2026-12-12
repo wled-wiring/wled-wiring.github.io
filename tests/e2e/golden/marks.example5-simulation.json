@@ -1,0 +1,37 @@
+{
+ "steps": {
+  "01-finding-0-open": {
+   "node:0.05274337184600686": [
+    "box-shadow: rgb(22, 119, 255) 0px 0px 0px 3px, rgb(22, 119, 255) 0px 0px 10px"
+   ],
+   "edge:40": [
+    "stroke-width: 3",
+    "stroke-width: 6"
+   ],
+   "edge:41": [
+    "stroke-width: 3",
+    "stroke-width: 6"
+   ]
+  },
+  "02-findings-closed": {
+   "edge:40": [
+    "stroke-width: 3",
+    "stroke-width: 6"
+   ],
+   "edge:41": [
+    "stroke-width: 3",
+    "stroke-width: 6"
+   ]
+  },
+  "03-panel-closed": {
+   "edge:40": [
+    "stroke-width: 3",
+    "stroke-width: 6"
+   ],
+   "edge:41": [
+    "stroke-width: 3",
+    "stroke-width: 6"
+   ]
+  }
+ }
+}
