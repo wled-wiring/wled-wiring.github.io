@@ -1701,7 +1701,7 @@
     },
     "DC_JACK_FEMALE": {
       "name": "DC Connector",
-      "description": "Used to split a power supply with a DC connector into a + and - wire.",
+      "description": "Used to split a power supply with a DC connector into a + and a − wire.",
       "descriptionShort": "for up to 3A"
     },
     "Elko": {
