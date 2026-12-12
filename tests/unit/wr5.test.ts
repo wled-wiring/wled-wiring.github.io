@@ -174,7 +174,11 @@ describe('sources (WR5)', () => {
     return /\.(ts|tsx)$/.test(entry.name) ? [full.split(path.sep).join('/')] : [];
   });
   // Display marks are read from uiStore under the same names; only data access counts.
-  const dataAccess = (key: string) => new RegExp(`(data\\??\\.${key}\\b|['"]${key}['"]|\\b${key}\\s*:(?!\\s*(boolean|string|number)))`);
+  // Covered: x.data.key / compData.key / edgeData?.key, 'key' / "key" (also data['key']), `key: value`, and the
+  // shorthand after a spread `{...data, key}` (destructuring from the uiStore hooks is fine).
+  const dataAccess = (key: string) => new RegExp(
+    `([dD]ata\\??\\.${key}\\b|['"]${key}['"]|\\b${key}\\s*:(?!\\s*(boolean|string|number))|\\.\\.\\.[\\w.?()]+\\s*,\\s*${key}\\s*[,}])`,
+  );
 
   it('name display keys only in the loader and the catalog field', () => {
     const found = sourceFiles('src')

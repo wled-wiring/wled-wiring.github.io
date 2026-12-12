@@ -28,7 +28,7 @@ Knoten und Leitungen lesen nur ihren eigenen Wert (`useNodeMarks(id)`, `useWireM
 
 - Laden eines anderen Diagramms (`applyImportedFlow`) setzt alles zurück (`reset`), weil IDs sich wiederholen können.
 - Werden zwei Leitungen an einem Lötpunkt zusammengeführt, gehen die Markierungen der entfernten Leitung auf die verbleibende über (`collapseMergeableSolderJoints` liefert `wireMerges`, danach `applyWireMerges`).
-- Undo/Redo lässt Prüf- und Simulationsmarkierungen stehen; Markierungen des Komponenten-Updates bleiben nur für Leitungen, deren Pins gleich bleiben (wie vor WR5). Weil Undo-Schritte keine Markierungen mehr enthalten, holt Undo auch keine alten Markierungen zurück (vor WR5 möglich, z. B. ein Netz, das zum Zeitpunkt des Schritts markiert war).
+- Undo/Redo selbst ändert keine Markierungen. Prüfmarkierungen (auch die Netzmarkierung, dieselbe Menge) entfallen wie bisher, wenn Undo das Prüfergebnis verwirft; Simulationsmarkierungen entfallen mit der Invalidierung der Simulation. Markierungen des Komponenten-Updates bleiben nur für Leitungen, deren Pins gleich bleiben (wie vor WR5). Weil Undo-Schritte keine Markierungen mehr enthalten, holt Undo auch keine alten Markierungen zurück (vor WR5 möglich, z. B. ein Netz, das zum Zeitpunkt des Schritts markiert war).
 - Der Startpin der Werkzeugleiste (`connectionStart`) gehört nicht zum Diagramm: Er übersteht Undo, macht das Diagramm nicht „ungespeichert“ und die Prüfung nicht „veraltet“.
 - Auswahl wie vor WR5: Wird genau ein Bauteil ausgewählt, das kein Info-Feld ist, bleibt eine vorhandene Leitungsmarkierung des Info-Felds stehen (offener Punkt, TODO 91 der Projektliste).
 - Ein gezogener Eckpunkt wird spätestens freigegeben, wenn die Leitung nicht mehr ausgewählt ist.
