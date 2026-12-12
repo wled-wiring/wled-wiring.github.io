@@ -1686,7 +1686,7 @@
     "example2": "ABC! WLED Controller + 24V LED Strip",
     "example3": "ABC! WLED Controller + long 24V LED Strip + LineIn + Ethernet",
     "example4": "ABC! WLED Controller + Long Range Extension",
-    "example5": "ABC! WLED Controller + Anal. 24V LED Strip + PWM Board"
+    "example5": "ABC! WLED Controller + Analog 24V LED Strip + PWM Board"
   },
   "compData": {
     "Router": {
