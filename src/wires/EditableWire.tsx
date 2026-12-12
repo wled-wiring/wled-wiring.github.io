@@ -575,7 +575,7 @@ export default function EditableWire ({
   const edges = reactFlowInstance.getEdges();
   for (let i = 0; i < edges.length; i++) {
     if(edges[i].id !==id && (edges[i].data != undefined) && (edges[i].data?.startXY != undefined) && (edges[i].data?.endXY != undefined) ) {
-      //check all segemnts of another edge with segments of this edge
+      //check all segments of another edge with segments of this edge
       //console.log(edges[i].data);
       const edgePoints2 = edges[i].data?.edgePoints as Array<edgePoint> ?? [];
       const edgeSegmentsCount2 = edgePoints2.length + 1;

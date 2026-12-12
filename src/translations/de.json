@@ -1683,10 +1683,10 @@
   },
   "examples": {
     "example1": "ESP32 uC + Level Shifter + DC/DC + 24V LED strip",
-    "example2": "ABC! WLED Controller + 24V LED Strip",
-    "example3": "ABC! WLED Controller + long 24V LED Strip + LineIn + Ethernet",
+    "example2": "ABC! WLED Controller + 24V-LED-Streifen",
+    "example3": "ABC! WLED Controller + langer 24V-LED-Streifen + LineIn + Ethernet",
     "example4": "ABC! WLED Controller + Long Range Extension",
-    "example5": "ABC! WLED Controller + Anal. 24V LED Strip + PWM Board"
+    "example5": "ABC! WLED Controller + analoger 24V-LED-Streifen + PWM-Board"
   },
   "compData": {
     "Router": {
@@ -1891,7 +1891,7 @@
     },
     "MHC_PWMBoard": {
       "name": "WLED PWM Board",
-      "description": "Das Board verwendet MOSFETs um mit PWM Signal analoge LED-Streifen anzusteuern. 3 Kanäle je max. 5A. Überstrom- , Übertemperatur-, Kurzschluss- und Verpolschutz.",
+      "description": "Das Board verwendet MOSFETs, um mit PWM-Signal analoge LED-Streifen anzusteuern. 3 Kanäle je max. 5A. Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
       "descriptionShort": "universell für 12-48V"
     },
     "MHC_RS485_R": {
@@ -1906,17 +1906,17 @@
     },
     "MHC_Relay5V": {
       "name": "5V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 5V adressierbaren LEDs. Es erlaubt die 5V LED-Streifen im Off Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 5V adressierbaren LEDs. Es erlaubt die 5V LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 5V LEDs"
     },
     "MHC_Relay12V": {
       "name": "12V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 12V adressierbaren LEDs. Es erlaubt die 12V LED-Streifen im Off Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 12V adressierbaren LEDs. Es erlaubt die 12V LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 12V LEDs"
     },
     "MHC_Relay24V": {
       "name": "24V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 24V adressierbaren LEDs. Es erlaubt die 24V LED-Streifen im Off Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 24V adressierbaren LEDs. Es erlaubt die 24V LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 24V LEDs"
     },
     "AUDIO_SOURCE": {
@@ -1941,7 +1941,7 @@
     },
     "WS2814_24V_60LPM": {
       "name": "WS2814 RGBW",
-      "description": "RGBW LED-Streifen, adressierbare LEDs in 6er Gruppen (1 logische LED = 6 physikalische).",
+      "description": "RGBW LED-Streifen, adressierbare LEDs in 6er-Gruppen (1 logische LED = 6 physikalische).",
       "descriptionShort": "24V, 60 LEDs/m"
     },
     "WS2813_5V_60LPM": {
@@ -1966,12 +1966,12 @@
     },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",
-      "description": "RGBW LED-Streifen, adressierbare LEDs in 3er Gruppen (1 logische LED = 3 physikalische).",
+      "description": "RGBW LED-Streifen, adressierbare LEDs in 3er-Gruppen (1 logische LED = 3 physikalische).",
       "descriptionShort": "12V, 30 LEDs/m"
     },
     "WS2818_12V_30LPM": {
       "name": "WS2818 RGB",
-      "description": "RGB LED-Streifen, adressierbare LEDs in 3er Gruppen (1 logische LED = 3 physikalische).",
+      "description": "RGB LED-Streifen, adressierbare LEDs in 3er-Gruppen (1 logische LED = 3 physikalische).",
       "descriptionShort": "12V, 30 LEDs/m"
     },
     "FCOB_12V_720LPM": {
@@ -1995,18 +1995,18 @@
       "descriptionShort": "5V, 30 LEDs/m"
     },
     "AN_WHITE_24V_240LPM": {
-      "name": "Analog. Weiß",
+      "name": "Analog Weiß",
       "description": "Analoger LED-Streifen (weiße 2835-LEDs), 24V, 240 LEDs/Meter, teilbar in 2,5 cm (6 LEDs)",
       "descriptionShort": "24V, 240 weiße LEDs/m"
     },
     "AN_RGB_CCT_48V_90LPM": {
-      "name": "Anal. RGB CCT",
-      "description": "Analoger RGB CCT LED-Streifen (5050 LEDs), 48V, 90 LEDs/Meter, teilbar in 16,65 cm (15 LEDs)",
+      "name": "Analog RGB CCT",
+      "description": "Analoger RGB CCT LED-Streifen (5050-LEDs), 48V, 90 LEDs/Meter, teilbar in 16,65 cm (15 LEDs)",
       "descriptionShort": "48V, 90 LEDs/m"
     },
     "AN_RGB_24V_120LPM": {
-      "name": "Anal. RGB ",
-      "description": "Analoger RGB LED-Streifen (2835 LEDs), 24V, 120 LEDs/Meter, teilbar in 5 cm (6 LEDs)",
+      "name": "Analog RGB",
+      "description": "Analoger RGB LED-Streifen (2835-LEDs), 24V, 120 LEDs/Meter, teilbar in 5 cm (6 LEDs)",
       "descriptionShort": "24V, 120 LEDs/m"
     },
     "WS2805_24V_60LPM": {
