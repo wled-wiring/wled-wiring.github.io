@@ -72,6 +72,7 @@ import {
   ConnectionMode,
   ReactFlowProvider,
   useReactFlow,
+  useReactFlowStoreApi,
   useUpdateNodeInternals,
   OnDelete,
   OnInit,
@@ -263,6 +264,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const { token } = theme.useToken();
 
   const reactFlow = useReactFlow();
+  const reactFlowStores = useReactFlowStoreApi();
   const updateNodeInternals = useUpdateNodeInternals();
   const diagramCheckSettings = useDiagramCheckSettingsStore((state) => state.settings);
   const setDiagramCheckSettingsFromExport = useDiagramCheckSettingsStore((state) => state.setSettingsFromExport);
@@ -1142,20 +1144,17 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const onNodeDragStart: OnNodeDrag = useCallback(() => {
     undoRedo.takeSnapshot('move component');
     orthogonalWireDragSnapshotRef.current = createOrthogonalWireDragSnapshot(
-      reactFlow.getNodes(),
-      reactFlow.getEdges(),
+      reactFlowStores.nodesStore.getState().nodes,
+      reactFlowStores.edgesStore.getState().edges,
     );
-  }, [reactFlow, undoRedo]);
+  }, [reactFlowStores, undoRedo]);
 
+  // The nodes from the store itself, not reactFlow.getNodes() (which copies every node): setting copies would
+  // redraw every component and wire on each drag step (WR6).
   const getNodesWithDraggedPositions = useCallback((draggedNodes: Node[]) => {
-    const nodeById = new Map(reactFlow.getNodes().map((node) => [node.id, node]));
-
-    draggedNodes.forEach((node) => {
-      nodeById.set(node.id, node);
-    });
-
-    return Array.from(nodeById.values());
-  }, [reactFlow]);
+    const draggedById = new Map(draggedNodes.map((node) => [node.id, node]));
+    return reactFlowStores.nodesStore.getState().nodes.map((node) => draggedById.get(node.id) ?? node);
+  }, [reactFlowStores]);
 
   const onNodeDrag: OnNodeDrag = useCallback((_, __, draggedNodes) => {
     const snapshot = orthogonalWireDragSnapshotRef.current;

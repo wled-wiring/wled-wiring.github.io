@@ -91,9 +91,10 @@ describe('wire jumps', () => {
   const horizontal = (extra: Partial<Edge> = {}) => wire('h', { x: 0, y: 50 }, [], { x: 100, y: 50 }, extra);
   const vertical = (extra: Partial<Edge> = {}) => wire('v', { x: 50, y: 0 }, [], { x: 50, y: 100 }, extra);
 
-  const draw = (edges: Edge[], previous?: ReturnType<typeof computeWireDrawings>) => (
+  const drawState = (edges: Edge[], previous?: ReturnType<typeof computeWireDrawings>) => (
     computeWireDrawings(edges, computeWireGeometry([], edges), previous)
   );
+  const draw = (edges: Edge[]) => drawState(edges).drawings;
 
   it('draws the jump on the wire rendered above, once', () => {
     const drawings = draw([horizontal({ zIndex: 1 }), vertical({ zIndex: 2 })]);
@@ -118,12 +119,27 @@ describe('wire jumps', () => {
   it('keeps the drawing object of wires that did not change', () => {
     const far = wire('far', { x: 500, y: 500 }, [], { x: 600, y: 500 });
     const edges = [horizontal({ zIndex: 1 }), vertical({ zIndex: 2 }), far];
-    const first = draw(edges);
+    const firstState = drawState(edges);
+    const first = firstState.drawings;
     const moved = { ...edges[1], data: { ...edges[1].data, startXY: { x: 60, y: 0 }, endXY: { x: 60, y: 100 } } };
-    const second = draw([edges[0], moved, far], first);
+    const secondState = drawState([edges[0], moved, far], firstState);
+    const second = secondState.drawings;
     expect(second.get('far')).toBe(first.get('far'));
     expect(second.get('h')).toBe(first.get('h'));
     expect(second.get('v')).not.toBe(first.get('v'));
+    expect(second.get('v')?.segmentPaths[0]).toMatch(/ A /);
+  });
+
+  it('reuses the crossings of pairs whose wires did not change', () => {
+    const third = wire('t', { x: 0, y: 70 }, [], { x: 100, y: 70 }, { zIndex: 0 });
+    const edges = [horizontal({ zIndex: 1 }), vertical({ zIndex: 2 }), third];
+    const firstState = drawState(edges);
+    const geometries = computeWireGeometry([], edges);
+    const again = computeWireDrawings(edges, geometries, firstState);
+    expect([...again.pairs.values()].map((pair) => pair.crossings))
+      .toEqual([...firstState.pairs.values()].map((pair) => pair.crossings));
+    [...again.pairs.keys()].forEach((key) => expect(again.pairs.get(key)?.crossings).toBe(firstState.pairs.get(key)?.crossings));
+    expect(again.drawings.get('v')).toBe(firstState.drawings.get('v'));
   });
 });
 

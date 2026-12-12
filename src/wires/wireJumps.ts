@@ -264,14 +264,43 @@ const sameDrawing = (a: WireDrawing, b: WireDrawing) => (
   && a.haloPaths.every((halo, index) => halo.path === b.haloPaths[index].path && halo.width === b.haloPaths[index].width)
 );
 
-// Drawings of all wires. Each pair of wires is checked once (only when their bounding boxes overlap).
-// A drawing equal to the one in `previous` is returned as that same object, so wires that did not change
-// are not drawn again.
+type WireInput = {geometry: WireGeometry; data: EdgeDataType};
+
+type PairEntry = {
+  first: WireInput;
+  second: WireInput;
+  upperId: string;
+  crossings: intersectionPoint[];
+};
+
+type WireEntry = {
+  geometry: WireGeometry;
+  data: EdgeDataType;
+  crossingLists: intersectionPoint[][];
+  drawing: WireDrawing;
+};
+
+// Results of the last calculation, reused while their inputs (geometry and data objects) stay the same.
+export type WireDrawingState = {
+  drawings: ReadonlyMap<string, WireDrawing>;
+  pairs: ReadonlyMap<string, PairEntry>;
+  wires: ReadonlyMap<string, WireEntry>;
+};
+
+const sameInput = (a: WireInput, b: WireInput) => a.geometry === b.geometry && a.data === b.data;
+
+const sameLists = (a: intersectionPoint[][], b: intersectionPoint[][]) => (
+  a.length === b.length && a.every((list, index) => list === b[index])
+);
+
+// Drawings of all wires. Each pair of wires is checked once (only when their bounding boxes overlap), and
+// only again when one of the two wires changed. A wire is drawn again only when its geometry, its data or its
+// crossings changed; otherwise it keeps its drawing object, so React does not render it again.
 export const computeWireDrawings = (
   edges: readonly Edge[],
   geometries: ReadonlyMap<string, WireGeometry>,
-  previous?: ReadonlyMap<string, WireDrawing>,
-) => {
+  previous?: WireDrawingState,
+): WireDrawingState => {
   const wires = edges
     .map((edge, index) => ({edge, index, geometry: geometries.get(edge.id), data: edge.data as EdgeDataType | undefined}))
     .filter((wire): wire is {edge: Edge; index: number; geometry: WireGeometry; data: EdgeDataType} => (
@@ -280,6 +309,7 @@ export const computeWireDrawings = (
 
   // Crossings per upper wire, grouped by the index of the lower wire: the earlier calculation went through the
   // other wires in list order, and the order decides ties.
+  const pairs = new Map<string, PairEntry>();
   const crossingsByUpper = new Map<string, Array<{lowerIndex: number; crossings: intersectionPoint[]}>>();
   for (let a = 0; a < wires.length; a++) {
     for (let b = a + 1; b < wires.length; b++) {
@@ -287,22 +317,38 @@ export const computeWireDrawings = (
       const [upper, lower] = isRenderedAbove(edges, wires[a].index, wires[b].index)
         ? [wires[a], wires[b]]
         : [wires[b], wires[a]];
-      const crossings = findCrossings(upper.geometry.segments, upper.data, lower.edge.id, lower.geometry.segments, lower.data);
+      const key = `${wires[a].edge.id}\u0000${wires[b].edge.id}`;
+      const first = {geometry: wires[a].geometry, data: wires[a].data};
+      const second = {geometry: wires[b].geometry, data: wires[b].data};
+      const before = previous?.pairs.get(key);
+      const crossings = before && before.upperId === upper.edge.id
+        && sameInput(before.first, first) && sameInput(before.second, second)
+        ? before.crossings
+        : findCrossings(upper.geometry.segments, upper.data, lower.edge.id, lower.geometry.segments, lower.data);
       if(crossings.length === 0) continue;
+      pairs.set(key, {first, second, upperId: upper.edge.id, crossings});
       const list = crossingsByUpper.get(upper.edge.id) ?? [];
       list.push({lowerIndex: lower.index, crossings});
       crossingsByUpper.set(upper.edge.id, list);
     }
   }
 
-  const result = new Map<string, WireDrawing>();
+  const drawings = new Map<string, WireDrawing>();
+  const wireEntries = new Map<string, WireEntry>();
   wires.forEach(({edge, geometry, data}) => {
-    const intersections = (crossingsByUpper.get(edge.id) ?? [])
+    const crossingLists = (crossingsByUpper.get(edge.id) ?? [])
       .sort((x, y) => x.lowerIndex - y.lowerIndex)
-      .flatMap((entry) => entry.crossings);
-    const drawing = drawWire(geometry.segments, data, intersections);
-    const before = previous?.get(edge.id);
-    result.set(edge.id, before && sameDrawing(before, drawing) ? before : drawing);
+      .map((entry) => entry.crossings);
+    const before = previous?.wires.get(edge.id);
+    let drawing: WireDrawing;
+    if(before && before.geometry === geometry && before.data === data && sameLists(before.crossingLists, crossingLists)) {
+      drawing = before.drawing;
+    } else {
+      drawing = drawWire(geometry.segments, data, crossingLists.flat());
+      if(before && sameDrawing(before.drawing, drawing)) drawing = before.drawing;
+    }
+    drawings.set(edge.id, drawing);
+    wireEntries.set(edge.id, {geometry, data, crossingLists, drawing});
   });
-  return result;
+  return {drawings, pairs, wires: wireEntries};
 };

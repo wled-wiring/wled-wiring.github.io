@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import { useReactFlowStoreApi, type Edge, type Node } from '@xyflow/react';
 
 import { computeWireGeometry, type WireGeometry } from './wireGeometry.ts';
-import { computeWireDrawings, type WireDrawing } from './wireJumps.ts';
+import { computeWireDrawings, type WireDrawing, type WireDrawingState } from './wireJumps.ts';
 
 // Geometry and drawing of all wires, computed once per change of the nodes or edges and shared by all wires
 // (WR6). A wire reads its own entry; entries that did not change keep their object, so only the wires that
@@ -13,6 +13,7 @@ export type WireLayout = {
   edges: readonly Edge[];
   geometries: ReadonlyMap<string, WireGeometry>;
   drawings: ReadonlyMap<string, WireDrawing>;
+  drawingState: WireDrawingState;
 };
 
 let lastLayout: WireLayout | undefined;
@@ -20,8 +21,8 @@ let lastLayout: WireLayout | undefined;
 export const getWireLayout = (nodes: readonly Node[], edges: readonly Edge[]): WireLayout => {
   if(lastLayout && lastLayout.nodes === nodes && lastLayout.edges === edges) return lastLayout;
   const geometries = computeWireGeometry(nodes, edges);
-  const drawings = computeWireDrawings(edges, geometries, lastLayout?.drawings);
-  lastLayout = {nodes, edges, geometries, drawings};
+  const drawingState = computeWireDrawings(edges, geometries, lastLayout?.drawingState);
+  lastLayout = {nodes, edges, geometries, drawings: drawingState.drawings, drawingState};
   return lastLayout;
 };
 

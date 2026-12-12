@@ -305,15 +305,17 @@ export const adjustOrthogonalWiresForMovedNodes = (
     }
   });
 
-  if (nodeDeltaById.size === 0) return snapshot.edges.map(cloneEdge);
+  // Wires that are not rerouted keep their snapshot object (itself a copy made at drag start), so they keep the
+  // same object on every drag step and are not drawn again (WR6).
+  if (nodeDeltaById.size === 0) return snapshot.edges;
 
   return snapshot.edges.map((edge) => {
-    if (edge.type !== 'editable-wire-type' || !edge.data) return cloneEdge(edge);
+    if (edge.type !== 'editable-wire-type' || !edge.data) return edge;
 
     const sourceDelta = nodeDeltaById.get(edge.source);
     const targetDelta = nodeDeltaById.get(edge.target);
-    if (!sourceDelta && !targetDelta) return cloneEdge(edge);
-    if (!leavesMovedPinOrthogonally(edge.data as EdgeDataType, sourceDelta, targetDelta)) return cloneEdge(edge);
+    if (!sourceDelta && !targetDelta) return edge;
+    if (!leavesMovedPinOrthogonally(edge.data as EdgeDataType, sourceDelta, targetDelta)) return edge;
 
     const nextEdge = cloneEdge(edge);
     nextEdge.data = routeMovedEdge(nextEdge.data as EdgeDataType, sourceDelta, targetDelta);
