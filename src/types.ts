@@ -194,8 +194,6 @@ export type HandleDataType = {
     analogLedSimulationValues?: AnalogLedSimulationValues;
     // these variables for node that is assigned to a wire and holds information about the wire
     wireInfoForNodeId?: string;
-    // Catalog runtime field (component editor); without effect on the display, the mark lives in uiStore.
-    correspondingWireSelected?: boolean;
     wireInfo_length?: number | null;
     wireInfo_crosssection?: number | null;
     wireInfo_crosssectionUnit?: string;

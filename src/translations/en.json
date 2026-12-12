@@ -410,7 +410,6 @@
       "inputFieldsBoxBackgroundColor": "Background color",
       "noBackgroundImageURL": "No background image (runtime)",
       "wireInfoForNodeId": "Wire info node ID",
-      "correspondingWireSelected": "Highlight corresponding wire",
       "ledSimulationOptions": "LED simulation options",
       "ledSimulationOptionValues": "LED simulation values"
     },
@@ -1806,8 +1805,8 @@
     },
     "PSU_USB_WIRES": {
       "name": "USB Power Supply",
-      "description": "USB power supply with 5V output voltage, selectable current up to 5A, and separate +/- wires.",
-      "descriptionShort": "5V, separate +/- wires"
+      "description": "USB power supply with 5V output voltage, selectable current up to 5A, and separate +/− wires.",
+      "descriptionShort": "5V, separate +/− wires"
     },
     "Resistor": {
       "name": "Resistor",
@@ -1886,7 +1885,7 @@
     },
     "MHC_SwitchBoard": {
       "name": "WLED switch board",
-      "description": "A better/modern alternative to relais board for switching LEDs completely off. Overcurrent, overtemperature, short circuit, and reverse polarity protection.",
+      "description": "A better/modern alternative to relay boards for switching LEDs completely off. Overcurrent, overtemperature, short circuit, and reverse polarity protection.",
       "descriptionShort": "universal for 5-24V"
     },
     "MHC_PWMBoard": {

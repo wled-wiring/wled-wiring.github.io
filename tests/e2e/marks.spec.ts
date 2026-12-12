@@ -200,6 +200,29 @@ test('marks of check, network and wire info', async ({ page, context }, testInfo
   await page.waitForTimeout(400);
   await record('03-info-box-selected-marks-wire');
   await checkExport('03-info-box-selected-marks-wire');
+  // Wire styles beyond the loaded state (some wires are drawn wider from the start).
+  const wireMarks = (marks: Marks) => Object.keys(marks)
+    .filter((key) => key.includes('edge:') && JSON.stringify(marks[key]) !== JSON.stringify(steps['01-loaded'][key]));
+  expect(wireMarks(steps['03-info-box-selected-marks-wire']), 'wire marked by the info box').not.toEqual([]);
+  // TODO 91: selecting one other component ends the wire mark of the info box.
+  const otherComponent = await page.evaluate((known) => {
+    for (const node of document.querySelectorAll<HTMLElement>('.react-flow__node[data-id]')) {
+      if (!known.includes(node.dataset.id as string)) continue;
+      const rect = node.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 40) continue;
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) continue;
+      if (document.elementFromPoint(x, y)?.closest('.react-flow__node') === node) return { x, y };
+    }
+    return null;
+  }, knownIds);
+  expect(otherComponent, 'a visible component').not.toBeNull();
+  if (!otherComponent) return;
+  await page.mouse.click(otherComponent.x, otherComponent.y);
+  await page.waitForTimeout(400);
+  await settle(page);
+  expect(wireMarks(await readMarks(page, knownIds)), 'wire marks after selecting another component').toEqual([]);
   await clickEmptyCanvas(page);
   await record('04-nothing-selected');
 

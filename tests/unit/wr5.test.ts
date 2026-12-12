@@ -157,16 +157,12 @@ describe('merging wires at a solder joint (WR5)', () => {
   });
 });
 
-// Guards the sources: only the loader (removes the keys from old files) and the catalog field of the component
-// editor may name a display key. Any other occurrence would write it into the diagram data again.
+// Guards the sources: only the loader (removes the keys from old files) may name a display key. Any other
+// occurrence would write it into the diagram data again. The component editor field for
+// `correspondingWireSelected` was removed with TODO 92.
 describe('sources (WR5)', () => {
   const allowed: Record<string, string[]> = {
     'src/utils/diagramModel.ts': [...NODE_DISPLAY_KEYS, ...EDGE_DISPLAY_KEYS],
-    'src/utils/componentTemplateUpdates.ts': ['correspondingWireSelected'],
-    'src/components/catalog/componentSchema.ts': ['correspondingWireSelected'],
-    'src/editor/EditorApp.tsx': ['correspondingWireSelected'],
-    'src/sidebar/diagramToPackage.ts': ['correspondingWireSelected'],
-    'src/types.ts': ['correspondingWireSelected'],
   };
   const sourceFiles = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
@@ -180,7 +176,7 @@ describe('sources (WR5)', () => {
     `([dD]ata\\??\\.${key}\\b|['"]${key}['"]|\\b${key}\\s*:(?!\\s*(boolean|string|number))|\\.\\.\\.[\\w.?()]+\\s*,\\s*${key}\\s*[,}])`,
   );
 
-  it('name display keys only in the loader and the catalog field', () => {
+  it('name display keys only in the loader', () => {
     const found = sourceFiles('src')
       .filter((file) => file !== 'src/utils/uiStore.ts')
       .flatMap((file) => {

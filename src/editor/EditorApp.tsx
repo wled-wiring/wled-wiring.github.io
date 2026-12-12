@@ -2490,14 +2490,6 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
           />
         </Form.Item>
       </Flex>
-      <Space wrap>
-        <EditorCheckbox
-          checked={Boolean(data.correspondingWireSelected)}
-          onChange={(event) => update({correspondingWireSelected: event.target.checked || undefined})}
-        >
-          {t('componentEditor.fields.correspondingWireSelected')}
-        </EditorCheckbox>
-      </Space>
     </Form>
   );
 };

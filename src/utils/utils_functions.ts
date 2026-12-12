@@ -343,8 +343,10 @@ function colorStringToRgbString(color: string):  string | undefined {
               const dist2=Math.sqrt((segmentTargetX-x0)**2+(segmentTargetY-y0)**2);
               if(((retval.pType==undefined) || (retval.distance>dist)) && dist1>minAbs && dist2>minAbs) {
                 retval.distance=dist;
-                retval.x=x0;
-                retval.y=y0;
+                // Whole pixels, so the route drawn while dragging and the solder joint use the same point and the
+                // new wire has no corner point on a straight run (TODO 93).
+                retval.x=Math.round(x0);
+                retval.y=Math.round(y0);
                 retval.edgeID=edge.id;
                 retval.segmentNumber=i;
                 retval.pType = "edge";

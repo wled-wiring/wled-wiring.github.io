@@ -23,7 +23,6 @@ const ignoredComponentDataKeys = new Set([
     "color",
     "onlyBorder",
     "wireInfoForNodeId",
-    "correspondingWireSelected",
     "wireInfo_length",
     "wireInfo_crosssection",
     "wireInfo_crosssectionUnit",
