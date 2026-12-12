@@ -1701,7 +1701,7 @@
     },
     "DC_JACK_FEMALE": {
       "name": "DC Verbinder",
-      "description": "Wird verwendet um ein Netzteil mit einem DC Verbinder in eine + und eine - Leitung aufzuteilen.",
+      "description": "Wird verwendet, um ein Netzteil mit einem DC Verbinder in eine + und eine - Leitung aufzuteilen.",
       "descriptionShort": "Für bis zu 3A"
     },
     "Elko": {
@@ -1746,7 +1746,7 @@
     },
     "InfoNode": {
       "name": "Text",
-      "description": "Ein Textelement um z.B. Beschriftungen dem Diagramm hinzufügen.",
+      "description": "Ein Textelement, um z.B. Beschriftungen dem Diagramm hinzuzufügen.",
       "descriptionShort": "für Beschriftungen etc."
     },
     "INMP441": {
@@ -1766,12 +1766,12 @@
     },
     "Kerko": {
       "name": "Keramikkondensator",
-      "description": "Keramikkondensator mit wählbarer Kapazität. Wird oft am Eingang von schaltenden elektronischen Schaltungen eingesetzt (zwischen Versorgung und Masse) um Störungen zu vermeiden. Muss über möglichst sehr kurze Leitungen/Leiterbahnen angebunden werden.",
+      "description": "Keramikkondensator mit wählbarer Kapazität. Wird oft am Eingang von schaltenden elektronischen Schaltungen eingesetzt (zwischen Versorgung und Masse), um Störungen zu vermeiden. Muss über möglichst sehr kurze Leitungen/Leiterbahnen angebunden werden.",
       "descriptionShort": "wählbare Kapazität"
     },
     "LineBoxNode": {
       "name": "Rechteck",
-      "description": "Ein Element um ein Rechteck (gefüllt oder leer) zu zeichnen.",
+      "description": "Ein Element, um ein Rechteck (gefüllt oder leer) zu zeichnen.",
       "descriptionShort": "Zeichnungselement"
     },
     "miniOTOFuse": {
@@ -1886,7 +1886,7 @@
     },
     "MHC_SwitchBoard": {
       "name": "WLED Switch Board",
-      "description": "Eine bessere/moderne Alternative für Relais Board um LEDs im OFF Zustand komplett auszuschalten. Beinhaltet Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
+      "description": "Eine bessere/moderne Alternative für Relais-Boards, um LEDs im Aus-Zustand komplett auszuschalten. Beinhaltet Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
       "descriptionShort": "universell für 5-24V"
     },
     "MHC_PWMBoard": {
@@ -1906,17 +1906,17 @@
     },
     "MHC_Relay5V": {
       "name": "5V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 5V adressierbaren LEDs. Es erlaubt die 5V LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 5V adressierbaren LEDs. Es erlaubt die 5V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 5V LEDs"
     },
     "MHC_Relay12V": {
       "name": "12V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 12V adressierbaren LEDs. Es erlaubt die 12V LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 12V adressierbaren LEDs. Es erlaubt die 12V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 12V LEDs"
     },
     "MHC_Relay24V": {
       "name": "24V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 24V adressierbaren LEDs. Es erlaubt die 24V LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 24V adressierbaren LEDs. Es erlaubt die 24V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
       "descriptionShort": "für 24V LEDs"
     },
     "AUDIO_SOURCE": {
@@ -1991,7 +1991,7 @@
     },
     "APA102_5V_30LPM": {
       "name": "APA102 RGB",
-      "description": "APA102 LED-Streifen mit Clock Signal, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
+      "description": "APA102 LED-Streifen mit Clock-Signal, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 30 LEDs/m"
     },
     "AN_WHITE_24V_240LPM": {
