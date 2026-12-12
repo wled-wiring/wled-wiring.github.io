@@ -153,4 +153,30 @@ describe('source guard', () => {
     expect(wireSource).not.toMatch(/setEdges\(new_edges\)/);
     expect(read('src/App.tsx')).not.toMatch(/triggerState|SetTriggerState/);
   });
+
+  // startXY/endXY in the data may be outdated (only the export and route results write them). Each file that
+  // reads them takes the endpoints from withComputedWireEndpoints/getWireEndpoints or only writes them; a new
+  // reader has to do the same and be added here.
+  it('reads stored wire endpoints only in the known places', () => {
+    const sourceFiles = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return sourceFiles(full);
+      return /\.tsx?$/.test(entry.name) ? [full.split(path.sep).join('/')] : [];
+    });
+    const readers = sourceFiles('src').filter((file) => /\.(startXY|endXY)\b/.test(read(file))).sort();
+    expect(readers).toEqual([
+      'src/App.tsx', // writes the endpoints of new wires
+      'src/simulation/SimulationOverlay.tsx', // fallback after getRenderedWireEndpoint
+      'src/utils/nodeMoveSnap.ts', // snapshot from createOrthogonalWireDragSnapshot (computed)
+      'src/utils/orthogonalWireRouting.ts', // same snapshot
+      'src/utils/pathfinder_functions.ts', // buildPath: callers pass computed endpoints
+      'src/utils/rotateWireRouting.ts', // computed at rotateComponentWires/rerouteAll entry and by the callers
+      'src/utils/solderJointSegmentMove.ts', // computed at applySolderJointSegmentMove entry
+      'src/utils/utils_functions.ts', // getNearestEdgePoint: ConnectionLine passes computed endpoints
+      'src/utils/wireMerge.ts', // computed at collapseMergeableSolderJoints entry
+      'src/wires/ConnectionLine.tsx', // route results
+      'src/wires/EditableWire.tsx', // copies for the segment drag (computed again in the helpers)
+      'src/wires/wireGeometry.ts', // the geometry itself (fallback for unknown pins)
+    ]);
+  });
 });

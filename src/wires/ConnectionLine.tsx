@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ConnectionLineComponentProps, useConnection, useReactFlow} from '@xyflow/react';
+import { ConnectionLineComponentProps, useConnection, useReactFlow, useReactFlowStoreApi} from '@xyflow/react';
 import { ComponentDataType, edgePoint, DirectionType} from '../types';
 
 import {postypeToAdjustedXYConn, getNearestEdgePoint, nearestPoint, getRenderedWireEndpoint} from "../utils/utils_functions.ts";
@@ -66,6 +66,9 @@ const edgePointsFromKey = (key: string) => (
 const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps) => {
   const connection = useConnection();
   const reactFlow=useReactFlow();
+  const {nodesStore, edgesStore} = useReactFlowStoreApi();
+  // Store arrays (not the copies from getNodes()/getEdges()), so the cached wire geometry is used.
+  const edgesWithEndpoints = () => withComputedWireEndpoints(nodesStore.getState().nodes, edgesStore.getState().edges);
 
   const PFEnabled=useZustandStore((state)=>state.pathFindingEnabled);
 
@@ -136,7 +139,7 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps)
 
   if(!connection.toHandle) {
     // Wire endpoints from the component data (WR6).
-    const edges=withComputedWireEndpoints(reactFlow.getNodes(), reactFlow.getEdges());
+    const edges=edgesWithEndpoints();
     //console.log("ConnLineCall", fromXadapted, fromYadapted);
     //console.log(toX, toY, edges, fromXadapted, fromYadapted);
     retval=getNearestEdgePoint(toX, toY, edges, fromXadapted, fromYadapted);
@@ -195,7 +198,7 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }:ConnectionLineComponentProps)
 
     // build path itself from the result
     // Wire endpoints from the component data (WR6).
-    const edges=withComputedWireEndpoints(reactFlow.getNodes(), reactFlow.getEdges());
+    const edges=edgesWithEndpoints();
     const myPath = buildPath(
       edges,
       result,

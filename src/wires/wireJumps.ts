@@ -325,8 +325,9 @@ export const computeWireDrawings = (
         && sameInput(before.first, first) && sameInput(before.second, second)
         ? before.crossings
         : findCrossings(upper.geometry.segments, upper.data, lower.edge.id, lower.geometry.segments, lower.data);
-      if(crossings.length === 0) continue;
+      // Pairs without a crossing are kept as well, so they are not checked again while both wires stay the same.
       pairs.set(key, {first, second, upperId: upper.edge.id, crossings});
+      if(crossings.length === 0) continue;
       const list = crossingsByUpper.get(upper.edge.id) ?? [];
       list.push({lowerIndex: lower.index, crossings});
       crossingsByUpper.set(upper.edge.id, list);

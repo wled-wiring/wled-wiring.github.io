@@ -1300,7 +1300,9 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   // state change; earlier the wire removed them from its data while rendering).
   useEffect(() => {
     const cleaned = withoutCollinearCornerPoints(nodes, edges);
-    if(cleaned !== edges) setEdges(cleaned);
+    // Only on the state this effect belongs to: a newer state (set by a handler in the meantime) runs the effect
+    // again and must not be overwritten with an older one.
+    if(cleaned !== edges) setEdges((current) => (current === edges ? cleaned : current));
   }, [edges, nodes]);
 
   const getDiagramBounds = useCallback(() => {

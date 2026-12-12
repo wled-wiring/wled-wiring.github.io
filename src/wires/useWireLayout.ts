@@ -16,6 +16,8 @@ export type WireLayout = {
   drawingState: WireDrawingState;
 };
 
+// One slot: the app has one diagram canvas with wires (the component editor renders its flow without edges).
+// A second canvas with wires would need one layout per edge store.
 let lastLayout: WireLayout | undefined;
 
 export const getWireLayout = (nodes: readonly Node[], edges: readonly Edge[]): WireLayout => {

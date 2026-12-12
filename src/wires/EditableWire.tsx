@@ -5,6 +5,7 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   useReactFlow,
+  useReactFlowStoreApi,
   useInternalNode,
   type Edge,
   type Node,
@@ -339,6 +340,7 @@ export default function EditableWire ({
   const [selectedNetworkEdgeIds, setSelectedNetworkEdgeIds] = useState<string[] | null>(null);
 
   const reactFlowInstance=useReactFlow();
+  const {nodesStore, edgesStore} = useReactFlowStoreApi();
   const { takeSnapshot } = useUndoRedo();
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
   const setSimulationWireHover = useSimulationResultStore((state) => state.setWireHover);
@@ -699,9 +701,10 @@ export default function EditableWire ({
       return;
     }
 
+    // Store edges, not reactFlowInstance.getEdges() (copies every edge, so every wire would be drawn again).
     const latestEdges = drag.usedSolderJointMove
       ? cloneSegmentDragEdges(drag.initialEdges)
-      : reactFlowInstance.getEdges();
+      : edgesStore.getState().edges;
     const currentEdge = latestEdges.find((edge) => edge.id === id);
     const currentEdgeData = currentEdge?.data as EdgeDataType | undefined;
     if(!currentEdge || !currentEdgeData) {
@@ -723,7 +726,7 @@ export default function EditableWire ({
       latestEdges.map((edge) => (
         edge.id === id
           ? updatedEdge
-          : {...edge}
+          : edge
       )),
     );
     debugSegmentDrag('segment moved', {
@@ -961,7 +964,8 @@ export default function EditableWire ({
     shouldTakeSnapshot = true,
   ) => {
     if(shouldTakeSnapshot) takeSnapshot('update wire');
-    const nodes = reactFlowInstance.getNodes().map((node) => {
+    // Store arrays, not getNodes()/getEdges() (copies): unchanged elements keep their objects and are not drawn again.
+    const nodes = nodesStore.getState().nodes.map((node) => {
       if(!wireInfoPatch || node.data.wireInfoForNodeId!==id || node.data.technicalID!=="WireInfoNode") return node;
 
       return {
@@ -972,7 +976,7 @@ export default function EditableWire ({
         },
       };
     });
-    const currentEdges = reactFlowInstance.getEdges();
+    const currentEdges = edgesStore.getState().edges;
     let changedEdge: Edge | undefined;
 
     const nextEdges = currentEdges.map((edge) => {
