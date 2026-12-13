@@ -30,14 +30,14 @@ Knoten und Leitungen lesen nur ihren eigenen Wert (`useNodeMarks(id)`, `useWireM
 - Werden zwei Leitungen an einem Lötpunkt zusammengeführt, gehen die Markierungen der entfernten Leitung auf die verbleibende über (`collapseMergeableSolderJoints` liefert `wireMerges`, danach `applyWireMerges`).
 - Undo/Redo selbst ändert keine Markierungen. Prüfmarkierungen (auch die Netzmarkierung, dieselbe Menge) entfallen wie bisher, wenn Undo das Prüfergebnis verwirft; Simulationsmarkierungen entfallen mit der Invalidierung der Simulation. Markierungen des Komponenten-Updates bleiben nur für Leitungen, deren Pins gleich bleiben (wie vor WR5). Weil Undo-Schritte keine Markierungen mehr enthalten, holt Undo auch keine alten Markierungen zurück (vor WR5 möglich, z. B. ein Netz, das zum Zeitpunkt des Schritts markiert war).
 - Der Startpin der Werkzeugleiste (`connectionStart`) gehört nicht zum Diagramm: Er übersteht Undo, macht das Diagramm nicht „ungespeichert“ und die Prüfung nicht „veraltet“.
-- Auswahl wie vor WR5: Wird genau ein Bauteil ausgewählt, das kein Info-Feld ist, bleibt eine vorhandene Leitungsmarkierung des Info-Felds stehen (offener Punkt, TODO 91 der Projektliste).
+- Wird genau ein Bauteil ausgewählt, das kein Info-Feld ist, oder etwas anderes, endet die Leitungsmarkierung des Info-Felds (TODO 91; vorher blieb sie bei einem einzelnen anderen Bauteil stehen).
 - Ein gezogener Eckpunkt wird spätestens freigegeben, wenn die Leitung nicht mehr ausgewählt ist.
 
 ## Alte Dateien
 
 Frühere Versionen speicherten den Anzeigezustand in den Daten (`checkHighlighted`, `simulationHighlighted`, `simulationHighlightedHandleIds`, `componentUpdateHighlighted`, `correspondingWireSelected`, `correspondingInfoNodeSelected`, `selectedHid`, `edgePoints[].active`). `parseImportedFlowObject` (`diagramModel.ts`) entfernt diese Schlüssel beim Öffnen von Dateien, Autosaves und geteilten Links. Dateien ohne diese Schlüssel lassen sich auch mit dem bisherigen Live-Stand öffnen.
 
-Das Feld „Entsprechende Leitung markieren“ (`correspondingWireSelected`) im Komponenten-Editor bleibt als Katalogfeld erhalten, hat aber keine Wirkung auf die Anzeige.
+Das frühere Feld „Entsprechende Leitung markieren“ (`correspondingWireSelected`) des Komponenten-Editors ist entfernt (TODO 92): Es hatte keine Wirkung auf die Anzeige. Der Loader entfernt den Schlüssel weiterhin aus alten Diagrammdateien; ältere eigene Komponentenpakete, die ihn noch enthalten, laden weiter. `normalizeComponent.ts` lässt ihn (wie alle früheren Anzeigeschlüssel) beim Erzeugen der Vorlage weg, damit kein Komponenten-Update gemeldet wird.
 
 ## Tests
 

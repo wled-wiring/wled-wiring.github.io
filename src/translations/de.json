@@ -410,7 +410,6 @@
       "inputFieldsBoxBackgroundColor": "Hintergrundfarbe",
       "noBackgroundImageURL": "Kein Hintergrundbild (Runtime)",
       "wireInfoForNodeId": "Kabelinfo-Knoten-ID",
-      "correspondingWireSelected": "Entsprechende Leitung markieren",
       "ledSimulationOptions": "LED-Simulationsoptionen",
       "ledSimulationOptionValues": "LED-Simulationswerte"
     },
@@ -1682,7 +1681,7 @@
     }
   },
   "examples": {
-    "example1": "ESP32 uC + Level Shifter + DC/DC + 24V LED strip",
+    "example1": "ESP32 uC + Level Shifter + DC/DC + 24V-LED-Streifen",
     "example2": "ABC! WLED Controller + 24V-LED-Streifen",
     "example3": "ABC! WLED Controller + langer 24V-LED-Streifen + LineIn + Ethernet",
     "example4": "ABC! WLED Controller + Long Range Extension",
@@ -1806,8 +1805,8 @@
     },
     "PSU_USB_WIRES": {
       "name": "USB Netzteil",
-      "description": "USB Netzteil mit 5V Ausgangsspannung, wählbarem Strom bis zu 5A und separaten +/- Leitungen",
-      "descriptionShort": "5V, separate +/- Leitungen"
+      "description": "USB Netzteil mit 5V Ausgangsspannung, wählbarem Strom bis zu 5A und separaten +/− Leitungen",
+      "descriptionShort": "5V, separate +/− Leitungen"
     },
     "Resistor": {
       "name": "Widerstand",
@@ -1816,7 +1815,7 @@
     },
     "SN74AHCT125N": {
       "name": "Level Shifter",
-      "description": "Ein für WLED empfohlener Level Shifter Typ. Ein Level Shifter ist notwendig um den Steuersignal vom Microcontroller (3.3V Pegel) auf LED-Dateneingang (5V Pegel) anzupassen (bei adressierbaren LEDs). Ohne ein Level Shifter kommt es oft (und bei 12V und 24V LEDs fast immer) zum Flackern der LEDs.",
+      "description": "Ein für WLED empfohlener Level Shifter Typ. Ein Level Shifter ist notwendig um den Steuersignal vom Microcontroller (3.3V Pegel) auf LED-Dateneingang (5V Pegel) anzupassen (bei adressierbaren LEDs). Ohne ein Level Shifter kommt es oft (und bei 12V- und 24V-LEDs fast immer) zum Flackern der LEDs.",
       "descriptionShort": "SN74AHCT125N"
     },
     "SolderJoint": {

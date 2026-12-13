@@ -25,6 +25,8 @@ Wo eine Leitung verläuft, wird aus dem Diagramm berechnet und nie beim Zeichnen
 
 Bei einer nicht ausgewählten Leitung lässt die Zeichnung Eckpunkte weg, die zwischen ihren Nachbarn auf einer Geraden liegen. Ein Effekt in `App.tsx` entfernt sie danach auch aus den Daten (als Zustandsänderung, nur auf dem Stand, zu dem der Effekt gehört). Ausgewählte Leitungen behalten alle Punkte, weil die Griffe über den Index der Punkte arbeiten. Früher geschah das beim Rendern und verglich mit dem zuletzt gespeicherten Endpunkt statt mit dem Pin (siehe TODO 93).
 
+Der Fangpunkt beim Verbinden mit einer Leitung (`getNearestEdgePoint`, auf einem Abschnitt oder an einem Eckpunkt) liegt auf ganzen Pixeln wie die Pins. Die beim Ziehen berechnete Route und der neue Lötpunkt nutzen so denselben Punkt, und die neue Leitung behält keinen Eckpunkt auf einer Geraden (TODO 93). Liegt die bestehende Leitung auf einer halben Koordinate (z. B. y = 452,5), wird auch die Querkoordinate gerundet; die beiden Hälften behalten dann einen Versatz von 0,5 px (offener Punkt, TODO 94 der Projektliste).
+
 ## `startXY` und `endXY`
 
 - Export und Autosave schreiben sie berechnet (nur `{x, y}`, damit der bisherige Live-Stand die Dateien lesen kann). In den Zustand gelangen sie außerdem über Routing-Ergebnisse, das Teilen einer Leitung beim Verbinden (`App.tsx`) und die Rückgaben der Hilfsfunktionen unten. Im Zustand können sie veraltet sein; gelesen wird nur über die Geometrie.

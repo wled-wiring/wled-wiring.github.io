@@ -442,7 +442,6 @@ Form (layout="vertical")
   ├── Divider
   └── Section: "Connection"
       ├── Wire Info For Node ID (flex: '1 1 180px')
-      └── Corresponding Wire Selected (Checkbox)
 ```
 
 ### Visual Issues

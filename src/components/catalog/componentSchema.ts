@@ -174,7 +174,6 @@ export type ComponentRuntimeDefinition = Pick<
   | 'analogLedSimulationValues'
   | 'noBackgroundImageURL'
   | 'wireInfoForNodeId'
-  | 'correspondingWireSelected'
 >;
 
 export type ComponentDefinition = {

@@ -1212,14 +1212,12 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     setSelectedNodes(nodes);
     setSelectedEdges(edges);
     // One selected wire info box marks its wire; one selected wire marks its wire info boxes.
-    // As before WR5: one selected node that is not a wire info box keeps the current wire mark (TODO 91).
+    // Any other selection clears the wire mark (TODO 91).
     const ui = useUiStore.getState();
-    let wireIds: Iterable<string> = [];
-    if(nodes.length==1) {
-      wireIds = nodes[0].data.technicalID=="WireInfoNode" && nodes[0].data.wireInfoForNodeId !==""
+    const wireIds: string[] =
+      nodes.length==1 && nodes[0].data.technicalID=="WireInfoNode" && nodes[0].data.wireInfoForNodeId !==""
         ? [String(nodes[0].data.wireInfoForNodeId)]
-        : ui.wireIdsOfSelectedInfoNode;
-    }
+        : [];
     const selectedWireId = edges.length==1 ? edges[0].id : undefined;
     ui.setSelectionMarks(
       selectedWireId

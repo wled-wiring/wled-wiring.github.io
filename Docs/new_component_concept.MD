@@ -303,7 +303,6 @@ type ComponentRuntimeDefinition = {
   ledSimulationOptions?: LedStripSimulationOptionSelection;
   ledSimulationOptionValues?: LedStripSimulationOptionValues;
   wireInfoForNodeId?: string;
-  correspondingWireSelected?: boolean;
 };
 ```
 

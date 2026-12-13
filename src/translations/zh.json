@@ -411,7 +411,6 @@
       "inputFieldsBoxBackgroundColor": "背景颜色",
       "noBackgroundImageURL": "无背景图 (运行时)",
       "wireInfoForNodeId": "导线信息节点 ID",
-      "correspondingWireSelected": "高亮对应导线",
       "ledSimulationOptions": "LED 仿真选项",
       "ledSimulationOptionValues": "LED 仿真值"
     },
@@ -1807,8 +1806,8 @@
     },
     "PSU_USB_WIRES": {
       "name": "USB 电源",
-      "description": "USB 电源，输出电压 5V，可调电流最高 5A，带独立 +/- 线。",
-      "descriptionShort": "5V，独立 +/- 线"
+      "description": "USB 电源，输出电压 5V，可调电流最高 5A，带独立 +/− 线。",
+      "descriptionShort": "5V，独立 +/− 线"
     },
     "Resistor": {
       "name": "电阻器",

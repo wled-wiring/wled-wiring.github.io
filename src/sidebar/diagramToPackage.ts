@@ -166,7 +166,6 @@ const extractRuntimeDefinition = (data: ComponentDataType): ComponentPackage['co
   if (data.infoTextBold !== undefined) runtime.infoTextBold = data.infoTextBold;
   if (data.infoTextAlign !== undefined) runtime.infoTextAlign = data.infoTextAlign;
   if (data.wireInfoForNodeId !== undefined) runtime.wireInfoForNodeId = data.wireInfoForNodeId;
-  if (data.correspondingWireSelected !== undefined) runtime.correspondingWireSelected = data.correspondingWireSelected;
   if (data.noBackgroundImageURL !== undefined) runtime.noBackgroundImageURL = data.noBackgroundImageURL;
   if (data.ledSimulationOptions !== undefined) runtime.ledSimulationOptions = data.ledSimulationOptions;
   if (data.ledSimulationOptionValues !== undefined) runtime.ledSimulationOptionValues = data.ledSimulationOptionValues;
