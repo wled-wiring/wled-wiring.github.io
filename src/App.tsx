@@ -48,6 +48,7 @@ import {
   useUndoRedoController,
   type DiagramSnapshot,
 } from './utils/undoRedo.tsx';
+import { useDiagramStore } from './diagram/diagramStore.ts';
 
 import {joinSectionsAfterWireDelete} from './diagram/physLengths';
 import {createBranchWire, splitWireAtPoint} from './diagram/wireSplit';
@@ -66,8 +67,6 @@ import {
   Background,
   Controls,
   addEdge,
-  type OnEdgesChange,
-  type OnNodesChange,
   type OnConnectEnd,
   BackgroundVariant,
   ConnectionLineType,
@@ -91,7 +90,7 @@ import {
 
 import '@xyflow/react/dist/style.css';
 
-import {initialNodes, nodeTypes } from './components';
+import {nodeTypes } from './components';
 import {edgeTypes} from './wires';
 import { SimulationOverlay } from './simulation/SimulationOverlay.tsx';
 import { initializeLedSimulationOptionValues } from './simulation/ledStripSimulationOptions.ts';
@@ -243,8 +242,12 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   notificationApi,
   modalApi,
 }, ref) => {
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState([] as Edge[]);
+  const nodes = useDiagramStore((state) => state.nodes);
+  const edges = useDiagramStore((state) => state.edges);
+  const setNodes = useDiagramStore((state) => state.setNodes);
+  const setEdges = useDiagramStore((state) => state.setEdges);
+  const onNodesChange = useDiagramStore((state) => state.applyNodesChange);
+  const onEdgesChange = useDiagramStore((state) => state.applyEdgesChange);
   const PFEnabled=useZustandStore(useShallow((state)=>state.pathFindingEnabled));
   const [selectedNodes, setSelectedNodes] = useState([] as Node[]);
   const [selectedEdges, setSelectedEdges] = useState([] as Edge[]);
@@ -1105,24 +1108,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
   }, [PFEnabled, nodes, setNodes, setEdges, reactFlow, undoRedo]);
 
-  const onNodesChange: OnNodesChange = useCallback(
-    (changes) => setNodes((nds1) => {
-      const nds = changes.applyTo(nds1);
-      //console.log(nds);
-      return nds;
-    }),
-    [setNodes],
-  );
-
-  const onEdgesChange: OnEdgesChange = useCallback(
-    (changes) => setEdges((edges) => {
-      const edg = changes.applyTo(edges);
-      //console.log(edg);
-      return edg;
-    }),
-    [setEdges],
-  );
-
   const onNodeDragStart: OnNodeDrag = useCallback(() => {
     undoRedo.takeSnapshot('move component');
     orthogonalWireDragSnapshotRef.current = createOrthogonalWireDragSnapshot(
@@ -1211,6 +1196,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     );
   }, [reactFlow]);
 
+  // `nodes` and `edges` are the rendered state from before the deletion: React Flow has already removed the
+  // elements from the store when it calls this, so the store must not be read here.
   const onDeleteNodeOrEdge: OnDelete= useCallback((params)=> {
     // Strip sections that lost their wire are joined with the section before.
     const nodesWithJoinedSections = joinSectionsAfterWireDelete(nodes, edges, params.edges);
@@ -1234,7 +1221,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     // Only on the state this effect belongs to: a newer state (set by a handler in the meantime) runs the effect
     // again and must not be overwritten with an older one.
     if(cleaned !== edges) setEdges((current) => (current === edges ? cleaned : current));
-  }, [edges, nodes]);
+  }, [edges, nodes, setEdges]);
 
   const getDiagramBounds = useCallback(() => {
     const NodesBounds=reactFlow.getNodes().map((node) => ({id: node.id, rect: reactFlow.getNodesBounds([node.id])}));
