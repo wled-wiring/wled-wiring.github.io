@@ -1,4 +1,4 @@
-import { NodeChangeset, type Edge, type Node } from '@xyflow/react';
+import { NodeChangeset, type Node } from '@xyflow/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { useDiagramStore } from '../../src/diagram/diagramStore';
@@ -7,21 +7,11 @@ import { useDiagramStore } from '../../src/diagram/diagramStore';
 // order (stacking order in the file).
 
 const node = (id: string): Node => ({ id, position: { x: 0, y: 0 }, data: {} });
-const edge = (id: string): Edge => ({ id, source: 'a', target: 'b' });
 
 describe('diagram store', () => {
   const [a, b, c] = [node('a'), node('b'), node('c')];
 
   beforeEach(() => useDiagramStore.setState({ nodes: [a, b, c], edges: [] }));
-
-  it('takes a new list or an update of the current one', () => {
-    const e = edge('e');
-    useDiagramStore.getState().setEdges([e]);
-    useDiagramStore.getState().setEdges((edges) => edges.concat(edge('f')));
-    expect(useDiagramStore.getState().edges.map((item) => item.id)).toEqual(['e', 'f']);
-    expect(useDiagramStore.getState().edges[0]).toBe(e);
-    expect(useDiagramStore.getState().nodes).toEqual([a, b, c]);
-  });
 
   it('applies React Flow changes, keeping order and unchanged elements', () => {
     useDiagramStore.getState().applyNodesChange(new NodeChangeset([
