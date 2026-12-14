@@ -5,27 +5,26 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { Edge, Node } from '@xyflow/react';
+
+import { createHistoryStack } from './historyStack';
 
 export type DiagramSnapshot = {
   nodes: Node[];
   edges: Edge[];
 };
 
-type HistoryEntry<T> = {
-  snapshot: T;
-  signature: string;
-  label?: string;
-};
-
 export type UndoRedoController = {
   canUndo: boolean;
   canRedo: boolean;
   takeSnapshot: (label?: string) => void;
+  /** Before each change made in an input field; one step per edit (see historyStack). */
+  recordEdit: (key: string) => void;
+  /** When an input field gets the focus or a picker opens. */
+  endEdit: () => void;
   undo: () => void;
   redo: () => void;
   clearHistory: () => void;
@@ -34,6 +33,8 @@ export type UndoRedoController = {
 type UseUndoRedoControllerParams<T> = {
   getSnapshot: () => T;
   restoreSnapshot: (snapshot: T) => void;
+  /** Whether nothing changed between two snapshots. Default: the same node and wire arrays. */
+  isSameSnapshot?: (a: T, b: T) => boolean;
   maxHistory?: number;
 };
 
@@ -43,14 +44,18 @@ const noopUndoRedoController: UndoRedoController = {
   canUndo: false,
   canRedo: false,
   takeSnapshot: () => undefined,
+  recordEdit: () => undefined,
+  endEdit: () => undefined,
   undo: () => undefined,
   redo: () => undefined,
   clearHistory: () => undefined,
 };
 
-const cloneSnapshot = <T,>(snapshot: T): T => structuredClone(snapshot);
-
-const snapshotSignature = <T,>(snapshot: T): string => JSON.stringify(snapshot);
+const isSameDiagram = <T,>(a: T, b: T) => {
+  const first = a as DiagramSnapshot;
+  const second = b as DiagramSnapshot;
+  return first.nodes === second.nodes && first.edges === second.edges;
+};
 
 const shouldIgnoreShortcut = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
@@ -69,72 +74,44 @@ const shouldIgnoreShortcut = (event: KeyboardEvent) => {
 export const useUndoRedoController = <T = DiagramSnapshot>({
   getSnapshot,
   restoreSnapshot,
+  isSameSnapshot = isSameDiagram,
   maxHistory = 100,
 }: UseUndoRedoControllerParams<T>): UndoRedoController => {
-  const pastRef = useRef<HistoryEntry<T>[]>([]);
-  const futureRef = useRef<HistoryEntry<T>[]>([]);
+  const [history] = useState(() => createHistoryStack<T>());
   const [, setHistoryVersion] = useState(0);
 
   const refreshHistoryState = useCallback(() => {
     setHistoryVersion((version) => version + 1);
   }, []);
 
-  const takeSnapshot = useCallback((label?: string) => {
-    const snapshot = cloneSnapshot(getSnapshot());
-    const signature = snapshotSignature(snapshot);
-    const lastPastEntry = pastRef.current[pastRef.current.length - 1];
+  const params = useMemo(
+    () => ({ getSnapshot, restoreSnapshot, isSameSnapshot, maxHistory }),
+    [getSnapshot, restoreSnapshot, isSameSnapshot, maxHistory],
+  );
 
-    if (lastPastEntry?.signature === signature) return;
+  // The label only names the step at the call site.
+  const takeSnapshot = useCallback(() => {
+    if (history.take(params)) refreshHistoryState();
+  }, [history, params, refreshHistoryState]);
 
-    pastRef.current = [
-      ...pastRef.current,
-      { snapshot, signature, label },
-    ].slice(-maxHistory);
-    futureRef.current = [];
-    refreshHistoryState();
-  }, [getSnapshot, maxHistory, refreshHistoryState]);
+  const recordEdit = useCallback((key: string) => {
+    if (history.recordEdit(key, params)) refreshHistoryState();
+  }, [history, params, refreshHistoryState]);
+
+  const endEdit = useCallback(() => history.endEdit(), [history]);
 
   const undo = useCallback(() => {
-    const previous = pastRef.current[pastRef.current.length - 1];
-    if (!previous) return;
-
-    const current = cloneSnapshot(getSnapshot());
-    pastRef.current = pastRef.current.slice(0, -1);
-    futureRef.current = [
-      {
-        snapshot: current,
-        signature: snapshotSignature(current),
-      },
-      ...futureRef.current,
-    ].slice(0, maxHistory);
-
-    restoreSnapshot(cloneSnapshot(previous.snapshot));
-    refreshHistoryState();
-  }, [getSnapshot, maxHistory, refreshHistoryState, restoreSnapshot]);
+    if (history.undo(params)) refreshHistoryState();
+  }, [history, params, refreshHistoryState]);
 
   const redo = useCallback(() => {
-    const next = futureRef.current[0];
-    if (!next) return;
-
-    const current = cloneSnapshot(getSnapshot());
-    futureRef.current = futureRef.current.slice(1);
-    pastRef.current = [
-      ...pastRef.current,
-      {
-        snapshot: current,
-        signature: snapshotSignature(current),
-      },
-    ].slice(-maxHistory);
-
-    restoreSnapshot(cloneSnapshot(next.snapshot));
-    refreshHistoryState();
-  }, [getSnapshot, maxHistory, refreshHistoryState, restoreSnapshot]);
+    if (history.redo(params)) refreshHistoryState();
+  }, [history, params, refreshHistoryState]);
 
   const clearHistory = useCallback(() => {
-    pastRef.current = [];
-    futureRef.current = [];
+    history.clear();
     refreshHistoryState();
-  }, [refreshHistoryState]);
+  }, [history, refreshHistoryState]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -164,17 +141,19 @@ export const useUndoRedoController = <T = DiagramSnapshot>({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [redo, undo]);
 
-  const canUndo = pastRef.current.length > 0;
-  const canRedo = futureRef.current.length > 0;
+  const canUndo = history.canUndo();
+  const canRedo = history.canRedo();
 
   return useMemo(() => ({
     canUndo,
     canRedo,
     takeSnapshot,
+    recordEdit,
+    endEdit,
     undo,
     redo,
     clearHistory,
-  }), [canRedo, canUndo, clearHistory, redo, takeSnapshot, undo]);
+  }), [canRedo, canUndo, clearHistory, endEdit, recordEdit, redo, takeSnapshot, undo]);
 };
 
 export const UndoRedoProvider = ({

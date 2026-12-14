@@ -410,3 +410,25 @@ test('actions: drag a wire segment', async ({ page, context }) => {
   });
   expect(problems).toEqual([]);
 });
+
+const undoButton = (page: Page) => page.locator('button[title="Undo (Ctrl+Z)"]');
+
+test('actions: typing into a field is one undo step, focus alone none', async ({ page, context }) => {
+  const problems = await openSaved(page, context, 'example3.json');
+  const strip = stripOf(await readDiagram(page));
+  const before = await readDiagram(page);
+  await selectComponent(page, strip.id);
+  const input = page.locator(`.react-flow__node[data-id="${strip.id}"] .ant-input-number-input`).first();
+  await input.click();
+  await expect(undoButton(page)).toBeDisabled();
+
+  await input.fill('');
+  await input.pressSequentially('12', { delay: 100 });
+  await page.waitForTimeout(300);
+  expect(lengthsOf((await readDiagram(page)).nodes.find((node) => node.id === strip.id))[0].length).toBe(12);
+  await clickEmptyCanvas(page);
+  await undoButton(page).click();
+  expect(differences(before, await readDiagram(page)), 'one undo restores the diagram').toEqual([]);
+  await expect(undoButton(page)).toBeDisabled();
+  expect(problems).toEqual([]);
+});

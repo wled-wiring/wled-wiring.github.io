@@ -281,10 +281,11 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const markDiagramSaved = useDiagramSaveStatusStore((state) => state.markSaved);
   const updateDiagramDirtyStatus = useDiagramSaveStatusStore((state) => state.updateDirtyStatus);
 
-  const getDiagramSnapshot = useCallback((): DiagramSnapshot => ({
-    nodes: reactFlow.getNodes(),
-    edges: reactFlow.getEdges(),
-  }), [reactFlow]);
+  // The stored arrays themselves (getNodes would copy): no action modifies an element.
+  const getDiagramSnapshot = useCallback((): DiagramSnapshot => {
+    const { nodes, edges } = useDiagramStore.getState();
+    return { nodes, edges };
+  }, []);
 
   const restoreDiagramSnapshot = useCallback((snapshot: DiagramSnapshot) => {
     clearDiagramCheckResult();

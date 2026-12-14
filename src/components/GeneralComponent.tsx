@@ -115,7 +115,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
     const compData = data;
 
     const reactFlowInstance = useReactFlow();
-    const { takeSnapshot } = useUndoRedo();
+    const { takeSnapshot, recordEdit, endEdit } = useUndoRedo();
     const resizeDragRef = useRef<ResizeDragState | null>(null);
     const resizeAutopanFrameRef = useRef<number | null>(null);
     //const { x, y, zoom } = useViewport();
@@ -836,14 +836,23 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         return t(`analogLedSimulationOptions.fields.${key}`, {defaultValue: key});
     };
 
-    const updateAnalogLedSimulationValue = (key: string, value: number | string) => {
-        takeSnapshot('update analog LED simulation options');
+    const setAnalogLedSimulationValue = (key: string, value: number | string) => {
         updateComponent(id, {
             analogLedSimulationValues: {
                 ...compData.analogLedSimulationValues,
                 [key]: value,
             },
         });
+    };
+
+    const chooseAnalogLedSimulationValue = (key: string, value: string) => {
+        takeSnapshot('update analog LED simulation options');
+        setAnalogLedSimulationValue(key, value);
+    };
+
+    const typeAnalogLedSimulationValue = (key: string, value: number) => {
+        recordEdit(`${id}:analog:${key}`);
+        setAnalogLedSimulationValue(key, value);
     };
 
     const analogLedSimulationOptionsContent = compData.analogLedSimulationInputs
@@ -915,9 +924,10 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                                 max={input.max}
                                                 step={1}
                                                 style={{flex: 1}}
+                                                onFocus={endEdit}
                                                 onChange={(v) => {
                                                     if(v !== null && Number.isFinite(v) && v >= input.min && v <= input.max) {
-                                                        updateAnalogLedSimulationValue(key, Math.round(v));
+                                                        typeAnalogLedSimulationValue(key, Math.round(v));
                                                     }
                                                 }}
                                             />
@@ -950,8 +960,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                     max={input.range.maxValueOhmPerMeter}
                                     step={0.01}
                                     style={{flex: 1}}
+                                    onFocus={endEdit}
                                     onChange={(v) => {
-                                        if(v !== null && Number.isFinite(v) && v > 0) updateAnalogLedSimulationValue("supplyResistance", v);
+                                        if(v !== null && Number.isFinite(v) && v > 0) typeAnalogLedSimulationValue("supplyResistance", v);
                                     }}
                                 />
                                 <span style={{fontSize: 11, color: "rgba(0,0,0,0.45)"}}>Ohm/m</span>
@@ -1025,7 +1036,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                                                         : label,
                                                                 };
                                                             })}
-                                                            onChange={(value) => updateAnalogLedSimulationValue(key, value)}
+                                                            onChange={(value) => chooseAnalogLedSimulationValue(key, value)}
                                                         />
                                                     </div>
                                                 );
@@ -1046,8 +1057,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                                                 max={input.range.maxValueOhmPerMeter}
                                                                 step={0.01}
                                                                 style={{flex: 1}}
+                                                                onFocus={endEdit}
                                                                 onChange={(v) => {
-                                                                    if(v !== null && Number.isFinite(v) && v > 0) updateAnalogLedSimulationValue(key, v);
+                                                                    if(v !== null && Number.isFinite(v) && v > 0) typeAnalogLedSimulationValue(key, v);
                                                                 }}
                                                             />
                                                             <span style={{fontSize: 10, color: "rgba(0,0,0,0.45)"}}>Ohm/m</span>
@@ -1074,8 +1086,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                                                 max={input.range.maxValueOhm}
                                                                 step={1}
                                                                 style={{flex: 1}}
+                                                                onFocus={endEdit}
                                                                 onChange={(v) => {
-                                                                    if(v !== null && Number.isFinite(v) && v > 0) updateAnalogLedSimulationValue(key, v);
+                                                                    if(v !== null && Number.isFinite(v) && v > 0) typeAnalogLedSimulationValue(key, v);
                                                                 }}
                                                             />
                                                             <span style={{fontSize: 10, color: "rgba(0,0,0,0.45)"}}>Ohm</span>
@@ -1613,11 +1626,12 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                   //disabledAlpha={true}
                   open={openColorPicker}
                   onOpenChange={(open) => {
-                    if(open) takeSnapshot('update component color');
+                    if(open) endEdit();
                     setOpenColorPicker(open);
                   }}
                   //format={"rgb"}
                   onChange={(_,color)=>{
+                    recordEdit(`${id}:color`);
                     const newHandles=structuredClone(compData.handles);
                     newHandles[0].borderColor=color;
                     newHandles[0].changeColorAutomatically=false;
@@ -1638,11 +1652,12 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     size={"small"}
                     //disabledAlpha={true}
                     onOpenChange={(open) => {
-                        if(open) takeSnapshot('update component color');
+                        if(open) endEdit();
                         setOpenColorPicker(open);
                     }}
                     //format={"rgb"}
                     onChange={(_,color)=>{
+                        recordEdit(`${id}:color`);
                         updateComponent(id, {color: color});
                     }}
                     style={{zoom: 1}}
@@ -1659,11 +1674,12 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     size={"small"}
                     //disabledAlpha={true}
                     onOpenChange={(open) => {
-                        if(open) takeSnapshot('update text color');
+                        if(open) endEdit();
                         setOpenColorPicker(open);
                     }}
                     //format={"rgb"}
                     onChange={(_,color)=>{
+                        recordEdit(`${id}:textColor`);
                         updateComponent(id, {textColor: color});
                     }}
                     style={{zoom: 1}}
@@ -1768,10 +1784,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         style={{
                             width: 92,
                         }}
-                        onFocus={() => {
-                            takeSnapshot('update text size');
-                        }}
+                        onFocus={endEdit}
                         onChange={(value)=>{
+                            recordEdit(`${id}:textSize`);
                             updateComponent(id, {infoTextSize: value || 12});
                         }}
                     />
@@ -1976,13 +1991,14 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     variant='borderless'
                     onFocus={() => {
                         infoTextFocusedRef.current=true;
-                        takeSnapshot('update info text');
+                        endEdit();
                     }}
                     onBlur={(e) => {
                         infoTextFocusedRef.current=false;
                         flushInfoTextUpdate(e.currentTarget.value);
                     }}
                     onChange={(e)=>{
+                        recordEdit(`${id}:infoText`);
                         const nextText=e.target.value;
                         const nextSize=getInfoTextSizeForValue(nextText);
                         const nextWidth=Math.max(infoNodeCurrentWidth, nextSize.width);
@@ -2110,10 +2126,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         suffix="m"
                         defaultValue={(length || 0) as number}
                         min={0} max={100}
-                        onFocus={() => {
-                            takeSnapshot('update physical length');
-                        }}
+                        onFocus={endEdit}
                         onChange={(value)=>{
+                            recordEdit(`${id}:length:${index}`);
                             const physLengths=setSectionLength(compData.physLengths, index, value || 0);
                             updateComponent(id, {physLengths: physLengths});
                         }}
@@ -2235,10 +2250,9 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                 min={inputFieldData.min}
                                 max={inputFieldData.max}
                                 step={0.1}
-                                onFocus={() => {
-                                    takeSnapshot('update component input');
-                                }}
+                                onFocus={endEdit}
                                 onChange={(value)=>{
+                                    recordEdit(`${id}:input:${inputFieldData.technicalID}`);
                                     const inputFields=structuredClone(compData.inputFields);
                                     if(inputFields!=undefined) {
                                         const index=inputFields?.findIndex(e=>(e.technicalID==inputFieldData.technicalID));

@@ -348,7 +348,7 @@ export default function EditableWire ({
   const [selectedNetworkEdgeIds, setSelectedNetworkEdgeIds] = useState<string[] | null>(null);
 
   const reactFlowInstance=useReactFlow();
-  const { takeSnapshot } = useUndoRedo();
+  const { takeSnapshot, recordEdit, endEdit } = useUndoRedo();
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
   const setSimulationWireHover = useSimulationResultStore((state) => state.setWireHover);
   const edgePointDragSnapshotTakenRef = useRef(false);
@@ -976,14 +976,15 @@ export default function EditableWire ({
   const updateSelectedNetworkWireData = (
     patch: Partial<EdgeDataType>,
     wireInfoPatch?: Partial<ComponentDataType>,
+    shouldTakeSnapshot = true,
   ) => {
     const networkEdgeIds = new Set(selectedNetworkEdgeIds ?? []);
     if(networkEdgeIds.size === 0) {
-      updateWireDataAndCollapseIfPossible(patch, wireInfoPatch);
+      updateWireDataAndCollapseIfPossible(patch, wireInfoPatch, shouldTakeSnapshot);
       return;
     }
 
-    takeSnapshot('update wire network');
+    if(shouldTakeSnapshot) takeSnapshot('update wire network');
     // The network stays marked; wires merged at a removed solder joint keep the mark.
     const ui = useUiStore.getState();
     ui.setCheckMarks(ui.checkNodeIds, [...ui.checkEdgeIds, ...networkEdgeIds]);
@@ -1056,7 +1057,7 @@ export default function EditableWire ({
     shouldTakeSnapshot = true,
   ) => {
     if(selectedNetworkActive) {
-      updateSelectedNetworkWireData(patch, wireInfoPatch);
+      updateSelectedNetworkWireData(patch, wireInfoPatch, shouldTakeSnapshot);
     } else {
       updateWireDataAndCollapseIfPossible(patch, wireInfoPatch, shouldTakeSnapshot);
     }
@@ -1069,14 +1070,16 @@ export default function EditableWire ({
       suffix="m"
       defaultValue={(edgeData.physLength || 0.1) as number}
       min={0.1} max={100}
+      onFocus={endEdit}
       onChange={(value)=>{
+        recordEdit(`${id}:wireLength`);
         if(selectedNetworkActive) {
           updateSelectedNetworkWireData(
             {physLength: value},
             {wireInfo_length: value},
+            false,
           );
         } else {
-          takeSnapshot('update wire length');
           updateWireAndInfo(id, {physLength: value}, {wireInfo_length: value});
         }
         //console.log(reactFlowInstance.getZoom())
@@ -1361,11 +1364,12 @@ export default function EditableWire ({
               //disabledAlpha={true}
               open={openColorPicker}
               onOpenChange={(open) => {
-                if(open) takeSnapshot('update wire color');
+                if(open) endEdit();
                 setOpenColorPicker(open);
               }}
               //format={"rgb"}
               onChange={(_,color)=>{
+                recordEdit(`${id}:wireColor`);
                 updateActiveWireScope(
                   {color: color, color_selected: color},
                   {wireInfo_color: color},
