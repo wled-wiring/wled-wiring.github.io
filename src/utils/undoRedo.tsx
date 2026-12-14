@@ -33,8 +33,8 @@ export type UndoRedoController = {
 type UseUndoRedoControllerParams<T> = {
   getSnapshot: () => T;
   restoreSnapshot: (snapshot: T) => void;
-  /** Whether nothing changed between two snapshots. Default: the same node and wire arrays. */
-  isSameSnapshot?: (a: T, b: T) => boolean;
+  /** Whether nothing changed between two snapshots (the diagram: isSameDiagramSnapshot). */
+  isSameSnapshot: (a: T, b: T) => boolean;
   maxHistory?: number;
 };
 
@@ -49,12 +49,6 @@ const noopUndoRedoController: UndoRedoController = {
   undo: () => undefined,
   redo: () => undefined,
   clearHistory: () => undefined,
-};
-
-const isSameDiagram = <T,>(a: T, b: T) => {
-  const first = a as DiagramSnapshot;
-  const second = b as DiagramSnapshot;
-  return first.nodes === second.nodes && first.edges === second.edges;
 };
 
 const shouldIgnoreShortcut = (event: KeyboardEvent) => {
@@ -74,7 +68,7 @@ const shouldIgnoreShortcut = (event: KeyboardEvent) => {
 export const useUndoRedoController = <T = DiagramSnapshot>({
   getSnapshot,
   restoreSnapshot,
-  isSameSnapshot = isSameDiagram,
+  isSameSnapshot,
   maxHistory = 100,
 }: UseUndoRedoControllerParams<T>): UndoRedoController => {
   const [history] = useState(() => createHistoryStack<T>());

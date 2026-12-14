@@ -48,6 +48,7 @@ import {
   type DiagramSnapshot,
 } from './utils/undoRedo.tsx';
 import { useDiagramStore } from './diagram/diagramStore.ts';
+import { isSameDiagramSnapshot } from './utils/historyStack.ts';
 import {
   addComponent,
   connectPins,
@@ -383,7 +384,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       keyboard: false,
       onOk: () => {
         undoRedo.takeSnapshot('component template update');
-        const nodesBefore = reactFlow.getNodes();
+        const nodesBefore = useDiagramStore.getState().nodes;
         const result = applyComponentTemplateUpdatesToNodes(nodesBefore, offeredNodeIds);
         replaceComponents(result.nodes);
         setTimeout(() => {
@@ -396,7 +397,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         highlightWiresMovedByUpdate(findWiresMovedByComponentUpdate(
           nodesBefore,
           result.nodes,
-          reactFlow.getEdges(),
+          useDiagramStore.getState().edges,
           result.updatedNodeIds,
         ));
       },
@@ -405,7 +406,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         replaceComponents(markComponentTemplateUpdatesSkipped(useDiagramStore.getState().nodes, updateInfos));
       },
     });
-  }, [highlightWiresMovedByUpdate, modalApi, notificationApi, reactFlow, t, undoRedo, updateNodeInternals]);
+  }, [highlightWiresMovedByUpdate, modalApi, notificationApi, t, undoRedo, updateNodeInternals]);
 
   const highlightRequest = useComponentUpdateRequestStore((state) => state.highlightRequest);
 
@@ -1149,6 +1150,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   }, []);
 
   const deleteSelectedElements = useCallback(() => {
+    if (selectedNodes.length === 0 && selectedEdges.length === 0) return;
     undoRedo.takeSnapshot('delete');
     deleteElements({
       nodeIds: selectedNodes.map((node) => node.id),
@@ -1305,6 +1307,7 @@ const FlowApp = () => {
   const undoRedo = useUndoRedoController({
     getSnapshot: getDiagramSnapshot,
     restoreSnapshot: restoreDiagramSnapshot,
+    isSameSnapshot: isSameDiagramSnapshot,
   });
 
   return (

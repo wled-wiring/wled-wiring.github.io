@@ -15,7 +15,8 @@ export type SavedDiagram = {
 
 // Equal as saved in a file: references first, then entry by entry; a missing and an undefined entry are equal.
 const isSameValue = (a: unknown, b: unknown): boolean => {
-  if (Object.is(a, b)) return true;
+  // -0 is saved as 0.
+  if (a === b || Object.is(a, b)) return true;
   if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
 
   if (Array.isArray(a) || Array.isArray(b)) {

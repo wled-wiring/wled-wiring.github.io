@@ -37,6 +37,11 @@ describe('saved diagram', () => {
     expect(isSameDiagram(saved, { ...saved, checkSettings: structuredClone(saved.checkSettings) })).toBe(true);
   });
 
+  it('takes -0 as 0, which is what the file holds', () => {
+    const atZero = withNode({ position: { x: 0, y: 2 } });
+    expect(isSameDiagram(atZero, withNode({ position: { x: -0, y: 2 } }))).toBe(true);
+  });
+
   it('finds changes of components, wires and settings', () => {
     expect(isSameDiagram(saved, withNode({ position: { x: 1, y: 3 } }))).toBe(false);
     expect(isSameDiagram(saved, withNode({ data: { ...node.data, physLengths: [1, 3] } }))).toBe(false);

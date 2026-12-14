@@ -26,17 +26,15 @@ const current = (): Diagram => useDiagramStore.getState();
 const commit = (diagram: Partial<Diagram>) => useDiagramStore.setState(diagram);
 
 // Returns the given list if the update changed no element.
-const updateById = <T extends { id: string }>(elements: T[], id: string, update: (element: T) => T): T[] => {
-  let changed = false;
-  const result = elements.map((element) => {
-    if (element.id !== id) return element;
-    const next = update(element);
-    if (next !== element) changed = true;
-    return next;
-  });
-
-  return changed ? result : elements;
+// Returns the given list if every element stayed the same object.
+const mapChanged = <T>(elements: T[], update: (element: T) => T): T[] => {
+  const result = elements.map(update);
+  return result.some((element, index) => element !== elements[index]) ? result : elements;
 };
+
+const updateById = <T extends { id: string }>(elements: T[], id: string, update: (element: T) => T): T[] => (
+  mapChanged(elements, (element) => (element.id === id ? update(element) : element))
+);
 
 const mergeData = <T extends Node | Edge>(element: T, patch: object): T => (
   { ...element, data: { ...element.data, ...patch } }
@@ -263,7 +261,7 @@ export const updateWireAndInfo = (
   const wireIds = new Set([id]);
   commit({
     edges: updateById(edges, id, (edge) => mergeData(edge, patch)),
-    nodes: nodes.map((node) => (isWireInfoOf(node, wireIds) ? mergeData(node, infoPatch) : node)),
+    nodes: mapChanged(nodes, (node) => (isWireInfoOf(node, wireIds) ? mergeData(node, infoPatch) : node)),
   });
 };
 
@@ -305,7 +303,7 @@ export const updateWiresAndJoin = (
 
   const color = colorJoints && typeof patch.color === 'string' ? patch.color : undefined;
   const jointPins = color ? solderJointPins(nodes, changedEdges) : new Map<string, Set<string> | null>();
-  const nextNodes = nodes.map((node) => {
+  const nextNodes = mapChanged(nodes, (node) => {
     const next = infoPatch && isWireInfoOf(node, wireIds) ? mergeData(node, infoPatch) : node;
     const pins = jointPins.get(node.id);
     if (color === undefined || pins === undefined) return next;

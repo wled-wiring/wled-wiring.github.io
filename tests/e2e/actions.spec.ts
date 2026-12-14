@@ -430,5 +430,16 @@ test('actions: typing into a field is one undo step, focus alone none', async ({
   await undoButton(page).click();
   expect(differences(before, await readDiagram(page)), 'one undo restores the diagram').toEqual([]);
   await expect(undoButton(page)).toBeDisabled();
+
+  // Neither focusing a field nor deleting without a selection discards the redo step.
+  const redoButton = page.locator('button[title^="Redo"]');
+  await expect(redoButton).toBeEnabled();
+  await clickEmptyCanvas(page);
+  await page.locator('button[title="delete selected"]').click();
+  await expect(redoButton).toBeEnabled();
+  await expect(undoButton(page)).toBeDisabled();
+  await selectComponent(page, strip.id);
+  await input.click();
+  await expect(redoButton).toBeEnabled();
   expect(problems).toEqual([]);
 });

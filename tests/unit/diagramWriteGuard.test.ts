@@ -21,7 +21,14 @@ const FORBIDDEN_NAMES = new Set([
   'useNodesState',
   'useEdgesState',
   'useStoreApi',
+  'emitNodeChanges',
+  'emitEdgeChanges',
+  'triggerNodeChanges',
+  'triggerEdgeChanges',
 ]);
+
+// Writing to these stores directly (the React Flow ones come from useReactFlowStoreApi).
+const STORES = /(^|\.)(useDiagramStore|nodesStore|edgesStore)$/;
 
 // Only the canvas receives the changes React Flow makes itself (dragging, selecting, measuring).
 const CHANGE_HANDLERS = new Set(['applyNodesChange', 'applyEdgesChange']);
@@ -33,6 +40,10 @@ const violations = (file: string, source: string) => {
   let namesDelete = false;
 
   const visit = (node: ts.Node) => {
+    // `useDiagramStore as x`, `const { setState } = useDiagramStore`, `{ deleteElements: x }` would hide a write.
+    if (ts.isImportSpecifier(node) && node.propertyName?.getText() === 'useDiagramStore') found.add('alias of useDiagramStore');
+    if (ts.isVariableDeclaration(node) && node.initializer?.getText() === 'useDiagramStore') found.add('alias of useDiagramStore');
+    if (ts.isBindingElement(node) && node.propertyName?.getText() === 'deleteElements') found.add('alias of deleteElements');
     if (ts.isImportDeclaration(node)) {
       const from = (node.moduleSpecifier as ts.StringLiteral).text;
       const names = node.importClause?.namedBindings;
@@ -48,14 +59,17 @@ const violations = (file: string, source: string) => {
     if (ts.isPropertyAccessExpression(node)) {
       // reactFlow.deleteElements(…)
       if (node.name.text === 'deleteElements') found.add('.deleteElements');
-      if (node.name.text === 'setState' && node.expression.getText() === 'useDiagramStore') {
-        found.add('useDiagramStore.setState');
-      }
+      const target = node.expression.getText();
+      if (node.name.text === 'setState' && STORES.test(target)) found.add(`${target}.setState`);
     }
     ts.forEachChild(node, visit);
   };
 
-  visit(ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+  // A .ts file must not be read as TSX: `<T>() =>` would start a JSX element and hide the rest of the file.
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
+  if ((tree as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics.length > 0) found.add('not parsed');
+  visit(tree);
   if (namesDelete && !importsDeleteAction) found.add('deleteElements (not the diagram action)');
 
   return [...found].map((name) => `${file}: ${name}`);
@@ -86,6 +100,22 @@ describe('only the diagram actions write nodes and wires (WR7)', () => {
     ]);
   });
 
+  it('sees behind generic arrows, other stores and aliases', () => {
+    const code = `
+      export const make = <T>() => 1;
+      import { useDiagramStore as diagram } from './diagramStore';
+      const { setState } = useDiagramStore;
+      const { deleteElements: remove } = useReactFlow();
+      nodesStore.setState({});
+    `;
+    expect(violations('src/x.ts', code).sort()).toEqual([
+      'src/x.ts: alias of deleteElements',
+      'src/x.ts: alias of useDiagramStore',
+      'src/x.ts: deleteElements (not the diagram action)',
+      'src/x.ts: nodesStore.setState',
+    ]);
+  });
+
   it('ignores comments, strings and the delete action', () => {
     const code = `
       import { deleteElements } from '../diagram/diagramActions';
@@ -102,5 +132,5 @@ describe('only the diagram actions write nodes and wires (WR7)', () => {
     expect(files
       .filter((file) => !WRITERS.includes(file))
       .flatMap((file) => violations(file, fs.readFileSync(file, 'utf8')))).toEqual([]);
-  });
+  }, 60_000); // parses every source file; slow on a busy machine
 });

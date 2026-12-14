@@ -9,6 +9,12 @@ export type HistoryStackParams<T> = {
   maxHistory: number;
 };
 
+// The diagram: its arrays are replaced on every change, so the same arrays mean the same state.
+export const isSameDiagramSnapshot = (
+  a: {nodes: unknown[]; edges: unknown[]},
+  b: {nodes: unknown[]; edges: unknown[]},
+) => a.nodes === b.nodes && a.edges === b.edges;
+
 export const createHistoryStack = <T>() => {
   let past: T[] = [];
   let future: T[] = [];

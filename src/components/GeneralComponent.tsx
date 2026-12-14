@@ -22,6 +22,7 @@ import { buildUpdatedComponentData, findWiresMovedByComponentUpdate, getComponen
 import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore.ts';
 import { createRepeatedHandle } from '../utils/repeatedHandles.ts';
 import { useUndoRedo } from '../utils/undoRedo.tsx';
+import { useDiagramStore } from '../diagram/diagramStore';
 import { useMultipleElementsSelected } from '../utils/useMultipleElementsSelected.ts';
 import { createElementId, nextWireZIndex } from '../utils/elementIds.ts';
 import {
@@ -303,7 +304,8 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         deleteRemovedHandleEdges?: boolean;
     }) => {
         const nextNodeLength=Math.max(1, Math.round(requestedNodeLength));
-        const currentNode=reactFlowInstance.getNode(id);
+        // From the store: a second resize step can come before the next rendering.
+        const currentNode=useDiagramStore.getState().nodes.find((node)=>node.id===id);
         if(!currentNode) return false;
 
         const currentData=currentNode.data as ComponentDataType;
@@ -342,7 +344,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         }, removedHandleIds, positionDelta);
         updateNodeInternals(id);
         return true;
-    }, [getResizePositionDelta, id, nodeBasicSizeX, reactFlowInstance, updateNodeInternals]);
+    }, [getResizePositionDelta, id, nodeBasicSizeX, updateNodeInternals]);
 
     const showPinTooltip = (event: MouseEvent<HTMLDivElement>, text: string) => {
         const rect = event.currentTarget.getBoundingClientRect();
