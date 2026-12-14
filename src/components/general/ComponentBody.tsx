@@ -10,6 +10,7 @@ import { setSectionLength } from '../../diagram/physLengths';
 import { useNodeMarks } from '../../utils/uiStore';
 import { useUndoRedo } from '../../utils/undoRedo.tsx';
 import { getCombinedHandles, getVisibleHandles } from './componentHandles.ts';
+import { ReadableAtZoom } from './ReadableAtZoom.tsx';
 import { ResizeHandle } from './ResizeHandle.tsx';
 
 const { TextArea } = Input;
@@ -325,8 +326,7 @@ export const ComponentBody = memo(function ComponentBody({id, data, selected, dr
         rotation_PhysLengthsText=-90;
     }
 
-    // The length labels and option lists keep a readable size when zoomed out.
-    const lengthZoom = useViewportStore((state) => (resizableX ? Math.min(1/state.transform[2], 2) : 1));
+    // The option lists keep a readable size when zoomed out (the length labels do so on their own).
     const selectZoom = useViewportStore((state) => (componentEditActive && selectFieldsExist ? Math.min(1/state.transform[2], 1.5) : 1));
     const dragResizeActive = componentEditActive && resizableX;
 
@@ -564,16 +564,16 @@ export const ComponentBody = memo(function ComponentBody({id, data, selected, dr
                             justifyContent: "center",
                         }}
                 >
-                    <div 
+                    <ReadableAtZoom
                         key={`node${id}_lengthtext_${index}`}
+                        max={2}
                         style={{
-                            zoom: lengthZoom,
                             transformOrigin: "center",
                             transform: `rotate(${rotation_PhysLengthsText}deg)`,
                         }}
                     >
                         &larr;&nbsp;{String(length || "xx")}&nbsp;m&nbsp;&rarr;
-                    </div>
+                    </ReadableAtZoom>
                 </div>
             ))}
             {
@@ -590,7 +590,6 @@ export const ComponentBody = memo(function ComponentBody({id, data, selected, dr
                         transformOrigin: "left top",
                         transform: `rotate(${showName_rotation}deg) translate(${showName_translate_x}%,${showName_translate_y}%)`,
                         textWrap: "nowrap",
-                        //zoom: lengthZoom,
                     }}
                 >
                         {t(compData.name)}
@@ -615,10 +614,10 @@ export const ComponentBody = memo(function ComponentBody({id, data, selected, dr
                             justifyContent: "center",
                         }}
                 >
-                    <div
+                    <ReadableAtZoom
                         key={`node${id}_lengthtextselected_${index}`}
+                        max={2}
                         style={{
-                            zoom: lengthZoom,
                             transformOrigin: "center",
                             transform: `rotate(${rotation_PhysLengthsText}deg)`,
                             display: "flex",
@@ -632,7 +631,6 @@ export const ComponentBody = memo(function ComponentBody({id, data, selected, dr
                         style={{
                             //width: "8em",
                             //height: "8em",
-                            //zoom: selectZoom,
                             //transform: ` rotate(${0}deg)`
                         }}
                         suffix="m"
@@ -646,7 +644,7 @@ export const ComponentBody = memo(function ComponentBody({id, data, selected, dr
                         }}
                     />
                     <div>&nbsp;&rarr;</div>
-                    </div>
+                    </ReadableAtZoom>
                 </div>
             ))}
 

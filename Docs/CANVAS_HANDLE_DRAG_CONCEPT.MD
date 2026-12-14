@@ -1,5 +1,7 @@
 # Konzept: Interaktives Canvas-Handling (Direct Manipulation)
 
+> Seit WR8 liegt das Handle-Rendering, das unten `GeneralComponent.tsx` heißt, in `src/components/general/ComponentBody.tsx`.
+
 **Bezug:** `Docs/COMPONENT_EDITOR_UI_IMPROVEMENTS.MD` – Nr. 1
 **Betroffene Dateien:**
 - `src/editor/EditorApp.tsx` (Preview-Setup, State-Management)
