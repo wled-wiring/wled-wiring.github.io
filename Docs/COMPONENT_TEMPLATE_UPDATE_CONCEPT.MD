@@ -18,7 +18,7 @@
 - A single node can still be updated in its info popover ("Update this component"). Updating removes the key.
 
 ## Highlighting moved wires
-- After an update (all or single), the rendered wire end (`getRenderedWireEndpoint`, same formula as the wires) is compared before and after for every wire at an updated node. Wires whose end moved are marked in the display store (`uiStore.componentUpdateEdgeIds`, pink glow in `EditableWire.tsx`).
+- After an update (all or single), the rendered wire end (`getRenderedWireEndpoint`, same formula as the wires) is compared before and after for every wire at an updated node. Wires whose end moved are marked in the display store (`uiStore.componentUpdateEdgeIds`, pink glow drawn by `WirePath.tsx`).
 - Intermediate wire points are not moved; the first/last segment may run diagonally and the user adjusts it.
 - A notification lists the number of highlighted wires; "Remove highlight" or closing it clears the mark.
 - The mark is display state (`src/utils/uiStore.ts`, since WR5): it is never part of the diagram data, so it is not saved, exported or part of an undo step. Files of older versions may still carry `componentUpdateHighlighted`; parsing a diagram removes it (`diagramModel.ts`). Undo/redo keeps the current marks of wires that still exist and closes the notification when none is left. Loading another diagram closes the notification.

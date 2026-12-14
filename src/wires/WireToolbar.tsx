@@ -66,9 +66,9 @@ export function WireToolbar({
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
   const nodes = useDiagramStore((state) => state.nodes);
   const edges = useDiagramStore((state) => state.edges);
-  // Panning and zooming move the canvas under the toolbar, so it is placed anew.
-  const transform = useViewportStore((state) => state.transform);
-  const zoom = transform[2];
+  // A zoom changes how much room the toolbar needs, so it is placed anew. Panning does not place it anew: it
+  // moves with its wire, also out of view.
+  const zoom = useViewportStore((state) => state.transform[2]);
 
   const flowElement = document.querySelector('.react-flow') as HTMLElement | null;
   const fallbackAnchor = { x: geometry.segments[0].labelX, y: geometry.segments[0].labelY, segmentIndex: 0 };
@@ -79,7 +79,7 @@ export function WireToolbar({
       cornerPoints: geometry.cornerPoints,
       flowRect: flowElement.getBoundingClientRect(),
       toScreen: reactFlowInstance.flowToScreenPosition,
-    }), { snapToGrid: false })
+    }))
     : { x: (anchor ?? fallbackAnchor).x + 5, y: (anchor ?? fallbackAnchor).y + 5 };
 
   const [openColorPicker, setOpenColorPicker] = useState(false);

@@ -3,7 +3,7 @@
 **Bezug:** `Docs/COMPONENT_EDITOR_UI_IMPROVEMENTS.MD` – Nr. 1
 **Betroffene Dateien:**
 - `src/editor/EditorApp.tsx` (Preview-Setup, State-Management)
-- `src/components/GeneralComponent.tsx` (Handle-Rendering, Maus-Events)
+- `src/components/general/ComponentBody.tsx` (Handle-Rendering, Maus-Events)
 
 ---
 

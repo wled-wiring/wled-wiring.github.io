@@ -123,6 +123,7 @@ import { validateComponentPackage } from './components/catalog/validateComponent
 import { generateUniqueComponentId, generateUniquePackageId } from './sidebar/diagramToPackage.ts';
 import { dispatchOpenLocalComponents, cleanupComponentLinkFromUrl } from './utils/sidebarEvents.ts';
 import { createElementId } from './utils/elementIds.ts';
+import { ComponentMessageContext } from './components/general/componentMessage.ts';
 
 const defaultEdgeOptions = {
   type: "editable-wire-type",
@@ -1343,13 +1344,15 @@ const FlowApp = () => {
           </div>
 
           <div id="mainRow">
-            <FlowCanvas
-              ref={flowCanvasRef}
-              undoRedo={undoRedo}
-              messageApi={messageApi}
-              notificationApi={notificationApi}
-              modalApi={modalApi}
-            />
+            <ComponentMessageContext.Provider value={messageApi}>
+              <FlowCanvas
+                ref={flowCanvasRef}
+                undoRedo={undoRedo}
+                messageApi={messageApi}
+                notificationApi={notificationApi}
+                modalApi={modalApi}
+              />
+            </ComponentMessageContext.Provider>
             <div id="sidebarDiv" style={{borderColor: token.colorBorder}}>
               <Sidebar />
             </div>
