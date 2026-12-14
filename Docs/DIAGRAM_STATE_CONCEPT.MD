@@ -4,7 +4,7 @@ Stand: 2026-12-14 (Stufe WR7, Review-Befunde I-12, I-13, I-07, I-04)
 
 ## Grundsatz
 
-Knoten und Leitungen des Diagramms liegen im zustand-Store `src/diagram/diagramStore.ts`. Ein Element wird nie verändert: Eine Änderung ersetzt das betroffene Objekt, alle anderen bleiben dieselben. (Die Vorschau des Komponenten-Editors hat eigene Knoten.) Darauf beruhen das gezielte Neuzeichnen (WR6), das Undo ohne Kopien und der Vergleich mit dem gespeicherten Stand. Die Reihenfolge der Listen ist die Stapelreihenfolge in der Datei. Anzeigezustand gehört nicht in den Store (siehe `UI_STATE_CONCEPT.MD`).
+Knoten und Leitungen des Diagramms liegen im zustand-Store `src/diagram/diagramStore.ts`. Ein Element wird nie verändert: Eine Änderung ersetzt das betroffene Objekt, alle anderen bleiben dieselben (Ausnahme: Beim Ziehen mit Pfadfinder kopiert der Ausgangsstand des Zugs alle Leitungen). (Die Vorschau des Komponenten-Editors hat eigene Knoten.) Darauf beruhen das gezielte Neuzeichnen (WR6), das Undo ohne Kopien und der Vergleich mit dem gespeicherten Stand. Die Reihenfolge der Listen ist die Stapelreihenfolge in der Datei. Anzeigezustand gehört nicht in den Store (siehe `UI_STATE_CONCEPT.MD`).
 
 ## Wer schreibt
 

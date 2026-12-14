@@ -25,7 +25,6 @@ const current = (): Diagram => useDiagramStore.getState();
 
 const commit = (diagram: Partial<Diagram>) => useDiagramStore.setState(diagram);
 
-// Returns the given list if the update changed no element.
 // Returns the given list if every element stayed the same object.
 const mapChanged = <T>(elements: T[], update: (element: T) => T): T[] => {
   const result = elements.map(update);
