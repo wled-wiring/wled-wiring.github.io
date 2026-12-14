@@ -3574,6 +3574,10 @@ const ComponentEditorContent = () => {
 
   const undoRedo = useUndoRedoController<{componentPackage: ComponentPackage}>({
     getSnapshot: useCallback(() => ({componentPackage: structuredClone(componentPackage)}), [componentPackage]),
+    // Copies, so only the content tells whether something changed.
+    isSameSnapshot: useCallback((a: {componentPackage: ComponentPackage}, b: {componentPackage: ComponentPackage}) => (
+      JSON.stringify(a) === JSON.stringify(b)
+    ), []),
     restoreSnapshot: useCallback((snapshot: {componentPackage: ComponentPackage}) => {
       const next = snapshot.componentPackage.component;
 

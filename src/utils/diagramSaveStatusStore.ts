@@ -1,22 +1,32 @@
 import { create } from 'zustand';
 
+import { useDiagramCheckSettingsStore } from '../check/checkSettingsStore';
+import { isSameDiagram, type SavedDiagram } from '../diagram/savedDiagram';
+import { useDiagramStore } from '../diagram/diagramStore';
+
+/** The diagram as it is now, as references (see savedDiagram.ts). */
+export const currentDiagram = (): SavedDiagram => {
+  const { nodes, edges } = useDiagramStore.getState();
+  return { nodes, edges, checkSettings: useDiagramCheckSettingsStore.getState().settings };
+};
+
 type DiagramSaveStatusStore = {
   hasUnsavedChanges: boolean;
-  savedFingerprint: string | null;
+  saved: SavedDiagram | null;
   markUnsaved: () => void;
-  markSaved: (fingerprint?: string) => void;
-  updateDirtyStatus: (currentFingerprint: string) => void;
+  markSaved: (saved?: SavedDiagram) => void;
+  updateDirtyStatus: (current: SavedDiagram) => void;
 };
 
 export const useDiagramSaveStatusStore = create<DiagramSaveStatusStore>((set) => ({
   hasUnsavedChanges: false,
-  savedFingerprint: null,
+  saved: null,
   markUnsaved: () => set({hasUnsavedChanges: true}),
-  markSaved: (fingerprint) => set({
+  markSaved: (saved) => set({
     hasUnsavedChanges: false,
-    savedFingerprint: fingerprint ?? null,
+    saved: saved ?? null,
   }),
-  updateDirtyStatus: (currentFingerprint) => set((state) => ({
-    hasUnsavedChanges: state.savedFingerprint !== null && state.savedFingerprint !== currentFingerprint,
+  updateDirtyStatus: (current) => set((state) => ({
+    hasUnsavedChanges: state.saved !== null && !isSameDiagram(state.saved, current),
   })),
 }));

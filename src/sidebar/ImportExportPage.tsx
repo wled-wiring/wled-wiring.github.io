@@ -1,6 +1,6 @@
 
 import { useDiagramLoadRequestStore } from '../utils/diagramLoadRequestStore';
-import { useReactFlow, getViewportForBounds, Rect, type Edge, type Node} from '@xyflow/react';
+import { useReactFlow, getViewportForBounds, Rect} from '@xyflow/react';
 import { Flex, Button, Divider, theme, Modal, Tooltip, message, Select, Input, Typography } from 'antd';
 import {CopyOutlined, SaveOutlined, FileAddOutlined, FolderOpenOutlined, DownloadOutlined, LinkOutlined} from '@ant-design/icons'
 import { useState } from 'react';
@@ -9,17 +9,12 @@ import { useTranslation } from "react-i18next";
 
 import { toPng, toJpeg, toSvg } from 'html-to-image';
 
-import {
-  useDiagramCheckSettingsStore,
-} from '../check/checkSettingsStore';
 import { getCurrentURL, getAdaptedBounds } from '../utils/utils_functions';
 import { createDiagramExportJson } from '../utils/exportModel';
 import { parseImportedFlow, type ImportedFlow } from '../utils/diagramModel';
 import { markAutosaveManuallySaved } from '../utils/autosaveStorage';
 import { useAutosaveSettingsStore } from '../utils/autosaveSettingsStore';
-import { useDiagramSaveStatusStore } from '../utils/diagramSaveStatusStore';
-import { createDiagramSaveFingerprint } from '../utils/diagramSaveFingerprint';
-import type { ComponentDataType, EdgeDataType } from '../types';
+import { currentDiagram, useDiagramSaveStatusStore } from '../utils/diagramSaveStatusStore';
 
 type WritableFileHandle = {
   name: string;
@@ -270,11 +265,7 @@ export const ImportExportPage = () => {
   );
 
   const markCurrentDiagramSaved = () => {
-    markDiagramSaved(createDiagramSaveFingerprint(
-      reactFlow.getNodes() as Node<ComponentDataType>[],
-      reactFlow.getEdges() as Edge<EdgeDataType>[],
-      useDiagramCheckSettingsStore.getState().settings,
-    ));
+    markDiagramSaved(currentDiagram());
   };
 
   const markCurrentModelAsManuallySaved = (fileName: string) => {

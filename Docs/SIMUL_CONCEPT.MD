@@ -900,7 +900,7 @@ Die Beziehung zu `_middle_N`-Handles ist:
 
 - Wiederholte Middle-Handles werden in `repeatedHandleArray` konkretisiert.
 - Ein konkreter Middle-Handle hat eine ID wie `24V_middle_2` und `repeatIndex: 2`.
-- Beim Verbinden eines Middle-Handles sorgt `stripCheckAndDivideIfMiddleConnection()` dafuer, dass ein `physLengths`-Eintrag mit `startIndex === repeatIndex` existiert.
+- Beim Verbinden eines Middle-Handles sorgt `splitStripsAtPins()` (`src/diagram/physLengths.ts`) dafuer, dass ein `physLengths`-Eintrag mit `startIndex === repeatIndex` existiert.
 - Falls dieser Eintrag noch nicht existiert, wird der vorherige Abschnitt geteilt. Ist dessen Laenge bekannt, wird sie proportional auf die beiden neuen Abschnitte verteilt.
 - Beim Loeschen der letzten Verbindung an einer solchen Grenze kann der zugehoerige `physLengths`-Eintrag wieder entfernt und die Laenge mit dem vorherigen Abschnitt zusammengefuehrt werden.
 - Der Modellaufbau prueft verbundene `_middle_N`-Handles trotzdem defensiv. Falls ein importiertes oder aelteres Diagramm eine Wire an `_middle_N` enthaelt, aber kein passender `physLengths.startIndex === N` existiert, wird `N` als notwendige Abschnittsgrenze behandelt. Fehlt dadurch eine Abschnittslaenge, bricht die Simulation mit einer klaren Meldung ab, statt die Wire an einen falschen oder losen Knoten zu haengen.

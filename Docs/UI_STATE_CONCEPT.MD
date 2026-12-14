@@ -4,7 +4,7 @@ Stand: 2026-12-12 (Stufe WR5, Review-Befund I-11)
 
 ## Grundsatz
 
-Knoten- und Leitungsdaten (`node.data`, `edge.data`) beschreiben nur das Diagramm. Was nur die Anzeige betrifft, liegt im zustand-Store `src/utils/uiStore.ts`. Er wird nie gespeichert, exportiert, geteilt oder in Undo-Schritte übernommen. Deshalb brauchen die Fingerprints (`diagramFingerprint.ts`, `diagramSaveFingerprint.ts`) keine Filterlisten, und eine Markierung schreibt nicht alle Knoten oder Leitungen neu.
+Knoten- und Leitungsdaten (`node.data`, `edge.data`) beschreiben nur das Diagramm. Was nur die Anzeige betrifft, liegt im zustand-Store `src/utils/uiStore.ts`. Er wird nie gespeichert, exportiert, geteilt oder in Undo-Schritte übernommen. Deshalb brauchen der Fingerprint (`diagramFingerprint.ts`) und der Vergleich mit dem gespeicherten Stand (`diagram/savedDiagram.ts`) keine Filterlisten dafür, und eine Markierung schreibt nicht alle Knoten oder Leitungen neu.
 
 ## Inhalt
 

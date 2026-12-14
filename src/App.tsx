@@ -5,7 +5,7 @@ import { DndProvider } from 'react-dnd-multi-backend'
 import { HTML5toTouch } from 'rdndmb-html5-to-touch'
 import { useDrop } from 'react-dnd';
 
-import { type HandleDataType, PhysLengthType, ItemTypes, ComponentDataType, EdgeDataType} from './types';
+import { ItemTypes, ComponentDataType, EdgeDataType} from './types';
 import "./i18n"
 import LocaleSwitcher from "./utils/LocaleSwitcher";
 import { triggerWiringDesignerOpenCounter } from './utils/openCounter.ts';
@@ -36,7 +36,6 @@ import {
 } from './utils/viewportFitRequestStore.ts';
 import { useDiagramLoadRequestStore } from './utils/diagramLoadRequestStore.ts';
 import { refreshComponentList } from './components/ComponentList';
-import { collapseMergeableSolderJoints, collapseMergeableSolderJointsAfterWireDelete } from './utils/wireMerge.ts';
 import {
   adjustOrthogonalWiresForMovedNodes,
   createOrthogonalWireDragSnapshot,
@@ -48,8 +47,20 @@ import {
   useUndoRedoController,
   type DiagramSnapshot,
 } from './utils/undoRedo.tsx';
+import { useDiagramStore } from './diagram/diagramStore.ts';
+import { isSameDiagramSnapshot } from './utils/historyStack.ts';
+import {
+  addComponent,
+  connectPins,
+  connectPinToWire,
+  deleteElements,
+  applyDrag,
+  removeCollinearCornerPoints,
+  replaceComponents,
+  replaceDiagram,
+} from './diagram/diagramActions.ts';
 
-import {getRenderedWireEndpoint, postypeToAdjustedXYConn, stripCheckAndDivideIfMiddleConnection} from "./utils/utils_functions.ts";
+import {getRenderedWireEndpoint, postypeToAdjustedXYConn} from "./utils/utils_functions.ts";
 
 import { getComponentTemplate } from './components/catalog/componentRegistry.ts';
 
@@ -63,9 +74,6 @@ import {
   ReactFlow,
   Background,
   Controls,
-  addEdge,
-  type OnEdgesChange,
-  type OnNodesChange,
   type OnConnectEnd,
   BackgroundVariant,
   ConnectionLineType,
@@ -74,7 +82,6 @@ import {
   useReactFlow,
   useReactFlowStoreApi,
   useUpdateNodeInternals,
-  OnDelete,
   OnInit,
   OnSelectionChangeFunc,
   Edge,
@@ -89,7 +96,7 @@ import {
 
 import '@xyflow/react/dist/style.css';
 
-import {initialNodes, nodeTypes } from './components';
+import {nodeTypes } from './components';
 import {edgeTypes} from './wires';
 import { SimulationOverlay } from './simulation/SimulationOverlay.tsx';
 import { initializeLedSimulationOptionValues } from './simulation/ledStripSimulationOptions.ts';
@@ -106,9 +113,8 @@ import {
   writeReactFlowAutosave,
 } from './utils/autosaveStorage.ts';
 import { useAutosaveSettingsStore } from './utils/autosaveSettingsStore.ts';
-import { useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
+import { currentDiagram, useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
 import { ENABLE_DIAGRAM_AUTOSAVE } from './utils/autosaveFeatureFlags.ts';
-import { createDiagramSaveFingerprint } from './utils/diagramSaveFingerprint.ts';
 import { getShareStoreRawUrl, isShareStoreId, isStoreExamplePath } from './utils/shareStore.ts';
 import { isSharedComponentPackagePayload, type SharedComponentPackagePayload } from './components/catalog/sharedComponentPackage.ts';
 import { saveLocalPackage, listLocalPackages } from './components/catalog/localComponentStorage.ts';
@@ -116,8 +122,7 @@ import { refreshLocalComponents } from './components/catalog/componentRegistry.t
 import { validateComponentPackage } from './components/catalog/validateComponent.ts';
 import { generateUniqueComponentId, generateUniquePackageId } from './sidebar/diagramToPackage.ts';
 import { dispatchOpenLocalComponents, cleanupComponentLinkFromUrl } from './utils/sidebarEvents.ts';
-import { createElementId, nextWireZIndex } from './utils/elementIds.ts';
-import { withoutCollinearCornerPoints } from './wires/wireGeometry.ts';
+import { createElementId } from './utils/elementIds.ts';
 
 const defaultEdgeOptions = {
   type: "editable-wire-type",
@@ -136,7 +141,6 @@ const defaultEdgeOptions = {
 const snapGrid: [number, number] = [1, 1];
 
 const COMPONENT_UPDATE_NOTIFICATION_KEY = 'component-update-moved-wires';
-const DIRTY_TRACKING_DELAY_MS = 300;
 
 const ComponentEditorApp = lazy(() => import('./editor/EditorApp.tsx'));
 
@@ -241,8 +245,10 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   notificationApi,
   modalApi,
 }, ref) => {
-  const [nodes, setNodes] = useState(initialNodes);
-  const [edges, setEdges] = useState([] as Edge[]);
+  const nodes = useDiagramStore((state) => state.nodes);
+  const edges = useDiagramStore((state) => state.edges);
+  const onNodesChange = useDiagramStore((state) => state.applyNodesChange);
+  const onEdgesChange = useDiagramStore((state) => state.applyEdgesChange);
   const PFEnabled=useZustandStore(useShallow((state)=>state.pathFindingEnabled));
   const [selectedNodes, setSelectedNodes] = useState([] as Node[]);
   const [selectedEdges, setSelectedEdges] = useState([] as Edge[]);
@@ -274,14 +280,14 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   const markDiagramSaved = useDiagramSaveStatusStore((state) => state.markSaved);
   const updateDiagramDirtyStatus = useDiagramSaveStatusStore((state) => state.updateDirtyStatus);
 
-  const getDiagramSnapshot = useCallback((): DiagramSnapshot => ({
-    nodes: reactFlow.getNodes(),
-    edges: reactFlow.getEdges(),
-  }), [reactFlow]);
+  // The stored arrays themselves (getNodes would copy): no action modifies an element.
+  const getDiagramSnapshot = useCallback((): DiagramSnapshot => {
+    const { nodes, edges } = useDiagramStore.getState();
+    return { nodes, edges };
+  }, []);
 
   const restoreDiagramSnapshot = useCallback((snapshot: DiagramSnapshot) => {
     clearDiagramCheckResult();
-    setNodes(snapshot.nodes);
     // The update highlight is transient: snapshots never carry it. Wires the user has not checked yet
     // keep their current mark; the hint closes when none is left.
     // Undoing the update itself changes the pins, then the mark goes.
@@ -301,11 +307,11 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     if(markedEdgeIds.length===0) {
       notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
     }
-    setEdges(snapshot.edges);
+    replaceDiagram(snapshot.nodes, snapshot.edges);
     setTimeout(() => {
       snapshot.nodes.forEach((node) => updateNodeInternals(node.id));
     }, 0);
-  }, [clearDiagramCheckResult, notificationApi, reactFlow, setEdges, setNodes, updateNodeInternals]);
+  }, [clearDiagramCheckResult, notificationApi, reactFlow, updateNodeInternals]);
 
   useImperativeHandle(ref, () => ({
     getDiagramSnapshot,
@@ -378,9 +384,9 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       keyboard: false,
       onOk: () => {
         undoRedo.takeSnapshot('component template update');
-        const nodesBefore = reactFlow.getNodes();
+        const nodesBefore = useDiagramStore.getState().nodes;
         const result = applyComponentTemplateUpdatesToNodes(nodesBefore, offeredNodeIds);
-        setNodes(result.nodes);
+        replaceComponents(result.nodes);
         setTimeout(() => {
           result.updatedNodeIds.forEach((nodeId) => updateNodeInternals(nodeId));
         }, 0);
@@ -391,16 +397,16 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         highlightWiresMovedByUpdate(findWiresMovedByComponentUpdate(
           nodesBefore,
           result.nodes,
-          reactFlow.getEdges(),
+          useDiagramStore.getState().edges,
           result.updatedNodeIds,
         ));
       },
       onCancel: () => {
         // Remember the decision in the diagram; ask again only for a newer catalog version.
-        setNodes((currentNodes) => markComponentTemplateUpdatesSkipped(currentNodes, updateInfos));
+        replaceComponents(markComponentTemplateUpdatesSkipped(useDiagramStore.getState().nodes, updateInfos));
       },
     });
-  }, [highlightWiresMovedByUpdate, modalApi, notificationApi, reactFlow, setNodes, t, undoRedo, updateNodeInternals]);
+  }, [highlightWiresMovedByUpdate, modalApi, notificationApi, t, undoRedo, updateNodeInternals]);
 
   const highlightRequest = useComponentUpdateRequestStore((state) => state.highlightRequest);
 
@@ -431,8 +437,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     // A different diagram: no mark of the previous one may stay (ids can repeat).
     useUiStore.getState().reset();
     notificationApi.destroy(COMPONENT_UPDATE_NOTIFICATION_KEY);
-    setNodes(withoutStoredMeasurements(flow.nodes));
-    setEdges(flow.edges);
+    replaceDiagram(withoutStoredMeasurements(flow.nodes), flow.edges);
     targetFlow.setViewport(flow.viewport);
     if(flow.nodes.length > 0) {
       useViewportFitRequestStore.getState().requestViewportFit(flow.nodes.map((node) => node.id), 'if-not-visible');
@@ -454,11 +459,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     }
 
     if(options?.markSaved) {
-      markDiagramSaved(createDiagramSaveFingerprint(
-        flow.nodes as Node<ComponentDataType>[],
-        flow.edges as Edge<EdgeDataType>[],
-        flow.checkSettings,
-      ));
+      markDiagramSaved(currentDiagram());
     }
   }, [
     askForComponentTemplateUpdates,
@@ -467,8 +468,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     notificationApi,
     reactFlow,
     setDiagramCheckSettingsFromExport,
-    setEdges,
-    setNodes,
     t,
     undoRedo,
     updateNodeInternals,
@@ -725,16 +724,12 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       },
       onCancel: () => {
         clearAutosave();
-        markDiagramSaved(createDiagramSaveFingerprint(
-          nodes as Node<ComponentDataType>[],
-          edges as Edge<EdgeDataType>[],
-          diagramCheckSettings,
-        ));
+        markDiagramSaved(currentDiagram());
         setAutosaveReady(true);
       },
     });
 
-  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t, componentLink, diagramCheckSettings, edges, nodes]);
+  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t, componentLink]);
 
   const saveAutosaveNow = useCallback(() => {
     if(!ENABLE_DIAGRAM_AUTOSAVE) return;
@@ -758,40 +753,29 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     return () => window.clearTimeout(timeout);
   }, [autosaveEnabled, autosaveReady, diagramCheckSettings, edges, nodes, saveAutosaveNow]);
 
-  // The save fingerprint serializes the whole diagram. The baseline after loading is taken at once, as
-  // before (each state change of the loading consumes its marker). Ordinary edits are compared once the
-  // changes have settled (e.g. at the end of a drag), not on every intermediate state.
+  // Unsaved changes: each state change of a loading takes the new state as the saved one (it consumes its
+  // marker); every later change is compared with that state.
   useEffect(() => {
     if(!autosaveReady) return;
 
-    const currentFingerprint = () => createDiagramSaveFingerprint(
-      nodes as Node<ComponentDataType>[],
-      edges as Edge<EdgeDataType>[],
-      diagramCheckSettings,
-    );
-
     if(!diagramDirtyTrackingReadyRef.current) {
       diagramDirtyTrackingReadyRef.current = true;
-      markDiagramSaved(currentFingerprint());
+      markDiagramSaved(currentDiagram());
       return;
     }
 
     if(skipNextDirtyMarkRef.current) {
       skipNextDirtyMarkRef.current = false;
-      markDiagramSaved(currentFingerprint());
+      markDiagramSaved(currentDiagram());
       return;
     }
 
     if(importedFlowBaselineSettlingRef.current) {
-      markDiagramSaved(currentFingerprint());
+      markDiagramSaved(currentDiagram());
       return;
     }
 
-    const timeout = window.setTimeout(() => {
-      updateDiagramDirtyStatus(currentFingerprint());
-    }, DIRTY_TRACKING_DELAY_MS);
-
-    return () => window.clearTimeout(timeout);
+    updateDiagramDirtyStatus(currentDiagram());
   }, [autosaveReady, diagramCheckSettings, edges, markDiagramSaved, nodes, updateDiagramDirtyStatus]);
 
   useEffect(() => {
@@ -882,7 +866,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       };
       const canvasWasEmpty = reactFlow.getNodes().length === 0;
       undoRedo.takeSnapshot('add component');
-      setNodes((nds) => nds.concat(newNode));
+      addComponent(newNode);
       if(canvasWasEmpty) {
         useViewportFitRequestStore.getState().requestViewportFit([newNode.id], 'always');
       }
@@ -893,13 +877,9 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       isOver: monitor.isOver(),
       canDrop: monitor.canDrop(),
     }),
-  }), [reactFlow, setNodes, undoRedo])
+  }), [reactFlow, undoRedo])
 
   const onConnectEnd: OnConnectEnd = useCallback((_, connectionState)=>{
-
-    // depending on the case we sill store source or source&target handles here to check later if 
-    // they belong to the repeatedHAndleArray taht would mean we have divide the respective LED strip into physical sections
-    let handleAndNodeArray=[] as Array<{thisParamsNodeID:string, thisParamsHandleID: string}>;
 
     if (connectionState.isValid) {
       undoRedo.takeSnapshot('connect wire');
@@ -915,9 +895,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         source: connectionState.fromNode?.id, target: connectionState.toNode?.id,
         sourceHandle: connectionState.fromHandle?.id, targetHandle: connectionState.toHandle?.id
       } as Connection;
-      const candidateSolderJointIds = [connectionState.fromNode, connectionState.toNode]
-        .filter((node) => node?.data.technicalID === 'SolderJoint')
-        .map((node) => node?.id);
       const color = sourceHandle?.borderColor || "#000000";
       // default line width is 2, if no preffered defined
       const width = sourceHandle?.prefferedLineWidth || 2;
@@ -962,57 +939,15 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           edgePoints: PFEnabled ? edgePoints : [],
         };
       // define wire (in reactflow called "edge")
-      setEdges(
-        (edges) => {
-          const edg = addEdge({...params, type: "editable-wire-type", selected: false,
-            zIndex: nextWireZIndex(edges), id: createElementId(),
-            data: {
-              ...edgeRouteData,
-              color: color,
-              color_selected:
-              color, 
-              width: width,
-              physLength: 0.1,
-              ...wirePhysicalDefaultsForConnection(nodes as Node<ComponentDataType>[], params),
-          }}, edges);
-          return edg;
-        }
-      );
-      
-      const targetNode=reactFlow.getNode(params.target);
-      const targetNodeData=targetNode?.data as ComponentDataType;
-      // set color of the target handle if it has property changeColorAutomatically (for example SolderJoint)
-      if(targetNodeData && targetNodeData.handles && targetNodeData.handles.length>0) {
-        if(targetNodeData.handles[0].changeColorAutomatically) {
-          const newHandles=structuredClone(targetNodeData.handles);
-          newHandles[0].borderColor=color;
-          //newHandles[0].changeColorAutomatically=false;
-          reactFlow.updateNodeData(params.target, {handles: newHandles});
-        }
-      }
-
-      if(candidateSolderJointIds.length>0) {
-        setTimeout(() => {
-          const collapseResult = collapseMergeableSolderJoints({
-            nodes: reactFlow.getNodes(),
-            edges: reactFlow.getEdges(),
-            candidateSolderJointIds,
-          });
-
-          if(collapseResult.collapsedSolderJointIds.length>0) {
-            useUiStore.getState().applyWireMerges(collapseResult.wireMerges);
-            setNodes(collapseResult.nodes);
-            setEdges(collapseResult.edges);
-          }
-        }, 0);
-      }
-      
-      handleAndNodeArray=[{thisParamsNodeID: params.source,thisParamsHandleID: params.sourceHandle},
-                                {thisParamsNodeID: params.target,thisParamsHandleID: params.targetHandle}
-                                ] as Array<{thisParamsNodeID:string, thisParamsHandleID: string}>;
+      connectPins(params, createElementId(), {
+        ...edgeRouteData,
+        color: color,
+        color_selected: color,
+        width: width,
+        physLength: 0.1,
+        ...wirePhysicalDefaultsForConnection(useDiagramStore.getState().nodes as Node<ComponentDataType>[], params),
+      } as EdgeDataType);
     } else {
-      const edges = reactFlow.getEdges();
-      
       // adjust from x the same way as ConnectionLine.tsx it does
       const fromX=connectionState.from?.x || 0;
       const fromY=connectionState.from?.y || 0;
@@ -1043,7 +978,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
       if(retval.pType!=undefined) {
         const solderJointTemplate = getComponentTemplate('SolderJoint');
-        if(!solderJointTemplate) return;
+        const hitWire = reactFlow.getEdge(retval.edgeID as string);
+        if(!solderJointTemplate || !hitWire) return;
         undoRedo.takeSnapshot('connect wire to existing wire');
         // put SolderJoint node at this position
         const type='general-component-type';
@@ -1054,44 +990,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
           data: structuredClone(solderJointTemplate.data),
         };
         (newNode.data as ComponentDataType).handles[0].borderColor = retval.color;
-        setNodes((nds) => nds.concat(newNode));
-        //divide existing edge into two parts
-        // first add new edge
-        let newEdge=structuredClone(edges.find((edge)=>(edge.id==retval.edgeID))) as Edge;
-        newEdge.id=createElementId();
-        newEdge.zIndex=nextWireZIndex(edges);
-        newEdge.source=newNode.id;
-        newEdge.sourceHandle=(newNode.data as ComponentDataType).handles[0].hid;
-        const startEdgePointIndex=(retval.pType=="edge")?retval.segmentNumber:retval.segmentNumber+1;
-        const totalEdgePointAlt=(newEdge.data as EdgeDataType).edgePoints.length;
-        if(startEdgePointIndex>totalEdgePointAlt) {
-          (newEdge.data as EdgeDataType).edgePoints=[];
-        } else {
-          (newEdge.data as EdgeDataType).edgePoints=(newEdge.data as EdgeDataType).edgePoints.slice(startEdgePointIndex,totalEdgePointAlt);
-        }
-        (newEdge.data as EdgeDataType).startXY={x:retval.x, y:retval.y};
-        setEdges((edg)=>edg.concat(newEdge));
-        // shorten existing edge
-
-        let updatedEdge=structuredClone(edges.find((edge)=>(edge.id==retval.edgeID))) as Edge;
-        updatedEdge.target=newNode.id;
-        updatedEdge.targetHandle=(newNode.data as ComponentDataType).handles[0].hid;
-        const endEdgePointIndex=(retval.pType=="edge")?retval.segmentNumber:retval.segmentNumber;
-        if(endEdgePointIndex<=0) {
-          (updatedEdge.data as EdgeDataType).edgePoints=[];
-        } else {
-          (updatedEdge.data as EdgeDataType).edgePoints=(updatedEdge.data as EdgeDataType).edgePoints.slice(0,endEdgePointIndex);
-        }
-        (updatedEdge.data as EdgeDataType).endXY={x:retval.x, y:retval.y};
-        reactFlow.updateEdge(retval.edgeID,updatedEdge);
-
-        // and at the end new edge with modified connection
-        let veryNewEdge=structuredClone(updatedEdge);
-        veryNewEdge.id=createElementId();
-        veryNewEdge.zIndex=newEdge.zIndex+1;
-        (veryNewEdge.data as EdgeDataType).edgePoints=[];
-        veryNewEdge.source=connectionState.fromNode?.id || "";
-        veryNewEdge.sourceHandle=connectionState.fromHandle?.id || "";
+        // divide the existing wire at the solder joint and add a wire from the pin to the joint
         const sourceDirection = endpointLineDirection(
           connectionState.fromNode ?? undefined,
           sourceHandle,
@@ -1107,39 +1006,23 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
             undefined,
           )
           : undefined;
-        (veryNewEdge.data as EdgeDataType).startXY=routeToWire?.startXY ?? {x:fromXadapted, y:fromYadapted};
-        (veryNewEdge.data as EdgeDataType).endXY=routeToWire?.endXY ?? {x:retval.x, y:retval.y};
-        (veryNewEdge.data as EdgeDataType).edgePoints=routeToWire?.edgePoints ?? edgePoints;
-        setEdges((edg)=>edg.concat(veryNewEdge));
-
-        handleAndNodeArray=[
-            {thisParamsNodeID: connectionState.fromNode?.id,thisParamsHandleID: connectionState.fromHandle?.id}
-          ] as Array<{thisParamsNodeID:string, thisParamsHandleID: string}>;
+        connectPinToWire({
+          wireId: hitWire.id,
+          hit: {pType: retval.pType, x: retval.x, y: retval.y, segmentNumber: retval.segmentNumber},
+          joint: newNode,
+          from: {nodeId: connectionState.fromNode?.id || "", handleId: connectionState.fromHandle?.id || ""},
+          branch: {
+            startXY: routeToWire?.startXY ?? {x:fromXadapted, y:fromYadapted},
+            endXY: routeToWire?.endXY ?? {x:retval.x, y:retval.y},
+            edgePoints: routeToWire?.edgePoints ?? edgePoints,
+          },
+          ids: {continuation: createElementId(), branch: createElementId()},
+        });
       }
 
     }
 
-    stripCheckAndDivideIfMiddleConnection(reactFlow, handleAndNodeArray);
-
-  }, [PFEnabled, nodes, setNodes, setEdges, reactFlow, undoRedo]);
-
-  const onNodesChange: OnNodesChange = useCallback(
-    (changes) => setNodes((nds1) => {
-      const nds = changes.applyTo(nds1);
-      //console.log(nds);
-      return nds;
-    }),
-    [setNodes],
-  );
-
-  const onEdgesChange: OnEdgesChange = useCallback(
-    (changes) => setEdges((edges) => {
-      const edg = changes.applyTo(edges);
-      //console.log(edg);
-      return edg;
-    }),
-    [setEdges],
-  );
+  }, [PFEnabled, reactFlow, undoRedo]);
 
   const onNodeDragStart: OnNodeDrag = useCallback(() => {
     undoRedo.takeSnapshot('move component');
@@ -1165,17 +1048,11 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       draggedNodeIds: draggedNodes.map((node) => node.id),
       zoom: reactFlow.getZoom(),
     });
-    if(snapResult.snapped) {
-      setNodes(snapResult.nodes);
-    }
-
-    if(PFEnabled) {
-      setEdges(adjustOrthogonalWiresForMovedNodes(
-        snapshot,
-        snapResult.nodes,
-      ));
-    }
-  }, [PFEnabled, getNodesWithDraggedPositions, reactFlow, setEdges, setNodes]);
+    applyDrag(
+      snapResult.snapped ? snapResult.nodes : undefined,
+      PFEnabled ? adjustOrthogonalWiresForMovedNodes(snapshot, snapResult.nodes) : undefined,
+    );
+  }, [PFEnabled, getNodesWithDraggedPositions, reactFlow]);
 
   const onNodeDragStop: OnNodeDrag = useCallback((_, __, draggedNodes) => {
     const snapshot = orthogonalWireDragSnapshotRef.current;
@@ -1186,25 +1063,21 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       draggedNodeIds: draggedNodes.map((node) => node.id),
       zoom: reactFlow.getZoom(),
     });
-    if(snapResult.snapped) {
-      setNodes(snapResult.nodes);
-    }
-
-    if(PFEnabled) {
-      setEdges(adjustOrthogonalWiresForMovedNodes(
-        snapshot,
-        snapResult.nodes,
-      ));
-    }
+    applyDrag(
+      snapResult.snapped ? snapResult.nodes : undefined,
+      PFEnabled ? adjustOrthogonalWiresForMovedNodes(snapshot, snapResult.nodes) : undefined,
+    );
     orthogonalWireDragSnapshotRef.current = null;
-  }, [PFEnabled, getNodesWithDraggedPositions, reactFlow, setEdges, setNodes]);
+  }, [PFEnabled, getNodesWithDraggedPositions, reactFlow]);
 
+  // React Flow only says what to delete (delete key); the diagram action does it, React Flow itself nothing.
   const onBeforeDelete: OnBeforeDelete = useCallback(async ({ nodes, edges }) => {
     if (nodes.length > 0 || edges.length > 0) {
       undoRedo.takeSnapshot('delete');
+      deleteElements({nodeIds: nodes.map((node) => node.id), edgeIds: edges.map((edge) => edge.id)});
     }
 
-    return true;
+    return false;
   }, [undoRedo]);
 
   const onSelectionChange:OnSelectionChangeFunc = useCallback(({ nodes, edges }) => {
@@ -1229,78 +1102,10 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     );
   }, [reactFlow]);
 
-  const onDeleteNodeOrEdge: OnDelete= useCallback((params)=> {
-    // deleted edge can mean that data.physLengths[] array must be changed for the node.
-    // go for all nodes and check if in this array there are objects with startIndex for which
-    // handles in repeatedHandleArray exist but no one handle has connections
-    nodes.map((node)=>{
-      //console.log("DELETE Checking node id=",node.id);
-      const physLengths= (node.data.physLengths || [{startIndex: 0, length:undefined}]) as PhysLengthType[];
-      const objWithMaxStartIndex = (physLengths.reduce((prev, current) => (prev.startIndex > current.startIndex) ? prev : current));
-      //console.log("DELETE objWithMaxStartIndex=", objWithMaxStartIndex);
-      for(let index=1; index<=objWithMaxStartIndex.startIndex; index++) {
-        //console.log("DELETE Checking index=", index);
-        // fiter only elements with the index
-        const indexInPL = physLengths.findIndex((physLength)=>(physLength.startIndex==index));
-        //const pFiltered = physLengths.filter((physLength)=>(physLength.startIndex==index));
-        //console.log("DELETE indexInPL=", indexInPL);
-        if(indexInPL>0) {
-          // Ok, there is an element, so check if in repeatedHandleArray there are handles with this index exist
-          const repeatedHandleArray = (node.data.repeatedHandleArray || []) as Array<HandleDataType>;
-          const repeatedHandleArrayFiltered = repeatedHandleArray.filter((handleData)=>(handleData.repeatIndex===index));
-          let notConnected=true;
-          // check if there are some edges connected to this node and handle
-          //console.log("DELETE edges=", edges);
-          //console.log("DELETE edges to delete=", params.edges);
-          repeatedHandleArrayFiltered.map((handleData)=>{
-              const edgesWithoutToBeDeleted=edges.filter((edge)=>(
-                !params.edges.map(edgedel=>edgedel.id).includes(edge.id)
-              ));
-              //console.log("DELETE edges without to be deleted=", edgesWithoutToBeDeleted);
-              const edgesFiltered = edgesWithoutToBeDeleted.filter((edge)=>(
-                (edge.source==node.id && edge.sourceHandle==handleData.hid) ||
-                (edge.target==node.id && edge.targetHandle==handleData.hid))
-              );
-              //console.log("DELETE edges filtered=", edgesFiltered);
-
-              if(edgesFiltered.length>0) {
-                notConnected=false;
-              }
-          });
-          //console.log("DELETE notConnected=", notConnected);
-          if(notConnected) {
-            // TODO: adapt length and delete element indexInPL from physLengths[]
-            const length = physLengths[indexInPL-1].length;
-            if(length != undefined) {
-              physLengths[indexInPL-1].length=length+(physLengths[indexInPL].length || 0);
-            }
-            physLengths.splice(indexInPL,1);
-            reactFlow.updateNodeData(node.id, {physLengths: physLengths});
-          }
-
-        }
-      }
-  });
-    const solderJointCollapseResult = collapseMergeableSolderJointsAfterWireDelete({
-      nodes,
-      edgesBeforeDelete: edges,
-      deletedEdges: params.edges,
-      deletedNodes: params.nodes,
-    });
-
-    useUiStore.getState().applyWireMerges(solderJointCollapseResult.wireMerges);
-    setNodes(solderJointCollapseResult.nodes);
-    setEdges(solderJointCollapseResult.edges);
-    //console.log("Some Edge or Node deleted");
-  },[edges, nodes, reactFlow, setEdges, setNodes]);
-
   // Corner points on a straight line are removed from wires that are not selected (WR6: after rendering, as a
   // state change; earlier the wire removed them from its data while rendering).
   useEffect(() => {
-    const cleaned = withoutCollinearCornerPoints(nodes, edges);
-    // Only on the state this effect belongs to: a newer state (set by a handler in the meantime) runs the effect
-    // again and must not be overwritten with an older one.
-    if(cleaned !== edges) setEdges((current) => (current === edges ? cleaned : current));
+    removeCollinearCornerPoints();
   }, [edges, nodes]);
 
   const getDiagramBounds = useCallback(() => {
@@ -1345,8 +1150,13 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   }, []);
 
   const deleteSelectedElements = useCallback(() => {
-    reactFlow.deleteElements({nodes: selectedNodes, edges: selectedEdges});
-  }, [reactFlow, selectedEdges, selectedNodes]);
+    if (selectedNodes.length === 0 && selectedEdges.length === 0) return;
+    undoRedo.takeSnapshot('delete');
+    deleteElements({
+      nodeIds: selectedNodes.map((node) => node.id),
+      edgeIds: selectedEdges.map((edge) => edge.id),
+    });
+  }, [selectedEdges, selectedNodes, undoRedo]);
 
   const togglePathfinding = useCallback(() => {
     togglePF();
@@ -1378,7 +1188,6 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         connectionMode={ConnectionMode.Loose}
         connectionLineComponent={ConnectionLine}
         defaultEdgeOptions={defaultEdgeOptions}
-        onDelete={onDeleteNodeOrEdge}
         onBeforeDelete={onBeforeDelete}
         onSelectionChange={onSelectionChange}
         snapToGrid={true}
@@ -1498,6 +1307,7 @@ const FlowApp = () => {
   const undoRedo = useUndoRedoController({
     getSnapshot: getDiagramSnapshot,
     restoreSnapshot: restoreDiagramSnapshot,
+    isSameSnapshot: isSameDiagramSnapshot,
   });
 
   return (

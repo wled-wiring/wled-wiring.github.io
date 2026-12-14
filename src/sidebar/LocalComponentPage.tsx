@@ -16,6 +16,7 @@ import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags
 import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimulationOptions';
 import { initializeAnalogLedSimulationValues } from '../simulation/analogLedSimulationOptions';
 import { useUndoRedo } from '../utils/undoRedo';
+import { addComponent } from '../diagram/diagramActions';
 import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
 import { refreshComponentList } from '../components/ComponentList';
 import SimulationIcon from '../icons/simulation.svg?react';
@@ -588,7 +589,7 @@ export const LocalComponentPage = () => {
                             // The first component on an empty canvas is fitted (as when dropping it), otherwise centered if needed.
                             const canvasWasEmpty = reactFlowInstance.getNodes().length === 0;
                             takeSnapshot('add component');
-                            reactFlowInstance.setNodes((nds) => nds.concat(newNode));
+                            addComponent(newNode);
                             if(canvasWasEmpty) {
                               useViewportFitRequestStore.getState().requestViewportFit([newNode.id], 'always');
                             } else if(shouldCenterAfterAdd) {

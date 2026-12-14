@@ -309,7 +309,7 @@ const tryApplyForEndpoint = (
       const otherWirePoints = otherWirePointsById.get(edge.id);
       if(otherWirePoints) return updateEdgePolyline(edge, otherWirePoints);
 
-      return {...edge};
+      return edge;
     }),
   };
 };

@@ -5,7 +5,6 @@ import {
   BaseEdge,
   EdgeLabelRenderer,
   useReactFlow,
-  useReactFlowStoreApi,
   useInternalNode,
   type Edge,
   type Node,
@@ -28,7 +27,15 @@ import { WireInfoNode } from "../components/catalog/internalTemplates.ts";
 
 import {ComponentDataType, EdgeDataType, edgePoint, XYPoint, segmentData, type EditableWire} from "../types.ts";
 import {colorNameToRGBString} from "../utils/utils_functions.ts";
-import { collapseMergeableSolderJoints, getSolderJointEndpointIds } from "../utils/wireMerge.ts";
+import {
+  addComponent,
+  applyDrag,
+  deleteElements,
+  updateWire,
+  updateWireAndInfo,
+  updateWiresAndJoin,
+} from "../diagram/diagramActions.ts";
+import { useDiagramStore } from "../diagram/diagramStore.ts";
 import { getSegmentOrientation, moveWireSegment, type SegmentOrientation } from "../utils/wireSegmentMove.ts";
 import { applySolderJointSegmentMove } from "../utils/solderJointSegmentMove.ts";
 import { snapWireSegmentAxisValue } from "../utils/wireSegmentSnap.ts";
@@ -40,6 +47,7 @@ import { routeWireWithPathfinder } from "../utils/rotateWireRouting.ts";
 import { useSimulationResultStore } from "../simulation/simulationResultStore.ts";
 import { createElementId } from "../utils/elementIds.ts";
 import { useActiveWirePointIndex, useUiStore, useWireMarks } from "../utils/uiStore.ts";
+import { insertCornerPoint, setCornerPoint } from "../diagram/cornerPoints.ts";
 import { createWireGeometry, withComputedWireEndpoints } from "./wireGeometry.ts";
 import { drawWire } from "./wireJumps.ts";
 import { useWireDrawing, useWireGeometry } from "./useWireLayout.ts";
@@ -340,8 +348,7 @@ export default function EditableWire ({
   const [selectedNetworkEdgeIds, setSelectedNetworkEdgeIds] = useState<string[] | null>(null);
 
   const reactFlowInstance=useReactFlow();
-  const {nodesStore, edgesStore} = useReactFlowStoreApi();
-  const { takeSnapshot } = useUndoRedo();
+  const { takeSnapshot, recordEdit, endEdit } = useUndoRedo();
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
   const setSimulationWireHover = useSimulationResultStore((state) => state.setWireHover);
   const edgePointDragSnapshotTakenRef = useRef(false);
@@ -376,31 +383,6 @@ export default function EditableWire ({
     console.debug('[wire-segment-drag]', message, details ?? '');
   }, [segmentDragDebugEnabled]);
 
-  const cloneSegmentDragNodes = (nodes: Node[]) => nodes.map((node) => ({
-    ...node,
-    position: {...node.position},
-    data: {...node.data},
-  }));
-
-  const cloneSegmentDragEdges = (edges: Edge[]) => edges.map((edge) => {
-    const clonedData = edge.data
-      ? {
-        ...(edge.data as EdgeDataType),
-        startXY: (edge.data as EdgeDataType).startXY
-          ? {...((edge.data as EdgeDataType).startXY as XYPoint)}
-          : undefined,
-        endXY: (edge.data as EdgeDataType).endXY
-          ? {...((edge.data as EdgeDataType).endXY as XYPoint)}
-          : undefined,
-        edgePoints: [ ...(((edge.data as EdgeDataType).edgePoints ?? []).map((point) => ({...point}))) ],
-      }
-      : edge.data;
-
-    return {
-      ...edge,
-      data: clonedData,
-    };
-  });
 
   const sourceNode = useInternalNode(source);
   const preserveStartPinStub = (sourceNode?.data as ComponentDataType | undefined)?.technicalID !== 'SolderJoint';
@@ -458,7 +440,7 @@ export default function EditableWire ({
       y: clientY,
     });
 
-    const new_edge=reactFlowInstance.getEdge(id);
+    const new_edge=useDiagramStore.getState().edges.find((edge)=>edge.id===id);
     if(new_edge?.data != null) {
       const snaparea=5;
       if(Math.abs(position.x-edgeSegmentsArray[index].segmentSourceX)<snaparea) {
@@ -482,15 +464,22 @@ export default function EditableWire ({
         y: edgeSegmentsArray[index+1].segmentTargetY,
       };
       const snappedPosition = snapPointToLine(position, previousPoint, nextPoint, snaparea);
-      (new_edge.data?.edgePoints  as Array<edgePoint>)[index] = {
-        x: snappedPosition.x,
-        y: snappedPosition.y,
-      };
-      reactFlowInstance.updateEdge(id, new_edge);
+      updateWire(id, {edgePoints: setCornerPoint((new_edge.data as EdgeDataType).edgePoints, index, snappedPosition)});
     }
 
     //console.log("moved to x="+String(position.x)+" and y="+String(position.y) + ", eventX="+String(event.clientX)+", eventY="+String(event.clientY));
    }
+
+  // A segment midpoint was pressed: it becomes a corner point and is dragged.
+  const addWirePoint = (index: number, point: edgePoint) => {
+    setNotMooved(false);
+    takeSnapshot('add wire point');
+    const edge = useDiagramStore.getState().edges.find((candidate)=>candidate.id===id);
+    if(edge?.data == null) return;
+
+    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
+    updateWire(id, {edgePoints: insertCornerPoint((edge.data as EdgeDataType).edgePoints, index, point)});
+  };
 
   const startSegmentDrag = ({
     clientX,
@@ -522,7 +511,7 @@ export default function EditableWire ({
       return;
     }
 
-    const currentEdge = reactFlowInstance.getEdge(id);
+    const currentEdge = useDiagramStore.getState().edges.find((edge)=>edge.id===id);
     const currentEdgeData = currentEdge?.data as EdgeDataType | undefined;
     if(!currentEdgeData) {
       debugSegmentDrag('start ignored: edge data missing', {index, edgeId: id});
@@ -541,8 +530,8 @@ export default function EditableWire ({
       edgePoints: currentEdgeData.edgePoints?.length ?? 0,
     });
 
-    const initialNodes = cloneSegmentDragNodes(reactFlowInstance.getNodes());
-    const initialEdges = cloneSegmentDragEdges(reactFlowInstance.getEdges());
+    // The diagram actions never modify elements, so the lists are the state at the start of the drag.
+    const {nodes: initialNodes, edges: initialEdges} = useDiagramStore.getState();
     const sessionId = globalSegmentDragSession + 1;
     globalSegmentDragSession = sessionId;
 
@@ -670,8 +659,7 @@ export default function EditableWire ({
     });
     if(solderJointMoveResult.handled) {
       drag.usedSolderJointMove = true;
-      reactFlowInstance.setNodes(cloneSegmentDragNodes(solderJointMoveResult.nodes));
-      reactFlowInstance.setEdges(cloneSegmentDragEdges(solderJointMoveResult.edges));
+      applyDrag(solderJointMoveResult.nodes, solderJointMoveResult.edges);
       debugSegmentDrag('solder joint moved with segment', {
         segmentIndex: drag.segmentIndex,
         axisValue,
@@ -681,7 +669,7 @@ export default function EditableWire ({
     }
 
     if(drag.usedSolderJointMove) {
-      reactFlowInstance.setNodes(cloneSegmentDragNodes(drag.initialNodes));
+      applyDrag(drag.initialNodes);
     }
 
     const result = moveWireSegment({
@@ -701,10 +689,9 @@ export default function EditableWire ({
       return;
     }
 
-    // Store edges, not reactFlowInstance.getEdges() (copies every edge, so every wire would be drawn again).
     const latestEdges = drag.usedSolderJointMove
-      ? cloneSegmentDragEdges(drag.initialEdges)
-      : edgesStore.getState().edges;
+      ? drag.initialEdges
+      : useDiagramStore.getState().edges;
     const currentEdge = latestEdges.find((edge) => edge.id === id);
     const currentEdgeData = currentEdge?.data as EdgeDataType | undefined;
     if(!currentEdge || !currentEdgeData) {
@@ -722,13 +709,7 @@ export default function EditableWire ({
       },
     };
 
-    reactFlowInstance.setEdges(
-      latestEdges.map((edge) => (
-        edge.id === id
-          ? updatedEdge
-          : edge
-      )),
-    );
+    applyDrag(undefined, latestEdges.map((edge) => (edge.id === id ? updatedEdge : edge)));
     debugSegmentDrag('segment moved', {
       segmentIndex: drag.segmentIndex,
       axisValue,
@@ -964,45 +945,7 @@ export default function EditableWire ({
     shouldTakeSnapshot = true,
   ) => {
     if(shouldTakeSnapshot) takeSnapshot('update wire');
-    // Store arrays, not getNodes()/getEdges() (copies): unchanged elements keep their objects and are not drawn again.
-    const nodes = nodesStore.getState().nodes.map((node) => {
-      if(!wireInfoPatch || node.data.wireInfoForNodeId!==id || node.data.technicalID!=="WireInfoNode") return node;
-
-      return {
-        ...node,
-        data: {
-          ...node.data,
-          ...wireInfoPatch,
-        },
-      };
-    });
-    const currentEdges = edgesStore.getState().edges;
-    let changedEdge: Edge | undefined;
-
-    const nextEdges = currentEdges.map((edge) => {
-      if(edge.id !== id) return edge;
-
-      changedEdge = {
-        ...edge,
-        data: {
-          ...(edge.data as EdgeDataType),
-          ...patch,
-        },
-      };
-      return changedEdge;
-    });
-
-    if(!changedEdge) return;
-
-    const collapseResult = collapseMergeableSolderJoints({
-      nodes,
-      edges: nextEdges,
-      candidateSolderJointIds: getSolderJointEndpointIds(nodes, changedEdge),
-    });
-
-    useUiStore.getState().applyWireMerges(collapseResult.wireMerges);
-    reactFlowInstance.setNodes(collapseResult.nodes);
-    reactFlowInstance.setEdges(collapseResult.edges);
+    updateWiresAndJoin(new Set([id]), patch, wireInfoPatch);
   };
 
   const findElementaryNetForWire = () => {
@@ -1030,146 +973,44 @@ export default function EditableWire ({
     useUiStore.getState().setCheckMarks([], []);
   }, [setSelectedNetworkEdgeIds]);
 
-  const getSolderJointHandleIdsForEdges = (
-    nodes: Node<ComponentDataType>[],
-    edges: Edge<EdgeDataType>[],
-  ) => {
-    const solderJointIds = new Set(
-      nodes
-        .filter((node) => node.data.technicalID === "SolderJoint")
-        .map((node) => node.id),
-    );
-    const handleIdsByNodeId = new Map<string, Set<string> | null>();
-
-    const addHandle = (nodeId: string, handleId?: string | null) => {
-      if(!solderJointIds.has(nodeId)) return;
-      if(!handleId) {
-        handleIdsByNodeId.set(nodeId, null);
-        return;
-      }
-
-      const existingHandleIds = handleIdsByNodeId.get(nodeId);
-      if(existingHandleIds===null) return;
-
-      const nextHandleIds = existingHandleIds ?? new Set<string>();
-      nextHandleIds.add(handleId);
-      handleIdsByNodeId.set(nodeId, nextHandleIds);
-    };
-
-    edges.forEach((edge) => {
-      addHandle(edge.source, edge.sourceHandle);
-      addHandle(edge.target, edge.targetHandle);
-    });
-
-    return handleIdsByNodeId;
-  };
-
   const updateSelectedNetworkWireData = (
     patch: Partial<EdgeDataType>,
     wireInfoPatch?: Partial<ComponentDataType>,
+    shouldTakeSnapshot = true,
   ) => {
     const networkEdgeIds = new Set(selectedNetworkEdgeIds ?? []);
     if(networkEdgeIds.size === 0) {
-      updateWireDataAndCollapseIfPossible(patch, wireInfoPatch);
+      updateWireDataAndCollapseIfPossible(patch, wireInfoPatch, shouldTakeSnapshot);
       return;
     }
 
-    takeSnapshot('update wire network');
-    const flowNodes = reactFlowInstance.getNodes() as Node<ComponentDataType>[];
-    const currentEdges = reactFlowInstance.getEdges() as Edge<EdgeDataType>[];
-    const networkEdges = currentEdges.filter((edge) => networkEdgeIds.has(edge.id));
-    const solderJointHandleIds = getSolderJointHandleIdsForEdges(flowNodes, networkEdges);
-    const wireColorPatch = typeof patch.color === 'string' ? patch.color : undefined;
-
-    const nodes = flowNodes.map((node) => {
-      const nextData: Partial<ComponentDataType> = {};
-
-      if(wireInfoPatch && node.data.technicalID==="WireInfoNode" && networkEdgeIds.has(String(node.data.wireInfoForNodeId))) {
-        Object.assign(nextData, wireInfoPatch);
-      }
-
-      const selectedSolderJointHandleIds = solderJointHandleIds.get(node.id);
-      if(wireColorPatch && node.data.technicalID==="SolderJoint" && selectedSolderJointHandleIds!==undefined) {
-        nextData.handles = node.data.handles.map((handle) => (
-          selectedSolderJointHandleIds===null || selectedSolderJointHandleIds.has(handle.hid)
-            ? {
-              ...handle,
-              borderColor: wireColorPatch,
-            }
-            : handle
-        ));
-      }
-
-      if(Object.keys(nextData).length===0) return node;
-
-      return {
-        ...node,
-        data: {
-          ...node.data,
-          ...nextData,
-        },
-      };
-    });
-    const changedEdges: Edge[] = [];
-    const nextEdges = currentEdges.map((edge) => {
-      if(!networkEdgeIds.has(edge.id)) return edge;
-
-      const changedEdge = {
-        ...edge,
-        data: {
-          ...(edge.data as EdgeDataType),
-          ...patch,
-        },
-      };
-      changedEdges.push(changedEdge);
-      return changedEdge;
-    });
-    const candidateSolderJointIds = Array.from(new Set(
-      changedEdges.flatMap((edge) => getSolderJointEndpointIds(nodes, edge)),
-    ));
-    const collapseResult = collapseMergeableSolderJoints({
-      nodes,
-      edges: nextEdges,
-      candidateSolderJointIds,
-    });
-
+    if(shouldTakeSnapshot) takeSnapshot('update wire network');
     // The network stays marked; wires merged at a removed solder joint keep the mark.
     const ui = useUiStore.getState();
     ui.setCheckMarks(ui.checkNodeIds, [...ui.checkEdgeIds, ...networkEdgeIds]);
-    ui.applyWireMerges(collapseResult.wireMerges);
-    reactFlowInstance.setNodes(collapseResult.nodes);
-    reactFlowInstance.setEdges(collapseResult.edges);
+    const edges = updateWiresAndJoin(networkEdgeIds, patch, wireInfoPatch, {colorJoints: true});
     const markedEdgeIds = useUiStore.getState().checkEdgeIds;
-    setSelectedNetworkEdgeIds(
-      collapseResult.edges
-        .filter((edge) => markedEdgeIds.has(edge.id))
-        .map((edge) => edge.id),
-    );
+    setSelectedNetworkEdgeIds(edges.filter((edge) => markedEdgeIds.has(edge.id)).map((edge) => edge.id));
   };
 
   const deleteSelectedNetwork = () => {
     const networkEdgeIds = selectedNetworkEdgeIds ?? [];
+    takeSnapshot('delete');
     if(networkEdgeIds.length === 0) {
-      reactFlowInstance.deleteElements({ edges: [{id}] });
+      deleteElements({edgeIds: [id]});
       return;
     }
 
+    // Solder joints go with the network if no other wire leads to them.
     const networkEdgeIdSet = new Set(networkEdgeIds);
-    const flowNodes = reactFlowInstance.getNodes() as Node<ComponentDataType>[];
-    const currentEdges = reactFlowInstance.getEdges() as Edge<EdgeDataType>[];
-    const networkEdges = currentEdges.filter((edge) => networkEdgeIdSet.has(edge.id));
-    const solderJointHandleIds = getSolderJointHandleIdsForEdges(flowNodes, networkEdges);
-    const networkSolderJointIds = Array.from(solderJointHandleIds.keys());
-    const deletableSolderJointIds = networkSolderJointIds.filter((solderJointId) => (
-      currentEdges
-        .filter((edge) => edge.source === solderJointId || edge.target === solderJointId)
-        .every((edge) => networkEdgeIdSet.has(edge.id))
-    ));
+    const {nodes, edges} = useDiagramStore.getState();
+    const deletableSolderJointIds = nodes.filter((node) => {
+      if(node.data.technicalID !== "SolderJoint") return false;
+      const wires = edges.filter((edge) => edge.source === node.id || edge.target === node.id);
+      return wires.length > 0 && wires.every((edge) => networkEdgeIdSet.has(edge.id));
+    }).map((node) => node.id);
 
-    reactFlowInstance.deleteElements({
-      edges: networkEdgeIds.map((edgeId) => ({id: edgeId})),
-      nodes: deletableSolderJointIds.map((nodeId) => ({id: nodeId})),
-    });
+    deleteElements({edgeIds: networkEdgeIds, nodeIds: deletableSolderJointIds});
     setSelectedNetworkEdgeIds(null);
   };
 
@@ -1191,20 +1032,7 @@ export default function EditableWire ({
     if(!route) return;
 
     takeSnapshot('reroute wire');
-    reactFlowInstance.updateEdge(id, {
-      ...edge,
-      data: {
-        ...edgeData,
-        ...route,
-      },
-    });
-  };
-
-  const updateWireInfoNodes = (patch: Partial<ComponentDataType>) => {
-    const nodes = reactFlowInstance.getNodes();
-    nodes.filter((node)=>node.data.wireInfoForNodeId==id && node.data.technicalID=="WireInfoNode").map((node)=>{
-      reactFlowInstance.updateNodeData(node.id, patch);
-    });
+    updateWire(id, route);
   };
 
   const selectedNetworkActive = Boolean(selectedNetworkEdgeIds?.length);
@@ -1229,7 +1057,7 @@ export default function EditableWire ({
     shouldTakeSnapshot = true,
   ) => {
     if(selectedNetworkActive) {
-      updateSelectedNetworkWireData(patch, wireInfoPatch);
+      updateSelectedNetworkWireData(patch, wireInfoPatch, shouldTakeSnapshot);
     } else {
       updateWireDataAndCollapseIfPossible(patch, wireInfoPatch, shouldTakeSnapshot);
     }
@@ -1242,16 +1070,17 @@ export default function EditableWire ({
       suffix="m"
       defaultValue={(edgeData.physLength || 0.1) as number}
       min={0.1} max={100}
+      onFocus={endEdit}
       onChange={(value)=>{
+        recordEdit(`${id}:wireLength`);
         if(selectedNetworkActive) {
           updateSelectedNetworkWireData(
             {physLength: value},
             {wireInfo_length: value},
+            false,
           );
         } else {
-          takeSnapshot('update wire length');
-          reactFlowInstance.updateEdgeData(id, {physLength: value});
-          updateWireInfoNodes({wireInfo_length: value});
+          updateWireAndInfo(id, {physLength: value}, {wireInfo_length: value});
         }
         //console.log(reactFlowInstance.getZoom())
       }}
@@ -1535,11 +1364,12 @@ export default function EditableWire ({
               //disabledAlpha={true}
               open={openColorPicker}
               onOpenChange={(open) => {
-                if(open) takeSnapshot('update wire color');
+                if(open) endEdit();
                 setOpenColorPicker(open);
               }}
               //format={"rgb"}
               onChange={(_,color)=>{
+                recordEdit(`${id}:wireColor`);
                 updateActiveWireScope(
                   {color: color, color_selected: color},
                   {wireInfo_color: color},
@@ -1626,7 +1456,7 @@ export default function EditableWire ({
                       newNode.data.wireInfo_crosssectionUnit = edgeData.physCrosssectionUnit;
                       newNode.data.wireInfo_color = edgeData.color;
                       //console.log(edgeData.physLength, edgeData.physCrosssection, edgeData.physCrosssectionUnit);
-                      reactFlowInstance.addNodes(newNode);
+                      addComponent(newNode);
                     }
                 }}
               ><InfoCircleOutlined /></button>
@@ -1822,44 +1652,13 @@ export default function EditableWire ({
                 }}
                 onMouseDown={(event) => {
                   if(event.button !== 0) return;
-                  setNotMooved(false);
-                  takeSnapshot('add wire point');
-                  const edge = reactFlowInstance.getEdge(id);
-                  //console.log("OnMouseDown Middle Edge id="+id);
-                  const new_edge=edge;
-
-                  if(new_edge?.data != null) {
-                    if(new_edge.data?.edgePoints == null) {
-                      Object.assign(new_edge.data, {edgePoints: [] as Array<edgePoint>});
-                    }
-                    (new_edge.data?.edgePoints as Array<edgePoint>).splice(index, 0, {
-                      x: labelX,
-                      y: labelY,
-                    });
-                    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
-                    reactFlowInstance.updateEdge(id, new_edge);
-                  }
+                  addWirePoint(index, {x: labelX, y: labelY});
                 }}
                 onTouchStart={(event) => {
                   const touch = event.touches[0];
                   if(!touch) return;
                   event.preventDefault();
-                  setNotMooved(false);
-                  takeSnapshot('add wire point');
-                  const edge = reactFlowInstance.getEdge(id);
-                  const new_edge=edge;
-
-                  if(new_edge?.data != null) {
-                    if(new_edge.data?.edgePoints == null) {
-                      Object.assign(new_edge.data, {edgePoints: [] as Array<edgePoint>});
-                    }
-                    (new_edge.data?.edgePoints as Array<edgePoint>).splice(index, 0, {
-                      x: labelX,
-                      y: labelY,
-                    });
-                    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
-                    reactFlowInstance.updateEdge(id, new_edge);
-                  }
+                  addWirePoint(index, {x: labelX, y: labelY});
                 }}
               >
               

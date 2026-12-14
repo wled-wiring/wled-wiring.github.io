@@ -8,18 +8,19 @@
 
 ## Ausgangslage
 
-Der Diagramm-Editor verfuegt ueber ein Undo/Redo-System, implementiert in `src/utils/undoRedo.tsx`. Es verwendet ein Zwei-Stack-Modell (past/future) mit React Refs und Context. Der Komponenteneditor hat aktuell kein Undo/Redo — jede Aenderung ist sofort endgueltig.
+Der Diagramm-Editor verfuegt ueber ein Undo/Redo-System, implementiert in `src/utils/undoRedo.tsx`. Es verwendet ein Zwei-Stack-Modell (past/future) (`src/utils/historyStack.ts`) und Context. Der Komponenteneditor hat aktuell kein Undo/Redo — jede Aenderung ist sofort endgueltig.
 
 ---
 
 ## Architektur
 
-Die bestehende `useUndoRedoController`-Hook aus `src/utils/undoRedo.tsx` wird wiederverwendet. Sie ist framework-agnostic und erwartet nur zwei Callbacks:
+Die bestehende `useUndoRedoController`-Hook aus `src/utils/undoRedo.tsx` wird wiederverwendet. Sie ist framework-agnostic und erwartet drei Callbacks. Die Schnappschuesse werden so aufbewahrt, wie sie uebergeben werden; der Komponenteneditor uebergibt deshalb eine Kopie und vergleicht den Inhalt:
 
 ```ts
 type UseUndoRedoControllerParams = {
   getSnapshot: () => DiagramSnapshot;
   restoreSnapshot: (snapshot: DiagramSnapshot) => void;
+  isSameSnapshot: (a: DiagramSnapshot, b: DiagramSnapshot) => boolean;
   maxHistory?: number;
 };
 ```
@@ -47,6 +48,10 @@ const undoRedo = useUndoRedoController({
   getSnapshot: useCallback(() => ({
     componentPackage: structuredClone(componentPackage),
   }), [componentPackage]),
+
+  isSameSnapshot: useCallback((a: ComponentEditorSnapshot, b: ComponentEditorSnapshot) => (
+    JSON.stringify(a) === JSON.stringify(b)
+  ), []),
 
   restoreSnapshot: useCallback((snapshot: ComponentEditorSnapshot) => {
     replacePackage(snapshot.componentPackage);

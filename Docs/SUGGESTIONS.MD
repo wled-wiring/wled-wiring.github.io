@@ -1,6 +1,6 @@
 # Verbesserungsvorschläge (Konzept)
 
-Stand: 2026-12-12
+Stand: 2026-12-14
 
 Sammlung offener Vorschläge zum Konzept und zur Umsetzung, die noch nicht freigegeben sind. Umgesetzte Punkte werden hier entfernt und in das passende Konzeptdokument übernommen. Grundlage der ersten Einträge ist das Review vom 2026-12-11 (Befund-IDs I-xx Implementierung, R-xx Regeln, S-xx Simulation).
 
@@ -9,10 +9,10 @@ Sammlung offener Vorschläge zum Konzept und zur Umsetzung, die noch nicht freig
 - Tests, CI und Fixtures, Tempo beim Ziehen, kleine Fehler, Katalogtest, Umstieg auf React Flow 13 (Stufen WR0–WR4, 2026-12-11).
 - Anzeigezustand getrennt (I-11, zweiter Teil von I-04; Stufe WR5, 2026-12-12), siehe `UI_STATE_CONCEPT.MD`.
 - Geometrie-Schicht für Leitungen (I-10, I-02; Stufe WR6, 2026-12-12), siehe `WIRE_GEOMETRY_CONCEPT.MD`.
+- Diagramm-Aktionen und unveränderliche Daten (I-12, I-13, I-07, erster Teil von I-04; Stufe WR7, 2026-12-14), siehe `DIAGRAM_STATE_CONCEPT.MD`.
 
 ## Architektur
 
-- **Diagramm-Aktionen und unveränderliche Daten (I-12, I-13, I-07):** ein Diagramm-Store mit Aktionen (`moveNodes`, `connectPins`, `updateWire`, `rotateComponent`, `resizeStrip`, `deleteElements` …) statt direkter Mutationen; Undo als Liste von Referenzen; „geändert?“ als Referenzvergleich.
 - **Bedienkomponenten (I-16 bis I-20, I-08):** Leitungseditor nur für die ausgewählte Leitung mit Pointer-Capture; Leitungs-Werkzeugleiste auf `EdgeToolbar`; `GeneralComponent` und `EditableWire.tsx` in Darstellung und Bedienteil aufteilen.
 - **Nach Bedarf (I-06, I-19, I-21, I-09):** Raster des Pfadfinders einmal je Verbindungsvorgang, eine gemeinsame Drehfunktion für Komponenten, kleineres Bundle (Katalog nachladen, Prüfung und Simulation per `import()`).
 

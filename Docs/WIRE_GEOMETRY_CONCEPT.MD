@@ -19,7 +19,7 @@ Wo eine Leitung verläuft, wird aus dem Diagramm berechnet und nie beim Zeichnen
 - Geometrie je Kantenobjekt, gültig solange Quell- und Zielknoten dieselben Objekte sind (React Flow ersetzt geänderte Objekte). Kein Speicher wächst: `WeakMap` je Kante.
 - Kreuzungen je Leitungspaar und Zeichnung je Leitung bleiben, solange Geometrie- und Datenobjekte beider Leitungen gleich sind. Eine unveränderte Leitung behält ihr Zeichnungsobjekt und wird von React nicht neu gerendert.
 - Ein einziger Speicherplatz für das Gesamtergebnis: Die App hat eine Zeichenfläche mit Leitungen (der Komponenten-Editor zeigt keine Leitungen).
-- Wer Knoten oder Kanten setzt, nimmt die Arrays aus den Stores, nicht `reactFlow.getNodes()`/`getEdges()`: Diese liefern Kopien aller Elemente, und das Setzen von Kopien zeichnet alles neu.
+- Knoten und Kanten werden nur über `diagram/diagramActions.ts` geschrieben (`DIAGRAM_STATE_CONCEPT.MD`). Die Aktionen nehmen die Arrays aus dem Store, nicht `reactFlow.getNodes()`/`getEdges()`: Diese liefern Kopien aller Elemente, und das Setzen von Kopien zeichnet alles neu.
 
 ## Eckpunkte auf einer Geraden
 
@@ -29,10 +29,10 @@ Der Fangpunkt beim Verbinden mit einer Leitung (`getNearestEdgePoint`, auf einem
 
 ## `startXY` und `endXY`
 
-- Export und Autosave schreiben sie berechnet (nur `{x, y}`, damit der bisherige Live-Stand die Dateien lesen kann). In den Zustand gelangen sie außerdem über Routing-Ergebnisse, das Teilen einer Leitung beim Verbinden (`App.tsx`) und die Rückgaben der Hilfsfunktionen unten. Im Zustand können sie veraltet sein; gelesen wird nur über die Geometrie.
+- Export und Autosave schreiben sie berechnet (nur `{x, y}`, damit der bisherige Live-Stand die Dateien lesen kann). In den Zustand gelangen sie außerdem über Routing-Ergebnisse, das Teilen einer Leitung beim Verbinden (`diagram/wireSplit.ts`) und die Rückgaben der Hilfsfunktionen unten. Im Zustand können sie veraltet sein; gelesen wird nur über die Geometrie.
 - Hilfsfunktionen, die einen Leitungszug aus `startXY`/`endXY` bilden (Lötpunkte zusammenführen, Segment mit Lötpunkt ziehen, orthogonales Nachführen beim Ziehen, Drehen, Neu-Verlegen, Pfadfinder, Fangen an Leitungen), bekommen die Kanten über `withComputedWireEndpoints`. Beim Drehen gelten die Knoten vor der Drehung.
 - Rückfall, wenn ein Pin unbekannt ist: gespeicherter Wert, sonst Knotenposition.
-- Die Fingerprints für „geändert?“ ignorieren `startXY`/`endXY`.
+- Der Diagramm-Fingerprint und der Vergleich „geändert?“ (`diagram/savedDiagram.ts`) ignorieren `startXY`/`endXY`.
 - Ein Quelltext-Wächter (`tests/unit/wr6.test.ts`) begrenzt die Dateien, die `startXY`/`endXY` lesen.
 
 ## Messung
