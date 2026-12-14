@@ -252,13 +252,3 @@ export type HandleDataType = {
     distanceFromSegmentStart: number;
   };
   
-  export type segmentData = {
-    edgePath:string,
-    labelX: number,
-    labelY: number,
-    active: number,
-    segmentSourceX: number,
-    segmentSourceY: number,
-    segmentTargetX: number,
-    segmentTargetY: number 
-  };

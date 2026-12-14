@@ -103,6 +103,7 @@ import type {
 } from '../simulation/simulationTypes';
 import { LED_STRIP_RESISTANCE_OPTIONS, LED_STRIP_CURRENT_CURVE_OPTIONS } from '../simulation/ledStripSimulationOptions';
 import { ANALOG_LED_CURRENT_CURVE_OPTIONS } from '../simulation/analogLedSimulationOptions';
+import { ComponentMessageContext } from '../components/general/componentMessage.ts';
 
 const LOCAL_STORAGE_KEY = 'wled-wiring-component-editor-drafts-v1';
 // Margin around the component in the editor preview (see the fitView calls).
@@ -5062,24 +5063,26 @@ const ComponentEditorContent = () => {
           <aside className="component-editor-preview">
             <Typography.Title level={4}>{t('componentEditor.preview.title')}</Typography.Title>
             <div className="component-editor-flow" style={{borderColor: token.colorBorder}}>
-              <ReactFlow
-                nodes={previewNodes}
-                edges={[]}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                fitView
-                forceColorMode="light"
-                onInit={(instance) => {
-                  previewFlowRef.current = instance;
-                  instance.fitView({padding: PREVIEW_FIT_PADDING});
-                }}
-                nodesDraggable={false}
-                nodesConnectable={false}
-                elementsSelectable={false}
-              >
-                <Background variant={BackgroundVariant.Dots} gap={16} />
-                <Controls />
-              </ReactFlow>
+              <ComponentMessageContext.Provider value={messageApi}>
+                <ReactFlow
+                  nodes={previewNodes}
+                  edges={[]}
+                  nodeTypes={nodeTypes}
+                  edgeTypes={edgeTypes}
+                  fitView
+                  forceColorMode="light"
+                  onInit={(instance) => {
+                    previewFlowRef.current = instance;
+                    instance.fitView({padding: PREVIEW_FIT_PADDING});
+                  }}
+                  nodesDraggable={false}
+                  nodesConnectable={false}
+                  elementsSelectable={false}
+                >
+                  <Background variant={BackgroundVariant.Dots} gap={16} />
+                  <Controls />
+                </ReactFlow>
+              </ComponentMessageContext.Provider>
             </div>
             <Divider />
             <Typography.Title level={4}>{t('componentEditor.validation.title')}</Typography.Title>

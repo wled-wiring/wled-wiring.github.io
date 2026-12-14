@@ -10,19 +10,18 @@ Knoten- und Leitungsdaten (`node.data`, `edge.data`) beschreiben nur das Diagram
 
 | Feld | Bedeutung | Gesetzt von |
 |---|---|---|
-| `checkNodeIds`, `checkEdgeIds` | Markierung der Diagramm-Prüfung (gelb) und „ganzes Netz auswählen“ | `DiagramCheckPage`, `EditableWire` |
+| `checkNodeIds`, `checkEdgeIds` | Markierung der Diagramm-Prüfung (gelb) und „ganzes Netz auswählen“ | `DiagramCheckPage`, `WireToolbar` |
 | `simulationNodeIds`, `simulationHandleIds`, `simulationEdgeIds` | Markierung eines Simulationsbefunds (blau), Pins je Knoten | `SimulationPage` |
 | `componentUpdateEdgeIds` | Leitungen, deren Ende sich durch ein Komponenten-Update verschoben hat (pink) | `App.tsx` |
 | `infoNodeIdsOfSelectedWire` | Info-Felder der einen ausgewählten Leitung | `App.tsx` (`onSelectionChange`) |
 | `wireIdsOfSelectedInfoNode` | Leitung des einen ausgewählten Info-Felds | `App.tsx` (`onSelectionChange`) |
-| `connectionStart` | Startpin einer Verbindung über die Knoten-Werkzeugleiste | `GeneralComponent` |
-| `activeWirePoint` | Eckpunkt, der gerade gezogen wird | `EditableWire` |
+| `connectionStart` | Startpin einer Verbindung über die Knoten-Werkzeugleiste | `ComponentToolbar` |
 
 Lötpunkte erhalten keine Knotenmarkierung von Prüfung oder Simulation, wohl aber Pinmarkierungen.
 
 ## Lesen
 
-Knoten und Leitungen lesen nur ihren eigenen Wert (`useNodeMarks(id)`, `useWireMarks(id)`, `useActiveWirePointIndex(id)`). Ein Element rendert neu, wenn sich sein Wert ändert, nicht bei jeder Markierung. Setzer behalten das bisherige Mengen-Objekt, wenn sich der Inhalt nicht ändert.
+Knoten und Leitungen lesen nur ihren eigenen Wert (`useNodeMarks(id)`, `useWireMarks(id)`). Ein Element rendert neu, wenn sich sein Wert ändert, nicht bei jeder Markierung. Setzer behalten das bisherige Mengen-Objekt, wenn sich der Inhalt nicht ändert.
 
 ## Lebensdauer
 

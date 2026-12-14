@@ -263,7 +263,7 @@ Beim Verkuerzen muessen repeated Handles mit `repeatIndex >= nextNodeLength` ent
 
 ## Implementierungsstand
 
-- `GeneralComponent.tsx` nutzt eine gemeinsame `resizeComponentToLength(...)`-Funktion fuer Toolbar-Buttons und Drag-Resizer.
+- Toolbar-Buttons (`general/ComponentToolbar.tsx`) und Drag-Resizer (`general/ResizeHandle.tsx`) nutzen dieselbe `resizeComponentToLength(...)`-Funktion aus `general/useComponentResize.ts` (seit WR8).
 - Der Drag-Resizer wird nur bei `componentEditActive && resizableX` gerendert und verwendet `nopan nodrag`.
 - Die Griffposition, Cursor-Richtung und Projektion sind fuer die Rotationen `0`, `90`, `180` und `270` umgesetzt.
 - Pointer-Bewegungen werden zoom-korrigiert auf `nodeBasicSizeX`-Schritte gerundet; `N >= 1` bleibt erzwungen.

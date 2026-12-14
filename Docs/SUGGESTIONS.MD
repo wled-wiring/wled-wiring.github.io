@@ -13,7 +13,6 @@ Sammlung offener Vorschläge zum Konzept und zur Umsetzung, die noch nicht freig
 
 ## Architektur
 
-- **Bedienkomponenten (I-16 bis I-20, I-08):** Leitungseditor nur für die ausgewählte Leitung mit Pointer-Capture; Leitungs-Werkzeugleiste auf `EdgeToolbar`; `GeneralComponent` und `EditableWire.tsx` in Darstellung und Bedienteil aufteilen.
 - **Nach Bedarf (I-06, I-19, I-21, I-09):** Raster des Pfadfinders einmal je Verbindungsvorgang, eine gemeinsame Drehfunktion für Komponenten, kleineres Bundle (Katalog nachladen, Prüfung und Simulation per `import()`).
 
 ## Regeln

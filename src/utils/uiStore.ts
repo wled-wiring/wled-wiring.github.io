@@ -10,8 +10,6 @@ export type IdSet = ReadonlySet<string>;
 
 export type ConnectionStart = { nodeId: string; handleId: string };
 
-export type ActiveWirePoint = { edgeId: string; index: number };
-
 // A solder joint between two wires was removed: the remaining wire keeps keptId, removedId is gone.
 export type WireMerge = { keptId: string; removedId: string };
 
@@ -30,7 +28,6 @@ type MarkSets = {
 
 type UiState = MarkSets & {
   connectionStart: ConnectionStart | null;
-  activeWirePoint: ActiveWirePoint | null;
   setCheckMarks: (nodeIds: Iterable<string>, edgeIds: Iterable<string>) => void;
   setSimulationMarks: (
     nodeIds: Iterable<string>,
@@ -40,7 +37,6 @@ type UiState = MarkSets & {
   setComponentUpdateEdgeIds: (edgeIds: Iterable<string>) => void;
   setSelectionMarks: (infoNodeIds: Iterable<string>, wireIds: Iterable<string>) => void;
   setConnectionStart: (start: ConnectionStart | null) => void;
-  setActiveWirePoint: (point: ActiveWirePoint | null) => void;
   applyWireMerges: (merges: readonly WireMerge[]) => void;
   reset: () => void;
 };
@@ -86,7 +82,6 @@ const mergeIds = (ids: IdSet, merges: readonly WireMerge[]) => {
 export const useUiStore = create<UiState>((set) => ({
   ...initialMarks(),
   connectionStart: null,
-  activeWirePoint: null,
   setCheckMarks: (nodeIds, edgeIds) => set((state) => ({
     checkNodeIds: nextSet(state.checkNodeIds, nodeIds),
     checkEdgeIds: nextSet(state.checkEdgeIds, edgeIds),
@@ -111,7 +106,6 @@ export const useUiStore = create<UiState>((set) => ({
     wireIdsOfSelectedInfoNode: nextSet(state.wireIdsOfSelectedInfoNode, wireIds),
   })),
   setConnectionStart: (connectionStart) => set({ connectionStart }),
-  setActiveWirePoint: (activeWirePoint) => set({ activeWirePoint }),
   // Marks of a removed wire go to the wire it was merged into (as the data flags did before).
   applyWireMerges: (merges) => {
     if (merges.length === 0) return;
@@ -122,7 +116,7 @@ export const useUiStore = create<UiState>((set) => ({
     }));
   },
   // A different diagram was loaded.
-  reset: () => set({ ...initialMarks(), connectionStart: null, activeWirePoint: null }),
+  reset: () => set({ ...initialMarks(), connectionStart: null }),
 }));
 
 // Selectors for single elements: a node or wire re-renders only when its own value changes.
@@ -141,8 +135,3 @@ export const useWireMarks = (edgeId: string) => {
   const correspondingInfoNodeSelected = useUiStore((state) => state.wireIdsOfSelectedInfoNode.has(edgeId));
   return { checkHighlighted, simulationHighlighted, componentUpdateHighlighted, correspondingInfoNodeSelected };
 };
-
-// Index of the dragged corner point of this wire, or -1.
-export const useActiveWirePointIndex = (edgeId: string) => useUiStore((state) => (
-  state.activeWirePoint?.edgeId === edgeId ? state.activeWirePoint.index : -1
-));
