@@ -112,9 +112,8 @@ import {
   writeReactFlowAutosave,
 } from './utils/autosaveStorage.ts';
 import { useAutosaveSettingsStore } from './utils/autosaveSettingsStore.ts';
-import { useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
+import { currentDiagram, useDiagramSaveStatusStore } from './utils/diagramSaveStatusStore.ts';
 import { ENABLE_DIAGRAM_AUTOSAVE } from './utils/autosaveFeatureFlags.ts';
-import { createDiagramSaveFingerprint } from './utils/diagramSaveFingerprint.ts';
 import { getShareStoreRawUrl, isShareStoreId, isStoreExamplePath } from './utils/shareStore.ts';
 import { isSharedComponentPackagePayload, type SharedComponentPackagePayload } from './components/catalog/sharedComponentPackage.ts';
 import { saveLocalPackage, listLocalPackages } from './components/catalog/localComponentStorage.ts';
@@ -141,7 +140,6 @@ const defaultEdgeOptions = {
 const snapGrid: [number, number] = [1, 1];
 
 const COMPONENT_UPDATE_NOTIFICATION_KEY = 'component-update-moved-wires';
-const DIRTY_TRACKING_DELAY_MS = 300;
 
 const ComponentEditorApp = lazy(() => import('./editor/EditorApp.tsx'));
 
@@ -460,11 +458,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     }
 
     if(options?.markSaved) {
-      markDiagramSaved(createDiagramSaveFingerprint(
-        flow.nodes as Node<ComponentDataType>[],
-        flow.edges as Edge<EdgeDataType>[],
-        flow.checkSettings,
-      ));
+      markDiagramSaved(currentDiagram());
     }
   }, [
     askForComponentTemplateUpdates,
@@ -729,16 +723,12 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
       },
       onCancel: () => {
         clearAutosave();
-        markDiagramSaved(createDiagramSaveFingerprint(
-          nodes as Node<ComponentDataType>[],
-          edges as Edge<EdgeDataType>[],
-          diagramCheckSettings,
-        ));
+        markDiagramSaved(currentDiagram());
         setAutosaveReady(true);
       },
     });
 
-  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t, componentLink, diagramCheckSettings, edges, nodes]);
+  }, [applyImportedFlow, autosaveEnabled, link, markDiagramSaved, modalApi, t, componentLink]);
 
   const saveAutosaveNow = useCallback(() => {
     if(!ENABLE_DIAGRAM_AUTOSAVE) return;
@@ -762,40 +752,29 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     return () => window.clearTimeout(timeout);
   }, [autosaveEnabled, autosaveReady, diagramCheckSettings, edges, nodes, saveAutosaveNow]);
 
-  // The save fingerprint serializes the whole diagram. The baseline after loading is taken at once, as
-  // before (each state change of the loading consumes its marker). Ordinary edits are compared once the
-  // changes have settled (e.g. at the end of a drag), not on every intermediate state.
+  // Unsaved changes: each state change of a loading takes the new state as the saved one (it consumes its
+  // marker); every later change is compared with that state.
   useEffect(() => {
     if(!autosaveReady) return;
 
-    const currentFingerprint = () => createDiagramSaveFingerprint(
-      nodes as Node<ComponentDataType>[],
-      edges as Edge<EdgeDataType>[],
-      diagramCheckSettings,
-    );
-
     if(!diagramDirtyTrackingReadyRef.current) {
       diagramDirtyTrackingReadyRef.current = true;
-      markDiagramSaved(currentFingerprint());
+      markDiagramSaved(currentDiagram());
       return;
     }
 
     if(skipNextDirtyMarkRef.current) {
       skipNextDirtyMarkRef.current = false;
-      markDiagramSaved(currentFingerprint());
+      markDiagramSaved(currentDiagram());
       return;
     }
 
     if(importedFlowBaselineSettlingRef.current) {
-      markDiagramSaved(currentFingerprint());
+      markDiagramSaved(currentDiagram());
       return;
     }
 
-    const timeout = window.setTimeout(() => {
-      updateDiagramDirtyStatus(currentFingerprint());
-    }, DIRTY_TRACKING_DELAY_MS);
-
-    return () => window.clearTimeout(timeout);
+    updateDiagramDirtyStatus(currentDiagram());
   }, [autosaveReady, diagramCheckSettings, edges, markDiagramSaved, nodes, updateDiagramDirtyStatus]);
 
   useEffect(() => {
