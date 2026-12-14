@@ -1,7 +1,6 @@
 import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
 import {Rect, ReactFlowInstance, type Edge, type Node} from '@xyflow/react';
 import {EdgeDataType, DirectionType, HandleDataType, XYPoint, ComponentDataType} from '../types';
-import {splitSectionsAtHandles} from '../diagram/physLengths';
 
 export type nearestPoint = {
   pType: undefined | "edge" | "corner";
@@ -408,21 +407,6 @@ function colorStringToRgbString(color: string):  string | undefined {
     const dirIndex = (postype === "left") ? 0 : ((postype === "top") ? 1 : ((postype === "right") ? 2 : 3));
     return dirArray[dirIndex + rotation / 90];
   }
-
-  export function stripCheckAndDivideIfMiddleConnection(reactFlow: ReactFlowInstance, handleAndNodeArray: Array<{thisParamsNodeID:string, thisParamsHandleID:string}>){
-    // Both ends of one wire can be on the same strip: one update per node.
-    const handleIdsByNode = new Map<string, string[]>();
-    handleAndNodeArray.forEach(({thisParamsNodeID, thisParamsHandleID}) => {
-      handleIdsByNode.set(thisParamsNodeID, [...(handleIdsByNode.get(thisParamsNodeID) ?? []), thisParamsHandleID]);
-    });
-
-    handleIdsByNode.forEach((handleIds, nodeId) => {
-      const node = reactFlow.getNode(nodeId);
-      if(!node) return;
-      const physLengths = splitSectionsAtHandles(node.data as ComponentDataType, handleIds);
-      if(physLengths) reactFlow.updateNodeData(nodeId, {physLengths});
-    });
-}
 
 // this function returns middle of the handle considering rotation, coordinates relative to node position (without border)
 export function getHandleMiddleRealPosition(node:Node, handleID:string):XYPoint {

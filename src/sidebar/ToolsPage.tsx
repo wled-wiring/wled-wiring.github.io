@@ -1,17 +1,16 @@
 import { Button, Space, Tooltip, Typography, message, Divider } from 'antd';
 import { BranchesOutlined, EditOutlined, CopyOutlined } from '@ant-design/icons';
-import { useEdges, useNodes, useReactFlow, type Edge, type Node } from '@xyflow/react';
+import { useEdges, useNodes } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
 
-import type { ComponentDataType, EdgeDataType } from '../types';
+import type { ComponentDataType } from '../types';
 import { useZustandStore } from '../utils/pathfinder_functions';
-import { rerouteAllWiresWithPathfinder } from '../utils/rotateWireRouting';
+import { rerouteAllWires } from '../diagram/diagramActions';
 import { useUndoRedo } from '../utils/undoRedo';
 import { getAllComponentDefinitions } from '../components/catalog/componentRegistry';
 
 export const ToolsPage = () => {
   const {t} = useTranslation(['main']);
-  const reactFlow = useReactFlow();
   const {takeSnapshot} = useUndoRedo();
   const [messageApi, messageContextHolder] = message.useMessage();
   const pathFindingEnabled = useZustandStore((state) => state.pathFindingEnabled);
@@ -33,14 +32,11 @@ export const ToolsPage = () => {
     : null;
   const isSelectedLocal = selectedCompDef?.source.type === 'local';
 
-  const rerouteAllWires = () => {
+  const handleRerouteAllWires = () => {
     if(disabled) return;
 
     takeSnapshot('reroute all wires');
-    reactFlow.setEdges((edges) => rerouteAllWiresWithPathfinder(
-      reactFlow.getNodes() as Node<ComponentDataType>[],
-      edges as Edge<EdgeDataType>[],
-    ));
+    rerouteAllWires();
     messageApi.open({
       type: 'success',
       content: t('sidebar.tools.rerouteAllSuccess'),
@@ -68,7 +64,7 @@ export const ToolsPage = () => {
         <Tooltip title={disabled ? disabledTooltip : t('sidebar.tools.rerouteAllTooltip')}>
           <Button
             icon={<BranchesOutlined />}
-            onClick={rerouteAllWires}
+            onClick={handleRerouteAllWires}
             disabled={disabled}
             block
           >

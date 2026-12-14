@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 
 import { ComponentDataType, edgePoint, type GeneralComponent, type TextAlignType } from '../types';
 import { setSectionLength } from '../diagram/physLengths';
-import { colorNameToRGBString, stripCheckAndDivideIfMiddleConnection} from '../utils/utils_functions';
+import { colorNameToRGBString} from '../utils/utils_functions';
 import { useZustandStore, findPathBetweenTwoHandles} from '../utils/pathfinder_functions.ts';
 import { buildUpdatedComponentData, findWiresMovedByComponentUpdate, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
 import { useComponentUpdateRequestStore } from '../utils/componentUpdateRequestStore.ts';
@@ -24,7 +24,16 @@ import { createRepeatedHandle } from '../utils/repeatedHandles.ts';
 import { useUndoRedo } from '../utils/undoRedo.tsx';
 import { useMultipleElementsSelected } from '../utils/useMultipleElementsSelected.ts';
 import { createElementId, nextWireZIndex } from '../utils/elementIds.ts';
-import { rotateComponentWires } from '../utils/rotateWireRouting.ts';
+import {
+    addComponent,
+    addWire,
+    deleteElements,
+    replaceComponentData,
+    resizeComponent,
+    rotateComponent as rotateComponentInDiagram,
+    updateComponent,
+    updateComponentAndDisconnect,
+} from '../diagram/diagramActions.ts';
 import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags.ts';
 import { wirePhysicalDefaultsForConnection } from '../wires/wireDefaults.ts';
 import {
@@ -218,39 +227,14 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         const nextWidth=size?Math.ceil(size.width):undefined;
         const nextHeight=size?Math.ceil(size.height):undefined;
 
-        reactFlowInstance.updateNode(id, (node) => {
-            const currentData=node.data as ComponentDataType;
-            const nextData={...currentData, ...dataPatch};
-
-            if(nextWidth!=undefined && nextHeight!=undefined && currentData.image) {
-                nextData.image={
-                    ...currentData.image,
-                    ...dataPatch.image,
-                    width: nextWidth,
-                    height: nextHeight,
-                };
-            }
-
-            if(nextWidth==undefined || nextHeight==undefined) {
-                return {data: nextData};
-            }
-
-            return {
-                data: nextData,
-                width: nextWidth,
-                height: nextHeight,
-                measured: {
-                    ...node.measured,
-                    width: nextWidth,
-                    height: nextHeight,
-                },
-            };
-        });
+        resizeComponent(id, dataPatch, nextWidth!=undefined && nextHeight!=undefined
+            ? {width: nextWidth, height: nextHeight}
+            : undefined);
 
         if(nextWidth!=undefined && nextHeight!=undefined) {
             updateNodeInternals(id);
         }
-    }, [id, reactFlowInstance, updateNodeInternals]);
+    }, [id, updateNodeInternals]);
 
     const scheduleInfoTextUpdate = useCallback((value: string) => {
         if(infoTextSaveTimerRef.current) {
@@ -304,14 +288,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
     const rotateComponent = (newRotation: number) => {
         takeSnapshot('rotate component');
-        reactFlowInstance.updateNodeData(id, {rotation: newRotation});
-        reactFlowInstance.setEdges((edges) => rotateComponentWires({
-            nodes: reactFlowInstance.getNodes(),
-            edges,
-            nodeId: id,
-            newRotation,
-            pathFindingEnabled: useZustandStore.getState().pathFindingEnabled,
-        }));
+        rotateComponentInDiagram(id, newRotation, useZustandStore.getState().pathFindingEnabled);
         updateNodeInternals(id);
     };
 
@@ -334,6 +311,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         if(nextNodeLength==previousNodeLength) return false;
 
         let nextRepeatedHandleArray=structuredClone(currentData.repeatedHandleArray) || [];
+        const removedHandleIds=new Set<string>();
         const repeatedHandleTemplates=currentData.handles.filter((handleData)=>(handleData.repeated=="yes"));
 
         if(nextNodeLength>previousNodeLength) {
@@ -350,15 +328,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
             const removedHandles=nextRepeatedHandleArray.filter((handleData)=>(handleData.repeatIndex as number)>=nextNodeLength);
 
             if(options?.deleteRemovedHandleEdges !== false) {
-                const removedHandleIds=new Set(removedHandles.map((handleData)=>handleData.hid));
-                const edgesToDelete = reactFlowInstance.getEdges().filter((edge)=>(
-                    (edge.source==id && edge.sourceHandle!=undefined && removedHandleIds.has(edge.sourceHandle)) ||
-                    (edge.target==id && edge.targetHandle!=undefined && removedHandleIds.has(edge.targetHandle))
-                ));
-
-                edgesToDelete.forEach((edge)=>{
-                    reactFlowInstance.deleteElements({ edges: [{id: edge.id}] } );
-                });
+                removedHandles.forEach((handleData)=>removedHandleIds.add(handleData.hid));
             }
 
             nextRepeatedHandleArray=nextRepeatedHandleArray.filter((handleData)=>(handleData.repeatIndex as number)<nextNodeLength);
@@ -366,18 +336,10 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
         const positionDelta=getResizePositionDelta(previousNodeLength, nextNodeLength, currentData.rotatable?currentData.rotation:0);
 
-        reactFlowInstance.updateNode(id, (node) => ({
-            ...node,
-            position: {
-                x: node.position.x+positionDelta.x,
-                y: node.position.y+positionDelta.y,
-            },
-            data: {
-                ...node.data,
-                nodeLength: nextNodeLength,
-                repeatedHandleArray: nextRepeatedHandleArray.length>0 ? nextRepeatedHandleArray : undefined,
-            },
-        }));
+        updateComponentAndDisconnect(id, {
+            nodeLength: nextNodeLength,
+            repeatedHandleArray: nextRepeatedHandleArray.length>0 ? nextRepeatedHandleArray : undefined,
+        }, removedHandleIds, positionDelta);
         updateNodeInternals(id);
         return true;
     }, [getResizePositionDelta, id, nodeBasicSizeX, reactFlowInstance, updateNodeInternals]);
@@ -762,11 +724,11 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
     const updateLedSimulationOption = (key: LedStripSimulationOptionKey, value: string) => {
         takeSnapshot('update led simulation options');
-        reactFlowInstance.updateNodeData(id, {
+        updateComponent(id, {
             ledSimulationOptionValues: {
                 ...compData.ledSimulationOptionValues,
                 [key]: value,
-            },
+            } as ComponentDataType['ledSimulationOptionValues'],
         });
     };
 
@@ -876,7 +838,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
     const updateAnalogLedSimulationValue = (key: string, value: number | string) => {
         takeSnapshot('update analog LED simulation options');
-        reactFlowInstance.updateNodeData(id, {
+        updateComponent(id, {
             analogLedSimulationValues: {
                 ...compData.analogLedSimulationValues,
                 [key]: value,
@@ -920,7 +882,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                 })
                             );
                             takeSnapshot('reset analog LED simulation defaults');
-                            reactFlowInstance.updateNodeData(id, {
+                            updateComponent(id, {
                                 analogLedSimulationValues: defaults,
                             });
                         }}
@@ -1197,7 +1159,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
         const updatedComponentData = buildUpdatedComponentData(compData, componentTemplateData);
         const nodeBefore = reactFlowInstance.getNode(id);
         // replace: the update drops the remembered "skip" marker
-        reactFlowInstance.updateNodeData(id, updatedComponentData, { replace: true });
+        replaceComponentData(id, updatedComponentData);
         updateNodeInternals(id);
         if(nodeBefore) {
             requestWireHighlight(findWiresMovedByComponentUpdate(
@@ -1406,13 +1368,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     targetHandle: value as string,
                 } as Edge;
                 takeSnapshot('connect wire from pin menu');
-                reactFlowInstance.addEdges(edge);
-
-                // check if middle handle of a led strip is used and therefore it must be phyically divided
-                let handleAndNodeArray=[] as Array<{thisParamsNodeID:string, thisParamsHandleID: string}>;
-                if(startNodeID && startNodeHid) handleAndNodeArray.push({thisParamsNodeID:startNodeID, thisParamsHandleID: startNodeHid});
-                if(id && value) handleAndNodeArray.push({thisParamsNodeID:id, thisParamsHandleID: value});
-                stripCheckAndDivideIfMiddleConnection(reactFlowInstance, handleAndNodeArray);
+                addWire(edge);
 
                 setOpenCloseConnection(false);
                 messageApi.open({
@@ -1498,7 +1454,8 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
             >
                 <button
                     onClick={()=>{
-                        reactFlowInstance.deleteElements({ nodes: [{id: id}] });
+                        takeSnapshot('delete');
+                        deleteElements({ nodeIds: [id] });
                     }}
                 ><DeleteOutlined/></button>
             </Tooltip>
@@ -1518,7 +1475,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                     .reduce((partialSum, a) => partialSum + (a.length || 0), 0)}]
                             }
                             newNode.selected=false;
-                            reactFlowInstance.addNodes(newNode);
+                            addComponent(newNode);
                         }
                     }}
                 ><CopyOutlined/></button>
@@ -1664,7 +1621,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     const newHandles=structuredClone(compData.handles);
                     newHandles[0].borderColor=color;
                     newHandles[0].changeColorAutomatically=false;
-                    reactFlowInstance.updateNodeData(id, {handles: newHandles});
+                    updateComponent(id, {handles: newHandles});
                     setOpenColorPicker(false);
                   }}
                   style={{zoom: 1}}
@@ -1686,7 +1643,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     }}
                     //format={"rgb"}
                     onChange={(_,color)=>{
-                        reactFlowInstance.updateNodeData(id, {color: color});
+                        updateComponent(id, {color: color});
                     }}
                     style={{zoom: 1}}
                     />
@@ -1707,7 +1664,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     }}
                     //format={"rgb"}
                     onChange={(_,color)=>{
-                        reactFlowInstance.updateNodeData(id, {textColor: color});
+                        updateComponent(id, {textColor: color});
                     }}
                     style={{zoom: 1}}
                     />
@@ -1722,7 +1679,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     <button
                     onClick={()=>{
                         takeSnapshot('update component fill');
-                        reactFlowInstance.updateNodeData(id, {onlyBorder: false});
+                        updateComponent(id, {onlyBorder: false});
                         updateNodeInternals(id);
                     }}
                     ><BorderOutlined /></button>
@@ -1736,7 +1693,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         <button
                         onClick={()=>{
                             takeSnapshot('update component fill');
-                            reactFlowInstance.updateNodeData(id, {onlyBorder: true});
+                            updateComponent(id, {onlyBorder: true});
                             updateNodeInternals(id);
                         }}
                     ><XFilled /></button>
@@ -1750,7 +1707,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                     <button
                         onClick={()=>{
                             takeSnapshot('update text style');
-                            reactFlowInstance.updateNodeData(id, {infoTextBold: !infoTextBold});
+                            updateComponent(id, {infoTextBold: !infoTextBold});
                         }}
                         style={{
                             backgroundColor: infoTextBold ? "#e6f4ff" : undefined,
@@ -1770,7 +1727,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         options={infoTextAlignOptions}
                         onChange={(value)=>{
                             takeSnapshot('update text alignment');
-                            reactFlowInstance.updateNodeData(id, {infoTextAlign: value as TextAlignType});
+                            updateComponent(id, {infoTextAlign: value as TextAlignType});
                         }}
                     />
                 </Tooltip>
@@ -1791,7 +1748,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         }}
                         onChange={(value)=>{
                             takeSnapshot('update text font');
-                            reactFlowInstance.updateNodeData(id, {infoTextFontFamily: value});
+                            updateComponent(id, {infoTextFontFamily: value});
                         }}
                     />
                 </Tooltip>
@@ -1815,7 +1772,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                             takeSnapshot('update text size');
                         }}
                         onChange={(value)=>{
-                            reactFlowInstance.updateNodeData(id, {infoTextSize: value || 12});
+                            updateComponent(id, {infoTextSize: value || 12});
                         }}
                     />
                 </Tooltip>
@@ -1838,7 +1795,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
 
                     if(!compData.image) return;
 
-                    reactFlowInstance.updateNodeData(id, {
+                    updateComponent(id, {
                         image: {
                             ...compData.image,
                             width,
@@ -2158,7 +2115,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                         }}
                         onChange={(value)=>{
                             const physLengths=setSectionLength(compData.physLengths, index, value || 0);
-                            reactFlowInstance.updateNodeData(id, {physLengths: physLengths});
+                            updateComponent(id, {physLengths: physLengths});
                         }}
                     />
                     <div>&nbsp;&rarr;</div>
@@ -2286,7 +2243,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                     if(inputFields!=undefined) {
                                         const index=inputFields?.findIndex(e=>(e.technicalID==inputFieldData.technicalID));
                                         inputFields[index].value=value || 0;
-                                        reactFlowInstance.updateNodeData(id, {inputFields: inputFields});
+                                        updateComponent(id, {inputFields: inputFields});
                                     }
                                 }}
                             />
@@ -2353,8 +2310,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                     if(selectFields!=undefined) {
                                         const index=selectFields?.findIndex(e=>(e.technicalID==selectFieldData.technicalID));
                                         selectFields[index].selectedValue=parseFloat(value) || 0;
-                                        reactFlowInstance.updateNodeData(id, {selectFields: selectFields});
-                                        // delete edges that will be invisible if handles will be hidden
+                                        // hidden handles lose their wires
                                         const handlesBeHidden=combinedHandlesArray.filter((handleData) => {
                                             const conditions = handleData.hideConditions?.filter((cond)=>cond.selectHID==selectFields[index].technicalID);
                                             let retval=false;
@@ -2363,15 +2319,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                                             });
                                             return retval;
                                         });
-                                        //console.log(handlesBeHidden);
-                                        handlesBeHidden.map((handle)=>{
-                                            reactFlowInstance.getNodeConnections({nodeId: id, type: "source"}).filter((h)=>(h.sourceHandle==handle.hid)).map((edge)=>{  
-                                                reactFlowInstance.deleteElements({ edges: [{id: edge.edgeId}] });
-                                            })
-                                            reactFlowInstance.getNodeConnections({nodeId: id, type: "target"}).filter((h)=>(h.targetHandle==handle.hid)).map((edge)=>{  
-                                                reactFlowInstance.deleteElements({ edges: [{id: edge.edgeId}] });
-                                            })
-                                        });
+                                        updateComponentAndDisconnect(id, {selectFields: selectFields}, new Set(handlesBeHidden.map((handle)=>handle.hid)));
 
                                         // update required!! reason: handles that hide if option is not selected
                                         updateNodeInternals(id);

@@ -166,6 +166,7 @@ describe('source guard', () => {
     const readers = sourceFiles('src').filter((file) => /\.(startXY|endXY)\b/.test(read(file))).sort();
     expect(readers).toEqual([
       'src/App.tsx', // writes the endpoints of new wires
+      'src/diagram/diagramActions.ts', // passes the endpoints of a new wire on
       'src/diagram/wireSplit.ts', // writes the endpoints of the new wire to a solder joint
       'src/simulation/SimulationOverlay.tsx', // fallback after getRenderedWireEndpoint
       'src/utils/nodeMoveSnap.ts', // snapshot from createOrthogonalWireDragSnapshot (computed)
@@ -176,7 +177,6 @@ describe('source guard', () => {
       'src/utils/utils_functions.ts', // getNearestEdgePoint: ConnectionLine passes computed endpoints
       'src/utils/wireMerge.ts', // computed at collapseMergeableSolderJoints entry
       'src/wires/ConnectionLine.tsx', // route results
-      'src/wires/EditableWire.tsx', // copies for the segment drag (computed again in the helpers)
       'src/wires/wireGeometry.ts', // the geometry itself (fallback for unknown pins)
     ]);
   });

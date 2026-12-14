@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useReactFlow, type Edge, type Node } from '@xyflow/react';
+import { deselect } from '../diagram/diagramActions';
 import { Alert, Button, Collapse, Empty, Flex, List, Modal, Segmented, Space, Tag, Typography, theme, type CollapseProps } from 'antd';
 import { SafetyCertificateOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -85,22 +86,9 @@ export const DiagramCheckPage = ({ isOpen }: DiagramCheckPageProps) => {
   const clearHighlights = useCallback(() => {
     // Marked elements that are also selected lose the selection (as before WR5).
     const { checkNodeIds, checkEdgeIds, setCheckMarks } = useUiStore.getState();
-    if (checkNodeIds.size > 0) {
-      reactFlow.setNodes((nodes) => (
-        nodes.some((node) => node.selected && checkNodeIds.has(node.id))
-          ? nodes.map((node) => (node.selected && checkNodeIds.has(node.id) ? { ...node, selected: false } : node))
-          : nodes
-      ));
-    }
-    if (checkEdgeIds.size > 0) {
-      reactFlow.setEdges((edges) => (
-        edges.some((edge) => edge.selected && checkEdgeIds.has(edge.id))
-          ? edges.map((edge) => (edge.selected && checkEdgeIds.has(edge.id) ? { ...edge, selected: false } : edge))
-          : edges
-      ));
-    }
+    deselect(checkNodeIds, checkEdgeIds);
     setCheckMarks([], []);
-  }, [reactFlow]);
+  }, []);
 
   const highlightTargets = useCallback((targets: DiagramCheckTarget[] = []) => {
     const solderJointIds = new Set(reactFlow.getNodes()

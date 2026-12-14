@@ -62,6 +62,24 @@ export const splitSectionsAtHandles = (
   return changed ? [...sections] : null;
 };
 
+/** Nodes with the sections split at the given pins (both ends of one wire can be on the same strip). */
+export const splitStripsAtPins = (
+  nodes: Node[],
+  pins: readonly {nodeId: string; handleId: string}[],
+): Node[] => {
+  let changed = false;
+  const result = nodes.map((node) => {
+    const handleIds = pins.filter((pin) => pin.nodeId === node.id).map((pin) => pin.handleId);
+    if(handleIds.length === 0) return node;
+    const physLengths = splitSectionsAtHandles(node.data as ComponentDataType, handleIds);
+    if(!physLengths) return node;
+    changed = true;
+    return {...node, data: {...node.data, physLengths}};
+  });
+
+  return changed ? result : nodes;
+};
+
 // A section whose start pins have no wire left is joined with the section before it.
 const joinUnconnectedSections = (node: Node, remainingEdges: readonly Edge[]): Node => {
   const data = node.data as ComponentDataType;
