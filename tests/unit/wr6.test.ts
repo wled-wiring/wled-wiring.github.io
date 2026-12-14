@@ -166,6 +166,7 @@ describe('source guard', () => {
     const readers = sourceFiles('src').filter((file) => /\.(startXY|endXY)\b/.test(read(file))).sort();
     expect(readers).toEqual([
       'src/App.tsx', // writes the endpoints of new wires
+      'src/diagram/wireSplit.ts', // writes the endpoints of the new wire to a solder joint
       'src/simulation/SimulationOverlay.tsx', // fallback after getRenderedWireEndpoint
       'src/utils/nodeMoveSnap.ts', // snapshot from createOrthogonalWireDragSnapshot (computed)
       'src/utils/orthogonalWireRouting.ts', // same snapshot

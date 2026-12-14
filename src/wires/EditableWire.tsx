@@ -40,6 +40,7 @@ import { routeWireWithPathfinder } from "../utils/rotateWireRouting.ts";
 import { useSimulationResultStore } from "../simulation/simulationResultStore.ts";
 import { createElementId } from "../utils/elementIds.ts";
 import { useActiveWirePointIndex, useUiStore, useWireMarks } from "../utils/uiStore.ts";
+import { insertCornerPoint, setCornerPoint } from "../diagram/cornerPoints.ts";
 import { createWireGeometry, withComputedWireEndpoints } from "./wireGeometry.ts";
 import { drawWire } from "./wireJumps.ts";
 import { useWireDrawing, useWireGeometry } from "./useWireLayout.ts";
@@ -482,15 +483,29 @@ export default function EditableWire ({
         y: edgeSegmentsArray[index+1].segmentTargetY,
       };
       const snappedPosition = snapPointToLine(position, previousPoint, nextPoint, snaparea);
-      (new_edge.data?.edgePoints  as Array<edgePoint>)[index] = {
-        x: snappedPosition.x,
-        y: snappedPosition.y,
-      };
-      reactFlowInstance.updateEdge(id, new_edge);
+      reactFlowInstance.updateEdge(id, {
+        data: {
+          ...new_edge.data,
+          edgePoints: setCornerPoint((new_edge.data as EdgeDataType).edgePoints, index, snappedPosition),
+        },
+      });
     }
 
     //console.log("moved to x="+String(position.x)+" and y="+String(position.y) + ", eventX="+String(event.clientX)+", eventY="+String(event.clientY));
    }
+
+  // A segment midpoint was pressed: it becomes a corner point and is dragged.
+  const addWirePoint = (index: number, point: edgePoint) => {
+    setNotMooved(false);
+    takeSnapshot('add wire point');
+    const edge = reactFlowInstance.getEdge(id);
+    if(edge?.data == null) return;
+
+    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
+    reactFlowInstance.updateEdge(id, {
+      data: {...edge.data, edgePoints: insertCornerPoint((edge.data as EdgeDataType).edgePoints, index, point)},
+    });
+  };
 
   const startSegmentDrag = ({
     clientX,
@@ -1822,44 +1837,13 @@ export default function EditableWire ({
                 }}
                 onMouseDown={(event) => {
                   if(event.button !== 0) return;
-                  setNotMooved(false);
-                  takeSnapshot('add wire point');
-                  const edge = reactFlowInstance.getEdge(id);
-                  //console.log("OnMouseDown Middle Edge id="+id);
-                  const new_edge=edge;
-
-                  if(new_edge?.data != null) {
-                    if(new_edge.data?.edgePoints == null) {
-                      Object.assign(new_edge.data, {edgePoints: [] as Array<edgePoint>});
-                    }
-                    (new_edge.data?.edgePoints as Array<edgePoint>).splice(index, 0, {
-                      x: labelX,
-                      y: labelY,
-                    });
-                    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
-                    reactFlowInstance.updateEdge(id, new_edge);
-                  }
+                  addWirePoint(index, {x: labelX, y: labelY});
                 }}
                 onTouchStart={(event) => {
                   const touch = event.touches[0];
                   if(!touch) return;
                   event.preventDefault();
-                  setNotMooved(false);
-                  takeSnapshot('add wire point');
-                  const edge = reactFlowInstance.getEdge(id);
-                  const new_edge=edge;
-
-                  if(new_edge?.data != null) {
-                    if(new_edge.data?.edgePoints == null) {
-                      Object.assign(new_edge.data, {edgePoints: [] as Array<edgePoint>});
-                    }
-                    (new_edge.data?.edgePoints as Array<edgePoint>).splice(index, 0, {
-                      x: labelX,
-                      y: labelY,
-                    });
-                    useUiStore.getState().setActiveWirePoint({edgeId: id, index});
-                    reactFlowInstance.updateEdge(id, new_edge);
-                  }
+                  addWirePoint(index, {x: labelX, y: labelY});
                 }}
               >
               

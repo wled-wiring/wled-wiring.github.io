@@ -15,6 +15,7 @@ import { Handle, NodeProps, NodeToolbar, Position,
 import { useTranslation } from "react-i18next";
 
 import { ComponentDataType, edgePoint, type GeneralComponent, type TextAlignType } from '../types';
+import { setSectionLength } from '../diagram/physLengths';
 import { colorNameToRGBString, stripCheckAndDivideIfMiddleConnection} from '../utils/utils_functions';
 import { useZustandStore, findPathBetweenTwoHandles} from '../utils/pathfinder_functions.ts';
 import { buildUpdatedComponentData, findWiresMovedByComponentUpdate, getComponentTemplateData, getComponentUpdateChanges } from '../utils/componentTemplateUpdates.ts';
@@ -2156,8 +2157,7 @@ export function GeneralComponent({id, data, selected, dragging, width, height}:N
                             takeSnapshot('update physical length');
                         }}
                         onChange={(value)=>{
-                            const physLengths=(compData.physLengths || [{startIndex: 0, length:undefined}]);
-                            physLengths[index].length=(value || 0);
+                            const physLengths=setSectionLength(compData.physLengths, index, value || 0);
                             reactFlowInstance.updateNodeData(id, {physLengths: physLengths});
                         }}
                     />

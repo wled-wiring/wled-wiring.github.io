@@ -5,7 +5,7 @@ import { DndProvider } from 'react-dnd-multi-backend'
 import { HTML5toTouch } from 'rdndmb-html5-to-touch'
 import { useDrop } from 'react-dnd';
 
-import { type HandleDataType, PhysLengthType, ItemTypes, ComponentDataType, EdgeDataType} from './types';
+import { ItemTypes, ComponentDataType, EdgeDataType} from './types';
 import "./i18n"
 import LocaleSwitcher from "./utils/LocaleSwitcher";
 import { triggerWiringDesignerOpenCounter } from './utils/openCounter.ts';
@@ -49,6 +49,8 @@ import {
   type DiagramSnapshot,
 } from './utils/undoRedo.tsx';
 
+import {joinSectionsAfterWireDelete} from './diagram/physLengths';
+import {createBranchWire, splitWireAtPoint} from './diagram/wireSplit';
 import {getRenderedWireEndpoint, postypeToAdjustedXYConn, stripCheckAndDivideIfMiddleConnection} from "./utils/utils_functions.ts";
 
 import { getComponentTemplate } from './components/catalog/componentRegistry.ts';
@@ -1043,7 +1045,8 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
 
       if(retval.pType!=undefined) {
         const solderJointTemplate = getComponentTemplate('SolderJoint');
-        if(!solderJointTemplate) return;
+        const hitWire = edges.find((edge)=>(edge.id==retval.edgeID));
+        if(!solderJointTemplate || !hitWire) return;
         undoRedo.takeSnapshot('connect wire to existing wire');
         // put SolderJoint node at this position
         const type='general-component-type';
@@ -1055,43 +1058,17 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
         };
         (newNode.data as ComponentDataType).handles[0].borderColor = retval.color;
         setNodes((nds) => nds.concat(newNode));
-        //divide existing edge into two parts
-        // first add new edge
-        let newEdge=structuredClone(edges.find((edge)=>(edge.id==retval.edgeID))) as Edge;
-        newEdge.id=createElementId();
-        newEdge.zIndex=nextWireZIndex(edges);
-        newEdge.source=newNode.id;
-        newEdge.sourceHandle=(newNode.data as ComponentDataType).handles[0].hid;
-        const startEdgePointIndex=(retval.pType=="edge")?retval.segmentNumber:retval.segmentNumber+1;
-        const totalEdgePointAlt=(newEdge.data as EdgeDataType).edgePoints.length;
-        if(startEdgePointIndex>totalEdgePointAlt) {
-          (newEdge.data as EdgeDataType).edgePoints=[];
-        } else {
-          (newEdge.data as EdgeDataType).edgePoints=(newEdge.data as EdgeDataType).edgePoints.slice(startEdgePointIndex,totalEdgePointAlt);
-        }
-        (newEdge.data as EdgeDataType).startXY={x:retval.x, y:retval.y};
-        setEdges((edg)=>edg.concat(newEdge));
-        // shorten existing edge
-
-        let updatedEdge=structuredClone(edges.find((edge)=>(edge.id==retval.edgeID))) as Edge;
-        updatedEdge.target=newNode.id;
-        updatedEdge.targetHandle=(newNode.data as ComponentDataType).handles[0].hid;
-        const endEdgePointIndex=(retval.pType=="edge")?retval.segmentNumber:retval.segmentNumber;
-        if(endEdgePointIndex<=0) {
-          (updatedEdge.data as EdgeDataType).edgePoints=[];
-        } else {
-          (updatedEdge.data as EdgeDataType).edgePoints=(updatedEdge.data as EdgeDataType).edgePoints.slice(0,endEdgePointIndex);
-        }
-        (updatedEdge.data as EdgeDataType).endXY={x:retval.x, y:retval.y};
-        reactFlow.updateEdge(retval.edgeID,updatedEdge);
-
-        // and at the end new edge with modified connection
-        let veryNewEdge=structuredClone(updatedEdge);
-        veryNewEdge.id=createElementId();
-        veryNewEdge.zIndex=newEdge.zIndex+1;
-        (veryNewEdge.data as EdgeDataType).edgePoints=[];
-        veryNewEdge.source=connectionState.fromNode?.id || "";
-        veryNewEdge.sourceHandle=connectionState.fromHandle?.id || "";
+        // divide the existing wire at the solder joint
+        const joint = {nodeId: newNode.id, handleId: (newNode.data as ComponentDataType).handles[0].hid};
+        const continuationZIndex = nextWireZIndex(edges);
+        const {first, continuation} = splitWireAtPoint(
+          hitWire,
+          {pType: retval.pType, x: retval.x, y: retval.y, segmentNumber: retval.segmentNumber},
+          joint,
+          createElementId(),
+          continuationZIndex,
+        );
+        // and a new wire from the pin to the joint
         const sourceDirection = endpointLineDirection(
           connectionState.fromNode ?? undefined,
           sourceHandle,
@@ -1107,10 +1084,15 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
             undefined,
           )
           : undefined;
-        (veryNewEdge.data as EdgeDataType).startXY=routeToWire?.startXY ?? {x:fromXadapted, y:fromYadapted};
-        (veryNewEdge.data as EdgeDataType).endXY=routeToWire?.endXY ?? {x:retval.x, y:retval.y};
-        (veryNewEdge.data as EdgeDataType).edgePoints=routeToWire?.edgePoints ?? edgePoints;
-        setEdges((edg)=>edg.concat(veryNewEdge));
+        const branch = createBranchWire(first, {
+          id: createElementId(),
+          zIndex: continuationZIndex+1,
+          from: {nodeId: connectionState.fromNode?.id || "", handleId: connectionState.fromHandle?.id || ""},
+          startXY: routeToWire?.startXY ?? {x:fromXadapted, y:fromYadapted},
+          endXY: routeToWire?.endXY ?? {x:retval.x, y:retval.y},
+          edgePoints: routeToWire?.edgePoints ?? edgePoints,
+        });
+        setEdges((current)=>[...current.map((edge)=>(edge.id===first.id ? first : edge)), continuation, branch]);
 
         handleAndNodeArray=[
             {thisParamsNodeID: connectionState.fromNode?.id,thisParamsHandleID: connectionState.fromHandle?.id}
@@ -1230,59 +1212,10 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
   }, [reactFlow]);
 
   const onDeleteNodeOrEdge: OnDelete= useCallback((params)=> {
-    // deleted edge can mean that data.physLengths[] array must be changed for the node.
-    // go for all nodes and check if in this array there are objects with startIndex for which
-    // handles in repeatedHandleArray exist but no one handle has connections
-    nodes.map((node)=>{
-      //console.log("DELETE Checking node id=",node.id);
-      const physLengths= (node.data.physLengths || [{startIndex: 0, length:undefined}]) as PhysLengthType[];
-      const objWithMaxStartIndex = (physLengths.reduce((prev, current) => (prev.startIndex > current.startIndex) ? prev : current));
-      //console.log("DELETE objWithMaxStartIndex=", objWithMaxStartIndex);
-      for(let index=1; index<=objWithMaxStartIndex.startIndex; index++) {
-        //console.log("DELETE Checking index=", index);
-        // fiter only elements with the index
-        const indexInPL = physLengths.findIndex((physLength)=>(physLength.startIndex==index));
-        //const pFiltered = physLengths.filter((physLength)=>(physLength.startIndex==index));
-        //console.log("DELETE indexInPL=", indexInPL);
-        if(indexInPL>0) {
-          // Ok, there is an element, so check if in repeatedHandleArray there are handles with this index exist
-          const repeatedHandleArray = (node.data.repeatedHandleArray || []) as Array<HandleDataType>;
-          const repeatedHandleArrayFiltered = repeatedHandleArray.filter((handleData)=>(handleData.repeatIndex===index));
-          let notConnected=true;
-          // check if there are some edges connected to this node and handle
-          //console.log("DELETE edges=", edges);
-          //console.log("DELETE edges to delete=", params.edges);
-          repeatedHandleArrayFiltered.map((handleData)=>{
-              const edgesWithoutToBeDeleted=edges.filter((edge)=>(
-                !params.edges.map(edgedel=>edgedel.id).includes(edge.id)
-              ));
-              //console.log("DELETE edges without to be deleted=", edgesWithoutToBeDeleted);
-              const edgesFiltered = edgesWithoutToBeDeleted.filter((edge)=>(
-                (edge.source==node.id && edge.sourceHandle==handleData.hid) ||
-                (edge.target==node.id && edge.targetHandle==handleData.hid))
-              );
-              //console.log("DELETE edges filtered=", edgesFiltered);
-
-              if(edgesFiltered.length>0) {
-                notConnected=false;
-              }
-          });
-          //console.log("DELETE notConnected=", notConnected);
-          if(notConnected) {
-            // TODO: adapt length and delete element indexInPL from physLengths[]
-            const length = physLengths[indexInPL-1].length;
-            if(length != undefined) {
-              physLengths[indexInPL-1].length=length+(physLengths[indexInPL].length || 0);
-            }
-            physLengths.splice(indexInPL,1);
-            reactFlow.updateNodeData(node.id, {physLengths: physLengths});
-          }
-
-        }
-      }
-  });
+    // Strip sections that lost their wire are joined with the section before.
+    const nodesWithJoinedSections = joinSectionsAfterWireDelete(nodes, edges, params.edges);
     const solderJointCollapseResult = collapseMergeableSolderJointsAfterWireDelete({
-      nodes,
+      nodes: nodesWithJoinedSections,
       edgesBeforeDelete: edges,
       deletedEdges: params.edges,
       deletedNodes: params.nodes,
@@ -1292,7 +1225,7 @@ const FlowCanvas = forwardRef<FlowCanvasHandle, FlowCanvasProps>(({
     setNodes(solderJointCollapseResult.nodes);
     setEdges(solderJointCollapseResult.edges);
     //console.log("Some Edge or Node deleted");
-  },[edges, nodes, reactFlow, setEdges, setNodes]);
+  },[edges, nodes, setEdges, setNodes]);
 
   // Corner points on a straight line are removed from wires that are not selected (WR6: after rendering, as a
   // state change; earlier the wire removed them from its data while rendering).
