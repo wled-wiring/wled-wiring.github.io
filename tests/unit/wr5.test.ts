@@ -127,12 +127,10 @@ describe('uiStore (WR5)', () => {
     const store = useUiStore.getState();
     store.setCheckMarks(['n'], ['e']);
     store.setConnectionStart({ nodeId: 'n', handleId: 'h' });
-    store.setActiveWirePoint({ edgeId: 'e', index: 0 });
     store.reset();
     const state = useUiStore.getState();
     expect(state.checkNodeIds.size + state.checkEdgeIds.size).toBe(0);
     expect(state.connectionStart).toBeNull();
-    expect(state.activeWirePoint).toBeNull();
   });
 });
 

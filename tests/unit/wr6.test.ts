@@ -147,7 +147,8 @@ describe('source guard', () => {
   const read = (file: string) => fs.readFileSync(path.resolve(file), 'utf8');
 
   it('the wire stores nothing while rendering and forces no redraw', () => {
-    const wireSource = read('src/wires/EditableWire.tsx');
+    const wireSource = ['EditableWire', 'WirePath', 'WireEditor', 'WireToolbar']
+      .map((name) => read(`src/wires/${name}.tsx`)).join('\n');
     expect(wireSource).not.toMatch(/Object\.assign\(edgeData/);
     expect(wireSource).not.toMatch(/edgePoints\.splice\(i\+1/);
     expect(wireSource).not.toMatch(/setEdges\(new_edges\)/);
