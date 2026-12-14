@@ -1,0 +1,33 @@
+{
+ "removedNodes": [],
+ "removedWires": [],
+ "nodes": {},
+ "wires": {
+  "28": {
+   "from": "0.28743076608672447|PE",
+   "to": "0.4352990362098714|PE",
+   "edgePoints": [
+    {
+     "x": 169,
+     "y": 187
+    },
+    {
+     "x": 169,
+     "y": 229
+    },
+    {
+     "x": 372,
+     "y": 229
+    },
+    {
+     "x": 372,
+     "y": 49
+    }
+   ],
+   "color": "#ccff33",
+   "width": 3,
+   "physLength": 0.1,
+   "physCrosssection": 0.75
+  }
+ }
+}

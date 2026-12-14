@@ -1,0 +1,30 @@
+{
+ "removedNodes": [],
+ "removedWires": [],
+ "nodes": {
+  "0.8850860392176216": {
+   "technicalID": "WS2814_24V_60LPM",
+   "position": {
+    "x": 91,
+    "y": 298
+   },
+   "rotation": 180,
+   "nodeLength": 3,
+   "physLengths": [
+    {
+     "startIndex": 0,
+     "length": 5
+    }
+   ],
+   "repeatedPins": [
+    "24V_middle_1",
+    "DATA_middle_1",
+    "GND_middle_1",
+    "24V_middle_2",
+    "DATA_middle_2",
+    "GND_middle_2"
+   ]
+  }
+ },
+ "wires": {}
+}
