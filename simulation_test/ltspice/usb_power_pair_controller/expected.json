@@ -1,0 +1,37 @@
+{
+  "source": "Analytical",
+  "case": "usb_power_pair_controller",
+  "settings": {
+    "brightnessPercent": 100,
+    "ledColorMode": "RGB_WHITE"
+  },
+  "tolerance": {
+    "voltageV": 0.0001,
+    "currentA": 0.0001,
+    "voltageDropV": 0.0001
+  },
+  "expected": {
+    "pins": [
+      {
+        "nodeTechnicalID": "USB_Test_Controller",
+        "handleId": "VIN",
+        "voltageV": 4.5937
+      }
+    ],
+    "wires": [
+      {
+        "edgeId": "usb_cable",
+        "currentA": 0.4587,
+        "voltageDropV": 0.0063
+      }
+    ],
+    "diagramCheckIssues": [
+      {
+        "id": "source-wire-cross-section-too-small-usb_cable",
+        "severity": "error",
+        "title": "Wire at source is too small"
+      }
+    ],
+    "checkIssues": []
+  }
+}

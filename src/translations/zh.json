@@ -411,7 +411,6 @@
       "inputFieldsBoxBackgroundColor": "背景颜色",
       "noBackgroundImageURL": "无背景图 (运行时)",
       "wireInfoForNodeId": "导线信息节点 ID",
-      "correspondingWireSelected": "高亮对应导线",
       "ledSimulationOptions": "LED 仿真选项",
       "ledSimulationOptionValues": "LED 仿真值"
     },
@@ -1456,6 +1455,120 @@
           "title": "使用了自定义组件",
           "description": "图表中使用了至少一个自定义组件。如果该组件定义不正确或不完整，可能会影响仿真结果。",
           "recommendation": "请尽量使用内置组件。"
+        },
+        "ledOptionsOutdated": {
+          "title": "LED 仿真选项需要更新",
+          "description": "此 LED 组件使用的仿真参数已过时。请根据当前组件模板更新此组件。"
+        },
+        "parameterUnresolved": {
+          "title": "无法解析仿真参数"
+        },
+        "ledGroupingInvalid": {
+          "title": "LED 分组无效",
+          "description": "数字 LED 仿真需要一个正的 physLedsPerLogicLed 值。"
+        },
+        "ledDensityInvalid": {
+          "title": "LED 密度无效",
+          "description": "数字 LED 仿真需要一个正的 ledsPerMeter 值。"
+        },
+        "terminalMissingPin": {
+          "title": "仿真端子指向不存在的引脚",
+          "description": "元件端子 {{terminal}} 引用了不存在的引脚 {{handle}}。"
+        },
+        "portDuplicate": {
+          "title": "仿真端口 ID 重复",
+          "description": "仿真端口 ID {{port}} 在此组件上被多次使用。"
+        },
+        "portMissingPin": {
+          "title": "仿真端口指向不存在的引脚",
+          "description": "USB 供电端口 {{port}} 引用了不存在的引脚 {{handle}}。"
+        },
+        "portTerminalsInvalid": {
+          "title": "仿真端口端子无效",
+          "description": "USB 供电端口的正极和负极端子必须不同。"
+        },
+        "voltageSourceConflict": {
+          "title": "电压源冲突",
+          "description": "多个不同电压的电压源连接到同一个供电/GND 系统。仿真不考虑并联电源之间的均衡。"
+        },
+        "ledSegmentationFailed": {
+          "title": "LED 灯带分段失败",
+          "description": "数字 LED 仿真需要数值型的 ledsPerMeter 和 physLedsPerLogicLed 参数。"
+        },
+        "ledSegmentLengthMissing": {
+          "title": "缺少 LED 灯带段长度",
+          "description": "从索引 {{index}} 开始的 LED 段需要一个正的物理长度。"
+        },
+        "analogLedNoColors": {
+          "title": "模拟 LED 没有颜色通道",
+          "description": "模拟 LED 仿真至少需要一个颜色通道端子。"
+        },
+        "analogLedSegmentsPerMeterInvalid": {
+          "title": "每米段数无效",
+          "description": "模拟 LED 仿真需要一个正的 segmentsPerMeter 值。"
+        },
+        "analogLedLedsInSeriesInvalid": {
+          "title": "串联 LED 数量无效",
+          "description": "模拟 LED 仿真需要一个正的 ledsInSeriesPerSegmentAndColor 值。"
+        },
+        "analogLedSegmentLengthMissing": {
+          "title": "缺少模拟 LED 段长度",
+          "description": "从索引 {{index}} 开始的模拟 LED 段需要一个正的物理长度。"
+        },
+        "gndMultipleIslands": {
+          "title": "存在多个独立的 GND 网络",
+          "description": "仿真需要一个共同的 GND 参考，但找到了 {{count}} 个独立的 GND 网络。"
+        },
+        "wireMissingHandle": {
+          "title": "导线端点不完整",
+          "description": "导线缺少起始或目标引脚。"
+        },
+        "wireMissingNode": {
+          "title": "导线端点不属于仿真模型",
+          "description": "导线引用了图中找不到的引脚。"
+        },
+        "wireMissingData": {
+          "title": "缺少导线数据",
+          "description": "导线没有长度和截面积的物理数据。"
+        },
+        "wireResistanceFailed": {
+          "title": "无法计算导线电阻"
+        },
+        "usbWireMissingNode": {
+          "title": "USB 导线端点不属于仿真模型",
+          "description": "USB 供电导线引用了仿真模型中找不到的虚拟端子。"
+        },
+        "referenceNodeMissing": {
+          "title": "未找到仿真参考节点",
+          "description": "仿真需要一个 GND 引脚或电压源负极端子作为 0 V 参考。"
+        },
+        "usbCurrentPairMismatch": {
+          "title": "USB 电流不一致",
+          "description": "此 USB 线缆中 VBUS 和 GND 的电流不同。这通常表示存在其他回流路径或 USB 建模不一致。"
+        },
+        "analogLedOptionsOutdated": {
+          "title": "模拟 LED 仿真选项需要更新",
+          "description": "此模拟 LED 组件使用的仿真参数已过时。请根据当前组件模板更新此组件。"
+        },
+        "parameterMissingInput": {
+          "description": "缺少输入字段的值：{{field}}。"
+        },
+        "parameterMissingSelect": {
+          "description": "缺少选择字段的值：{{select}}。"
+        },
+        "parameterNoTableValue": {
+          "description": "选择 {{value}} 没有对应的表格值。"
+        },
+        "parameterUnsupported": {
+          "description": "不支持的仿真参数引用。"
+        },
+        "wireResistance": {
+          "missing_length": "缺少导线长度。",
+          "invalid_length": "导线长度必须为正数。",
+          "missing_crosssection": "缺少导线截面积。",
+          "invalid_crosssection": "导线截面积必须为正数。",
+          "unsupported_awg": "不支持的 AWG 值：{{value}}。",
+          "unsupported_crosssection_unit": "不支持的导线截面积单位：{{unit}}。"
         }
       },
       "severity": {
@@ -1588,7 +1701,7 @@
     },
     "DC_JACK_FEMALE": {
       "name": "DC 端子",
-      "description": "用于将带 DC 端子的电源分离出正极（+）和负极（-）导线。",
+      "description": "用于将带 DC 端子的电源分离出正极（+）和负极（−）导线。",
       "descriptionShort": "最高 3A"
     },
     "Elko": {
@@ -1693,8 +1806,8 @@
     },
     "PSU_USB_WIRES": {
       "name": "USB 电源",
-      "description": "USB 电源，输出电压 5V，可调电流最高 5A，带独立 +/- 线。",
-      "descriptionShort": "5V，独立 +/- 线"
+      "description": "USB 电源，输出电压 5V，可调电流最高 5A，带独立 +/− 线。",
+      "descriptionShort": "5V，独立 +/− 线"
     },
     "Resistor": {
       "name": "电阻器",

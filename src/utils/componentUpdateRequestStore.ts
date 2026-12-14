@@ -1,20 +1,16 @@
-import type { Node } from '@xyflow/react';
 import { create } from 'zustand';
 
-// Lets the sidebar and single components hand component-update work to the diagram (App.tsx),
-// which owns the update dialog, the wire highlight and its notification.
+// Lets single components hand the wire highlight after a component update to the diagram (App.tsx),
+// which owns the highlight and its notification. Loading a diagram from the sidebar goes through
+// diagramLoadRequestStore.
 type ComponentUpdateRequestStore = {
-  promptRequest: { seq: number; nodes: Node[] } | null;
   highlightRequest: { seq: number; edgeIds: string[] } | null;
-  requestUpdatePrompt: (nodes: Node[]) => void;
   requestWireHighlight: (edgeIds: string[]) => void;
 };
 
 let requestSeq = 0;
 
 export const useComponentUpdateRequestStore = create<ComponentUpdateRequestStore>((set) => ({
-  promptRequest: null,
   highlightRequest: null,
-  requestUpdatePrompt: (nodes) => set({ promptRequest: { seq: ++requestSeq, nodes } }),
   requestWireHighlight: (edgeIds) => set({ highlightRequest: { seq: ++requestSeq, edgeIds } }),
 }));

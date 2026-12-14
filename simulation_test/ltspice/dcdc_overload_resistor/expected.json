@@ -1,0 +1,47 @@
+{
+  "source": "LTspice",
+  "case": "dcdc_overload_resistor",
+  "settings": {
+    "brightnessPercent": 100,
+    "ledColorMode": "RGB_WHITE"
+  },
+  "tolerance": {
+    "voltageV": 0.0001,
+    "currentA": 0.0001,
+    "voltageDropV": 0.0001
+  },
+  "expected": {
+    "pins": [
+      {
+        "nodeTechnicalID": "DCDC_mini",
+        "handleId": "OUT",
+        "voltageV": 4.4444444
+      },
+      {
+        "nodeTechnicalID": "Resistor",
+        "handleId": "1",
+        "voltageV": 4.4444436
+      }
+    ],
+    "wires": [
+      {
+        "label": "psu_to_dcdc_in",
+        "currentA": 0.1828989,
+        "voltageDropV": 0.0000003
+      },
+      {
+        "label": "dcdc_to_resistor_plus",
+        "currentA": 0.4444443,
+        "voltageDropV": 0.0000008
+      }
+    ],
+                    "checkIssues":  [
+                                         {
+                                             "id":  "simulation-current-limit:component:dcdc:dcdc",
+                                             "severity":  "error",
+                                             "title":  "Current limit exceeded",
+                                             "descriptionIncludes":  "exceeds limit 0.40 A"
+                                         }
+                                     ]
+  }
+}

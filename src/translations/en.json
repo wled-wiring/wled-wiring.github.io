@@ -410,7 +410,6 @@
       "inputFieldsBoxBackgroundColor": "Background color",
       "noBackgroundImageURL": "No background image (runtime)",
       "wireInfoForNodeId": "Wire info node ID",
-      "correspondingWireSelected": "Highlight corresponding wire",
       "ledSimulationOptions": "LED simulation options",
       "ledSimulationOptionValues": "LED simulation values"
     },
@@ -1455,6 +1454,120 @@
           "title": "Custom component used",
           "description": "The diagram uses at least one custom component. This may affect simulation results if the component is not correctly or sufficiently defined.",
           "recommendation": "Use built-in components whenever possible."
+        },
+        "ledOptionsOutdated": {
+          "title": "LED simulation options need an update",
+          "description": "This LED component uses outdated simulation parameters. Please update this component from the current component template."
+        },
+        "parameterUnresolved": {
+          "title": "Simulation parameter could not be resolved"
+        },
+        "ledGroupingInvalid": {
+          "title": "Invalid LED grouping",
+          "description": "Digital LED simulation needs a positive physLedsPerLogicLed value."
+        },
+        "ledDensityInvalid": {
+          "title": "Invalid LED density",
+          "description": "Digital LED simulation needs a positive ledsPerMeter value."
+        },
+        "terminalMissingPin": {
+          "title": "Simulation terminal points to a missing pin",
+          "description": "Element terminal {{terminal}} references missing handle {{handle}}."
+        },
+        "portDuplicate": {
+          "title": "Duplicate simulation port id",
+          "description": "Simulation port id {{port}} is used more than once on this component."
+        },
+        "portMissingPin": {
+          "title": "Simulation port points to a missing pin",
+          "description": "USB power-pair port {{port}} references missing handle {{handle}}."
+        },
+        "portTerminalsInvalid": {
+          "title": "Simulation port terminals are invalid",
+          "description": "USB power-pair positive and negative terminals must be different."
+        },
+        "voltageSourceConflict": {
+          "title": "Conflicting voltage sources",
+          "description": "Multiple voltage sources with different voltages are connected to the same supply/GND system. Parallel source balancing is not simulated."
+        },
+        "ledSegmentationFailed": {
+          "title": "LED strip segmentation failed",
+          "description": "Digital LED simulation needs numeric ledsPerMeter and physLedsPerLogicLed parameters."
+        },
+        "ledSegmentLengthMissing": {
+          "title": "LED strip segment length is missing",
+          "description": "LED segment starting at index {{index}} needs a positive physical length."
+        },
+        "analogLedNoColors": {
+          "title": "Analog LED has no color channels",
+          "description": "Analog LED simulation needs at least one color channel terminal."
+        },
+        "analogLedSegmentsPerMeterInvalid": {
+          "title": "Invalid segments per meter",
+          "description": "Analog LED simulation needs a positive segmentsPerMeter value."
+        },
+        "analogLedLedsInSeriesInvalid": {
+          "title": "Invalid LEDs in series count",
+          "description": "Analog LED simulation needs a positive ledsInSeriesPerSegmentAndColor value."
+        },
+        "analogLedSegmentLengthMissing": {
+          "title": "Analog LED segment length is missing",
+          "description": "Analog LED segment starting at index {{index}} needs a positive physical length."
+        },
+        "gndMultipleIslands": {
+          "title": "Multiple separate GND nets",
+          "description": "Simulation needs one common GND reference, but {{count}} separate GND nets were found."
+        },
+        "wireMissingHandle": {
+          "title": "Wire endpoint is incomplete",
+          "description": "Wire is missing a source or target handle."
+        },
+        "wireMissingNode": {
+          "title": "Wire endpoint is not part of the simulation model",
+          "description": "Wire references a handle that was not found in the diagram."
+        },
+        "wireMissingData": {
+          "title": "Wire data is missing",
+          "description": "Wire has no physical data for length and cross section."
+        },
+        "wireResistanceFailed": {
+          "title": "Wire resistance could not be calculated"
+        },
+        "usbWireMissingNode": {
+          "title": "USB wire endpoint is not part of the simulation model",
+          "description": "USB power-pair wire references a virtual terminal that was not found in the simulation model."
+        },
+        "referenceNodeMissing": {
+          "title": "No simulation reference node found",
+          "description": "Simulation needs a GND pin or a voltage source negative terminal as 0 V reference."
+        },
+        "usbCurrentPairMismatch": {
+          "title": "USB current pair mismatch",
+          "description": "VBUS and GND currents in this USB cable differ. This usually means there is another return path or inconsistent USB modelling."
+        },
+        "analogLedOptionsOutdated": {
+          "title": "Analog LED simulation options need an update",
+          "description": "This analog LED component uses outdated simulation parameters. Please update this component from the current component template."
+        },
+        "parameterMissingInput": {
+          "description": "Missing input field value: {{field}}."
+        },
+        "parameterMissingSelect": {
+          "description": "Missing select field value: {{select}}."
+        },
+        "parameterNoTableValue": {
+          "description": "No table value for selector {{value}}."
+        },
+        "parameterUnsupported": {
+          "description": "Unsupported simulation parameter reference."
+        },
+        "wireResistance": {
+          "missing_length": "Wire length is missing.",
+          "invalid_length": "Wire length must be a positive number.",
+          "missing_crosssection": "Wire cross section is missing.",
+          "invalid_crosssection": "Wire cross section must be a positive number.",
+          "unsupported_awg": "Unsupported AWG value: {{value}}.",
+          "unsupported_crosssection_unit": "Unsupported wire cross section unit: {{unit}}."
         }
       },
       "severity": {
@@ -1572,7 +1685,7 @@
     "example2": "ABC! WLED Controller + 24V LED Strip",
     "example3": "ABC! WLED Controller + long 24V LED Strip + LineIn + Ethernet",
     "example4": "ABC! WLED Controller + Long Range Extension",
-    "example5": "ABC! WLED Controller + Anal. 24V LED Strip + PWM Board"
+    "example5": "ABC! WLED Controller + Analog 24V LED Strip + PWM Board"
   },
   "compData": {
     "Router": {
@@ -1587,7 +1700,7 @@
     },
     "DC_JACK_FEMALE": {
       "name": "DC Connector",
-      "description": "Used to split a power supply with a DC connector into a + and - wire.",
+      "description": "Used to split a power supply with a DC connector into a + and a − wire.",
       "descriptionShort": "for up to 3A"
     },
     "Elko": {
@@ -1692,8 +1805,8 @@
     },
     "PSU_USB_WIRES": {
       "name": "USB Power Supply",
-      "description": "USB power supply with 5V output voltage, selectable current up to 5A, and separate +/- wires.",
-      "descriptionShort": "5V, separate +/- wires"
+      "description": "USB power supply with 5V output voltage, selectable current up to 5A, and separate +/− wires.",
+      "descriptionShort": "5V, separate +/− wires"
     },
     "Resistor": {
       "name": "Resistor",
@@ -1772,7 +1885,7 @@
     },
     "MHC_SwitchBoard": {
       "name": "WLED switch board",
-      "description": "A better/modern alternative to relais board for switching LEDs completely off. Overcurrent, overtemperature, short circuit, and reverse polarity protection.",
+      "description": "A better/modern alternative to relay boards for switching LEDs completely off. Overcurrent, overtemperature, short circuit, and reverse polarity protection.",
       "descriptionShort": "universal for 5-24V"
     },
     "MHC_PWMBoard": {
@@ -1881,18 +1994,18 @@
       "descriptionShort": "5V, 30 LEDs/m"
     },
     "AN_WHITE_24V_240LPM": {
-      "name": "Analogue white",
-      "description": "Analogues LED strip (white 2835 LEDs), 24V, 240 LEDs/m, 2.5 cm segments (6 LEDs)",
+      "name": "Analog White",
+      "description": "Analog LED strip (white 2835 LEDs), 24V, 240 LEDs/m, 2.5 cm segments (6 LEDs)",
       "descriptionShort": "24V, 240 white LEDs/m"
     },
     "AN_RGB_CCT_48V_90LPM": {
-      "name": "Anal. RGB CCT",
-      "description": "Analogues RGB CCT LED strip (5050 LEDs), 48V, 90 LEDs/m, segemnts of 16.65 cm (15 LEDs)",
+      "name": "Analog RGB CCT",
+      "description": "Analog RGB CCT LED strip (5050 LEDs), 48V, 90 LEDs/m, segments of 16.65 cm (15 LEDs)",
       "descriptionShort": "48V, 90 LEDs/m"
     },
     "AN_RGB_24V_120LPM": {
-      "name": "Anal. RGB ",
-      "description": "Analogues RGB LED strip (2835 LEDs), 24V, 120 LEDs/m, segments of 5 cm (6 LEDs)",
+      "name": "Analog RGB",
+      "description": "Analog RGB LED strip (2835 LEDs), 24V, 120 LEDs/m, segments of 5 cm (6 LEDs)",
       "descriptionShort": "24V, 120 LEDs/m"
     },
     "WS2805_24V_60LPM": {

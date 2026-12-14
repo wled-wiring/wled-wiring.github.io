@@ -4,6 +4,15 @@
   - `src\` – Application source code
   - `dist\` – Build files for distribution (you dont need them)
 
+## Tests (before every commit)
+- `npm run check` – TypeScript (app and tests) and ESLint
+- `npm test` – unit tests (Vitest, `tests/unit`), diagram-check regression and LTspice regression (fixtures in `simulation_test/`)
+- `npm run build`, then `npm run e2e` – headless browser test (Playwright, `tests/e2e`): all `test_examples/` through load, drag, rotate, select, delete, connect and undo, compared with `tests/e2e/golden`. Refresh the references only for intended changes: `npm run e2e:update`, and explain the change in the commit.
+- `npm run perf` – timing report (drag, click, zoom), no limits
+- CI (`.github/workflows/ci.yml`) runs the same scripts.
+- Staging preview: `.github/workflows/deploy-preview.yml` builds and deploys https://wled-develop.github.io/wled-wiring.github.io/ on every push to `main` of `wled-develop/wled-wiring.github.io` (Pages source "GitHub Actions"). In production it is skipped; production is still published from the `gh-pages` branch.
+- On Windows, start the tests from PowerShell or Git Bash. From `cmd` with a lowercase drive letter (`cd /d c:\...`), Vitest fails with "Cannot read properties of undefined (reading 'config')" and "no tests"; `cd /d C:\...` works.
+
 ## Project scope
 - web application that allow users create wiring diagrams
 - user can check the diagram using Diagram Checks (Concept description: Docs/DIAGRAMM_CHECKS_CONCEPT.MD)

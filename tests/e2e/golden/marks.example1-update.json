@@ -1,0 +1,28 @@
+{
+ "steps": {
+  "01-updated": {
+   "edge:1": [
+    "filter: drop-shadow(rgb(235, 47, 150) 0px 0px 4px)",
+    "stroke-width: 6"
+   ],
+   "edge:2": [
+    "filter: drop-shadow(rgb(235, 47, 150) 0px 0px 4px)",
+    "stroke-width: 6"
+   ],
+   "edge:3": [
+    "filter: drop-shadow(rgb(235, 47, 150) 0px 0px 4px)",
+    "stroke-width: 6"
+   ],
+   "edge:33": [
+    "stroke-width: 1",
+    "stroke-width: 4"
+   ]
+  },
+  "02-marks-cleared": {
+   "edge:33": [
+    "stroke-width: 1",
+    "stroke-width: 4"
+   ]
+  }
+ }
+}

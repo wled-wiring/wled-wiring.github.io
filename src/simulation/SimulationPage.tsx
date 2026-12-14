@@ -6,6 +6,7 @@ import { Alert, Button, Collapse, Empty, Flex, List, Modal, Segmented, Select, S
 import { useTranslation } from "react-i18next";
 
 import { createSimulationFingerprint } from "./simulationFingerprint";
+import { useUiStore } from "../utils/uiStore";
 import { logSimulationDebug } from "./simulationDebug";
 import { runSimulationInWorker, type SimulationWorkerRun } from "./runSimulationInWorker";
 import { useSimulationResultStore, type SimulationDisplayMode } from "./simulationResultStore";
@@ -116,9 +117,13 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
   const simulationWorkerRunRef = useRef<SimulationWorkerRun | null>(null);
   const currentFingerprintRef = useRef<string | null>(null);
 
+  // The fingerprint serialises the whole diagram. It is needed while the page is open (gate, invalidation),
+  // while a simulation runs (its result is checked against it) and while a result is shown on the canvas
+  // (it must disappear when the diagram changes). Otherwise the closed page skips it (review I-04).
+  const fingerprintNeeded = isOpen || status === "running" || resultFingerprint !== null;
   const currentFingerprint = useMemo(() => (
-    createSimulationFingerprint(nodes, edges)
-  ), [edges, nodes]);
+    fingerprintNeeded ? createSimulationFingerprint(nodes, edges) : null
+  ), [edges, fingerprintNeeded, nodes]);
 
   useEffect(() => {
     currentFingerprintRef.current = currentFingerprint;
@@ -241,23 +246,8 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
   ), [formatIssueMessageOptions, t]);
 
   const clearSimulationHighlights = useCallback(() => {
-    reactFlow.setNodes((currentNodes) => currentNodes.map((node) => ({
-      ...node,
-      data: {
-        ...node.data,
-        simulationHighlighted: false,
-        simulationHighlightedHandleIds: undefined,
-      },
-    })));
-
-    reactFlow.setEdges((currentEdges) => currentEdges.map((edge) => ({
-      ...edge,
-      data: {
-        ...(edge.data as EdgeDataType),
-        simulationHighlighted: false,
-      },
-    })));
-  }, [reactFlow]);
+    useUiStore.getState().setSimulationMarks([], new Map(), []);
+  }, []);
 
   // Invalidate simulation results when brightness or color mode changes
   const prevBrightnessRef = useRef(settings.brightnessPercent);
@@ -313,22 +303,14 @@ export const SimulationPage = ({ isOpen }: SimulationPageProps) => {
       }
     });
 
-    reactFlow.setNodes((currentNodes) => currentNodes.map((node) => ({
-      ...node,
-      data: {
-        ...node.data,
-        simulationHighlighted: node.data.technicalID !== "SolderJoint" && highlightedNodeIds.has(node.id),
-        simulationHighlightedHandleIds: Array.from(highlightedHandleIdsByNodeId.get(node.id) ?? []),
-      },
-    })));
-
-    reactFlow.setEdges((currentEdges) => currentEdges.map((edge) => ({
-      ...edge,
-      data: {
-        ...(edge.data as EdgeDataType),
-        simulationHighlighted: highlightedEdgeIds.has(edge.id),
-      },
-    })));
+    const solderJointIds = new Set(reactFlow.getNodes()
+      .filter((node) => node.data.technicalID === "SolderJoint")
+      .map((node) => node.id));
+    useUiStore.getState().setSimulationMarks(
+      [...highlightedNodeIds].filter((nodeId) => !solderJointIds.has(nodeId)),
+      highlightedHandleIdsByNodeId,
+      highlightedEdgeIds,
+    );
   }, [reactFlow]);
 
   const applySimulationResult = (simulation: Awaited<SimulationWorkerRun["promise"]>) => {

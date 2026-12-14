@@ -12,6 +12,9 @@ dist
 dist-ssr
 .tmp
 ltspice-regression-tmp
+diagram-check-regression-tmp
+playwright-report
+test-results
 *.local
 
 # Editor directories and files

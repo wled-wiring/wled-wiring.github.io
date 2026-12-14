@@ -1,6 +1,8 @@
 import type { Edge, Node } from '@xyflow/react';
 
 import type { ComponentDataType, EdgeDataType, edgePoint, XYPoint } from '../types';
+import type { WireMerge } from './uiStore';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 
 type SolderJointWireEnd = {
   nodeId: string;
@@ -32,6 +34,8 @@ type CollapseSolderJointsResult = {
   nodes: Node[];
   edges: Edge[];
   collapsedSolderJointIds: string[];
+  // Which wire survived each merge; display marks of the removed wire move to it (uiStore.applyWireMerges).
+  wireMerges: WireMerge[];
 };
 
 const pointEquals = (a: XYPoint, b: XYPoint) => a.x === b.x && a.y === b.y;
@@ -175,14 +179,10 @@ const buildMergedEdge = (wireA: OrientedWire, wireB: OrientedWire): Edge | undef
   mergedEdge.selected = false;
   mergedEdge.data = {
     ...structuredClone(dataA),
-    edgePoints: mergedPoints.slice(1, -1).map((point) => ({...point, active: -1} as edgePoint)),
+    edgePoints: mergedPoints.slice(1, -1).map((point): edgePoint => ({x: point.x, y: point.y})),
     startXY,
     endXY,
     physLength: mergePhysicalLength(dataA.physLength, dataB.physLength),
-    correspondingInfoNodeSelected: false,
-    checkHighlighted: Boolean(dataA.checkHighlighted || dataB.checkHighlighted),
-    simulationHighlighted: Boolean(dataA.simulationHighlighted || dataB.simulationHighlighted),
-    componentUpdateHighlighted: Boolean(dataA.componentUpdateHighlighted || dataB.componentUpdateHighlighted),
   } as EdgeDataType;
 
   return mergedEdge;
@@ -210,8 +210,10 @@ export const collapseMergeableSolderJoints = ({
   candidateSolderJointIds,
 }: CollapseSolderJointsParams): CollapseSolderJointsResult => {
   let nextNodes = nodes;
-  let nextEdges = edges;
+  // Wire endpoints from the component data (WR6), not from values stored earlier.
+  let nextEdges = withComputedWireEndpoints(nodes, edges);
   const collapsedSolderJointIds: string[] = [];
+  const wireMerges: WireMerge[] = [];
 
   for(const solderJointId of new Set(candidateSolderJointIds)) {
     if(!solderJointId) continue;
@@ -259,18 +261,21 @@ export const collapseMergeableSolderJoints = ({
             wireInfo_crosssection: (mergedEdge.data as EdgeDataType).physCrosssection,
             wireInfo_crosssectionUnit: (mergedEdge.data as EdgeDataType).physCrosssectionUnit,
             wireInfo_color: (mergedEdge.data as EdgeDataType).color,
-            correspondingWireSelected: false,
           },
         };
       });
 
     collapsedSolderJointIds.push(solderJointId);
+    [edgeA.id, edgeB.id]
+      .filter((edgeId) => edgeId !== mergedEdge.id)
+      .forEach((removedId) => wireMerges.push({keptId: mergedEdge.id, removedId}));
   }
 
   return {
     nodes: nextNodes,
     edges: nextEdges,
     collapsedSolderJointIds,
+    wireMerges,
   };
 };
 

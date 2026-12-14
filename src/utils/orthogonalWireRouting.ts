@@ -1,6 +1,7 @@
 import type { Edge, Node } from '@xyflow/react';
 
 import type { EdgeDataType, XYPoint, edgePoint } from '../types';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 
 type DragNodeSnapshot = {
   id: string;
@@ -39,7 +40,6 @@ const pointFromEdgePoint = (point: edgePoint): XYPoint => ({ x: point.x, y: poin
 const edgePointFromPoint = (point: XYPoint): edgePoint => ({
   x: point.x,
   y: point.y,
-  active: -1,
 });
 
 const isHorizontal = (a: XYPoint, b: XYPoint) => sameNumber(a.y, b.y);
@@ -282,7 +282,8 @@ export const createOrthogonalWireDragSnapshot = (
     id: node.id,
     position: { ...node.position },
   })),
-  edges: edges.map(cloneEdge),
+  // Wire endpoints at the start of the drag, from the component data (WR6).
+  edges: withComputedWireEndpoints(nodes, edges).map(cloneEdge),
 });
 
 export const adjustOrthogonalWiresForMovedNodes = (
@@ -304,15 +305,17 @@ export const adjustOrthogonalWiresForMovedNodes = (
     }
   });
 
-  if (nodeDeltaById.size === 0) return snapshot.edges.map(cloneEdge);
+  // Wires that are not rerouted keep their snapshot object (itself a copy made at drag start), so they keep the
+  // same object on every drag step and are not drawn again (WR6).
+  if (nodeDeltaById.size === 0) return snapshot.edges;
 
   return snapshot.edges.map((edge) => {
-    if (edge.type !== 'editable-wire-type' || !edge.data) return cloneEdge(edge);
+    if (edge.type !== 'editable-wire-type' || !edge.data) return edge;
 
     const sourceDelta = nodeDeltaById.get(edge.source);
     const targetDelta = nodeDeltaById.get(edge.target);
-    if (!sourceDelta && !targetDelta) return cloneEdge(edge);
-    if (!leavesMovedPinOrthogonally(edge.data as EdgeDataType, sourceDelta, targetDelta)) return cloneEdge(edge);
+    if (!sourceDelta && !targetDelta) return edge;
+    if (!leavesMovedPinOrthogonally(edge.data as EdgeDataType, sourceDelta, targetDelta)) return edge;
 
     const nextEdge = cloneEdge(edge);
     nextEdge.data = routeMovedEdge(nextEdge.data as EdgeDataType, sourceDelta, targetDelta);

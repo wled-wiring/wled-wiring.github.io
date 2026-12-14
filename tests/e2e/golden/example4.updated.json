@@ -1,0 +1,7838 @@
+{
+ "steps": {
+  "01-loaded": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "handles": {
+    "0.39228101968470463|VOUT": {
+     "x": 5,
+     "y": -6,
+     "w": 12,
+     "h": 8
+    },
+    "0.39228101968470463|GND": {
+     "x": 5,
+     "y": 2,
+     "w": 12,
+     "h": 8
+    },
+    "0.7741393843773902|VIN": {
+     "x": 176.5,
+     "y": -19.5,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|GND1": {
+     "x": 176.5,
+     "y": 1.5,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|DAT2": {
+     "x": 176.5,
+     "y": 69,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|CLK2": {
+     "x": 176.5,
+     "y": 90,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|VOUT": {
+     "x": 461.5,
+     "y": -19,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|GND2": {
+     "x": 461.5,
+     "y": 2.5,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|DAT": {
+     "x": 461.5,
+     "y": 24.3,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|CLK": {
+     "x": 461.5,
+     "y": 46.59,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|GPIO0": {
+     "x": 207,
+     "y": 31,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO1": {
+     "x": 207,
+     "y": 42,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO3": {
+     "x": 207,
+     "y": 53,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GND6": {
+     "x": 320,
+     "y": 26,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|3V3_3": {
+     "x": 320,
+     "y": 37,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO4": {
+     "x": 320,
+     "y": 48,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO0_1": {
+     "x": 232,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|RST": {
+     "x": 243,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|3V3_4": {
+     "x": 254,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO3_1": {
+     "x": 265,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO1_1": {
+     "x": 276,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GND7": {
+     "x": 287,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|VIN_2": {
+     "x": 298,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|DAT_1": {
+     "x": 309,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO17": {
+     "x": 458,
+     "y": 89.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO25": {
+     "x": 469,
+     "y": 89.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO26": {
+     "x": 480,
+     "y": 89.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO19": {
+     "x": 458,
+     "y": 100.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO5": {
+     "x": 469,
+     "y": 100.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO27": {
+     "x": 480,
+     "y": 100.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GND8": {
+     "x": 432.3,
+     "y": 118.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|3V3_5": {
+     "x": 443.3,
+     "y": 118.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO33": {
+     "x": 454.3,
+     "y": 118.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO23": {
+     "x": 432.3,
+     "y": 129.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO22": {
+     "x": 443.3,
+     "y": 129.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO21": {
+     "x": 454.3,
+     "y": 129.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|RS485CH1B": {
+     "x": 37.5,
+     "y": 53,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH1GND": {
+     "x": 37.5,
+     "y": 65,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH1A": {
+     "x": 37.5,
+     "y": 78,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH2B": {
+     "x": 37.5,
+     "y": 91,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH2GND": {
+     "x": 37.5,
+     "y": 103,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH2A": {
+     "x": 37.5,
+     "y": 116,
+     "w": 25,
+     "h": 12
+    },
+    "0.297389860188652|RS485A": {
+     "x": 657,
+     "y": 266.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|RS485GND": {
+     "x": 657,
+     "y": 282.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|RS485B": {
+     "x": 657,
+     "y": 297.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|VIN": {
+     "x": 802,
+     "y": 298.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|GND1": {
+     "x": 802,
+     "y": 266.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|DAT": {
+     "x": 802,
+     "y": 282.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.8876798480468012|L": {
+     "x": 668,
+     "y": 736.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.8876798480468012|N": {
+     "x": 668,
+     "y": 747,
+     "w": 8,
+     "h": 8
+    },
+    "0.8876798480468012|PE": {
+     "x": 668,
+     "y": 757.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.2896882060967403|12V_start": {
+     "x": 824.55,
+     "y": 432,
+     "w": 5.5,
+     "h": 5
+    },
+    "0.2896882060967403|DATA_start": {
+     "x": 824.55,
+     "y": 424.5,
+     "w": 5.5,
+     "h": 5
+    },
+    "0.2896882060967403|GND_start": {
+     "x": 824.55,
+     "y": 417.5,
+     "w": 5.5,
+     "h": 5
+    },
+    "0.2896882060967403|12V_end": {
+     "x": -182.06,
+     "y": 432,
+     "w": 5.5,
+     "h": 5
+    },
+    "0.2896882060967403|DATA_end": {
+     "x": -182.06,
+     "y": 424.5,
+     "w": 5.5,
+     "h": 5
+    },
+    "0.2896882060967403|GND_end": {
+     "x": -182.06,
+     "y": 417.5,
+     "w": 5.5,
+     "h": 5
+    },
+    "0.2896882060967403|12V_middle_1": {
+     "x": 571.5,
+     "y": 432,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|DATA_middle_1": {
+     "x": 571.5,
+     "y": 424.5,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|GND_middle_1": {
+     "x": 571.5,
+     "y": 417.5,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|12V_middle_2": {
+     "x": 318.5,
+     "y": 432,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|DATA_middle_2": {
+     "x": 318.5,
+     "y": 424.5,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|GND_middle_2": {
+     "x": 318.5,
+     "y": 417.5,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|12V_middle_3": {
+     "x": 65.5,
+     "y": 432,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|DATA_middle_3": {
+     "x": 65.5,
+     "y": 424.5,
+     "w": 11,
+     "h": 5
+    },
+    "0.2896882060967403|GND_middle_3": {
+     "x": 65.5,
+     "y": 417.5,
+     "w": 11,
+     "h": 5
+    },
+    "0.6783345034469396|Vout1": {
+     "x": 720,
+     "y": 548,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|Vout2": {
+     "x": 720,
+     "y": 563,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|Vout3": {
+     "x": 720,
+     "y": 578,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|GND1": {
+     "x": 720,
+     "y": 593,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|GND2": {
+     "x": 720,
+     "y": 608,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|GND3": {
+     "x": 720,
+     "y": 623,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|PE": {
+     "x": 720,
+     "y": 638,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|N": {
+     "x": 720,
+     "y": 653,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|L": {
+     "x": 720,
+     "y": 668,
+     "w": 12,
+     "h": 12
+    },
+    "0.44143756333649586|1": {
+     "x": 763.3,
+     "y": 534,
+     "w": 15,
+     "h": 20
+    },
+    "0.44143756333649586|2": {
+     "x": 808.69,
+     "y": 534,
+     "w": 15,
+     "h": 20
+    },
+    "0.5056482319220794|hid1": {
+     "x": 884,
+     "y": 416,
+     "w": 8,
+     "h": 8
+    },
+    "0.3565249033040352|hid1": {
+     "x": 857.44,
+     "y": 430,
+     "w": 8,
+     "h": 8
+    }
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "02-dragged": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -98,
+       "y": 476
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 498
+       }
+      ],
+      "startXY": {
+       "x": 913,
+       "y": 498
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [
+       {
+        "x": 900.5,
+        "y": 420
+       },
+       {
+        "x": 900.5,
+        "y": 483
+       }
+      ],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 913,
+       "y": 483
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 490
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 913,
+       "y": 490
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M913 498 L861 498 | M861 498 L861 434",
+    "12": "M888 420 L900.5 420 | M900.5 420 L900.5 483 | M900.5 483 L913 483",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 490 | M877 490 L913 490",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 505.45 Q 896.95 494.825 888 484.2 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -98,
+     "y": 476,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "03-undo-drag": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "04-rotated": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 270,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": -176,
+        "y": 1449
+       },
+       {
+        "x": 869,
+        "y": 1449
+       },
+       {
+        "x": 869,
+        "y": 498
+       },
+       {
+        "x": 861,
+        "y": 498
+       }
+      ],
+      "startXY": {
+       "x": -176,
+       "y": 1424
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [
+       {
+        "x": 8,
+        "y": 420
+       },
+       {
+        "x": 8,
+        "y": 1435
+       },
+       {
+        "x": -162,
+        "y": 1435
+       }
+      ],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": -162,
+       "y": 1424
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 896,
+        "y": 289
+       },
+       {
+        "x": 896,
+        "y": 1457
+       },
+       {
+        "x": -169,
+        "y": 1457
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": -169,
+       "y": 1424
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M-176 1424 L-176 1449 | M-176 1449 L869 1449 | M869 1449 L869 498 | M869 498 L861 498 | M861 498 L861 434",
+    "12": "M888 420 L8 420 | M8 420 L8 1435 | M8 1435 L-162 1435 | M-162 1435 L-162 1424",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L882.2 289 A 5.800000000000001 5.800000000000001 0 0 0 893.8 289 L896 289 | M896 289 L896 1457 | M896 1457 L-169 1457 | M-169 1457 L-169 1455.35 A 6.35 6.35 0 0 0 -169 1442.65 L-169 1424",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L861.55 599 A 7.45 7.45 0 0 0 876.45 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "handles": {
+    "0.39228101968470463|VOUT": {
+     "x": 5,
+     "y": -6,
+     "w": 12,
+     "h": 8
+    },
+    "0.39228101968470463|GND": {
+     "x": 5,
+     "y": 2,
+     "w": 12,
+     "h": 8
+    },
+    "0.7741393843773902|VIN": {
+     "x": 176.5,
+     "y": -19.5,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|GND1": {
+     "x": 176.5,
+     "y": 1.5,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|DAT2": {
+     "x": 176.5,
+     "y": 69,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|CLK2": {
+     "x": 176.5,
+     "y": 90,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|VOUT": {
+     "x": 461.5,
+     "y": -19,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|GND2": {
+     "x": 461.5,
+     "y": 2.5,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|DAT": {
+     "x": 461.5,
+     "y": 24.3,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|CLK": {
+     "x": 461.5,
+     "y": 46.59,
+     "w": 20,
+     "h": 18
+    },
+    "0.7741393843773902|GPIO0": {
+     "x": 207,
+     "y": 31,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO1": {
+     "x": 207,
+     "y": 42,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO3": {
+     "x": 207,
+     "y": 53,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GND6": {
+     "x": 320,
+     "y": 26,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|3V3_3": {
+     "x": 320,
+     "y": 37,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO4": {
+     "x": 320,
+     "y": 48,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO0_1": {
+     "x": 232,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|RST": {
+     "x": 243,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|3V3_4": {
+     "x": 254,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO3_1": {
+     "x": 265,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO1_1": {
+     "x": 276,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GND7": {
+     "x": 287,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|VIN_2": {
+     "x": 298,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|DAT_1": {
+     "x": 309,
+     "y": 124.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO17": {
+     "x": 458,
+     "y": 89.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO25": {
+     "x": 469,
+     "y": 89.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO26": {
+     "x": 480,
+     "y": 89.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO19": {
+     "x": 458,
+     "y": 100.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO5": {
+     "x": 469,
+     "y": 100.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO27": {
+     "x": 480,
+     "y": 100.8,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GND8": {
+     "x": 432.3,
+     "y": 118.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|3V3_5": {
+     "x": 443.3,
+     "y": 118.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO33": {
+     "x": 454.3,
+     "y": 118.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO23": {
+     "x": 432.3,
+     "y": 129.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO22": {
+     "x": 443.3,
+     "y": 129.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|GPIO21": {
+     "x": 454.3,
+     "y": 129.39,
+     "w": 8,
+     "h": 8
+    },
+    "0.7741393843773902|RS485CH1B": {
+     "x": 37.5,
+     "y": 53,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH1GND": {
+     "x": 37.5,
+     "y": 65,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH1A": {
+     "x": 37.5,
+     "y": 78,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH2B": {
+     "x": 37.5,
+     "y": 91,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH2GND": {
+     "x": 37.5,
+     "y": 103,
+     "w": 25,
+     "h": 12
+    },
+    "0.7741393843773902|RS485CH2A": {
+     "x": 37.5,
+     "y": 116,
+     "w": 25,
+     "h": 12
+    },
+    "0.297389860188652|RS485A": {
+     "x": 657,
+     "y": 266.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|RS485GND": {
+     "x": 657,
+     "y": 282.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|RS485B": {
+     "x": 657,
+     "y": 297.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|VIN": {
+     "x": 802,
+     "y": 298.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|GND1": {
+     "x": 802,
+     "y": 266.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.297389860188652|DAT": {
+     "x": 802,
+     "y": 282.5,
+     "w": 14,
+     "h": 13
+    },
+    "0.8876798480468012|L": {
+     "x": 668,
+     "y": 736.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.8876798480468012|N": {
+     "x": 668,
+     "y": 747,
+     "w": 8,
+     "h": 8
+    },
+    "0.8876798480468012|PE": {
+     "x": 668,
+     "y": 757.5,
+     "w": 8,
+     "h": 8
+    },
+    "0.2896882060967403|12V_start": {
+     "x": -179,
+     "y": 1421.55,
+     "w": 5,
+     "h": 5.5
+    },
+    "0.2896882060967403|DATA_start": {
+     "x": -171.5,
+     "y": 1421.55,
+     "w": 5,
+     "h": 5.5
+    },
+    "0.2896882060967403|GND_start": {
+     "x": -164.5,
+     "y": 1421.55,
+     "w": 5,
+     "h": 5.5
+    },
+    "0.2896882060967403|12V_end": {
+     "x": -179,
+     "y": 414.94,
+     "w": 5,
+     "h": 5.5
+    },
+    "0.2896882060967403|DATA_end": {
+     "x": -171.5,
+     "y": 414.94,
+     "w": 5,
+     "h": 5.5
+    },
+    "0.2896882060967403|GND_end": {
+     "x": -164.5,
+     "y": 414.94,
+     "w": 5,
+     "h": 5.5
+    },
+    "0.2896882060967403|12V_middle_1": {
+     "x": -179,
+     "y": 1168.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|DATA_middle_1": {
+     "x": -171.5,
+     "y": 1168.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|GND_middle_1": {
+     "x": -164.5,
+     "y": 1168.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|12V_middle_2": {
+     "x": -179,
+     "y": 915.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|DATA_middle_2": {
+     "x": -171.5,
+     "y": 915.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|GND_middle_2": {
+     "x": -164.5,
+     "y": 915.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|12V_middle_3": {
+     "x": -179,
+     "y": 662.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|DATA_middle_3": {
+     "x": -171.5,
+     "y": 662.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.2896882060967403|GND_middle_3": {
+     "x": -164.5,
+     "y": 662.5,
+     "w": 5,
+     "h": 11
+    },
+    "0.6783345034469396|Vout1": {
+     "x": 720,
+     "y": 548,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|Vout2": {
+     "x": 720,
+     "y": 563,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|Vout3": {
+     "x": 720,
+     "y": 578,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|GND1": {
+     "x": 720,
+     "y": 593,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|GND2": {
+     "x": 720,
+     "y": 608,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|GND3": {
+     "x": 720,
+     "y": 623,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|PE": {
+     "x": 720,
+     "y": 638,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|N": {
+     "x": 720,
+     "y": 653,
+     "w": 12,
+     "h": 12
+    },
+    "0.6783345034469396|L": {
+     "x": 720,
+     "y": 668,
+     "w": 12,
+     "h": 12
+    },
+    "0.44143756333649586|1": {
+     "x": 763.3,
+     "y": 534,
+     "w": 15,
+     "h": 20
+    },
+    "0.44143756333649586|2": {
+     "x": 808.69,
+     "y": 534,
+     "w": 15,
+     "h": 20
+    },
+    "0.5056482319220794|hid1": {
+     "x": 884,
+     "y": 416,
+     "w": 8,
+     "h": 8
+    },
+    "0.3565249033040352|hid1": {
+     "x": 857.44,
+     "y": 430,
+     "w": 8,
+     "h": 8
+    }
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 29,
+     "h": 1016
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "05-undo-rotate": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "06-wire-selected": {
+   "sameAs": "05-undo-rotate"
+  },
+  "07-wire-deleted": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "08-undo-delete": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "09-connected-pins": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "new-wire-0",
+      "source": "0.2896882060967403",
+      "target": "0.7741393843773902",
+      "sourceHandle": "12V_end",
+      "targetHandle": "VOUT",
+      "zIndex": 23,
+      "edgePoints": [
+       {
+        "x": -204,
+        "y": 435
+       },
+       {
+        "x": -204,
+        "y": 241
+       },
+       {
+        "x": 517,
+        "y": 241
+       },
+       {
+        "x": 517,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": -179,
+       "y": 435
+      },
+      "endXY": {
+       "x": 482,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644",
+    "new-wire-0": "M-179 435 L-204 435 | M-204 435 L-204 241 | M-204 241 L5.800000000000011 241 Q 18.5 248.7 31.19999999999999 241 L517 241 | M517 241 L517 -10 | M517 -10 L482 -10"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "10-connected-to-wire": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 3.3
+       },
+       {
+        "startIndex": 1,
+        "length": 3.2
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "new-0",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 91,
+       "y": -20
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "new-0",
+      "sourceHandle": "VOUT",
+      "targetHandle": "hid1",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 101,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "new-wire-0",
+      "source": "0.2896882060967403",
+      "target": "0.7741393843773902",
+      "sourceHandle": "12V_end",
+      "targetHandle": "VOUT",
+      "zIndex": 23,
+      "edgePoints": [
+       {
+        "x": -204,
+        "y": 435
+       },
+       {
+        "x": -204,
+        "y": 241
+       },
+       {
+        "x": 517,
+        "y": 241
+       },
+       {
+        "x": 517,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": -179,
+       "y": 435
+      },
+      "endXY": {
+       "x": 482,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "new-wire-1",
+      "source": "new-0",
+      "target": "0.7741393843773902",
+      "sourceHandle": "hid1",
+      "targetHandle": "VIN",
+      "zIndex": 24,
+      "edgePoints": [],
+      "startXY": {
+       "x": 101,
+       "y": -10
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "new-wire-2",
+      "source": "0.2896882060967403",
+      "target": "new-0",
+      "sourceHandle": "12V_middle_1",
+      "targetHandle": "hid1",
+      "zIndex": 25,
+      "edgePoints": [
+       {
+        "x": 577,
+        "y": 452.5
+       },
+       {
+        "x": -243,
+        "y": 452.5
+       },
+       {
+        "x": -243,
+        "y": -57.5
+       },
+       {
+        "x": 101,
+        "y": -57.5
+       }
+      ],
+      "startXY": {
+       "x": 577,
+       "y": 435
+      },
+      "endXY": {
+       "x": 101,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L101 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644",
+    "new-wire-0": "M-179 435 L-204 435 | M-204 435 L-204 241 | M-204 241 L5.800000000000011 241 Q 18.5 248.7 31.19999999999999 241 L517 241 | M517 241 L517 -10 | M517 -10 L482 -10",
+    "new-wire-1": "M101 -10 L177 -10",
+    "new-wire-2": "M577 435 L577 452.5 | M577 452.5 L-243 452.5 | M-243 452.5 L-243 -57.5 | M-243 -57.5 L101 -57.5 | M101 -57.5 L101 -10"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    },
+    "new-0": {
+     "x": 91,
+     "y": -20,
+     "w": 20,
+     "h": 20
+    }
+   }
+  },
+  "11-undo-connect-to-wire": {
+   "diagram": {
+    "nodes": [
+     {
+      "id": "0.8271045219559354",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": 228,
+       "y": 201
+      },
+      "rotation": 0,
+      "nodeLength": 4,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.39228101968470463",
+      "technicalID": "PSU_USB_WIRES",
+      "position": {
+       "x": -223,
+       "y": -50
+      },
+      "rotation": 0,
+      "image": "./PSU_USB_WIRES.svg"
+     },
+     {
+      "id": "0.7741393843773902",
+      "technicalID": "MHC_V43",
+      "position": {
+       "x": 161,
+       "y": -55
+      },
+      "rotation": 0,
+      "image": "./MHC_V43.svg"
+     },
+     {
+      "id": "0.297389860188652",
+      "technicalID": "MHC_RS485_R",
+      "position": {
+       "x": 646,
+       "y": 261
+      },
+      "rotation": 0,
+      "image": "./MHC_RS485_R.svg"
+     },
+     {
+      "id": "0.32518195777533465",
+      "technicalID": "InfoNode",
+      "position": {
+       "x": -27,
+       "y": -146
+      },
+      "rotation": 0,
+      "nodeLength": 5,
+      "image": "./Info.svg"
+     },
+     {
+      "id": "0.8876798480468012",
+      "technicalID": "PLUG_LNPE",
+      "position": {
+       "x": 553,
+       "y": 720
+      },
+      "rotation": 0,
+      "image": "./Plug_LNPE.svg"
+     },
+     {
+      "id": "0.2896882060967403",
+      "technicalID": "WS2814_12V_30LPM",
+      "position": {
+       "x": -184,
+       "y": 413
+      },
+      "rotation": 180,
+      "nodeLength": 4,
+      "physLengths": [
+       {
+        "startIndex": 0,
+        "length": 6.5
+       }
+      ],
+      "image": "./WS2814_12V_30LPM.svg"
+     },
+     {
+      "id": "0.6783345034469396",
+      "technicalID": "PSU_HP",
+      "position": {
+       "x": 434,
+       "y": 518
+      },
+      "rotation": 0,
+      "image": "./PSU_HP.svg"
+     },
+     {
+      "id": "0.44143756333649586",
+      "technicalID": "miniOTOFuse",
+      "position": {
+       "x": 762,
+       "y": 463
+      },
+      "rotation": 0,
+      "image": "./miniOTO_5A.svg"
+     },
+     {
+      "id": "0.5056482319220794",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 878,
+       "y": 410
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     },
+     {
+      "id": "0.3565249033040352",
+      "technicalID": "SolderJoint",
+      "position": {
+       "x": 851.4409806451612,
+       "y": 424
+      },
+      "rotation": 0,
+      "image": "./SolderJoint.svg"
+     }
+    ],
+    "edges": [
+     {
+      "id": "1",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "VOUT",
+      "targetHandle": "VIN",
+      "zIndex": 1,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": -2
+       },
+       {
+        "x": 26.5,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": -2
+      },
+      "endXY": {
+       "x": 177,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "2",
+      "source": "0.39228101968470463",
+      "target": "0.7741393843773902",
+      "sourceHandle": "GND",
+      "targetHandle": "GND1",
+      "zIndex": 2,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 6
+       },
+       {
+        "x": 26.5,
+        "y": 11
+       }
+      ],
+      "startXY": {
+       "x": 17,
+       "y": 6
+      },
+      "endXY": {
+       "x": 177,
+       "y": 11
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "3",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485A",
+      "targetHandle": "RS485CH2A",
+      "zIndex": 3,
+      "edgePoints": [
+       {
+        "x": 26.5,
+        "y": 273
+       },
+       {
+        "x": 26.5,
+        "y": 122
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 273
+      },
+      "endXY": {
+       "x": 38,
+       "y": 122
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "4",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485GND",
+      "targetHandle": "RS485CH2GND",
+      "zIndex": 4,
+      "edgePoints": [
+       {
+        "x": 18.5,
+        "y": 289
+       },
+       {
+        "x": 18.5,
+        "y": 109
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 289
+      },
+      "endXY": {
+       "x": 38,
+       "y": 109
+      },
+      "color": "black",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "5",
+      "source": "0.297389860188652",
+      "target": "0.7741393843773902",
+      "sourceHandle": "RS485B",
+      "targetHandle": "RS485CH2B",
+      "zIndex": 5,
+      "edgePoints": [
+       {
+        "x": 10.5,
+        "y": 304
+       },
+       {
+        "x": 10.5,
+        "y": 97
+       }
+      ],
+      "startXY": {
+       "x": 657,
+       "y": 304
+      },
+      "endXY": {
+       "x": 38,
+       "y": 97
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 100
+     },
+     {
+      "id": "9",
+      "source": "0.2896882060967403",
+      "target": "0.3565249033040352",
+      "sourceHandle": "12V_start",
+      "targetHandle": "hid1",
+      "zIndex": 9,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 435
+       }
+      ],
+      "startXY": {
+       "x": 827,
+       "y": 435
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "12",
+      "source": "0.5056482319220794",
+      "target": "0.2896882060967403",
+      "sourceHandle": "hid1",
+      "targetHandle": "GND_start",
+      "zIndex": 12,
+      "edgePoints": [],
+      "startXY": {
+       "x": 888,
+       "y": 420
+      },
+      "endXY": {
+       "x": 827,
+       "y": 420
+      },
+      "color": "black",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "13",
+      "source": "0.297389860188652",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 13,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 273
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 273
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "15",
+      "source": "0.297389860188652",
+      "target": "0.3565249033040352",
+      "sourceHandle": "VIN",
+      "targetHandle": "hid1",
+      "zIndex": 15,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 305
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 305
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "16",
+      "source": "0.297389860188652",
+      "target": "0.2896882060967403",
+      "sourceHandle": "DAT",
+      "targetHandle": "DATA_start",
+      "zIndex": 16,
+      "edgePoints": [
+       {
+        "x": 877,
+        "y": 289
+       },
+       {
+        "x": 877,
+        "y": 427
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 289
+      },
+      "endXY": {
+       "x": 827,
+       "y": 427
+      },
+      "color": "green",
+      "width": 2,
+      "physCrosssection": 0.25,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "17",
+      "source": "0.6783345034469396",
+      "target": "0.44143756333649586",
+      "sourceHandle": "Vout1",
+      "targetHandle": "1",
+      "zIndex": 17,
+      "edgePoints": [],
+      "startXY": {
+       "x": 732,
+       "y": 554
+      },
+      "endXY": {
+       "x": 771,
+       "y": 554
+      },
+      "color": "red",
+      "width": 5,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "18",
+      "source": "0.44143756333649586",
+      "target": "0.3565249033040352",
+      "sourceHandle": "2",
+      "targetHandle": "hid1",
+      "zIndex": 18,
+      "edgePoints": [
+       {
+        "x": 861,
+        "y": 554
+       }
+      ],
+      "startXY": {
+       "x": 816,
+       "y": 554
+      },
+      "endXY": {
+       "x": 861,
+       "y": 434
+      },
+      "color": "red",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "19",
+      "source": "0.6783345034469396",
+      "target": "0.5056482319220794",
+      "sourceHandle": "GND1",
+      "targetHandle": "hid1",
+      "zIndex": 19,
+      "edgePoints": [
+       {
+        "x": 888,
+        "y": 599
+       }
+      ],
+      "startXY": {
+       "x": 732,
+       "y": 599
+      },
+      "endXY": {
+       "x": 888,
+       "y": 420
+      },
+      "color": "black",
+      "width": 4,
+      "physCrosssection": 2.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "20",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "L",
+      "targetHandle": "L",
+      "zIndex": 20,
+      "edgePoints": [
+       {
+        "x": 749.5,
+        "y": 741
+       },
+       {
+        "x": 749.5,
+        "y": 674
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 741
+      },
+      "endXY": {
+       "x": 732,
+       "y": 674
+      },
+      "color": "#005ce6",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "21",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "N",
+      "targetHandle": "N",
+      "zIndex": 21,
+      "edgePoints": [
+       {
+        "x": 757.5,
+        "y": 751
+       },
+       {
+        "x": 757.5,
+        "y": 659
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 751
+      },
+      "endXY": {
+       "x": 732,
+       "y": 659
+      },
+      "color": "#996600",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "22",
+      "source": "0.8876798480468012",
+      "target": "0.6783345034469396",
+      "sourceHandle": "PE",
+      "targetHandle": "PE",
+      "zIndex": 22,
+      "edgePoints": [
+       {
+        "x": 765.5,
+        "y": 762
+       },
+       {
+        "x": 765.5,
+        "y": 644
+       }
+      ],
+      "startXY": {
+       "x": 676,
+       "y": 762
+      },
+      "endXY": {
+       "x": 732,
+       "y": 644
+      },
+      "color": "#ccff33",
+      "width": 3,
+      "physCrosssection": 0.75,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     },
+     {
+      "id": "new-wire-0",
+      "source": "0.2896882060967403",
+      "target": "0.7741393843773902",
+      "sourceHandle": "12V_end",
+      "targetHandle": "VOUT",
+      "zIndex": 23,
+      "edgePoints": [
+       {
+        "x": -204,
+        "y": 435
+       },
+       {
+        "x": -204,
+        "y": 241
+       },
+       {
+        "x": 517,
+        "y": 241
+       },
+       {
+        "x": 517,
+        "y": -10
+       }
+      ],
+      "startXY": {
+       "x": -179,
+       "y": 435
+      },
+      "endXY": {
+       "x": 482,
+       "y": -10
+      },
+      "color": "red",
+      "width": 2,
+      "physCrosssection": 0.5,
+      "physCrosssectionUnit": "mm2",
+      "physLength": 0.1
+     }
+    ]
+   },
+   "edges": {
+    "1": "M17 -2 L26.5 -2 | M26.5 -2 L26.5 -10 | M26.5 -10 L177 -10",
+    "2": "M17 6 L26.5 6 | M26.5 6 L26.5 11 | M26.5 11 L177 11",
+    "3": "M657 273 L26.5 273 | M26.5 273 L26.5 122 | M26.5 122 L38 122",
+    "4": "M657 289 L18.5 289 | M18.5 289 L18.5 109 | M18.5 109 L38 109",
+    "5": "M657 304 L10.5 304 | M10.5 304 L10.5 97 | M10.5 97 L38 97",
+    "9": "M827 435 L861 435 | M861 435 L861 434",
+    "12": "M888 420 L827 420",
+    "13": "M816 273 L888 273 | M888 273 L888 420",
+    "15": "M816 305 L861 305 | M861 305 L861 412.55 A 7.45 7.45 0 0 0 861 427.45 L861 434",
+    "16": "M816 289 L877 289 | M877 289 L877 413.65 A 6.35 6.35 0 0 0 877 426.35 L877 427 | M877 427 L866.8 427 A 5.800000000000001 5.800000000000001 0 0 0 855.2 427 L827 427",
+    "17": "M732 554 L771 554",
+    "18": "M816 554 L861 554 | M861 554 L861 434",
+    "19": "M732 599 L888 599 | M888 599 L888 420",
+    "20": "M676 741 L749.5 741 | M749.5 741 L749.5 674 | M749.5 674 L732 674",
+    "21": "M676 751 L757.5 751 | M757.5 751 L757.5 659 | M757.5 659 L732 659",
+    "22": "M676 762 L765.5 762 | M765.5 762 L765.5 644 | M765.5 644 L732 644",
+    "new-wire-0": "M-179 435 L-204 435 | M-204 435 L-204 241 | M-204 241 L5.800000000000011 241 Q 18.5 248.7 31.19999999999999 241 L517 241 | M517 241 L517 -10 | M517 -10 L482 -10"
+   },
+   "nodes": {
+    "0.8271045219559354": {
+     "x": 228,
+     "y": 201
+    },
+    "0.39228101968470463": {
+     "x": -223,
+     "y": -50,
+     "w": 241,
+     "h": 103
+    },
+    "0.7741393843773902": {
+     "x": 161,
+     "y": -55,
+     "w": 336,
+     "h": 202
+    },
+    "0.297389860188652": {
+     "x": 646,
+     "y": 261,
+     "w": 182,
+     "h": 58
+    },
+    "0.32518195777533465": {
+     "x": -27,
+     "y": -146
+    },
+    "0.8876798480468012": {
+     "x": 553,
+     "y": 720,
+     "w": 124,
+     "h": 64
+    },
+    "0.2896882060967403": {
+     "x": -184,
+     "y": 413,
+     "w": 1016,
+     "h": 29
+    },
+    "0.6783345034469396": {
+     "x": 434,
+     "y": 518,
+     "w": 304,
+     "h": 184
+    },
+    "0.44143756333649586": {
+     "x": 762,
+     "y": 463,
+     "w": 64,
+     "h": 93
+    },
+    "0.5056482319220794": {
+     "x": 878,
+     "y": 410,
+     "w": 20,
+     "h": 20
+    },
+    "0.3565249033040352": {
+     "x": 851.44,
+     "y": 424,
+     "w": 20,
+     "h": 20
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,56 @@
+# Deploys the staging preview https://wled-develop.github.io/wled-wiring.github.io/ after every push
+# to main (i.e. every merged PR). Runs only in the staging repository: in production
+# (wled-wiring/wled-wiring.github.io) both jobs are skipped and Pages keeps being published from gh-pages.
+# Requires in the staging repository: Settings > Pages > Source "GitHub Actions", and branch "main"
+# allowed in the deployment branch policy of the environment "github-pages".
+name: Deploy preview
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'wled-develop/wled-wiring.github.io'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      # base path of the Pages site, "/wled-wiring.github.io" for the preview
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm run build -- --base "${{ steps.pages.outputs.base_path }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

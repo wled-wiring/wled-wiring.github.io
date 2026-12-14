@@ -1830,8 +1830,8 @@ const createSimulationResult = (
     ) {
       usbConsistencyIssues.push(issue(
         `simulation-usb-current-pair-mismatch:${edgeId}`,
-        "USB current pair mismatch",
-        "VBUS and GND currents in this USB cable differ. This usually means there is another return path or inconsistent USB modelling.",
+        simulationIssueText("usbCurrentPairMismatch.title"),
+        simulationIssueText("usbCurrentPairMismatch.description"),
         [{type: "wire", edgeId}],
         "info",
       ));
@@ -2111,7 +2111,8 @@ export const runSimulation = (
     edges,
     modelResult.model,
     diagramFingerprint,
-    modelResult.issues,
+    // The custom-component warning belongs to the result, so it counts for the status.
+    [...customComponentIssues, ...modelResult.issues],
     wireAmpacitySettings,
     linearModel,
     solverResult.values ?? [],
@@ -2124,6 +2125,6 @@ export const runSimulation = (
     ok: true,
     model: modelResult.model,
     result,
-    issues: [...customComponentIssues, ...result.checkIssues],
+    issues: result.checkIssues,
   };
 };

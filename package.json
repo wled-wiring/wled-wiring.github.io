@@ -5,25 +5,27 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "check": "tsc --noEmit && tsc -p tsconfig.tests.json && eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run && npm run test:diagram-check && npm run test:ltspice",
+    "test:unit": "vitest run",
     "test:ltspice": "node scripts/runLtspiceRegression.mjs",
     "test:diagram-check": "node scripts/runDiagramCheckRegression.mjs",
+    "e2e": "playwright test --project=e2e",
+    "e2e:update": "playwright test --project=e2e --update-snapshots",
+    "perf": "playwright test --project=perf",
     "preview": "vite preview"
   },
   "dependencies": {
     "@ant-design/colors": "^8.0.1",
     "@ant-design/icons": "^6.2.5",
-    "@xyflow/react": "^12.11.0",
+    "@xyflow/react": "^13.1.0",
     "antd": "^6.4.4",
     "html-to-image": "^1.11.13",
     "i18next": "^26.3.1",
     "i18next-browser-languagedetector": "^8.2.1",
-    "i18next-http-backend": "^4.0.0",
-    "install": "^0.13.0",
-    "npm": "^11.17.0",
     "rdndmb-html5-to-touch": "^9.0.0",
     "react": "^19.2.7",
-    "react-bootstrap-sidebar-menu": "^2.0.3",
     "react-country-flag": "^3.1.0",
     "react-dnd": "^16.0.1",
     "react-dnd-html5-backend": "^16.0.1",
@@ -37,6 +39,8 @@
   "license": "NO",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@typescript-eslint/eslint-plugin": "^8.61.1",
@@ -48,6 +52,10 @@
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.6.0",
     "typescript": "^6.0.3",
-    "vite": "^6.4.3"
+    "vite": "^6.4.3",
+    "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

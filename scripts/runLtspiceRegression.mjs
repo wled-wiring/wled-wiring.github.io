@@ -1,4 +1,4 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -20,4 +20,8 @@ await build({
   logLevel: "silent",
 });
 
-await import(pathToFileURL(outFile).href);
+try {
+  await import(pathToFileURL(outFile).href);
+} finally {
+  await rm(outFile, { force: true }).catch(() => {});
+}

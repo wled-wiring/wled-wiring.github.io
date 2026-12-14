@@ -3,6 +3,7 @@ import type { Edge, Node } from '@xyflow/react';
 import type { ComponentDataType, EdgeDataType, XYPoint, edgePoint } from '../types';
 import { simplifyWirePath } from './wireMerge';
 import { moveWireSegment, type SegmentOrientation } from './wireSegmentMove';
+import { withComputedWireEndpoints } from '../wires/wireGeometry';
 
 const EPSILON = 0.001;
 const GLIDE_LIMIT_PADDING = 1;
@@ -35,7 +36,7 @@ const getEdgeData = (edge: Edge | undefined) => edge?.data as EdgeDataType | und
 
 const pointFromEdgePoint = (point: edgePoint): XYPoint => ({x: point.x, y: point.y});
 
-const edgePointFromPoint = (point: XYPoint): edgePoint => ({...point, active: -1});
+const edgePointFromPoint = (point: XYPoint): edgePoint => ({x: point.x, y: point.y});
 
 const sameNumber = (a: number, b: number) => Math.abs(a - b) <= EPSILON;
 
@@ -308,14 +309,16 @@ const tryApplyForEndpoint = (
       const otherWirePoints = otherWirePointsById.get(edge.id);
       if(otherWirePoints) return updateEdgePolyline(edge, otherWirePoints);
 
-      return {...edge};
+      return edge;
     }),
   };
 };
 
 export const applySolderJointSegmentMove = (
-  params: ApplySolderJointSegmentMoveParams,
+  givenParams: ApplySolderJointSegmentMoveParams,
 ): ApplySolderJointSegmentMoveResult => {
+  // Wire endpoints from the component data (WR6), not from values stored earlier.
+  const params = {...givenParams, edges: withComputedWireEndpoints(givenParams.nodes, givenParams.edges)};
   const {movedPoints, segmentIndex} = params;
   const segmentTouchesStart = segmentIndex === 0;
   const segmentTouchesEnd = segmentIndex === movedPoints.length - 2;

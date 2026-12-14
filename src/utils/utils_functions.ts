@@ -1,6 +1,6 @@
 import { gray, red, green, blue, cyan, purple, magenta, gold } from '@ant-design/colors';
-import {Rect, ReactFlowInstance, getNodesBounds, type Edge, type Node} from '@xyflow/react';
-import {EdgeDataType, DirectionType, HandleDataType, PhysLengthType, XYPoint, ComponentDataType} from '../types';
+import {Rect, ReactFlowInstance, type Edge, type Node} from '@xyflow/react';
+import {EdgeDataType, DirectionType, HandleDataType, XYPoint, ComponentDataType} from '../types';
 
 export type nearestPoint = {
   pType: undefined | "edge" | "corner";
@@ -157,7 +157,9 @@ function colorStringToRgbString(color: string):  string | undefined {
 
   // This function return bounds considering all edges and nodes (even if rotated)
   export function getAdaptedBounds(reactFlow:ReactFlowInstance, NodesBoundsArr: {id: string, rect: Rect}[]):Rect{
-    let nodesBounds = getNodesBounds(reactFlow.getNodes());
+    // The instance method uses React Flow's own measurements; the measured values in the nodes array can
+    // still be the ones stored in a just loaded file.
+    let nodesBounds = reactFlow.getNodesBounds(reactFlow.getNodes());
     if(NodesBoundsArr.length===0) return {x:0, y:0, width:0, height:0};
     //let nodesBounds = NodesBoundsArr[0].rect;
     // for all nodes check if they are within nodebounds, therwise extend nodesBounds
@@ -341,8 +343,10 @@ function colorStringToRgbString(color: string):  string | undefined {
               const dist2=Math.sqrt((segmentTargetX-x0)**2+(segmentTargetY-y0)**2);
               if(((retval.pType==undefined) || (retval.distance>dist)) && dist1>minAbs && dist2>minAbs) {
                 retval.distance=dist;
-                retval.x=x0;
-                retval.y=y0;
+                // Whole pixels, so the route drawn while dragging and the solder joint use the same point and the
+                // new wire has no corner point on a straight run (TODO 93).
+                retval.x=Math.round(x0);
+                retval.y=Math.round(y0);
                 retval.edgeID=edge.id;
                 retval.segmentNumber=i;
                 retval.pType = "edge";
@@ -370,8 +374,9 @@ function colorStringToRgbString(color: string):  string | undefined {
             if(dist<=maxDist) {
               if((retval.pType==undefined) || (retval.distance>dist)) {
                 retval.distance=dist;
-                retval.x=point.x;
-                retval.y=point.y;
+                // Whole pixels as on a segment (TODO 93); the corner point itself is dropped when the wire is split.
+                retval.x=Math.round(point.x);
+                retval.y=Math.round(point.y);
                 retval.edgeID=edge.id;
                 retval.segmentNumber=i;
                 retval.pType = "corner";
@@ -402,63 +407,6 @@ function colorStringToRgbString(color: string):  string | undefined {
     const dirIndex = (postype === "left") ? 0 : ((postype === "top") ? 1 : ((postype === "right") ? 2 : 3));
     return dirArray[dirIndex + rotation / 90];
   }
-
-  export function stripCheckAndDivideIfMiddleConnection(reactFlow: ReactFlowInstance, handleAndNodeArray: Array<{thisParamsNodeID:string, thisParamsHandleID:string}>){
-    (handleAndNodeArray).map(({thisParamsNodeID, thisParamsHandleID})=>{
-    const thisNode=reactFlow.getNode(thisParamsNodeID);
-    if(thisNode!=undefined) {
-      const repeatedHandleArray = (thisNode.data.repeatedHandleArray || []) as Array<HandleDataType>;
-      // soure handle id is thisParamsHandle. Find if this handle is in the repeatedHandleArray
-      const thisHandleIndexInRHA = repeatedHandleArray.findIndex((handleData)=>(handleData.hid===thisParamsHandleID));
-      //console.log("II thisHandleIndexInRHA=", thisHandleIndexInRHA);
-      // if not found, will return -1. proceed if found
-      if(thisHandleIndexInRHA >=0) {
-        //get repeatIndex for this handle, it will show the position
-        const repeatIndex = repeatedHandleArray[thisHandleIndexInRHA].repeatIndex;
-        //console.log("II repeatIndex=", repeatIndex);
-        if(repeatIndex !== undefined) {
-          // check if in physLengths array there is already object with startIndex == repeatIndex
-          //console.log("II thisNode.data.physLengths=", thisNode.data.physLengths);
-          const physLengths= (thisNode.data.physLengths || [{startIndex: 0, length:undefined}]) as PhysLengthType[];
-          //console.log("IIa physLengths=", physLengths);
-          // proceed only if in phyLengths array there is no this index already
-          if(physLengths.findIndex((physLength)=>(physLength.startIndex===repeatIndex))===-1) {
-            //console.log("IIb physLengths=", physLengths);
-            //insert new element into phyLengths array
-            // for that first find previous startIndex
-            // for that first filter only objects with startIndex<repeatIndex
-            const plFiltered = physLengths.filter((physLength)=>(physLength.startIndex<repeatIndex));
-            const previousRepeatIndexObj = (plFiltered.reduce((prev, current) => (prev.startIndex > current.startIndex) ? prev : current));
-            //console.log("II previousRepeatIndexObj=", previousRepeatIndexObj);
-            // find positionIndex of previuous Element in array
-            const posPreviousIndexInArray = physLengths.findIndex((physLength)=>(physLength.startIndex===previousRepeatIndexObj.startIndex));
-            //console.log("II posPreviousIndexInArray=", posPreviousIndexInArray);
-            let firstLength=undefined;
-            let secondLength=undefined;
-            if (physLengths[posPreviousIndexInArray].length !== undefined) {
-              // divide length in two parts
-              const InitialLength=physLengths[posPreviousIndexInArray].length;
-              firstLength=Math.round(InitialLength/2*100)/100;
-              // if physLengthStep is defined, correct eventually first length
-              if(thisNode.data.physLengthStep) {
-                const stepSize = thisNode.data.physLengthStep as number;
-                const numberOfFullSteps=Math.round(firstLength/stepSize);
-                firstLength = Math.round(numberOfFullSteps*stepSize*100)/100;
-              }
-              secondLength = InitialLength-firstLength;
-            }
-            // insert new element to array and change previous length
-            //console.log("III physLenghts=", physLengths);
-            physLengths[posPreviousIndexInArray].length=firstLength;
-            physLengths.splice(posPreviousIndexInArray+1,0,{startIndex: repeatIndex, length: secondLength} as PhysLengthType);
-            //console.log("IV physLengths=", physLengths);
-            reactFlow.updateNodeData(thisParamsNodeID, {physLengths: physLengths});
-          }
-        }
-      }
-    }
-  });
-}
 
 // this function returns middle of the handle considering rotation, coordinates relative to node position (without border)
 export function getHandleMiddleRealPosition(node:Node, handleID:string):XYPoint {

@@ -165,7 +165,6 @@ export type HandleDataType = {
     handles: HandleDataType[];
     repeatedHandleArray?: HandleDataType[];
     physLengths?: PhysLengthType[];
-    selectedHid?: "" | null;
     editorSelectedHandleId?: string;
     editorOnHandleSelect?: (handleId: string) => void;
     // for Line/box node
@@ -195,14 +194,10 @@ export type HandleDataType = {
     analogLedSimulationValues?: AnalogLedSimulationValues;
     // these variables for node that is assigned to a wire and holds information about the wire
     wireInfoForNodeId?: string;
-    correspondingWireSelected?: boolean;
     wireInfo_length?: number | null;
     wireInfo_crosssection?: number | null;
     wireInfo_crosssectionUnit?: string;
     wireInfo_color?: string;
-    checkHighlighted?: boolean;
-    simulationHighlighted?: boolean;
-    simulationHighlightedHandleIds?: string[];
     // --------------
     // for popover
     popover?: {
@@ -226,16 +221,11 @@ export type HandleDataType = {
     physType: "single" | "double" | "usb" | "ethernet";
     color: string;
     color_selected: string;
-    correspondingInfoNodeSelected?: boolean;
-    checkHighlighted?: boolean;
-    simulationHighlighted?: boolean;
-    componentUpdateHighlighted?: boolean; // transient: wire end moved by a component update
   }
 
   export type edgePoint = {
     x: number;
     y: number;
-    active?: number; 
   };
 
   export type XYPoint = {
@@ -262,13 +252,3 @@ export type HandleDataType = {
     distanceFromSegmentStart: number;
   };
   
-  export type segmentData = {
-    edgePath:string,
-    labelX: number,
-    labelY: number,
-    active: number,
-    segmentSourceX: number,
-    segmentSourceY: number,
-    segmentTargetX: number,
-    segmentTargetY: number 
-  };

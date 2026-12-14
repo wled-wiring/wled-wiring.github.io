@@ -37,7 +37,7 @@ const pushPoint = (target: XYPoint[], point: XYPoint) => {
 };
 
 const resetEdgePoints = (points: XYPoint[]) => (
-  points.slice(1, -1).map((point) => ({...point, active: -1} as edgePoint))
+  points.slice(1, -1).map((point): edgePoint => ({x: point.x, y: point.y}))
 );
 
 export const getSegmentOrientation = (

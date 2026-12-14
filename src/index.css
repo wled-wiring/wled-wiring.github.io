@@ -256,6 +256,7 @@ html, body {
 }
 
 .react-flow--multiselect .react-flow__pane,
+.react-flow--multiselect .react-flow__pane::before,
 .react-flow--multiselect .react-flow__selectionpane {
   cursor: crosshair !important;
 }

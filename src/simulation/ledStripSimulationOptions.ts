@@ -411,6 +411,9 @@ const createIssue = (
   severity: "error",
   title: "LED simulation options need an update",
   description: `${message} Please update this component from the current component template.`,
+  // The UI shows the translated generic text; the English detail stays in `description` (tests, logs).
+  titleMessage: {key: "sidebar.simulation.issues.ledOptionsOutdated.title"},
+  descriptionMessage: {key: "sidebar.simulation.issues.ledOptionsOutdated.description"},
   targets: [{type: "node", nodeId}],
 });
 

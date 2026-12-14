@@ -3,7 +3,7 @@
   "dragComponents": "Beginne mit dem Ziehen von Komponenten auf die Arbeitsfläche oder lade ein Beispiel",
   "autosave": {
     "restoreTitle": "Automatisch gespeichertes Diagramm gefunden",
-    "restoreDescription": "Ein lokal automatisch gespeichertes Diagramm ist vorhanden. Moechtest du es fortsetzen oder ein neues Diagramm starten?",
+    "restoreDescription": "Ein lokal automatisch gespeichertes Diagramm ist vorhanden. Möchtest du es fortsetzen oder ein neues Diagramm starten?",
     "savedAt": "Automatisch gespeichert: {{value}}",
     "lastManualSaveAt": "Zuletzt manuell gespeichert: {{value}}",
     "documentFileName": "Dateiname: {{name}}",
@@ -36,7 +36,7 @@
     "putWireInfoNode": "Kabel Infobox hinzufügen",
     "rerouteWire": "Wire mit Pathfinder neu routen",
     "startConnection": "Verbindung starten",
-    "closeConnection": "Verbindung abschliessen",
+    "closeConnection": "Verbindung abschließen",
     "rotateLeft": "Nach Links drehen",
     "rotateRight": "Nach Rechts drehen",
     "delete": "Löschen",
@@ -64,7 +64,7 @@
     "recommended": "empfohlen",
     "whyButton": "Warum?",
     "whyTitle": "Warum gibt es diese Optionen?",
-    "whyExplanation": "Es gibt sehr viele LED-Streifen auf dem Markt. Teilweise haben sie gleiche Bezeichnungen und kommen sogar vom gleichen Hersteller, unterscheiden sich aber deutlich in ihren Eigenschaften. Fuer die Modellierung haben wir viele Streifen vermessen und auf dieser Datenbasis unterschiedliche Optionen eingefuehrt. Wenn du nicht genau weisst, welchen Streifen du hast, starte mit den empfohlenen Einstellungen. Du kannst auch mit den schlechtesten Werten rechnen, um die Robustheit deines Setups zu pruefen.",
+    "whyExplanation": "Es gibt sehr viele LED-Streifen auf dem Markt. Teilweise haben sie gleiche Bezeichnungen und kommen sogar vom gleichen Hersteller, unterscheiden sich aber deutlich in ihren Eigenschaften. Für die Modellierung haben wir viele Streifen vermessen und auf dieser Datenbasis unterschiedliche Optionen eingeführt. Wenn du nicht genau weißt, welchen Streifen du hast, starte mit den empfohlenen Einstellungen. Du kannst auch mit den schlechtesten Werten rechnen, um die Robustheit deines Setups zu prüfen.",
     "unknownOption": "Unbekannte Option. Aktualisiere diese Komponente aus der aktuellen Vorlage.",
     "fields": {
       "supplyResistance": "Positiver Pfad / V+ Widerstand",
@@ -74,85 +74,85 @@
     "resistance": {
       "typical_10mm": {
         "name": "Typischer Streifen 10 mm Breite",
-        "description": "Typischer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,12 Ohm pro Meter."
+        "description": "Typischer Kupferpfad für einen 10-mm-LED-Streifen: 0,12 Ohm pro Meter."
       },
       "fair_10mm": {
         "name": "Fairer Streifen 10 mm Breite",
-        "description": "Fairer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,14 Ohm pro Meter."
+        "description": "Fairer Kupferpfad für einen 10-mm-LED-Streifen: 0,14 Ohm pro Meter."
       },
       "typical_12mm_144LPM": {
         "name": "Typischer Streifen 12 mm (144 LED/m)",
-        "description": "Typischer Kupferpfad fuer einen 12-mm-LED-Streifen mit 144 LEDs pro Meter: 0,06 Ohm pro Meter."
+        "description": "Typischer Kupferpfad für einen 12-mm-LED-Streifen mit 144 LEDs pro Meter: 0,06 Ohm pro Meter."
       },
       "good_10mm": {
         "name": "Guter Streifen 10 mm Breite",
-        "description": "Besserer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,09 Ohm pro Meter."
+        "description": "Besserer Kupferpfad für einen 10-mm-LED-Streifen: 0,09 Ohm pro Meter."
       },
       "poor_10mm": {
         "name": "Schlechter Streifen 10 mm Breite",
-        "description": "Hoeherer Widerstand fuer einen schwachen 10-mm-LED-Streifen: 0,24 Ohm pro Meter."
+        "description": "Höherer Widerstand für einen schwachen 10-mm-LED-Streifen: 0,24 Ohm pro Meter."
       },
       "medium_10mm": {
         "name": "Mittlerer Streifen 10 mm Breite",
-        "description": "Mittlerer Kupferpfad fuer einen 10-mm-LED-Streifen: 0,18 Ohm pro Meter."
+        "description": "Mittlerer Kupferpfad für einen 10-mm-LED-Streifen: 0,18 Ohm pro Meter."
       },
       "typical_3mm": {
         "name": "Typischer Streifen 3 mm Breite",
-        "description": "Typischer Kupferpfad fuer einen 3-mm-LED-Streifen: 0,39 Ohm pro Meter."
+        "description": "Typischer Kupferpfad für einen 3-mm-LED-Streifen: 0,39 Ohm pro Meter."
       },
       "narrow_fcob_path_good": {
         "name": "Guter schmaler FCOB-Pfad",
-        "description": "Guter Kupferpfad fuer einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,12 Ohm pro Meter."
+        "description": "Guter Kupferpfad für einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,12 Ohm pro Meter."
       },
       "narrow_fcob_path_typical": {
         "name": "Typischer schmaler FCOB-Pfad",
-        "description": "Typischer Kupferpfad fuer einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,16 Ohm pro Meter."
+        "description": "Typischer Kupferpfad für einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,16 Ohm pro Meter."
       },
       "narrow_fcob_path_bad": {
         "name": "Schlechter schmaler FCOB-Pfad",
-        "description": "Hoeherer Widerstand fuer einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,22 Ohm pro Meter."
+        "description": "Höherer Widerstand für einen FCOB-Streifen (schmale Seite, geteilt mit Datenpfad): 0,22 Ohm pro Meter."
       },
       "bright_fcob_path_good": {
         "name": "Guter High-Power-FCOB-Pfad",
-        "description": "Guter Kupferpfad fuer einen FCOB-Streifen (breite, voll genutzte Seite): 0,06 Ohm pro Meter."
+        "description": "Guter Kupferpfad für einen FCOB-Streifen (breite, voll genutzte Seite): 0,06 Ohm pro Meter."
       },
       "bright_fcob_path_typical": {
         "name": "Typischer High-Power-FCOB-Pfad",
-        "description": "Typischer Kupferpfad fuer einen FCOB-Streifen (breite, voll genutzte Seite): 0,08 Ohm pro Meter."
+        "description": "Typischer Kupferpfad für einen FCOB-Streifen (breite, voll genutzte Seite): 0,08 Ohm pro Meter."
       },
       "bright_fcob_path_bad": {
         "name": "Schlechter High-Power-FCOB-Pfad",
-        "description": "Hoeherer Widerstand fuer einen FCOB-Streifen (breite, voll genutzte Seite): 0,20 Ohm pro Meter."
+        "description": "Höherer Widerstand für einen FCOB-Streifen (breite, voll genutzte Seite): 0,20 Ohm pro Meter."
       }
     },
     "currentCurve": {
       "ws2814_24v_typical": {
         "name": "Typische WS2814 24 V",
-        "description": "Typische spannungsabhaengige WS2814-24-V-Stromkennlinie."
+        "description": "Typische spannungsabhängige WS2814-24-V-Stromkennlinie."
       },
       "ws2812b_5v_typical": {
         "name": "WS2812B 5 V (typisch)",
-        "description": "WS2812B RGB 5 V, LED-Groesse 5050, typische Version."
+        "description": "WS2812B RGB 5 V, LED-Größe 5050, typische Version."
       },
       "ws2812b_5v_good": {
         "name": "WS2812B 5 V (gut)",
-        "description": "WS2812B RGB 5 V, LED-Groesse 5050, gute/neue Version (verbesserte Farbstabilitaet)."
+        "description": "WS2812B RGB 5 V, LED-Größe 5050, gute/neue Version (verbesserte Farbstabilität)."
       },
       "ws2812b_eco_5v_typical": {
         "name": "WS2812B ECO 5 V (typisch)",
-        "description": "WS2812B RGB ECO 5 V, LED-Groesse 5050, typische Version."
+        "description": "WS2812B RGB ECO 5 V, LED-Größe 5050, typische Version."
       },
       "sk6812_5v_typical": {
         "name": "SK6812 5 V RGBW (typisch)",
-        "description": "SK6812 RGBW 5 V, LED-Groesse 5050, typische Version."
+        "description": "SK6812 RGBW 5 V, LED-Größe 5050, typische Version."
       },
       "ws2811_24v_typical": {
         "name": "WS2811 24 V (typisch)",
-        "description": "WS2811 RGB 24 V, LED-Groesse 5050, typische Version."
+        "description": "WS2811 RGB 24 V, LED-Größe 5050, typische Version."
       },
       "ws2814_12v_typical": {
         "name": "WS2814 12 V (typisch)",
-        "description": "WS2812B RGBW 12 V, LED-Groesse 5050, typische Version."
+        "description": "WS2812B RGBW 12 V, LED-Größe 5050, typische Version."
       },
       "ws28xx_fcob_rgb_24v_720lpm_typical": {
         "name": "WS28xx FCOB RGB 24 V, 720 LEDs/m (typisch)",
@@ -172,120 +172,120 @@
       },
       "apa102_5v_typical": {
         "name": "APA102 5 V (typisch)",
-        "description": "APA102 RGB 5 V, LED-Groesse 5050, typische Version."
+        "description": "APA102 RGB 5 V, LED-Größe 5050, typische Version."
       },
       "ws2818_12v_typical": {
         "name": "WS2818 12 V (typisch)",
-        "description": "WS2818 RGB 12 V, LED-Groesse 5050, typische Version."
+        "description": "WS2818 RGB 12 V, LED-Größe 5050, typische Version."
       },
       "ws2805_12v_typical": {
         "name": "WS2805 12 V (typisch)",
-        "description": "WS2805 RGBW 12 V, LED-Groesse 5050, typische Version."
+        "description": "WS2805 RGBW 12 V, LED-Größe 5050, typische Version."
       },
       "ws2805_24v_typical": {
         "name": "WS2805 24 V (typisch)",
-        "description": "WS2805 RGBW 24 V, LED-Groesse 5050, typische Version."
+        "description": "WS2805 RGBW 24 V, LED-Größe 5050, typische Version."
       },
       "ws2813_5v_typical": {
         "name": "WS2813 5 V (typisch)",
-        "description": "WS2813 RGB 5 V, LED-Groesse 5050, typische Version."
+        "description": "WS2813 RGB 5 V, LED-Größe 5050, typische Version."
       },
       "ws2815_12v_typical": {
         "name": "WS2815 12 V (typisch)",
-        "description": "WS2815 RGB 12 V, LED-Groesse 5050, typische Version."
+        "description": "WS2815 RGB 12 V, LED-Größe 5050, typische Version."
       }
     }
   },
   "analogLedSimulationOptions": {
     "title": "Analoge LED-Simulation",
     "recommended": "empfohlen",
-    "resetDefaults": "Auf Defaults zuruecksetzen",
+    "resetDefaults": "Auf Defaults zurücksetzen",
     "whyButton": "Warum?",
     "whyTitle": "Warum gibt es Optionen?",
-    "whyExplanation": "Analoge LED-Streifen unterscheiden sich je nach Hersteller und Charge in ihren elektrischen Eigenschaften. Mit den Optionen koennen Sie Widerstandswerte und LED-Typen an Ihren konkreten Streifen anpassen. Wenn Sie unsicher sind, verwenden Sie die empfohlenen Werte.",
+    "whyExplanation": "Analoge LED-Streifen unterscheiden sich je nach Hersteller und Charge in ihren elektrischen Eigenschaften. Mit den Optionen kannst du Widerstandswerte und LED-Typen an deinen konkreten Streifen anpassen. Wenn du unsicher bist, verwende die empfohlenen Werte.",
     "fields": {
       "supplyResistance": "Versorgungspfad-Widerstand (Ohm/m)",
       "redResistance": "Rot-Kanal-Widerstand (Ohm/m)",
-      "greenResistance": "Gruen-Kanal-Widerstand (Ohm/m)",
+      "greenResistance": "Grün-Kanal-Widerstand (Ohm/m)",
       "blueResistance": "Blau-Kanal-Widerstand (Ohm/m)",
-      "warmWhiteResistance": "Warmweiss-Kanal-Widerstand (Ohm/m)",
-      "whiteResistance": "Weiss-Kanal-Widerstand (Ohm/m)",
+      "warmWhiteResistance": "Warmweiß-Kanal-Widerstand (Ohm/m)",
+      "whiteResistance": "Weiß-Kanal-Widerstand (Ohm/m)",
       "redSeriesResistance": "Rot LED-Vorwiderstand (Ohm)",
-      "greenSeriesResistance": "Gruen LED-Vorwiderstand (Ohm)",
+      "greenSeriesResistance": "Grün LED-Vorwiderstand (Ohm)",
       "blueSeriesResistance": "Blau LED-Vorwiderstand (Ohm)",
-      "warmWhiteSeriesResistance": "Warmweiss LED-Vorwiderstand (Ohm)",
-      "whiteSeriesResistance": "Weiss LED-Vorwiderstand (Ohm)",
+      "warmWhiteSeriesResistance": "Warmweiß LED-Vorwiderstand (Ohm)",
+      "whiteSeriesResistance": "Weiß LED-Vorwiderstand (Ohm)",
       "redCurrentCurve": "Rot LED-Typ",
-      "greenCurrentCurve": "Gruen LED-Typ",
+      "greenCurrentCurve": "Grün LED-Typ",
       "blueCurrentCurve": "Blau LED-Typ",
-      "warmWhiteCurrentCurve": "Warmweiss LED-Typ",
-      "whiteCurrentCurve": "Weiss LED-Typ",
+      "warmWhiteCurrentCurve": "Warmweiß LED-Typ",
+      "whiteCurrentCurve": "Weiß LED-Typ",
       "segmentsPerMeter": "Segmente pro Meter",
       "ledsInSeriesPerSegmentAndColor": "LEDs in Reihe pro Segment"
     },
     "currentCurve": {
       "white_SMD_LED_2835": {
-        "name": "Weisse SMD 2835 LED",
-        "description": "Typische weisse SMD LED 2.8x3.5 mm Größe"
+        "name": "Weiße SMD 2835 LED",
+        "description": "Typische weiße SMD LED 2.8x3.5 mm Größe"
       },
       "red_SMD_RGBWW_LED_5050": {
         "name": "Rote SMD in RGBWW 5050 LED",
         "description": "Typische rote SMD in einer RGBWW LED 5x5 mm Größe"
       },
       "green_SMD_RGBWW_LED_5050": {
-        "name": "Gruene SMD in RGBWW 5050 LED",
-        "description": "Typische gruene SMD 5050 in einer RGBWW LED 5x5 mm Größe"
+        "name": "Grüne SMD in RGBWW 5050 LED",
+        "description": "Typische grüne SMD 5050 in einer RGBWW LED 5x5 mm Größe"
       },
       "blue_SMD_RGBWW_LED_5050": {
         "name": "Blaue SMD in RGBWW 5050 LED",
         "description": "Typische blaue SMD 5050 in einer RGBWW LED 5x5 mm Größe"
       },
       "white_SMD_RGBWW_LED_5050": {
-        "name": "Weisse SMD in RGBWW 5050 LED",
-        "description": "Typische weisse SMD in einer RGBWW LED 5x5 mm Größe"
+        "name": "Weiße SMD in RGBWW 5050 LED",
+        "description": "Typische weiße SMD in einer RGBWW LED 5x5 mm Größe"
       },
       "warmWhite_SMD_RGBWW_LED_5050": {
-        "name": "Warmweisse SMD in RGBWW 5050 LED",
-        "description": "Typische warmweisse SMD 5050 in einer RGBWW LED 5x5 mm Größe"
+        "name": "Warmweiße SMD in RGBWW 5050 LED",
+        "description": "Typische warmweiße SMD 5050 in einer RGBWW LED 5x5 mm Größe"
       }
     }
   },
   "componentEditor": {
     "title": "Komponenten-Editor",
-    "valid": "gueltig",
-    "invalid": "ungueltig",
+    "valid": "gültig",
+    "invalid": "ungültig",
     "actions": {
       "new": "Neu",
-      "openCore": "Eingebaute Komponente oeffnen",
-      "openLocal": "Lokalen Entwurf oeffnen",
+      "openCore": "Eingebaute Komponente öffnen",
+      "openLocal": "Lokalen Entwurf öffnen",
       "saveLocal": "Lokal als Entwurf speichern",
       "importJson": "JSON importieren",
       "exportJson": "JSON exportieren",
-      "backToDesigner": "Zurueck zum Designer",
+      "backToDesigner": "Zurück zum Designer",
       "saveLocalComponent": "Als lokale Komponente speichern",
-      "openLocalComponent": "Lokale Komponente oeffnen",
-      "addHandle": "Anschluss hinzufuegen",
-      "deleteHandle": "Anschluss loeschen",
-      "addField": "Feld hinzufuegen",
-      "deleteField": "Feld loeschen",
-      "addOption": "Option hinzufuegen",
-      "addHideCondition": "Bedingung hinzufuegen",
-      "addTableRow": "Zeile hinzufuegen",
-      "undo": "Rueckgaengig (Strg+Z)",
+      "openLocalComponent": "Lokale Komponente öffnen",
+      "addHandle": "Anschluss hinzufügen",
+      "deleteHandle": "Anschluss löschen",
+      "addField": "Feld hinzufügen",
+      "deleteField": "Feld löschen",
+      "addOption": "Option hinzufügen",
+      "addHideCondition": "Bedingung hinzufügen",
+      "addTableRow": "Zeile hinzufügen",
+      "undo": "Rückgängig (Strg+Z)",
       "redo": "Wiederherstellen (Strg+Shift+Z)",
-      "addConnection": "Verbindung hinzufuegen",
-      "deleteConnection": "Verbindung loeschen",
-      "addSimulationElement": "Simulationselement hinzufuegen",
-      "deleteSimulationElement": "Simulationselement loeschen",
-      "addSimulationPort": "Simulationsport hinzufuegen",
-      "deleteSimulationPort": "Simulationsport loeschen",
+      "addConnection": "Verbindung hinzufügen",
+      "deleteConnection": "Verbindung löschen",
+      "addSimulationElement": "Simulationselement hinzufügen",
+      "deleteSimulationElement": "Simulationselement löschen",
+      "addSimulationPort": "Simulationsport hinzufügen",
+      "deleteSimulationPort": "Simulationsport löschen",
       "uploadImage": "Bild hochladen",
       "removeEmbeddedImage": "Eingebettetes Bild entfernen"
     },
     "tabs": {
       "basics": "Stammdaten",
       "geometry": "Geometrie",
-      "handles": "Anschluesse",
+      "handles": "Anschlüsse",
       "fields": "Parameter-Eingabefelder",
       "connections": "Verbindungen",
       "simulation": "Simulationseinstellungen",
@@ -305,7 +305,7 @@
       "imageHeight": "Komponentenhöhe (px)",
       "rotation": "Rotation",
       "borderWidth": "Randbreite",
-      "lengthStep": "Physikalischer Laengenschritt",
+      "lengthStep": "Physikalischer Längenschritt",
       "rotatable": "Drehbar",
       "resizableX": "X skalierbar",
       "resizableY": "Y skalierbar",
@@ -314,8 +314,8 @@
       "handleType": "Pin-Typ",
       "functions": "Funktionen",
       "vout": "Max. Ausgangsspannung",
-      "voutDependency": "Ausgangsspannung uebernehmen von",
-      "relatedToHandle": "Pins, die eine logische Pingruppe bilden (z. B. Verweis auf naechsten Supply-Pin beim GND-Pin)",
+      "voutDependency": "Ausgangsspannung übernehmen von",
+      "relatedToHandle": "Pins, die eine logische Pingruppe bilden (z. B. Verweis auf nächsten Supply-Pin beim GND-Pin)",
       "borderColor": "Randfarbe",
       "borderType": "Randtyp",
       "borderLineWidth": "Randbreite",
@@ -364,15 +364,15 @@
       "fieldStep": "Schrittweite",
       "fieldWidth": "Feldbreite",
       "unit": "Einheit",
-      "selectedValue": "Ausgewaehlter Wert",
+      "selectedValue": "Ausgewählter Wert",
       "optionValue": "Wert",
       "optionLabel": "Bezeichnung",
       "optionX": "Position X",
       "optionY": "Position Y",
       "optionImage": "Bild",
-      "tableBy": "Suche ueber",
+      "tableBy": "Suche über",
       "tableDefault": "Standard",
-      "tableKey": "Schluessel",
+      "tableKey": "Schlüssel",
       "connectionKind": "Verbindungsart",
       "connectionKinds": {
         "short": "Kurzschluss",
@@ -395,12 +395,12 @@
       "applyNodeResizer": "Node-Resizer aktivieren",
       "putToBackground": "In den Hintergrund",
       "onlyBorder": "Nur Rand",
-      "changableColor": "Farbe aenderbar",
+      "changableColor": "Farbe änderbar",
       "color": "Farbe",
-      "changableTextColor": "Textfarbe aenderbar",
+      "changableTextColor": "Textfarbe änderbar",
       "textColor": "Textfarbe",
       "infoText": "Infotext",
-      "infoTextSize": "Infotext-Groesse",
+      "infoTextSize": "Infotext-Größe",
       "infoTextFontFamily": "Schriftart",
       "infoTextBold": "Fetter Infotext",
       "infoTextAlign": "Textausrichtung",
@@ -410,13 +410,12 @@
       "inputFieldsBoxBackgroundColor": "Hintergrundfarbe",
       "noBackgroundImageURL": "Kein Hintergrundbild (Runtime)",
       "wireInfoForNodeId": "Kabelinfo-Knoten-ID",
-      "correspondingWireSelected": "Entsprechende Leitung markieren",
       "ledSimulationOptions": "LED-Simulationsoptionen",
       "ledSimulationOptionValues": "LED-Simulationswerte"
     },
     "tooltips": {
-      "vout": "Maximale generierte Ausgangsspannung (fuer Ausgaenge).",
-      "voutDependency": "Ausgangsspannung wird von einem anderen Pin (z.B. Versorgungseingang) uebernommen und ist kein fester Wert. Gegenseitig ausschliessend mit max. Ausgangsspannung.",
+      "vout": "Maximale generierte Ausgangsspannung (für Ausgänge).",
+      "voutDependency": "Ausgangsspannung wird von einem anderen Pin (z.B. Versorgungseingang) übernommen und ist kein fester Wert. Gegenseitig ausschließend mit max. Ausgangsspannung.",
       "toleranceMin": "Min. anliegende Spannung",
       "toleranceMax": "Max. anliegende Spannung",
       "imax": "Max. Dauerstrom",
@@ -426,11 +425,11 @@
       "repeated": "Dieser Pin wird pro physikalischem Segment wiederholt.",
       "repeatAtFirst": "Pin nur im ersten Segment wiederholen.",
       "mustBeConnected": "Muss immer verbunden sein",
-      "changeColorAutomatically": "Die Randfarbe dieses Pins wird automatisch von der Leitung uebernommen.",
+      "changeColorAutomatically": "Die Randfarbe dieses Pins wird automatisch von der Leitung übernommen.",
       "internallyProtected": "Dieser Pin ist intern abgesichert (z. B. kurzschlussfest).",
       "controllableBy": "Dieser Ausgang wird elektrisch durch einen anderen Pin gesteuert (z. B. Relaisausgang durch Steuereingang).",
       "preferredLineWidth": "Initial gesetzte Linienbreite (px)",
-      "postype": "Wo die Wire an diesem Pin beginnt. 'Zentriert' startet in der Mitte, andere Optionen am Rand. Sollte mit der Verbindungsausgangsrichtung uebereinstimmen.",
+      "postype": "Wo die Wire an diesem Pin beginnt. 'Zentriert' startet in der Mitte, andere Optionen am Rand. Sollte mit der Verbindungsausgangsrichtung übereinstimmen.",
       "preferredLineDirection": "Ausgangsrichtung der Verbindung",
       "preferredLineDirections": {
         "up": "Nach oben",
@@ -440,10 +439,10 @@
       },
       "hideConditions": "Bedingungen, unter denen dieser Anschluss ausgeblendet wird.",
       "hide": "Feld im Nicht-Bearbeitungs-Modus verstecken.",
-      "showNameIfSelected": "Feldnamen nur anzeigen, wenn das Feld ausgewaehlt ist.",
+      "showNameIfSelected": "Feldnamen nur anzeigen, wenn das Feld ausgewählt ist.",
       "displayName": "Feldnamen im Komponenten-Label anzeigen.",
       "customImage": "Benutzerdefiniertes Bild anstelle des Standard-Steuerelements verwenden.",
-      "nudgeHint": "Um 1 px verschieben (Shift gedrueckt halten fuer 10 px)"
+      "nudgeHint": "Um 1 px verschieben (Shift gedrückt halten für 10 px)"
     },
     "fieldUi": {
       "displayName": "Name anzeigen",
@@ -464,46 +463,46 @@
       "terminals": "Terminals",
       "parameters": "Parameter",
       "simulationPorts": "Ports",
-      "translations": "Uebersetzungen",
+      "translations": "Übersetzungen",
       "done": "Fertig",
-      "positionAndSize": "Position und Groesse",
+      "positionAndSize": "Position und Größe",
       "inputFieldsBox": "Eingabefelder-Box",
       "ledSimulationOptions": "Digitale LED-Simulationsoptionen",
       "analogLedSimulationOptions": "Analoge LED-Simulationsoptionen",
       "simulationOptions": "Simulationsoptionen",
       "runtimeDisplay": "Anzeige",
-      "runtimeInfoText": "Infotext (nur fuer Komponente InfoText)",
-      "runtimeLineBox": "Rahmenfarbe (nur fuer Komponente Zeichnungselement)",
+      "runtimeInfoText": "Infotext (nur für Komponente InfoText)",
+      "runtimeLineBox": "Rahmenfarbe (nur für Komponente Zeichnungselement)",
       "runtimeLayout": "Layout",
-      "runtimeConnection": "Verbindung (nur fuer Komponente WireInfo)",
+      "runtimeConnection": "Verbindung (nur für Komponente WireInfo)",
       "globalJson": "Komplettes Komponenten-JSON",
-      "handleIdentity": "Identitaet",
+      "handleIdentity": "Identität",
       "handleBorder": "Rahmen",
       "electricalLimits": "Elektrische Grenzwerte",
       "handleBehavior": "Verhalten",
       "lineRouting": "Angeschlossene Verbindung",
       "pinRelations": "Pin-Beziehungen (elektrisch)",
-      "resizableGroup": "Fuer Komponenten, die ihre Groesse aendern (z. B. LED-Streifen)",
-      "hideConditionHint": "Der Anschluss wird ausgeblendet, wenn das ausgewaehlte Feld einen der angegebenen Werte hat.",
+      "resizableGroup": "Für Komponenten, die ihre Größe ändern (z. B. LED-Streifen)",
+      "hideConditionHint": "Der Anschluss wird ausgeblendet, wenn das ausgewählte Feld einen der angegebenen Werte hat.",
       "tableLookup": "Tabellen-Suche",
-      "fieldIdentity": "Feldidentitaet",
+      "fieldIdentity": "Feldidentität",
       "numericRange": "Numerischer Bereich",
       "uiOptions": "UI-Optionen",
       "connectionLabel": "Verbindung",
       "fuseProperties": "Sicherungseigenschaften"
     },
     "sections": {
-      "applyHandles": "Anschluesse anwenden",
+      "applyHandles": "Anschlüsse anwenden",
       "applyFields": "Felder anwenden",
       "applyConnections": "Verbindungen anwenden",
       "applySimulation": "Simulation anwenden",
       "applyRuntime": "Runtime anwenden",
       "applyGlobalJson": "Komplettes JSON anwenden",
-      "handlesDescription": "Bearbeite die Anschluesse als Schema-JSON. Die Validierung prueft IDs, Groessen, Funktionen, Hide-Conditions und Referenzen.",
-      "fieldsDescription": "Bearbeite Nummern- und Auswahlfelder als Schema-JSON. Auswahloptionen koennen optionale Bilddefinitionen enthalten.",
+      "handlesDescription": "Bearbeite die Anschlüsse als Schema-JSON. Die Validierung prüft IDs, Größen, Funktionen, Hide-Conditions und Referenzen.",
+      "fieldsDescription": "Bearbeite Nummern- und Auswahlfelder als Schema-JSON. Auswahloptionen können optionale Bilddefinitionen enthalten.",
       "connectionsDescription": "Bearbeite interne Short- und Fuse-Verbindungen als Schema-JSON.",
-      "simulationDescription": "Bearbeite die Simulationsdefinition als Schema-JSON, oder nutze null fuer keine Simulationsdaten.",
-      "runtimeDescription": "Bearbeite bestehende reine Runtime-UI-Optionen als Schema-JSON, oder nutze null wenn keine benoetigt werden."
+      "simulationDescription": "Bearbeite die Simulationsdefinition als Schema-JSON, oder nutze null für keine Simulationsdaten.",
+      "runtimeDescription": "Bearbeite bestehende reine Runtime-UI-Optionen als Schema-JSON, oder nutze null wenn keine benötigt werden."
     },
     "handleFunctions": {
       "dig_in": "Digital-Eingang",
@@ -596,8 +595,8 @@
     },
     "preview": {
       "title": "Vorschau",
-      "selectedHandle": "Ausgewaehlter Anschluss",
-      "selectHandle": "Anschluss auswaehlen",
+      "selectedHandle": "Ausgewählter Anschluss",
+      "selectHandle": "Anschluss auswählen",
       "nudge": "Um 1 px verschieben"
     },
     "validation": {
@@ -616,23 +615,23 @@
         "warning": "Warnung"
       },
       "issueMessages": {
-        "schemaVersion": "Nur Komponenten-schemaVersion 1 wird unterstuetzt.",
+        "schemaVersion": "Nur Komponenten-schemaVersion 1 wird unterstützt.",
         "componentIdRequired": "Komponenten-ID ist erforderlich.",
         "componentVersionPositive": "Die Komponenten-Version muss eine positive Ganzzahl sein.",
         "displayNameRequired": "Anzeigename ist erforderlich.",
         "descriptionShortRequired": "Kurzbeschreibung ist erforderlich.",
         "imageUrlOrAssetRequired": "Das Bild braucht entweder url oder assetId.",
-        "imageSizePositive": "Bildbreite und Bildhoehe muessen positiv sein.",
+        "imageSizePositive": "Bildbreite und Bildhöhe müssen positiv sein.",
         "handleNameRequired": "Anschlussname ist erforderlich.",
-        "handleSizePositive": "Anschlussbreite und Anschlusshoehe muessen positiv sein.",
+        "handleSizePositive": "Anschlussbreite und Anschlusshöhe müssen positiv sein.",
         "imaxNonNegative": "Imax muss eine nicht-negative Zahl sein.",
         "maxCrossSectionAbsoluteNonNegative": "maxCrossSectionAbsolute muss eine nicht-negative Zahl sein.",
         "maxCrossSectionWarningNonNegative": "maxCrossSectionWarning muss eine nicht-negative Zahl sein.",
         "maxCrossSectionWarningSmaller": "maxCrossSectionWarning muss kleiner als maxCrossSectionAbsolute sein.",
         "fieldNameRequired": "Feldname ist erforderlich.",
         "numberFieldMinMax": "Beim Zahlenfeld muss min kleiner oder gleich max sein.",
-        "selectedValueExists": "Der ausgewaehlte Wert muss in den Optionen vorhanden sein.",
-        "portTerminalsDifferent": "Port-Terminals muessen unterschiedlich sein.",
+        "selectedValueExists": "Der ausgewählte Wert muss in den Optionen vorhanden sein.",
+        "portTerminalsDifferent": "Port-Terminals müssen unterschiedlich sein.",
         "assetSizeLimit": "Eingebettete Assets sind auf 256 kB begrenzt.",
         "duplicateId": "Doppelte {{label}}-ID \"{{id}}\".",
         "idRequired": "{{label}}-ID ist erforderlich.",
@@ -657,32 +656,32 @@
       "saveLocalIdConflictLocal": "Eine andere lokale Komponente mit dieser ID existiert bereits.",
       "imported": "Komponentenpaket importiert.",
       "importFailed": "Komponentenpaket konnte nicht importiert werden.",
-      "invalidJson": "Ungueltiges JSON",
-      "noHandles": "Noch keine Anschluesse vorhanden. Fuege einen Anschluss hinzu, um seine Eigenschaften zu bearbeiten.",
-      "noFields": "Noch keine Felder vorhanden. Fuege ein Feld hinzu, um seine Eigenschaften zu bearbeiten.",
-      "noOptions": "Noch keine Optionen definiert. Fuege eine Option hinzu, um zu beginnen.",
+      "invalidJson": "Ungültiges JSON",
+      "noHandles": "Noch keine Anschlüsse vorhanden. Füge einen Anschluss hinzu, um seine Eigenschaften zu bearbeiten.",
+      "noFields": "Noch keine Felder vorhanden. Füge ein Feld hinzu, um seine Eigenschaften zu bearbeiten.",
+      "noOptions": "Noch keine Optionen definiert. Füge eine Option hinzu, um zu beginnen.",
       "duplicateValue": "Doppelter Wert",
-      "noConnections": "Noch keine Verbindungen vorhanden. Fuege eine Verbindung hinzu, um ihre Eigenschaften zu bearbeiten.",
-      "noSimulationElements": "Noch keine Simulationselemente vorhanden. Fuege ein Simulationselement hinzu, um seine Eigenschaften zu bearbeiten.",
+      "noConnections": "Noch keine Verbindungen vorhanden. Füge eine Verbindung hinzu, um ihre Eigenschaften zu bearbeiten.",
+      "noSimulationElements": "Noch keine Simulationselemente vorhanden. Füge ein Simulationselement hinzu, um seine Eigenschaften zu bearbeiten.",
       "noSimulationPorts": "Noch keine Simulationsports vorhanden.",
       "imageUploadFailed": "Bild konnte nicht geladen werden.",
       "complexRuntimeHint": "Komplexe Runtime-Optionen (LED-Simulation, Eingabefelder-Box) befinden sich jetzt in ihren jeweiligen Tabs.",
       "inputFieldsBoxHint": "Position und Styling der Eingabefelder-Box werden unten konfiguriert.",
       "noLedSimulationOptions": "Keine digitalen LED-Simulationsoptionen definiert.",
       "noAnalogLedSimulationOptions": "Keine analogen LED-Simulationsoptionen definiert.",
-      "globalJsonHint": "Bearbeite die komplette Komponentendefinition als JSON. Aenderungen gelten fuer alle Tabs.",
+      "globalJsonHint": "Bearbeite die komplette Komponentendefinition als JSON. Änderungen gelten für alle Tabs.",
       "assetList": "Assets",
-      "assetListHint": "Alle eingebetteten Assets in diesem Paket. Assets koennen per ID aus dem Hauptbild oder Select-Option-Bildern referenziert werden.",
+      "assetListHint": "Alle eingebetteten Assets in diesem Paket. Assets können per ID aus dem Hauptbild oder Select-Option-Bildern referenziert werden.",
       "noAssets": "Keine Assets. Lade ein Bild hoch, um es einzubetten.",
       "assetUsedAsMainImage": "Hauptbild",
-      "deleteAssetConfirm": "Dieses Asset loeschen? Referenzen werden unterbrochen.",
-      "unsavedChangesTitle": "Ungespeicherte Aenderungen",
-      "unsavedChangesConfirm": "Du hast ungespeicherte Aenderungen. Willst du diese verwerfen und die neue Komponente laden?",
-      "discardChanges": "Aenderungen verwerfen",
+      "deleteAssetConfirm": "Dieses Asset löschen? Referenzen werden unterbrochen.",
+      "unsavedChangesTitle": "Ungespeicherte Änderungen",
+      "unsavedChangesConfirm": "Du hast ungespeicherte Änderungen. Willst du diese verwerfen und die neue Komponente laden?",
+      "discardChanges": "Änderungen verwerfen",
       "keepEditing": "Weiter bearbeiten",
       "editSchemas": "Schemas bearbeiten",
-      "ledSimSchemaHint": "Bearbeite die verfuegbaren Optionen pro Simulationsschluessel. Werte sind Options-IDs (z.B. 'typical_10mm').",
-      "analogSimSchemaHint": "Bearbeite die Eingabedefinitionen pro Simulationsschluessel. 'Kind' bestimmt den Eingabetyp (resistanceOhm, currentCurve, integer usw.)."
+      "ledSimSchemaHint": "Bearbeite die verfügbaren Optionen pro Simulationsschlüssel. Werte sind Options-IDs (z.B. 'typical_10mm').",
+      "analogSimSchemaHint": "Bearbeite die Eingabedefinitionen pro Simulationsschlüssel. 'Kind' bestimmt den Eingabetyp (resistanceOhm, currentCurve, integer usw.)."
     },
     "autosave": {
       "title": "Automatisch gespeicherter Entwurf gefunden",
@@ -696,8 +695,8 @@
     "selectWireLength": "Kabellänge auswählen (physikalisch):",
     "selectWireCrossSection": "Kabelquerschnitt auswählen (physikalisch):",
     "selectWireWidth": "Kabelbreite auswählen (für Zeichnung):",
-    "startConnection": "Wählen Sie den Start-Pin/Anschluss für die Verbindung:",
-    "closeConnection": "Verbindung zu diesem Pin/Anschluss abschliessen:"
+    "startConnection": "Wähle den Start-Pin/Anschluss für die Verbindung:",
+    "closeConnection": "Verbindung zu diesem Pin/Anschluss abschließen:"
   },
   "select": {
     "startConnection": "Pin/Anschluss wählen",
@@ -732,13 +731,13 @@
     "componentUpdatesClearMarks": "Markierung entfernen",
     "componentImportTitle": "Komponentenmodell",
     "componentImportDescription": "Der Link enthält ein Komponentenmodell:",
-    "componentImportQuestion": "Möchten Sie diese Komponente zu Ihren benutzerdefinierten Komponenten hinzufügen?",
+    "componentImportQuestion": "Möchtest du diese Komponente zu deinen benutzerdefinierten Komponenten hinzufügen?",
     "componentImportAdd": "Hinzufügen",
     "componentImportSuccess": "Komponente zu benutzerdefinierten Komponenten hinzugefügt.",
     "componentImportValidationFailed": "Das Komponentenmodell ist ungültig und wurde nicht gespeichert.",
     "componentImportSaveFailed": "Das Komponentenmodell konnte nicht gespeichert werden.",
     "componentImportConflictTitle": "Komponente existiert bereits",
-    "componentImportConflictDescription": "Eine benutzerdefinierte Komponente mit der ID \"{{id}}\" existiert bereits. Möchten Sie eine neue Kopie erstellen?"
+    "componentImportConflictDescription": "Eine benutzerdefinierte Komponente mit der ID \"{{id}}\" existiert bereits. Möchtest du eine neue Kopie erstellen?"
   },
   "sidebar": {
     "components": {
@@ -767,34 +766,34 @@
     "localComponents": {
       "title": "Benutzerdefinierte Komponenten",
       "edit": "Bearbeiten",
-      "delete": "Loeschen",
+      "delete": "Löschen",
       "empty": "Noch keine lokalen Komponenten.",
-      "deleted": "Lokale Komponente geloescht.",
+      "deleted": "Lokale Komponente gelöscht.",
       "imported": "Lokale Komponente importiert.",
       "importFailed": "Import fehlgeschlagen.",
       "importFromDiagram": "Aus Diagramm übernehmen",
-      "selectComponentFirst": "Bitte wählen Sie genau eine Komponente im Diagramm aus und klicken Sie dann erneut auf diesen Button.",
+      "selectComponentFirst": "Bitte wähle genau eine Komponente im Diagramm aus und klicke dann erneut auf diesen Button.",
       "conflictTitle": "Komponente existiert bereits",
-      "conflictDescription": "Eine benutzerdefinierte Komponente mit der ID \"{{id}}\" existiert bereits. Möchten Sie eine neue Kopie erstellen?",
+      "conflictDescription": "Eine benutzerdefinierte Komponente mit der ID \"{{id}}\" existiert bereits. Möchtest du eine neue Kopie erstellen?",
       "createCopy": "Neue Kopie erstellen",
       "cancel": "Abbrechen",
       "importSuccess": "Komponente als benutzerdefinierte Komponente gespeichert.",
       "copySuccess": "Kopie als benutzerdefinierte Komponente gespeichert.",
-      "validationFailed": "Die Komponente hat Validierungsfehler. Bitte korrigieren Sie diese manuell im Komponenten-Editor.",
+      "validationFailed": "Die Komponente hat Validierungsfehler. Bitte korrigiere diese manuell im Komponenten-Editor.",
       "saveFailed": "Komponente konnte nicht gespeichert werden.",
       "share": "Teilen",
       "shareTitle": "Komponente teilen",
       "shareConfirm": "Link generieren",
-      "shareLink": "Ihr Link zum Teilen:",
+      "shareLink": "Dein Link zum Teilen:",
       "shareFailed": "Link konnte nicht generiert werden.",
       "shareCopied": "Link in Zwischenablage kopiert.",
       "close": "Schließen",
       "addShared": "Geteilte Komponente hinzufügen",
       "addSharedTitle": "Geteilte Komponente hinzufügen",
-      "addSharedDescription": "Ein anderer Nutzer kann eine eigene Komponente erstellen und diese mit Ihnen teilen. Fügen Sie den von ihm erstellten Link oder die ID ein:",
+      "addSharedDescription": "Ein anderer Nutzer kann eine eigene Komponente erstellen und diese mit dir teilen. Füge den von ihm erstellten Link oder die ID ein:",
       "addSharedInput": "Link oder ID einfügen",
       "addSharedConfirm": "Hinzufügen",
-      "addSharedInvalidLink": "Ungültiger Link oder ID. Bitte prüfen Sie die Eingabe.",
+      "addSharedInvalidLink": "Ungültiger Link oder ID. Bitte prüfe die Eingabe.",
       "addSharedInvalidComponent": "Der Link enthält keine gültige Komponente.",
       "addSharedLoadFailed": "Komponente konnte nicht geladen werden.",
       "addSharedIsDiagram": "Der Link enthält ein Diagramm, keine Komponente."
@@ -802,15 +801,15 @@
     "check": {
       "title": "Diagramm überprüfen",
       "comingSoon": "Regel-basierte Überprüfung wird im Laufe 2025 implementiert. Stay tuned!",
-      "buttonRun": "Diagramm jetzt pruefen",
+      "buttonRun": "Diagramm jetzt prüfen",
       "betaNoticeTitle": "Beta-Version",
-      "betaNoticeDescription": "Diese Diagrammpruefung ist noch in Entwicklung. Fehlerkennungen koennen unvollstaendig oder falsch sein.",
-      "notChecked": "Noch keine Pruefung ausgefuehrt.",
+      "betaNoticeDescription": "Diese Diagrammprüfung ist noch in Entwicklung. Die Fehlererkennung kann unvollständig oder falsch sein.",
+      "notChecked": "Noch keine Prüfung ausgeführt.",
       "noIssuesTitle": "Keine Probleme gefunden",
-      "noIssuesDescription": "Die aktuelle Diagrammpruefung hat keine Hinweise gefunden.",
+      "noIssuesDescription": "Die aktuelle Diagrammprüfung hat keine Hinweise gefunden.",
       "rulesButton": "Regeln einsehen",
-      "rulesModalTitle": "Verwendete Pruefregeln",
-      "rulesModalDescription": "Diese Regeln werden aktuell bei der Diagrammpruefung angewendet.",
+      "rulesModalTitle": "Verwendete Prüfregeln",
+      "rulesModalDescription": "Diese Regeln werden aktuell bei der Diagrammprüfung angewendet.",
       "issueCount": "{{count}} Ergebnis(se) gefunden",
       "recommendation": "Empfehlung",
       "affectedElements": "Betroffene Elemente",
@@ -820,9 +819,9 @@
       },
       "diagnostics": {
         "modeLabel": "Diagnosemodus",
-        "suppressedTag": "unterdrueckt",
-        "specificity": "Spezifitaet {{value}}",
-        "suppressedBy": "Unterdrueckt durch: {{ids}}",
+        "suppressedTag": "unterdrückt",
+        "specificity": "Spezifität {{value}}",
+        "suppressedBy": "Unterdrückt durch: {{ids}}",
         "mode": {
           "user-friendly": "Normal",
           "diagnostic": "Alle Issues",
@@ -858,10 +857,10 @@
       },
       "analogLedColorLabels": {
         "red": "Rot",
-        "green": "Gruen",
+        "green": "Grün",
         "blue": "Blau",
-        "white": "Weiss",
-        "warmWhite": "Warmweiss"
+        "white": "Weiß",
+        "warmWhite": "Warmweiß"
       },
       "mainsInputLabels": {
         "line": "Line",
@@ -888,7 +887,7 @@
       "rules": {
         "network-rules": {
           "title": "Netzregeln",
-          "description": "Prueft grundlegende Fehler in component-linked Netzen.",
+          "description": "Prüft grundlegende Fehler in component-linked Netzen.",
           "issues": {
             "groundMissing": {
               "title": "Kein Ground-Netz verbunden",
@@ -898,69 +897,69 @@
             },
             "groundMultiple": {
               "title": "Mehrere getrennte Ground-Netze",
-              "shortDescription": "Alle GND-Verbindungen muessen zu einem gemeinsamen Ground-Netz gehoeren.",
+              "shortDescription": "Alle GND-Verbindungen müssen zu einem gemeinsamen Ground-Netz gehören.",
               "description": "Es wurden {{count}} getrennte Ground-Netze gefunden. Dadurch fehlt eine gemeinsame Referenz zwischen Teilen der Schaltung.",
               "recommendation": "Verbinde die getrennten GND-Netze miteinander."
             },
             "mainsLowVoltageMixed": {
               "title": "Netzspannung und Kleinspannung verbunden",
-              "shortDescription": "Ein Netz verbindet L/N mit Kleinspannungs- oder Signalanschluessen.",
-              "description": "Das Netz enthaelt {{classifications}}. Netzspannung darf nicht mit GND, DC-Versorgung oder Signalnetzen verbunden werden.",
+              "shortDescription": "Ein Netz verbindet L/N mit Kleinspannungs- oder Signalanschlüssen.",
+              "description": "Das Netz enthält {{classifications}}. Netzspannung darf nicht mit GND, DC-Versorgung oder Signalnetzen verbunden werden.",
               "recommendation": "Trenne Netzspannungsleitungen strikt von Kleinspannungs- und Signalverbindungen."
             },
             "peActiveMixed": {
               "title": "Schutzleiter mit aktiver Leitung verbunden",
               "shortDescription": "Ein PE-Netz ist mit aktiver Versorgung oder einem Signalnetz verbunden.",
-              "description": "Das Netz enthaelt {{classifications}}. PE darf nicht mit L, N, DC-Versorgung oder Signalen verbunden werden.",
+              "description": "Das Netz enthält {{classifications}}. PE darf nicht mit L, N, DC-Versorgung oder Signalen verbunden werden.",
               "recommendation": "Trenne PE von aktiven Leitern und Signalverbindungen."
             },
             "rs485Mixed": {
               "title": "RS-485 A und B verbunden",
               "shortDescription": "Ein Netz verbindet RS-485_A mit RS-485_B.",
-              "description": "Die differentiellen RS-485-Leitungen A und B duerfen nicht miteinander verbunden werden.",
+              "description": "Die differentiellen RS-485-Leitungen A und B dürfen nicht miteinander verbunden werden.",
               "recommendation": "Trenne RS485_A und RS485_B in zwei separate Netze."
             },
             "mixedClassifications": {
               "title": "Unterschiedliche Ausgangstypen verbunden",
-              "shortDescription": "Ein Netz enthaelt mehrere Netzklassen.",
-              "description": "Das Netz enthaelt gleichzeitig {{classifications}}. Das bedeutet, dass Ausgaenge unterschiedlicher Typen miteinander verbunden sind.",
+              "shortDescription": "Ein Netz enthält mehrere Netzklassen.",
+              "description": "Das Netz enthält gleichzeitig {{classifications}}. Das bedeutet, dass Ausgänge unterschiedlicher Typen miteinander verbunden sind.",
               "recommendation": "Trenne die unterschiedlichen Ausgangstypen in separate Netze."
             },
             "multipleSupplySources": {
-              "title": "Mehrere unabhaengige Spannungsquellen verbunden",
-              "shortDescription": "Ein Supply-Netz enthaelt mehrere unabhaengige Spannungsquellen.",
-              "description": "Das Netz enthaelt {{count}} unabhaengige Spannungsquellen: {{sources}}.",
-              "recommendation": "Trenne die Spannungsquellen oder stelle sicher, dass nur weitergeleitete Ausgaenge im selben Netz liegen."
+              "title": "Mehrere unabhängige Spannungsquellen verbunden",
+              "shortDescription": "Ein Supply-Netz enthält mehrere unabhängige Spannungsquellen.",
+              "description": "Das Netz enthält {{count}} unabhängige Spannungsquellen: {{sources}}.",
+              "recommendation": "Trenne die Spannungsquellen oder stelle sicher, dass nur weitergeleitete Ausgänge im selben Netz liegen."
             },
             "signalSinkWithoutSource": {
               "title": "{{signal}}-Eingang ohne Quelle",
               "shortDescription": "Ein {{signal}}-Eingang ist verdrahtet, aber im Netz gibt es keine passende Quelle.",
-              "description": "Das Netz enthaelt {{sinks}}, aber keinen passenden Ausgang fuer {{signal}}.",
-              "recommendation": "Verbinde den Eingang mit einem passenden Ausgang oder pruefe die Pin-Funktion der beteiligten Komponenten."
+              "description": "Das Netz enthält {{sinks}}, aber keinen passenden Ausgang für {{signal}}.",
+              "recommendation": "Verbinde den Eingang mit einem passenden Ausgang oder prüfe die Pin-Funktion der beteiligten Komponenten."
             },
             "digitalSignalVoltageMismatch": {
               "title": "Digitalpegel passt nicht",
               "shortDescription": "Ein digitaler Eingang wird mit einer unpassenden Ausgangsspannung angesteuert.",
-              "description": "{{input}} erlaubt {{min}} V bis {{max}} V, ist aber mit unpassenden digitalen Ausgaengen verbunden: {{sources}}.",
+              "description": "{{input}} erlaubt {{min}} V bis {{max}} V, ist aber mit unpassenden digitalen Ausgängen verbunden: {{sources}}.",
               "recommendation": "Verwende einen passenden Level Shifter oder verbinde den Eingang mit einem digitalen Ausgang im erlaubten Spannungsbereich."
             },
             "multipleSignalSources": {
               "title": "Mehrere {{signal}}-Quellen verbunden",
-              "shortDescription": "Ein {{signal}}-Netz enthaelt mehrere Ausgaenge.",
+              "shortDescription": "Ein {{signal}}-Netz enthält mehrere Ausgänge.",
               "description": "Das Netz verbindet mehrere {{signal}}-Quellen: {{sources}}.",
-              "recommendation": "Trenne die Ausgaenge voneinander, sodass pro Signalnetz nur eine Quelle angeschlossen ist."
+              "recommendation": "Trenne die Ausgänge voneinander, sodass pro Signalnetz nur eine Quelle angeschlossen ist."
             },
             "supplyInputWithoutSource": {
               "title": "Supply-Eingang ohne Spannungsquelle",
               "shortDescription": "Ein Supply-Eingang ist verdrahtet, aber im Netz gibt es keine Spannungsquelle.",
-              "description": "Das Netz enthaelt Supply-Eingaenge ({{inputs}}), aber keinen unabhaengigen suppl_out-Ausgang.",
+              "description": "Das Netz enthält Supply-Eingänge ({{inputs}}), aber keinen unabhängigen suppl_out-Ausgang.",
               "recommendation": "Verbinde das Netz mit einer passenden Spannungsquelle."
             },
             "supplySourceWithoutConsumer": {
               "title": "Supply-Netz ohne Verbraucher",
               "shortDescription": "Ein Supply-Ausgang ist verdrahtet, aber kein Supply-Eingang ist angeschlossen.",
-              "description": "Das Netz enthaelt eine Spannungsquelle, aber keinen erkennbaren Supply-Verbraucher.",
-              "recommendation": "Pruefe, ob die Versorgung zu einer Komponente mit Supply-Eingang weitergefuehrt werden soll."
+              "description": "Das Netz enthält eine Spannungsquelle, aber keinen erkennbaren Supply-Verbraucher.",
+              "recommendation": "Prüfe, ob die Versorgung zu einer Komponente mit Supply-Eingang weitergeführt werden soll."
             },
             "supplyVoltageMismatch": {
               "title": "Supply-Spannung passt nicht",
@@ -978,36 +977,36 @@
               "title": "Netzspannung an ungeeigneter Komponente",
               "shortDescription": "Ein L/N/PE-Netz ist mit einem Nicht-Netzspannungsanschluss verbunden.",
               "description": "{{handle}} an {{component}} liegt in einem Netzspannungsnetz, ist aber kein L/N/PE-Anschluss.",
-              "recommendation": "Trenne diese Verbindung und nutze nur dafuer vorgesehene Netzspannungsanschluesse."
+              "recommendation": "Trenne diese Verbindung und nutze nur dafür vorgesehene Netzspannungsanschlüsse."
             },
             "groundAndSupplyPolaritySwapped": {
               "title": "Plus und GND verbunden",
-              "shortDescription": "Ein Netz enthaelt gleichzeitig Ground und DC-Versorgung.",
-              "description": "In diesem Netz sind GND- und Supply-Anschluesse verbunden. Das ist wahrscheinlich eine vertauschte Polaritaet oder ein Kurzschluss.",
-              "recommendation": "Trenne Plus- und GND-Verbindungen und pruefe die Polung."
+              "shortDescription": "Ein Netz enthält gleichzeitig Ground und DC-Versorgung.",
+              "description": "In diesem Netz sind GND- und Supply-Anschlüsse verbunden. Das ist wahrscheinlich eine vertauschte Polarität oder ein Kurzschluss.",
+              "recommendation": "Trenne Plus- und GND-Verbindungen und prüfe die Polung."
             },
             "supplyVoltageUnknown": {
               "title": "Supply-Spannung unbekannt",
               "shortDescription": "Ein Supply-Netz hat eine Quelle, deren Spannung nicht bestimmt werden kann.",
-              "description": "Die Versorgung aus {{source}} versorgt Eingange, aber der Spannungswert ist nicht aufloesbar.",
-              "recommendation": "Setze den Spannungswert der Quelle oder das abhaengige Feld."
+              "description": "Die Versorgung aus {{source}} versorgt Eingänge, aber der Spannungswert ist nicht auflösbar.",
+              "recommendation": "Setze den Spannungswert der Quelle oder das abhängige Feld."
             },
             "signalOutputWithoutConsumer": {
               "title": "{{signal}}-Ausgang ohne Verbraucher",
               "shortDescription": "Ein Signalausgang ist verdrahtet, erreicht aber keinen passenden Eingang.",
               "description": "{{source}} ist angeschlossen, aber es wurde kein passender {{signal}}-Eingang gefunden.",
-              "recommendation": "Fuehre das Signal zu einem passenden Eingang oder entferne die ungenutzte Verbindung."
+              "recommendation": "Führe das Signal zu einem passenden Eingang oder entferne die ungenutzte Verbindung."
             },
             "dataDirectionWrong": {
               "title": "Data-Richtung unplausibel",
-              "shortDescription": "Ein LED-Datennetz verbindet nur Ausgaenge oder nur Eingaenge.",
-              "description": "Diese Data-Anschluesse bilden keine plausible Quelle-Senke-Verbindung: {{handles}}.",
+              "shortDescription": "Ein LED-Datennetz verbindet nur Ausgänge oder nur Eingänge.",
+              "description": "Diese Data-Anschlüsse bilden keine plausible Quelle-Senke-Verbindung: {{handles}}.",
               "recommendation": "Verbinde DATA_out mit DATA_in in der korrekten Richtung."
             },
             "clockedLedClockMissing": {
               "title": "Clock-Leitung fehlt oder passt nicht",
               "shortDescription": "Ein Clock-LED-Streifen hat Data, aber keine passende Clock-Verbindung.",
-              "description": "{{component}} benoetigt zu DATA eine passende Clock-Leitung. Problem: {{reason}}",
+              "description": "{{component}} benötigt zu DATA eine passende Clock-Leitung. Problem: {{reason}}",
               "recommendation": "Verbinde Clock_in mit einem getrennten passenden digitalen Clock-Signal.",
               "reasons": {
                 "unconnected": "Clock_in ist nicht verbunden.",
@@ -1024,7 +1023,7 @@
             "digitalBackupPairMismatch": {
               "title": "Backup-Datenleitung passt nicht",
               "shortDescription": "Backup_in kommt nicht vom passenden Backup_out des vorgelagerten LED-Streifens.",
-              "description": "{{component}} wird ueber Data von {{source}} gespeist, aber Backup kommt nicht vom selben Streifen.",
+              "description": "{{component}} wird über Data von {{source}} gespeist, aber Backup kommt nicht vom selben Streifen.",
               "recommendation": "Verbinde Backup_in mit Backup_out desselben vorgelagerten Streifens."
             },
             "digitalBackupInputTiedToData": {
@@ -1040,94 +1039,94 @@
               "recommendation": "Verbinde Backup_in mit GND."
             },
             "fuseBypassed": {
-              "title": "Sicherung ueberbrueckt",
+              "title": "Sicherung überbrückt",
               "shortDescription": "Ein Fuse-Eingang und -Ausgang sind extern direkt verbunden.",
               "description": "Bei {{component}} sind beide Seiten der Sicherung extern im selben Netz. Die Schutzfunktion ist damit aufgehoben.",
-              "recommendation": "Entferne die externe Bruecke ueber die Sicherung."
+              "recommendation": "Entferne die externe Brücke über die Sicherung."
             },
             "usbPowerPairInvalid": {
-              "title": "USB-Power-Verbindung ist ungueltig",
-              "shortDescription": "USB-Power muss genau eine USB-Quelle direkt mit genau einem USB-Geraet verbinden.",
+              "title": "USB-Power-Verbindung ist ungültig",
+              "shortDescription": "USB-Power muss genau eine USB-Quelle direkt mit genau einem USB-Gerät verbinden.",
               "description": "Dieses USB-Power-Netz ist nicht Point-to-Point: {{reason}}.",
-              "recommendation": "Verwende eine direkte USB-Wire von genau einem USB-Power-Ausgang zu genau einem USB-Geraet, ohne Verteiler oder zusaetzliche Anschluesse."
+              "recommendation": "Verwende eine direkte USB-Wire von genau einem USB-Power-Ausgang zu genau einem USB-Gerät, ohne Verteiler oder zusätzliche Anschlüsse."
             },
             "wireWithoutPhysicalParameters": {
               "title": "Power-Wire ohne physikalische Daten",
-              "shortDescription": "Eine Power-, GND- oder USB-Leitung hat keine Laenge oder keinen Querschnitt.",
-              "description": "Diese Leitung liegt in einem Versorgungs-, GND- oder USB-Netz, aber Laenge oder Querschnitt fehlen.",
-              "recommendation": "Setze Laenge und Querschnitt fuer diese Leitung."
+              "shortDescription": "Eine Power-, GND- oder USB-Leitung hat keine Länge oder keinen Querschnitt.",
+              "description": "Diese Leitung liegt in einem Versorgungs-, GND- oder USB-Netz, aber Länge oder Querschnitt fehlen.",
+              "recommendation": "Setze Länge und Querschnitt für diese Leitung."
             },
             "sourceWireCrossSectionTooSmall": {
               "title": "Leitung an Quelle zu klein",
-              "shortDescription": "Eine direkt quellennahe Leitung ist fuer das Stromlimit der Quelle zu klein.",
+              "shortDescription": "Eine direkt quellennahe Leitung ist für das Stromlimit der Quelle zu klein.",
               "description": "Die Leitung ist direkt an eine Energiequelle angeschlossen. Die Leitung kann {{ampacity}} A tragen, erforderlich sind {{required}} A.",
-              "recommendation": "Waehlen Sie einen groesseren Querschnitt oder eine Energiequelle mit kleinerem Stromlimit."
+              "recommendation": "Wähle einen größeren Querschnitt oder eine Energiequelle mit kleinerem Stromlimit."
             },
             "sourceGroundWireCrossSectionTooSmall": {
               "title": "GND-Leitung an Quelle zu klein",
-              "shortDescription": "Eine direkt quellennahe GND-Leitung ist fuer das Stromlimit der Quelle zu klein.",
+              "shortDescription": "Eine direkt quellennahe GND-Leitung ist für das Stromlimit der Quelle zu klein.",
               "description": "Die GND-Leitung ist direkt an eine Energiequelle angeschlossen. Die Leitung kann {{ampacity}} A tragen, erforderlich sind {{required}} A.",
-              "recommendation": "Waehlen Sie einen groesseren Querschnitt oder eine Energiequelle mit kleinerem Stromlimit. Alternativ verlegen oder isolieren Sie die GND-Leitung so, dass ein Kurzschluss mit Versorgungsleitungen auch im Fehlerfall ausgeschlossen ist."
+              "recommendation": "Wähle einen größeren Querschnitt oder eine Energiequelle mit kleinerem Stromlimit. Alternativ verlege oder isoliere die GND-Leitung so, dass ein Kurzschluss mit Versorgungsleitungen auch im Fehlerfall ausgeschlossen ist."
             },
             "unfusedSupplyWireCrossSectionTooSmall": {
               "title": "Ungesicherte Supply-Leitung zu klein",
               "shortDescription": "Eine Leitung liegt in einem direkt quellenangebundenen Supply-Netz und ist zu klein.",
               "description": "Diese Leitung liegt in einem Netz, das direkt an eine Energiequelle angeschlossen ist. Die Leitung kann {{ampacity}} A tragen, erforderlich sind {{required}} A.",
-              "recommendation": "Waehlen Sie einen groesseren Querschnitt, eine Energiequelle mit kleinerem Stromlimit oder setzen Sie eine passende Sicherung dazwischen."
+              "recommendation": "Wähle einen größeren Querschnitt, eine Energiequelle mit kleinerem Stromlimit oder setze eine passende Sicherung dazwischen."
             },
             "fusedSupplyWireCrossSectionTooSmall": {
               "title": "Supply-Leitung hinter Sicherung zu klein",
               "shortDescription": "Der Sicherungsnennstrom passt nicht zum Leitungsquerschnitt.",
-              "description": "Diese Leitung liegt in einem Netz, das ueber eine Sicherung mit der Energiequelle verbunden ist. Der Sicherungsnennstrom ist fuer die Stromtragfaehigkeit von {{ampacity}} A zu hoch.",
-              "recommendation": "Erhoehen Sie den Querschnitt oder verringern Sie den Sicherungsnennwert, wenn der angeschlossene Verbraucher keinen so hohen Strom benoetigt."
+              "description": "Diese Leitung liegt in einem Netz, das über eine Sicherung mit der Energiequelle verbunden ist. Der Sicherungsnennstrom ist für die Stromtragfähigkeit von {{ampacity}} A zu hoch.",
+              "recommendation": "Erhöhe den Querschnitt oder verringere den Sicherungsnennwert, wenn der angeschlossene Verbraucher keinen so hohen Strom benötigt."
             },
             "ledSupplyInputNotAdequatelyProtected": {
-              "title": "LED-Versorgungseingang nicht ausreichend geschuetzt",
-              "shortDescription": "Ein digitaler LED-Supply-Eingang ist gegen moeglichen Quellenstrom nicht ausreichend begrenzt.",
+              "title": "LED-Versorgungseingang nicht ausreichend geschützt",
+              "shortDescription": "Ein digitaler LED-Supply-Eingang ist gegen möglichen Quellenstrom nicht ausreichend begrenzt.",
               "description": "{{input}} kann maximal {{limit}} A tragen, ist aber nicht durch Quelle oder Sicherung ausreichend begrenzt.",
-              "recommendation": "Setzen Sie zwischen Quelle und LED-Eingang eine passende Sicherung oder verwenden Sie eine Quelle mit kleinerem Stromlimit."
+              "recommendation": "Setze zwischen Quelle und LED-Eingang eine passende Sicherung oder verwende eine Quelle mit kleinerem Stromlimit."
             },
             "componentGroundWireCrossSectionSmallerThanSupply": {
               "title": "Masseleitung kleiner als Versorgung",
               "shortDescription": "Eine GND-Leitung an einer Komponente ist kleiner als eine angeschlossene Supply-Leitung.",
               "description": "Die Masseleitung hat {{crosssection}} mm2, die Referenz-Versorgungsleitung {{required}} mm2.",
-              "recommendation": "Masseleitungen sollten in der Regel mindestens den Querschnitt der zugehoerigen Versorgungsleitungen haben. Pruefen Sie den Aufbau genau."
+              "recommendation": "Masseleitungen sollten in der Regel mindestens den Querschnitt der zugehörigen Versorgungsleitungen haben. Prüfe den Aufbau genau."
             },
             "ledGroundWireCrossSectionSmallerThanSupply": {
               "title": "LED-Masseleitung kleiner als Versorgung",
-              "shortDescription": "Eine GND-Leitung an einem LED-Anschlussbereich ist kleiner als die lokale oder naechstliegende Supply-Leitung.",
+              "shortDescription": "Eine GND-Leitung an einem LED-Anschlussbereich ist kleiner als die lokale oder nächstliegende Supply-Leitung.",
               "description": "Die Masseleitung hat {{crosssection}} mm2, die Referenz-Versorgungsleitung {{required}} mm2.",
-              "recommendation": "Masseleitungen sollten in der Regel mindestens den Querschnitt der Versorgungsleitungen haben. Pruefen Sie den Aufbau genau."
+              "recommendation": "Masseleitungen sollten in der Regel mindestens den Querschnitt der Versorgungsleitungen haben. Prüfe den Aufbau genau."
             },
             "connectorGroundWireCrossSectionSmallerThanBranch": {
               "title": "Masse-Verteilerleitung kleiner als Abgang",
               "shortDescription": "Eine GND-Leitung zwischen Verbindungselementen ist kleiner als ein nachgelagerter GND-Abgang.",
               "description": "Diese Masseleitung hat {{crosssection}} mm2, ein nachgelagerter Abgang erfordert {{required}} mm2.",
-              "recommendation": "Da im Diagramm keine reale Verlegung erfasst ist, kann diese Meldung falsch-positiv sein. Pruefen Sie die Stelle manuell."
+              "recommendation": "Da im Diagramm keine reale Verlegung erfasst ist, kann diese Meldung falsch-positiv sein. Prüfe die Stelle manuell."
             },
             "pinWireCrossSectionTooLarge": {
               "title": "Leitung passt nicht an den Anschluss",
-              "shortDescription": "Der Leitungsquerschnitt ist fuer diesen Pin zu gross.",
-              "description": "An {{handle}} ist eine Leitung mit {{total}} mm2 angeschlossen. Erlaubt sind maximal {{limit}} mm2. Die angeschlossene Leitung hat einen zu hohen Querschnitt und kann nicht sicher angeschraubt oder angeloetet werden.",
+              "shortDescription": "Der Leitungsquerschnitt ist für diesen Pin zu groß.",
+              "description": "An {{handle}} ist eine Leitung mit {{total}} mm2 angeschlossen. Erlaubt sind maximal {{limit}} mm2. Die angeschlossene Leitung hat einen zu hohen Querschnitt und kann nicht sicher angeschraubt oder angelötet werden.",
               "recommendation": "Verwende eine Leitung mit kleinerem Querschnitt oder einen geeigneten Verteiler bzw. Adapter. Häufig ist es auch möglich, als Zwischenstück eine kurze Leitung mit kleinerem Querschnitt einzusetzen."
             },
             "pinTotalCrossSectionTooLarge": {
               "title": "Leitungen passen zusammen nicht an den Anschluss",
-              "shortDescription": "Die Summe der Leitungsquerschnitte ist fuer diesen Pin zu gross.",
-              "description": "An {{handle}} sind Leitungen mit zusammen {{total}} mm2 angeschlossen. Erlaubt sind maximal {{limit}} mm2. Die angeschlossenen Leitungen haben in Summe einen zu hohen Querschnitt und koennen zusammen nicht sicher angeschraubt oder angeloetet werden.",
+              "shortDescription": "Die Summe der Leitungsquerschnitte ist für diesen Pin zu groß.",
+              "description": "An {{handle}} sind Leitungen mit zusammen {{total}} mm2 angeschlossen. Erlaubt sind maximal {{limit}} mm2. Die angeschlossenen Leitungen haben in Summe einen zu hohen Querschnitt und können zusammen nicht sicher angeschraubt oder angelötet werden.",
               "recommendation": "Reduziere die Summe der Querschnitte an diesem Pin oder verwende einen geeigneten Verteiler."
             },
             "pinWireCrossSectionDifficult": {
-              "title": "Leitung ist schwer anzuschliessen",
-              "shortDescription": "Der Leitungsquerschnitt ist fuer diesen Pin noch zulaessig, aber kritisch.",
-              "description": "An {{handle}} ist eine Leitung mit {{total}} mm2 angeschlossen. Ab {{limit}} mm2 kann das Anschliessen oder Anloeten an diesem Pin schwierig sein.",
-              "recommendation": "Pruefe, ob die Verbindung gut moeglich ist und ob der Querschnitt wirklich notwendig ist oder verkleinert werden kann. Wenn ein hoher Querschnitt verwendet wird, um den Spannungsabfall zu minimieren, kann oft direkt am Pin ein kurzes, duenneres Stueck als Uebergang angeloetet werden. Beachte dabei aber die Stromtragfaehigkeit und modelliere den Uebergang sauber."
+              "title": "Leitung ist schwer anzuschließen",
+              "shortDescription": "Der Leitungsquerschnitt ist für diesen Pin noch zulässig, aber kritisch.",
+              "description": "An {{handle}} ist eine Leitung mit {{total}} mm2 angeschlossen. Ab {{limit}} mm2 kann das Anschließen oder Anlöten an diesem Pin schwierig sein.",
+              "recommendation": "Prüfe, ob die Verbindung gut möglich ist und ob der Querschnitt wirklich notwendig ist oder verkleinert werden kann. Wenn ein hoher Querschnitt verwendet wird, um den Spannungsabfall zu minimieren, kann oft direkt am Pin ein kurzes, dünneres Stück als Übergang angelötet werden. Beachte dabei aber die Stromtragfähigkeit und modelliere den Übergang sauber."
             },
             "pinTotalCrossSectionDifficult": {
-              "title": "Leitungen sind schwer zusammen anzuschliessen",
-              "shortDescription": "Die Summe der Leitungsquerschnitte ist fuer diesen Pin noch zulaessig, aber kritisch.",
-              "description": "An {{handle}} sind Leitungen mit zusammen {{total}} mm2 angeschlossen. Ab {{limit}} mm2 kann das gemeinsame Anschliessen oder Anloeten an diesem Pin schwierig sein.",
-              "recommendation": "Pruefe, ob die Verbindung gut moeglich ist und ob die Querschnitte wirklich notwendig sind oder verkleinert werden koennen. Wenn hohe Querschnitte verwendet werden, um den Spannungsabfall zu minimieren, kann oft direkt am Pin ein kurzes, duenneres Stueck als Uebergang angeloetet werden. Beachte dabei aber die Stromtragfaehigkeit und modelliere den Uebergang sauber."
+              "title": "Leitungen sind schwer zusammen anzuschließen",
+              "shortDescription": "Die Summe der Leitungsquerschnitte ist für diesen Pin noch zulässig, aber kritisch.",
+              "description": "An {{handle}} sind Leitungen mit zusammen {{total}} mm2 angeschlossen. Ab {{limit}} mm2 kann das gemeinsame Anschließen oder Anlöten an diesem Pin schwierig sein.",
+              "recommendation": "Prüfe, ob die Verbindung gut möglich ist und ob die Querschnitte wirklich notwendig sind oder verkleinert werden können. Wenn hohe Querschnitte verwendet werden, um den Spannungsabfall zu minimieren, kann oft direkt am Pin ein kurzes, dünneres Stück als Übergang angelötet werden. Beachte dabei aber die Stromtragfähigkeit und modelliere den Übergang sauber."
             },
             "duplicateParallelWire": {
               "title": "Doppelte parallele Verbindung",
@@ -1139,7 +1138,7 @@
         },
         "component-rules": {
           "title": "Komponentenregeln",
-          "description": "Prueft grundlegende Anforderungen einzelner Komponenten.",
+          "description": "Prüft grundlegende Anforderungen einzelner Komponenten.",
           "issues": {
             "requiredPinUnconnected": {
               "title": "Pflicht-Pin nicht verbunden",
@@ -1156,25 +1155,25 @@
             "powerMissing": {
               "title": "Komponente ohne Versorgung",
               "shortDescription": "Eine Komponente mit Versorgungseingang ist nicht versorgt.",
-              "description": "{{component}} besitzt Supply- oder USB-Eingaenge, aber kein Supply-Eingang ist mit einem Supply-Netz verbunden, das einen suppl_out-Pin einer anderen Komponente enthaelt, und kein USB-Anschluss ist mit einem USB-Netz verbunden.",
+              "description": "{{component}} besitzt Supply- oder USB-Eingänge, aber kein Supply-Eingang ist mit einem Supply-Netz verbunden, das einen suppl_out-Pin einer anderen Komponente enthält, und kein USB-Anschluss ist mit einem USB-Netz verbunden.",
               "recommendation": "Verbinde einen Supply-Eingang mit einer passenden externen Spannungsquelle oder verbinde den USB-Anschluss mit einer USB-Versorgung."
             },
             "mainsInputMissing": {
               "title": "{{label}}-Eingang nicht verbunden",
               "shortDescription": "Eine Komponente mit {{label}}-Eingang ist nicht mit dem passenden Netz verbunden.",
-              "description": "{{component}} besitzt {{label}}-Eingaenge, aber mindestens einer davon ist nicht mit einem passenden {{label}}-Netz verbunden.",
+              "description": "{{component}} besitzt {{label}}-Eingänge, aber mindestens einer davon ist nicht mit einem passenden {{label}}-Netz verbunden.",
               "recommendation": "Verbinde jeden {{label}}-Eingang dieser Komponente mit dem passenden {{label}}-Netz."
             },
             "unusedRequiredFunctionalGroup": {
-              "title": "Genutzte Funktionsgruppe unvollstaendig",
+              "title": "Genutzte Funktionsgruppe unvollständig",
               "shortDescription": "Eine LED-Eingangsgruppe ist teilweise angeschlossen.",
               "description": "{{component}} hat einen genutzten Data-Eingang, aber Versorgung oder GND der Gruppe fehlen.",
-              "recommendation": "Verbinde Data, Versorgung und GND der LED-Eingangsgruppe vollstaendig."
+              "recommendation": "Verbinde Data, Versorgung und GND der LED-Eingangsgruppe vollständig."
             },
             "controlledOutputWithoutControlInput": {
               "title": "Geschalteter Ausgang ohne Steuersignal",
               "shortDescription": "Ein genutzter steuerbarer Ausgang hat keinen digitalen Steuereingang.",
-              "description": "{{component}} nutzt {{output}}, aber der zugehoerige Steuereingang {{control}} ist nicht mit einem digitalen Netz verbunden.",
+              "description": "{{component}} nutzt {{output}}, aber der zugehörige Steuereingang {{control}} ist nicht mit einem digitalen Netz verbunden.",
               "recommendation": "Verbinde den Steuereingang mit einem passenden digitalen Ausgang oder trenne den geschalteten Ausgang, wenn er nicht verwendet wird."
             },
             "analogLedColorChannelUnconnected": {
@@ -1185,15 +1184,15 @@
             },
             "analogLedColorChannelMultiplePwmSignals": {
               "title": "Farbkanal an mehreren PWM-Signalen",
-              "shortDescription": "Eine Farbe eines analogen LED-Streifens ist an unterschiedliche PWM-Ausgaenge angeschlossen.",
+              "shortDescription": "Eine Farbe eines analogen LED-Streifens ist an unterschiedliche PWM-Ausgänge angeschlossen.",
               "description": "{{component}} hat den {{color}}-Kanal an mehrere PWM-Signale angeschlossen: {{signals}}. Betroffene Pins: {{handles}}.",
-              "recommendation": "Verbinde alle Anschluesse desselben Farbkanals mit demselben PWM-Signal. Fuer mehr Leistung teile den analogen Streifen in separate Streifen bzw. getrennte Segmente auf."
+              "recommendation": "Verbinde alle Anschlüsse desselben Farbkanals mit demselben PWM-Signal. Für mehr Leistung teile den analogen Streifen in separate Streifen bzw. getrennte Segmente auf."
             },
             "componentHasOnlyOneTerminalConnected": {
               "title": "Nur ein Anschluss verbunden",
               "shortDescription": "Eine Zweipol-Komponente hat nur einen angeschlossenen Pin.",
               "description": "{{component}} ist nur an {{handle}} verbunden.",
-              "recommendation": "Verbinde beide Anschluesse oder entferne die ungenutzte Komponente."
+              "recommendation": "Verbinde beide Anschlüsse oder entferne die ungenutzte Komponente."
             },
             "capacitorPolarityMismatch": {
               "title": "Kondensator-Polung falsch",
@@ -1202,9 +1201,9 @@
               "recommendation": "Verbinde Plus mit der positiven Versorgung und Minus mit GND."
             },
             "mainsConnectorIncomplete": {
-              "title": "Netzanschluss unvollstaendig",
+              "title": "Netzanschluss unvollständig",
               "shortDescription": "Eine Netzspannungs-Komponente hat nur L oder nur N angeschlossen.",
-              "description": "{{component}} hat einen unvollstaendigen L/N-Anschluss.",
+              "description": "{{component}} hat einen unvollständigen L/N-Anschluss.",
               "recommendation": "Verbinde L und N korrekt oder trenne den Netzanschluss komplett."
             },
             "protectiveEarthMissingForMetalOrMainsDevice": {
@@ -1215,45 +1214,45 @@
             },
             "supplyInputOnlyInternallyPowered": {
               "title": "Supply nur intern weitergereicht",
-              "shortDescription": "Eine Komponente scheint nur ueber interne Supply-Pins verbunden zu sein.",
-              "description": "{{component}} hat Supply-Eingaenge, aber keine externe Spannungsquelle ist erreichbar.",
+              "shortDescription": "Eine Komponente scheint nur über interne Supply-Pins verbunden zu sein.",
+              "description": "{{component}} hat Supply-Eingänge, aber keine externe Spannungsquelle ist erreichbar.",
               "recommendation": "Verbinde die Versorgung mit einer externen Quelle."
             },
             "fuseCurrentMissingOrUnderspecified": {
               "title": "Sicherungswert fehlt",
               "shortDescription": "Eine Sicherung hat keinen erkennbaren Nennstrom.",
-              "description": "{{component}} enthaelt eine Sicherung ohne auswertbaren Nennstrom.",
-              "recommendation": "Setze oder pruefe den Sicherungswert."
+              "description": "{{component}} enthält eine Sicherung ohne auswertbaren Nennstrom.",
+              "recommendation": "Setze oder prüfe den Sicherungswert."
             },
             "isolatedComponent": {
               "title": "Komponente isoliert",
               "shortDescription": "Eine technische Komponente hat keine angeschlossenen Wires.",
               "description": "{{component}} ist im Diagramm nicht verdrahtet.",
-              "recommendation": "Verdrahte die Komponente oder entferne sie, falls sie nicht benoetigt wird."
+              "recommendation": "Verdrahte die Komponente oder entferne sie, falls sie nicht benötigt wird."
             },
             "componentDefinitionIncompleteForChecks": {
-              "title": "Komponentendefinition unvollstaendig",
-              "shortDescription": "Ein Pin hat fuer Checks unvollstaendige Metadaten.",
-              "description": "{{handle}} an {{component}} hat fehlende oder unvollstaendige Check-Metadaten.",
-              "recommendation": "Ergaenze functions, Spannungsgrenzen oder Ausgangsspannungen in der Komponentendefinition."
+              "title": "Komponentendefinition unvollständig",
+              "shortDescription": "Ein Pin hat für Checks unvollständige Metadaten.",
+              "description": "{{handle}} an {{component}} hat fehlende oder unvollständige Check-Metadaten.",
+              "recommendation": "Ergänze functions, Spannungsgrenzen oder Ausgangsspannungen in der Komponentendefinition."
             },
             "ambiguousMultiFunctionHandle": {
               "title": "Mehrdeutiger multifunktionaler Pin",
               "shortDescription": "Ein multifunktionaler Pin kann nicht eindeutig zugeordnet werden.",
               "description": "{{handle}} hat diese Funktionen: {{functions}}.",
-              "recommendation": "Pruefe die Verbindung oder waehle eine eindeutigere Pin-Funktion."
+              "recommendation": "Prüfe die Verbindung oder wähle eine eindeutigere Pin-Funktion."
             },
             "customComponentUsed": {
               "title": "Benutzerdefinierte Komponente verwendet",
               "shortDescription": "Das Diagramm verwendet mindestens eine benutzerdefinierte Komponente.",
-              "description": "Im Diagramm wird die benutzerdefinierte Komponente {{component}} verwendet. Das kann die Ergebnisse der Pruefung verfaelschen, wenn die Komponente nicht korrekt oder nicht ausreichend vollstaendig definiert ist.",
-              "recommendation": "Verwenden Sie moeglichst eingebaute Komponenten."
+              "description": "Im Diagramm wird die benutzerdefinierte Komponente {{component}} verwendet. Das kann die Ergebnisse der Prüfung verfälschen, wenn die Komponente nicht korrekt oder nicht ausreichend vollständig definiert ist.",
+              "recommendation": "Verwende möglichst eingebaute Komponenten."
             },
             "sn74Ahct125nUsedChannelInputMissing": {
               "title": "SN74AHCT125N-Kanal-Eingang wird nicht angesteuert",
               "shortDescription": "Ein verwendeter Buffer-Ausgang hat einen Eingang ohne digitale Ausgangsquelle oder einen /OE-Pin, der weder digital angesteuert noch auf GND gezogen ist.",
-              "description": "{{component}} Kanal {{channel}} treibt ueber {{output}} einen digitalen Eingang, aber diese zugehoerigen Pins sind nicht korrekt angebunden: {{handles}}. A muss in einem Netz mit dig_out liegen; /OE darf in einem Netz mit dig_out oder GND liegen.",
-              "recommendation": "Verbinde den zugehoerigen A-Pin mit einem passenden digitalen Ausgang und den /OE-Pin mit einem digitalen Ausgang oder GND, oder trenne den unbenutzten Y-Ausgang vom digitalen Eingang."
+              "description": "{{component}} Kanal {{channel}} treibt über {{output}} einen digitalen Eingang, aber diese zugehörigen Pins sind nicht korrekt angebunden: {{handles}}. A muss in einem Netz mit dig_out liegen; /OE darf in einem Netz mit dig_out oder GND liegen.",
+              "recommendation": "Verbinde den zugehörigen A-Pin mit einem passenden digitalen Ausgang und den /OE-Pin mit einem digitalen Ausgang oder GND, oder trenne den unbenutzten Y-Ausgang vom digitalen Eingang."
             },
             "sn74Ahct125nDirectLedOutputMissingSeriesResistor": {
               "title": "SN74AHCT125N-Ausgang direkt an LED-Eingang",
@@ -1264,7 +1263,7 @@
             "digitalLedSignalGroupGroundMissing": {
               "title": "Digitale LED-Eingangsgruppe ohne GND",
               "shortDescription": "Ein Data- oder Clock-Eingang ist angeschlossen, aber GND derselben LED-Eingangsgruppe fehlt.",
-              "description": "{{component}} hat angeschlossene digitale Signaleingaenge in Gruppe {{group}} ({{signals}}), aber keine GND-Verbindung in derselben Gruppe.",
+              "description": "{{component}} hat angeschlossene digitale Signaleingänge in Gruppe {{group}} ({{signals}}), aber keine GND-Verbindung in derselben Gruppe.",
               "recommendation": "Verbinde den GND-Pin derselben LED-Streifen-Gruppe (_start, _end oder _middle_N) mit dem gemeinsamen Ground-Netz."
             }
           }
@@ -1274,41 +1273,41 @@
     "simulation": {
       "title": "Stromfluss simulieren",
       "betaNoticeTitle": "Beta-Version",
-      "betaNoticeDescription": "Die Simulation ist noch in Entwicklung. Ergebnisse koennen helfen, die Verdrahtung einzuschaetzen, ersetzen aber keine Messung am echten Aufbau.",
+      "betaNoticeDescription": "Die Simulation ist noch in Entwicklung. Ergebnisse können helfen, die Verdrahtung einzuschätzen, ersetzen aber keine Messung am echten Aufbau.",
       "infoButton": "Was wird simuliert?",
       "infoModalTitle": "Was die Simulation berechnet",
-      "infoModalIntro": "Die Simulation schaetzt ab, wie sich Spannung und Strom in deinem aktuellen Diagramm verteilen.",
+      "infoModalIntro": "Die Simulation schätzt ab, wie sich Spannung und Strom in deinem aktuellen Diagramm verteilen.",
       "infoModalItems": {
         "power": "Sie nutzt Netzteile, DC/DC-Wandler und Verbraucher aus dem Diagramm.",
-        "wires": "Sie beruecksichtigt Laenge und Querschnitt von Leitungen, damit Spannungsabfaelle sichtbar werden.",
+        "wires": "Sie berücksichtigt Länge und Querschnitt von Leitungen, damit Spannungsabfälle sichtbar werden.",
         "leds": "Bei LED-Streifen werden Helligkeit, Farbmodus und Spannungsverlauf entlang des Streifens ausgewertet.",
-        "protection": "Sie meldet auffaellige Stellen wie zu hohe Stroeme, zu niedrige Spannung oder ueberlastete Sicherungen.",
-        "limits": "Sie simuliert eine Gleichstrom-Momentaufnahme, keine Datenprotokolle, Signalformen, Einschaltspitzen oder Waermeentwicklung."
+        "protection": "Sie meldet auffällige Stellen wie zu hohe Ströme, zu niedrige Spannung oder überlastete Sicherungen.",
+        "limits": "Sie simuliert eine Gleichstrom-Momentaufnahme, keine Datenprotokolle, Signalformen, Einschaltspitzen oder Wärmeentwicklung."
       },
       "infoModalCaution": {
         "label": "Achtung!",
-        "text": "Hier werden typische Komponenten simuliert. Insbesondere bei Netzteilen und LED-Streifen gibt es eine Vielzahl an Varianten, die sich in ihrem Verhalten deutlich unterscheiden. Ein realer Aufbau hat also immer mehr oder weniger andere Werte als die hier simulierten. Diese Simulation gibt dir aber einen guten Anhaltspunkt fuer deine Auslegung."
+        "text": "Hier werden typische Komponenten simuliert. Insbesondere bei Netzteilen und LED-Streifen gibt es eine Vielzahl an Varianten, die sich in ihrem Verhalten deutlich unterscheiden. Ein realer Aufbau hat also immer mehr oder weniger andere Werte als die hier simulierten. Diese Simulation gibt dir aber einen guten Anhaltspunkt für deine Auslegung."
       },
       "infoModalModelDetails": {
         "title": "Wie die Modelle vereinfacht werden",
         "leds": {
           "title": "LED-Streifen:",
-          "description": "Digitale LED-Streifen werden in kleine Abschnitte zerlegt. Fuer jeden Abschnitt schaetzt die Simulation den Strom aus Helligkeit, Farbmodus und der lokalen Spannung. Die Kupferbahnen im Streifen werden als Widerstaende modelliert, dadurch faellt die Spannung entlang des Streifens ab."
+          "description": "Digitale LED-Streifen werden in kleine Abschnitte zerlegt. Für jeden Abschnitt schätzt die Simulation den Strom aus Helligkeit, Farbmodus und der lokalen Spannung. Die Kupferbahnen im Streifen werden als Widerstände modelliert, dadurch fällt die Spannung entlang des Streifens ab."
         },
         "powerSources": {
           "title": "Spannungsquellen:",
-          "description": "Netzteile werden als geregelte Gleichspannungsquellen mit Strombegrenzung betrachtet. Bis zum Grenzstrom halten sie ihre Ausgangsspannung naeherungsweise konstant. Bei Ueberlast wird eine Spannungsabsenkung modelliert, statt ein reales Schutzverhalten jedes Netzteils exakt nachzubilden."
+          "description": "Netzteile werden als geregelte Gleichspannungsquellen mit Strombegrenzung betrachtet. Bis zum Grenzstrom halten sie ihre Ausgangsspannung näherungsweise konstant. Bei Überlast wird eine Spannungsabsenkung modelliert, statt ein reales Schutzverhalten jedes Netzteils exakt nachzubilden."
         },
         "dcdc": {
           "title": "DC/DC-Wandler:",
-          "description": "DC/DC-Wandler werden als Bauteile betrachtet, die aus einer Eingangsspannung eine geregelte Ausgangsspannung erzeugen. Dabei werden Ausgangsstromgrenzen und begrenzte Eingangsleistung beruecksichtigt. Wirkungsgrad, Temperaturverhalten und schnelles Regelverhalten sind vereinfacht."
+          "description": "DC/DC-Wandler werden als Bauteile betrachtet, die aus einer Eingangsspannung eine geregelte Ausgangsspannung erzeugen. Dabei werden Ausgangsstromgrenzen und begrenzte Eingangsleistung berücksichtigt. Wirkungsgrad, Temperaturverhalten und schnelles Regelverhalten sind vereinfacht."
         },
         "wires": {
           "title": "Leitungen:",
-          "description": "Leitungen werden als ohmsche Widerstaende berechnet. Je laenger die Leitung und je kleiner der Querschnitt, desto groesser ist der Widerstand. Aus Strom und Widerstand entsteht ein Spannungsabfall, der im Diagramm sichtbar gemacht wird."
+          "description": "Leitungen werden als ohmsche Widerstände berechnet. Je länger die Leitung und je kleiner der Querschnitt, desto größer ist der Widerstand. Aus Strom und Widerstand entsteht ein Spannungsabfall, der im Diagramm sichtbar gemacht wird."
         }
       },
-      "infoModalNote": "Nutze die Simulation als Plausibilitaetscheck fuer dein Design. Sicherheitskritische Aufbauten und fertige Installationen solltest du trotzdem messen und fachgerecht pruefen.",
+      "infoModalNote": "Nutze die Simulation als Plausibilitätscheck für dein Design. Sicherheitskritische Aufbauten und fertige Installationen solltest du trotzdem messen und fachgerecht prüfen.",
       "inDevelopmentTitle": "Simulationen sind noch in Entwicklung",
       "comingSoon": "Simulation der Stromverteilung wird später implementiert. Stay tuned!",
       "settings": "Einstellungen",
@@ -1326,21 +1325,21 @@
       "running": "Simulation wird ausgeführt...",
       "invalidated": "Simulationsergebnisse wurden entfernt, weil sich das Diagramm geändert hat.",
       "blockedTitle": "Simulation nicht gestartet",
-      "blockedDescription": "Fuehre zuerst eine aktuelle Diagrammpruefung ohne Fehler aus.",
+      "blockedDescription": "Führe zuerst eine aktuelle Diagrammprüfung ohne Fehler aus.",
       "diagramCheckDebugBypass": "Debug-Modus: Simulation startet ohne Diagramm-Check-Gating.",
-      "diagramCheckSettingsBypass": "Erweiterte Einstellung aktiv: Simulation startet auch bei Fehlern aus der Diagrammpruefung.",
+      "diagramCheckSettingsBypass": "Erweiterte Einstellung aktiv: Simulation startet auch bei Fehlern aus der Diagrammprüfung.",
       "diagramCheckGate": {
         "not-checked": {
-          "title": "Diagrammpruefung erforderlich",
-          "description": "Fuehre die Diagrammpruefung aus, bevor du die Simulation startest."
+          "title": "Diagrammprüfung erforderlich",
+          "description": "Führe die Diagrammprüfung aus, bevor du die Simulation startest."
         },
         "stale": {
-          "title": "Diagrammpruefung ist veraltet",
-          "description": "Das Diagramm wurde nach der letzten Pruefung geaendert. Fuehre die Diagrammpruefung erneut aus."
+          "title": "Diagrammprüfung ist veraltet",
+          "description": "Das Diagramm wurde nach der letzten Prüfung geändert. Führe die Diagrammprüfung erneut aus."
         },
         "has-errors": {
-          "title": "Diagrammpruefung hat {{count}} Fehler",
-          "description": "Behebe die Fehler aus der Diagrammpruefung, bevor du die Simulation startest. Warnungen blockieren die Simulation nicht."
+          "title": "Diagrammprüfung hat {{count}} Fehler",
+          "description": "Behebe die Fehler aus der Diagrammprüfung, bevor du die Simulation startest. Warnungen blockieren die Simulation nicht."
         }
       },
       "modelReadyTitle": "Simulationsmodell erstellt",
@@ -1357,9 +1356,9 @@
       "ledVoltagePlot": {
         "title": "LED-Streifen-Spannungsplot",
         "openButton": "LED-Spannungsplot anzeigen",
-        "closeButton": "Schliessen",
-        "modalTitle": "LED-Spannung ueber Laenge: {{component}}",
-        "xAxis": "Laenge entlang des Streifens (m)",
+        "closeButton": "Schließen",
+        "modalTitle": "LED-Spannung über Länge: {{component}}",
+        "xAxis": "Länge entlang des Streifens (m)",
         "yAxis": "VLED (V)",
         "ledCounts": "Logische LEDs: {{logical}}; physikalische LEDs: {{physical}}",
         "minVoltage": "Minimum {{voltage}} V bei {{distance}} m",
@@ -1372,26 +1371,26 @@
         },
         "dcdcInputPowerLimited": {
           "title": "DCDC-Eingangsleistung begrenzt",
-          "description": "Der DCDC-Ausgangsstrom {{current}} A ueberschreitet das dynamische Eingangsleistungslimit {{limit}} A. Die Ausgangsspannung wurde durch das DCDC-Eingangsleistungsmodell reduziert."
+          "description": "Der DCDC-Ausgangsstrom {{current}} A überschreitet das dynamische Eingangsleistungslimit {{limit}} A. Die Ausgangsspannung wurde durch das DCDC-Eingangsleistungsmodell reduziert."
         },
         "currentLimit": {
-          "title": "Stromlimit ueberschritten",
-          "description": "Der Quellenstrom {{current}} A ueberschreitet das Limit {{limit}} A. Die Ausgangsspannung wurde durch das Ueberlastmodell der Quelle reduziert."
+          "title": "Stromlimit überschritten",
+          "description": "Der Quellenstrom {{current}} A überschreitet das Limit {{limit}} A. Die Ausgangsspannung wurde durch das Überlastmodell der Quelle reduziert."
         },
         "currentLimitReduced": {
-          "description": "Die Quellenlast hat das Limit {{limit}} A vor der Spannungsreduktion ueberschritten. Der finale Strom nach der Spannungsreduktion ist {{current}} A."
+          "description": "Die Quellenlast hat das Limit {{limit}} A vor der Spannungsreduktion überschritten. Der finale Strom nach der Spannungsreduktion ist {{current}} A."
         },
         "currentLimitExtreme": {
-          "title": "Stromlimit zu stark ueberschritten",
-          "description": "Der Quellenstrom {{current}} A liegt ueber 150% des Limits {{limit}} A. Die Simulation wurde gestoppt."
+          "title": "Stromlimit zu stark überschritten",
+          "description": "Der Quellenstrom {{current}} A liegt über 150% des Limits {{limit}} A. Die Simulation wurde gestoppt."
         },
         "fuseCurrent": {
-          "title": "Sicherungsstrom ueberschritten",
-          "description": "Der Sicherungsstrom {{current}} A ueberschreitet den Nennstrom {{limit}} A."
+          "title": "Sicherungsstrom überschritten",
+          "description": "Der Sicherungsstrom {{current}} A überschreitet den Nennstrom {{limit}} A."
         },
         "analogLedPwmInfo": {
           "title": "Analoge LEDs bei voller Helligkeit simuliert",
-          "description": "Analoge LED-Streifen werden immer bei 100% Helligkeit (ON-Zustand) simuliert. Angezeigte Spannungen und Stroeme sind Spitzenwerte. Bei Helligkeit {{brightness}}% betraegt der PWM-Duty-Cycle {{dutyCycle}}%. Fuer Mittelwerte: I_avg = I_on × {{factor}}."
+          "description": "Analoge LED-Streifen werden immer bei 100% Helligkeit (ON-Zustand) simuliert. Angezeigte Spannungen und Ströme sind Spitzenwerte. Bei Helligkeit {{brightness}}% beträgt der PWM-Duty-Cycle {{dutyCycle}}%. Für Mittelwerte: I_avg = I_on × {{factor}}."
         },
         "pinVoltageLow": {
           "title": "Versorgungsspannung zu niedrig",
@@ -1399,33 +1398,33 @@
         },
         "pinVoltageHigh": {
           "title": "Versorgungsspannung zu hoch",
-          "description": "Die Versorgungsspannung ist {{voltage}} V und liegt ueber dem Maximum {{limit}} V."
+          "description": "Die Versorgungsspannung ist {{voltage}} V und liegt über dem Maximum {{limit}} V."
         },
         "pinCurrentLimit": {
-          "title": "Pin-Stromgrenze ueberschritten",
-          "description": "Der Pin-Strom {{current}} A ueberschreitet den Maximalwert {{limit}} A."
+          "title": "Pin-Stromgrenze überschritten",
+          "description": "Der Pin-Strom {{current}} A überschreitet den Maximalwert {{limit}} A."
         },
         "wireAmpacityExceeded": {
-          "title": "Leitungsstrom ueberschreitet Stromtragfaehigkeit",
-          "description": "Der simulierte Strom {{current}} A ueberschreitet die Stromtragfaehigkeit {{limit}} A fuer {{crosssection}} {{conductor}}. Fuer handelsuebliche Leitungstypen ist dieser Querschnitt zu gering. Verwende eine besonders temperatur- bzw. stromstabile Leitung oder vergroessere den Querschnitt."
+          "title": "Leitungsstrom überschreitet Stromtragfähigkeit",
+          "description": "Der simulierte Strom {{current}} A überschreitet die Stromtragfähigkeit {{limit}} A für {{crosssection}} {{conductor}}. Für handelsübliche Leitungstypen ist dieser Querschnitt zu gering. Verwende eine besonders temperatur- bzw. stromstabile Leitung oder vergrößere den Querschnitt."
         },
         "wireAmpacityFullLoadRequired": {
-          "title": "Volllast-Simulation fuer Leitungsstrom erforderlich",
-          "description": "Die Strombelastbarkeit der Leitungen kann nur nach einer Volllast-Simulation zuverlaessig bewertet werden.",
-          "descriptionRgb": "Die Strombelastbarkeit der Leitungen kann bei RGB-Streifen nur nach einer Simulation mit 100% Helligkeit und RGB-Weiss zuverlaessig bewertet werden. Separates + RGB-Weiss ist fuer reine RGB-Streifen gleichwertig und wird ebenfalls akzeptiert.",
-          "descriptionRgbw": "Die Strombelastbarkeit der Leitungen kann nur nach einer Volllast-Simulation mit 100% Helligkeit und Separates + RGB-Weiss zuverlaessig bewertet werden, weil im Diagramm RGBW-Streifen vorhanden sind."
+          "title": "Volllast-Simulation für Leitungsstrom erforderlich",
+          "description": "Die Strombelastbarkeit der Leitungen kann nur nach einer Volllast-Simulation zuverlässig bewertet werden.",
+          "descriptionRgb": "Die Strombelastbarkeit der Leitungen kann bei RGB-Streifen nur nach einer Simulation mit 100% Helligkeit und RGB-Weiß zuverlässig bewertet werden. Separates + RGB-Weiß ist für reine RGB-Streifen gleichwertig und wird ebenfalls akzeptiert.",
+          "descriptionRgbw": "Die Strombelastbarkeit der Leitungen kann nur nach einer Volllast-Simulation mit 100% Helligkeit und Separates + RGB-Weiß zuverlässig bewertet werden, weil im Diagramm RGBW-Streifen vorhanden sind."
         },
         "ledStripSupplyVoltageLow": {
           "title": "Versorgungsspannung am LED-Streifen zu niedrig",
-          "description": "VLED an einem angeschlossenen Versorgungspunkt des LED-Streifens ist {{voltage}} V und liegt unter dem Minimum {{limit}} V. Erhoehe die Netzteilspannung oder die verfuegbare Leistung, falls das Netzteil im Stromlimit arbeitet."
+          "description": "VLED an einem angeschlossenen Versorgungspunkt des LED-Streifens ist {{voltage}} V und liegt unter dem Minimum {{limit}} V. Erhöhe die Netzteilspannung oder die verfügbare Leistung, falls das Netzteil im Stromlimit arbeitet."
         },
         "ledStripVoltageDropHigh": {
-          "title": "Spannungsabfall ueber den LED-Streifen zu hoch",
-          "description": "Die angeschlossenen Versorgungspunkte sind im erlaubten Bereich, aber die niedrigste VLED ueber die Laenge des Streifens ist {{voltage}} V und liegt unter dem kritischen Kennlinienwert {{limit}} V. Dadurch kann die Farbwiedergabe deutlich verfaelscht werden. Fuege weitere Einspeisungen entlang des LED-Streifens hinzu."
+          "title": "Spannungsabfall über den LED-Streifen zu hoch",
+          "description": "Die angeschlossenen Versorgungspunkte sind im erlaubten Bereich, aber die niedrigste VLED über die Länge des Streifens ist {{voltage}} V und liegt unter dem kritischen Kennlinienwert {{limit}} V. Dadurch kann die Farbwiedergabe deutlich verfälscht werden. Füge weitere Einspeisungen entlang des LED-Streifens hinzu."
         },
         "ledStripVoltageDropWarning": {
-          "title": "Spannungsabfall ueber den LED-Streifen zu hoch",
-          "description": "Die angeschlossenen Versorgungspunkte sind im erlaubten Bereich, aber die niedrigste VLED ueber die Laenge des Streifens ist {{voltage}} V und liegt unter dem Warnwert {{limit}} V. Dadurch kann die Farbwiedergabe etwas verfaelscht werden. Fuege weitere Einspeisungen entlang des LED-Streifens hinzu."
+          "title": "Spannungsabfall über den LED-Streifen zu hoch",
+          "description": "Die angeschlossenen Versorgungspunkte sind im erlaubten Bereich, aber die niedrigste VLED über die Länge des Streifens ist {{voltage}} V und liegt unter dem Warnwert {{limit}} V. Dadurch kann die Farbwiedergabe etwas verfälscht werden. Füge weitere Einspeisungen entlang des LED-Streifens hinzu."
         },
         "ledStripVoltageLow": {
           "title": "LED-Streifen-Spannung zu niedrig",
@@ -1433,11 +1432,11 @@
         },
         "ledStripVoltageHigh": {
           "title": "LED-Streifen-Spannung zu hoch",
-          "description": "Die hoechste LED-Streifen-Spannung ist {{voltage}} V und liegt ueber dem Maximum {{limit}} V."
+          "description": "Die höchste LED-Streifen-Spannung ist {{voltage}} V und liegt über dem Maximum {{limit}} V."
         },
         "unpoweredSubnet": {
           "title": "Nicht versorgtes Teilnetz ignoriert",
-          "description": "Ein gueltiges Simulationsteilnetz ist von keiner Spannungsquelle erreichbar und wurde ignoriert."
+          "description": "Ein gültiges Simulationsteilnetz ist von keiner Spannungsquelle erreichbar und wurde ignoriert."
         },
         "missingSimdata": {
           "title": "Komponente hat kein Simulationsmodell",
@@ -1445,16 +1444,130 @@
         },
         "solverFailed": {
           "title": "Simulationssolver fehlgeschlagen",
-          "description": "Der Solver hat den Status {{status}} zurueckgegeben."
+          "description": "Der Solver hat den Status {{status}} zurückgegeben."
         },
         "solverNotConverged": {
           "title": "Simulationssolver konvergiert nicht",
-          "description": "Spannungsabhaengige LED-Stroeme sind innerhalb des Iterationslimits nicht konvergiert."
+          "description": "Spannungsabhängige LED-Ströme sind innerhalb des Iterationslimits nicht konvergiert."
         },
         "customComponentUsed": {
           "title": "Benutzerdefinierte Komponente verwendet",
-          "description": "Das Diagramm verwendet mindestens eine benutzerdefinierte Komponente. Das kann die Ergebnisse der Simulation verfaelschen, wenn die Komponente nicht korrekt oder nicht ausreichend vollstaendig definiert ist.",
-          "recommendation": "Verwenden Sie moeglichst eingebaute Komponenten."
+          "description": "Das Diagramm verwendet mindestens eine benutzerdefinierte Komponente. Das kann die Ergebnisse der Simulation verfälschen, wenn die Komponente nicht korrekt oder nicht ausreichend vollständig definiert ist.",
+          "recommendation": "Verwende möglichst eingebaute Komponenten."
+        },
+        "ledOptionsOutdated": {
+          "title": "LED-Simulationsoptionen müssen aktualisiert werden",
+          "description": "Diese LED-Komponente verwendet veraltete Simulationsparameter. Bitte aktualisiere die Komponente aus der aktuellen Komponentenvorlage."
+        },
+        "parameterUnresolved": {
+          "title": "Simulationsparameter konnte nicht ermittelt werden"
+        },
+        "ledGroupingInvalid": {
+          "title": "Ungültige LED-Gruppierung",
+          "description": "Die Simulation digitaler LEDs benötigt einen positiven Wert für physLedsPerLogicLed."
+        },
+        "ledDensityInvalid": {
+          "title": "Ungültige LED-Dichte",
+          "description": "Die Simulation digitaler LEDs benötigt einen positiven Wert für ledsPerMeter."
+        },
+        "terminalMissingPin": {
+          "title": "Simulationsanschluss verweist auf einen fehlenden Pin",
+          "description": "Der Elementanschluss {{terminal}} verweist auf den fehlenden Pin {{handle}}."
+        },
+        "portDuplicate": {
+          "title": "Doppelte Simulationsport-ID",
+          "description": "Die Simulationsport-ID {{port}} wird an dieser Komponente mehrfach verwendet."
+        },
+        "portMissingPin": {
+          "title": "Simulationsport verweist auf einen fehlenden Pin",
+          "description": "Der USB-Versorgungsport {{port}} verweist auf den fehlenden Pin {{handle}}."
+        },
+        "portTerminalsInvalid": {
+          "title": "Anschlüsse des Simulationsports sind ungültig",
+          "description": "Plus- und Minusanschluss eines USB-Versorgungsports müssen verschieden sein."
+        },
+        "voltageSourceConflict": {
+          "title": "Widersprüchliche Spannungsquellen",
+          "description": "Mehrere Spannungsquellen mit unterschiedlicher Spannung sind an dasselbe Versorgungs-/GND-System angeschlossen. Der Ausgleich parallel geschalteter Quellen wird nicht simuliert."
+        },
+        "ledSegmentationFailed": {
+          "title": "Aufteilung des LED-Streifens fehlgeschlagen",
+          "description": "Die Simulation digitaler LEDs benötigt Zahlenwerte für ledsPerMeter und physLedsPerLogicLed."
+        },
+        "ledSegmentLengthMissing": {
+          "title": "Länge eines LED-Streifenabschnitts fehlt",
+          "description": "Der LED-Abschnitt ab Index {{index}} braucht eine positive physische Länge."
+        },
+        "analogLedNoColors": {
+          "title": "Analoge LED hat keine Farbkanäle",
+          "description": "Die Simulation analoger LEDs benötigt mindestens einen Farbkanal-Anschluss."
+        },
+        "analogLedSegmentsPerMeterInvalid": {
+          "title": "Ungültige Segmente pro Meter",
+          "description": "Die Simulation analoger LEDs benötigt einen positiven Wert für segmentsPerMeter."
+        },
+        "analogLedLedsInSeriesInvalid": {
+          "title": "Ungültige Anzahl LEDs in Reihe",
+          "description": "Die Simulation analoger LEDs benötigt einen positiven Wert für ledsInSeriesPerSegmentAndColor."
+        },
+        "analogLedSegmentLengthMissing": {
+          "title": "Länge eines analogen LED-Abschnitts fehlt",
+          "description": "Der analoge LED-Abschnitt ab Index {{index}} braucht eine positive physische Länge."
+        },
+        "gndMultipleIslands": {
+          "title": "Mehrere getrennte GND-Netze",
+          "description": "Die Simulation braucht einen gemeinsamen GND-Bezug, es wurden aber {{count}} getrennte GND-Netze gefunden."
+        },
+        "wireMissingHandle": {
+          "title": "Leitungsende ist unvollständig",
+          "description": "Der Leitung fehlt der Start- oder Ziel-Pin."
+        },
+        "wireMissingNode": {
+          "title": "Leitungsende gehört nicht zum Simulationsmodell",
+          "description": "Die Leitung verweist auf einen Pin, der im Diagramm nicht gefunden wurde."
+        },
+        "wireMissingData": {
+          "title": "Leitungsdaten fehlen",
+          "description": "Für die Leitung fehlen Länge und Querschnitt."
+        },
+        "wireResistanceFailed": {
+          "title": "Leitungswiderstand konnte nicht berechnet werden"
+        },
+        "usbWireMissingNode": {
+          "title": "Ende der USB-Leitung gehört nicht zum Simulationsmodell",
+          "description": "Die USB-Versorgungsleitung verweist auf einen virtuellen Anschluss, der im Simulationsmodell nicht gefunden wurde."
+        },
+        "referenceNodeMissing": {
+          "title": "Kein Bezugspunkt für die Simulation gefunden",
+          "description": "Die Simulation braucht einen GND-Pin oder den Minusanschluss einer Spannungsquelle als 0-V-Bezug."
+        },
+        "usbCurrentPairMismatch": {
+          "title": "USB-Ströme passen nicht zusammen",
+          "description": "Die Ströme in VBUS und GND dieses USB-Kabels sind verschieden. Meist gibt es dann einen weiteren Rückleiter oder eine widersprüchliche USB-Modellierung."
+        },
+        "analogLedOptionsOutdated": {
+          "title": "Simulationsoptionen der analogen LED müssen aktualisiert werden",
+          "description": "Diese analoge LED-Komponente verwendet veraltete Simulationsparameter. Bitte aktualisiere die Komponente aus der aktuellen Komponentenvorlage."
+        },
+        "parameterMissingInput": {
+          "description": "Wert des Eingabefelds fehlt: {{field}}."
+        },
+        "parameterMissingSelect": {
+          "description": "Wert des Auswahlfelds fehlt: {{select}}."
+        },
+        "parameterNoTableValue": {
+          "description": "Kein Tabellenwert für die Auswahl {{value}}."
+        },
+        "parameterUnsupported": {
+          "description": "Nicht unterstützter Verweis auf einen Simulationsparameter."
+        },
+        "wireResistance": {
+          "missing_length": "Die Leitungslänge fehlt.",
+          "invalid_length": "Die Leitungslänge muss eine positive Zahl sein.",
+          "missing_crosssection": "Der Leitungsquerschnitt fehlt.",
+          "invalid_crosssection": "Der Leitungsquerschnitt muss eine positive Zahl sein.",
+          "unsupported_awg": "Nicht unterstützter AWG-Wert: {{value}}.",
+          "unsupported_crosssection_unit": "Nicht unterstützte Einheit des Leitungsquerschnitts: {{unit}}."
         }
       },
       "severity": {
@@ -1463,25 +1576,25 @@
         "info": "Hinweis"
       },
       "colorModes": {
-        "rgbWhite": "RGB-Weiss",
-        "separateWhite": "Separates Weiss",
-        "separateAndRgbWhite": "Separates + RGB-Weiss",
+        "rgbWhite": "RGB-Weiß",
+        "separateWhite": "Separates Weiß",
+        "separateAndRgbWhite": "Separates + RGB-Weiß",
         "red": "Rot",
-        "green": "Gruen",
+        "green": "Grün",
         "blue": "Blau"
       }
     },
     "tools": {
       "title": "Tools",
       "wireInstallationButton": "Leitungsverlegung",
-      "wireInstallationDescription": "Einstellungen fuer die Leitungsquerschnitt-Pruefung.",
+      "wireInstallationDescription": "Einstellungen für die Leitungsquerschnitt-Prüfung.",
       "wireInstallationTitle": "Leitungsverlegung",
       "wireInstallationTypeLabel": "Verlegung",
       "ambientTemperatureLabel": "Umgebungstemperatur",
       "wireInstallationTypes": {
-        "surface": "Auf Oberflaeche",
+        "surface": "Auf Oberfläche",
         "conduit": "In Elektrorohr",
-        "insulatedWall": "In waermegedaemmter Wand"
+        "insulatedWall": "In wärmegedämmter Wand"
       },
       "rerouteAllButton": "Alle Wires neu routen",
       "rerouteAllTooltip": "Alle Wires sequenziell mit Pathfinder neu routen",
@@ -1489,7 +1602,7 @@
       "rerouteAllDisabledEmpty": "Keine Wires im Diagramm",
       "rerouteAllDescription": "Routet kurze Komponentenpaare zuerst und behält Wire-IDs, Verbindungen und Eigenschaften bei.",
       "rerouteAllSuccess": "Alle Wires wurden neu geroutet.",
-      "selectedComponent": "Ausgewaehlte Komponente",
+      "selectedComponent": "Ausgewählte Komponente",
       "editLocalComponent": "Komponente bearbeiten",
       "copyAsLocalComponent": "Als lokale Komponente kopieren",
       "copiedAsLocal": "Als lokale Komponente kopiert.",
@@ -1498,12 +1611,12 @@
     "advancedSettings": {
       "title": "Erweiterte Einstellungen",
       "simulationSettingsButton": "Simulationseinstellungen",
-      "simulationSettingsDescription": "Optionen fuer den Start der elektrischen Simulation.",
+      "simulationSettingsDescription": "Optionen für den Start der elektrischen Simulation.",
       "simulationSettingsTitle": "Simulationseinstellungen",
-      "allowSimulationWithDiagramCheckErrorsLabel": "Simulation auch bei Fehlern aus Diagrammpruefungen starten",
-      "allowSimulationWithDiagramCheckErrorsDescription": "Nur verwenden, wenn du ein Diagramm bewusst trotz vorhandener Pruefungsfehler untersuchen moechtest. Warnungen blockieren die Simulation nie.",
+      "allowSimulationWithDiagramCheckErrorsLabel": "Simulation auch bei Fehlern aus Diagrammprüfungen starten",
+      "allowSimulationWithDiagramCheckErrorsDescription": "Nur verwenden, wenn du ein Diagramm bewusst trotz vorhandener Prüfungsfehler untersuchen möchtest. Warnungen blockieren die Simulation nie.",
       "autosaveEnabledLabel": "Diagramm automatisch lokal speichern",
-      "autosaveEnabledDescription": "Speichert eine Wiederherstellungskopie in diesem Browser. Beim Deaktivieren wird der aktuelle Autosave geloescht."
+      "autosaveEnabledDescription": "Speichert eine Wiederherstellungskopie in diesem Browser. Beim Deaktivieren wird der aktuelle Autosave gelöscht."
     },
     "export": {
       "title": "Speichern / Export / Beispiele",
@@ -1529,7 +1642,7 @@
         "modalButtonClose": "Schließen",
         "modalButtonCancel": "Abbrechen",
         "modalAttentionText": "Beim Klicken auf \"OK\" wird Ihr Model mit allen eingegebenen Daten an einen öffentlichen Server (https://github.com) übertragen und dort gespeichert. Für diesen Zweck werden außerdem Ihre Model Daten sowie Ihre IP Adresse an https://wled-api.myhome-control.de/ übertagen. Sie erhalten danach ein Link angezeigt und können mit diesem Link das Modell mit anderen teilen.",
-        "modalLinkError": "Fehler! Bitte versuchen Sie es ggf. erneut.",
+        "modalLinkError": "Fehler! Bitte versuche es ggf. erneut.",
         "tooltipCopyLink": "Link in die Zwischenablage kopieren",
         "messageLinkCopied": "Link in die Zwischenablage kopiert!"
       },
@@ -1564,15 +1677,15 @@
     },
     "contribute": {
       "title": "Mitentwickeln/GitHub",
-      "text": "Beiträge sind Willkommen! Wenn Sie beitragen möchten, folgen Sie bitte dem GitHub link:"
+      "text": "Beiträge sind willkommen! Wenn du beitragen möchtest, folge bitte dem GitHub-Link:"
     }
   },
   "examples": {
-    "example1": "ESP32 uC + Level Shifter + DC/DC + 24V LED strip",
-    "example2": "ABC! WLED Controller + 24V LED Strip",
-    "example3": "ABC! WLED Controller + long 24V LED Strip + LineIn + Ethernet",
+    "example1": "ESP32 uC + Level Shifter + DC/DC + 24V-LED-Streifen",
+    "example2": "ABC! WLED Controller + 24V-LED-Streifen",
+    "example3": "ABC! WLED Controller + langer 24V-LED-Streifen + LineIn + Ethernet",
     "example4": "ABC! WLED Controller + Long Range Extension",
-    "example5": "ABC! WLED Controller + Anal. 24V LED Strip + PWM Board"
+    "example5": "ABC! WLED Controller + analoger 24V-LED-Streifen + PWM-Board"
   },
   "compData": {
     "Router": {
@@ -1586,8 +1699,8 @@
       "descriptionShort": "generisch"
     },
     "DC_JACK_FEMALE": {
-      "name": "DC Verbinder",
-      "description": "Wird verwendet um ein Netzteil mit einem DC Verbinder in eine + und eine - Leitung aufzuteilen.",
+      "name": "DC-Verbinder",
+      "description": "Wird verwendet, um ein Netzteil mit einem DC-Verbinder in eine +- und eine −-Leitung aufzuteilen.",
       "descriptionShort": "Für bis zu 3A"
     },
     "Elko": {
@@ -1632,7 +1745,7 @@
     },
     "InfoNode": {
       "name": "Text",
-      "description": "Ein Textelement um z.B. Beschriftungen dem Diagramm hinzufügen.",
+      "description": "Ein Textelement, um z.B. Beschriftungen dem Diagramm hinzuzufügen.",
       "descriptionShort": "für Beschriftungen etc."
     },
     "INMP441": {
@@ -1652,12 +1765,12 @@
     },
     "Kerko": {
       "name": "Keramikkondensator",
-      "description": "Keramikkondensator mit wählbarer Kapazität. Wird oft am Eingang von schaltenden elektronischen Schaltungen eingesetzt (zwischen Versorgung und Masse) um Störungen zu vermeiden. Muss über möglichst sehr kurze Leitungen/Leiterbahnen angebunden werden.",
+      "description": "Keramikkondensator mit wählbarer Kapazität. Wird oft am Eingang von schaltenden elektronischen Schaltungen eingesetzt (zwischen Versorgung und Masse), um Störungen zu vermeiden. Muss über möglichst sehr kurze Leitungen/Leiterbahnen angebunden werden.",
       "descriptionShort": "wählbare Kapazität"
     },
     "LineBoxNode": {
       "name": "Rechteck",
-      "description": "Ein Element um ein Rechteck (gefüllt oder leer) zu zeichnen.",
+      "description": "Ein Element, um ein Rechteck (gefüllt oder leer) zu zeichnen.",
       "descriptionShort": "Zeichnungselement"
     },
     "miniOTOFuse": {
@@ -1677,7 +1790,7 @@
     },
     "PLUG_LNPE": {
       "name": "Stecker",
-      "description": "Stecker für 230V Steckdose. Achtung: Lebensgefahr! Nur zum Aufbau verwenden, wenn Sie geeignete Kenntnisse besitzen.",
+      "description": "Stecker für 230V Steckdose. Achtung: Lebensgefahr! Nur zum Aufbau verwenden, wenn du geeignete Kenntnisse besitzt.",
       "descriptionShort": "für 230V AC"
     },
     "PSU_HP": {
@@ -1692,8 +1805,8 @@
     },
     "PSU_USB_WIRES": {
       "name": "USB Netzteil",
-      "description": "USB Netzteil mit 5V Ausgangsspannung, wählbarem Strom bis zu 5A und separaten +/- Leitungen",
-      "descriptionShort": "5V, separate +/- Leitungen"
+      "description": "USB Netzteil mit 5V Ausgangsspannung, wählbarem Strom bis zu 5A und separaten +/− Leitungen",
+      "descriptionShort": "5V, separate +/− Leitungen"
     },
     "Resistor": {
       "name": "Widerstand",
@@ -1702,7 +1815,7 @@
     },
     "SN74AHCT125N": {
       "name": "Level Shifter",
-      "description": "Ein für WLED empfohlener Level Shifter Typ. Ein Level Shifter ist notwendig um den Steuersignal vom Microcontroller (3.3V Pegel) auf LED-Dateneingang (5V Pegel) anzupassen (bei adressierbaren LEDs). Ohne ein Level Shifter kommt es oft (und bei 12V und 24V LEDs fast immer) zum Flackern der LEDs.",
+      "description": "Ein für WLED empfohlener Level Shifter Typ. Ein Level Shifter ist notwendig um den Steuersignal vom Microcontroller (3.3V Pegel) auf LED-Dateneingang (5V Pegel) anzupassen (bei adressierbaren LEDs). Ohne ein Level Shifter kommt es oft (und bei 12V- und 24V-LEDs fast immer) zum Flackern der LEDs.",
       "descriptionShort": "SN74AHCT125N"
     },
     "SolderJoint": {
@@ -1732,32 +1845,32 @@
     },
     "WS2812B_5V_30LPM": {
       "name": "WS2812B RGB",
-      "description": "WS2812 LED Streifen, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
+      "description": "WS2812-LED-Streifen, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 30 LEDs/Meter"
     },
     "WS2812B_5V_74LPM": {
       "name": "WS2812B RGB",
-      "description": "WS2812 LED Streifen, 5V, 74 LEDs/Meter, einzeln adressierbare LEDs.",
+      "description": "WS2812-LED-Streifen, 5V, 74 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 74 LEDs/Meter"
     },
     "WS2812B_5V_96LPM": {
       "name": "WS2812B RGB",
-      "description": "WS2812 LED Streifen, 5V, 96 LEDs/Meter, einzeln adressierbare LEDs.",
+      "description": "WS2812-LED-Streifen, 5V, 96 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 96 LEDs/Meter"
     },
     "WS2812B_5V_144LPM": {
       "name": "WS2812B RGB",
-      "description": "WS2812 LED Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs.",
+      "description": "WS2812-LED-Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 144 LEDs/Meter"
     },
     "SK6812_5V_30LPM": {
       "name": "SK6812 RGBW",
-      "description": "SK6812 RGBW LED Streifen, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs mit separatem Weisskanal.",
+      "description": "SK6812-RGBW-LED-Streifen, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs mit separatem Weißkanal.",
       "descriptionShort": "5V RGBW, 30 LEDs/Meter"
     },
     "SK6812_5V_144LPM": {
       "name": "SK6812 RGBW",
-      "description": "SK6812 RGBW LED Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs mit separatem Weisskanal.",
+      "description": "SK6812-RGBW-LED-Streifen, 5V, 144 LEDs/Meter, einzeln adressierbare LEDs mit separatem Weißkanal.",
       "descriptionShort": "5V RGBW, 144 LEDs/Meter"
     },
     "MHC_V43": {
@@ -1767,17 +1880,17 @@
     },
 	"MHC_V57": {
       "name": "WLED PRO V57 Controller",
-      "description": "Ein professioneller WLED-Controller für 5V, 12V oder 24V adressierbare LEDs. Beinhaltet ESP32 Mikrocontroller (mit 8MB Flash  + 2MB PSRAM), SN74AHCT Level Shifter, Sicherung, Kondensator, EMV Filter, iMOSFET. Als optionales Zubehör können Ethernet-Adapter, INMP441 Mikrofon, Line-In Adapter sowie USB Adapter angeschlossen werden.",
+      "description": "Ein professioneller WLED-Controller für 5V, 12V oder 24V adressierbare LEDs. Beinhaltet ESP32 Mikrocontroller (mit 8MB Flash + 2MB PSRAM), SN74AHCT Level Shifter, Sicherung, Kondensator, EMV Filter, iMOSFET. Als optionales Zubehör können Ethernet-Adapter, INMP441 Mikrofon, Line-In Adapter sowie USB Adapter angeschlossen werden.",
       "descriptionShort": "ESP32 basiert"
     },
     "MHC_SwitchBoard": {
       "name": "WLED Switch Board",
-      "description": "Eine bessere/moderne Alternative für Relais Board um LEDs im OFF Zustand komplett auszuschalten. Beinhaltet Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
+      "description": "Eine bessere/moderne Alternative zu Relais-Boards, um LEDs im Aus-Zustand komplett auszuschalten. Beinhaltet Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
       "descriptionShort": "universell für 5-24V"
     },
     "MHC_PWMBoard": {
       "name": "WLED PWM Board",
-      "description": "Das Board verwendet MOSFETs um mit PWM Signal analoge LED Streifen anzusteuern. 3 Kanäle je max. 5A. Überstrom- , Übertemperatur-, Kurzschluss- und Verpolschutz.",
+      "description": "Das Board verwendet MOSFETs, um mit PWM-Signal analoge LED-Streifen anzusteuern. 3 Kanäle je max. 5A. Überstrom-, Übertemperatur-, Kurzschluss- und Verpolschutz.",
       "descriptionShort": "universell für 12-48V"
     },
     "MHC_RS485_R": {
@@ -1791,19 +1904,19 @@
       "descriptionShort": "RS-485 Sender"
     },
     "MHC_Relay5V": {
-      "name": "5V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 5V adressierbaren LEDs. Es erlaubt die 5V LED Streifen im Off Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
-      "descriptionShort": "für 5V LEDs"
+      "name": "5V-Relais-Board",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit adressierbaren 5V-LEDs. Es erlaubt, die 5V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "descriptionShort": "für 5V-LEDs"
     },
     "MHC_Relay12V": {
-      "name": "12V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 12V adressierbaren LEDs. Es erlaubt die 12V LED Streifen im Off Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
-      "descriptionShort": "für 12V LEDs"
+      "name": "12V-Relais-Board",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit adressierbaren 12V-LEDs. Es erlaubt, die 12V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "descriptionShort": "für 12V-LEDs"
     },
     "MHC_Relay24V": {
-      "name": "24V Relais Board",
-      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit 24V adressierbaren LEDs. Es erlaubt die 24V LED Streifen im Off Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
-      "descriptionShort": "für 24V LEDs"
+      "name": "24V-Relais-Board",
+      "description": "Ein professionelles Relais-Board für die Verwendung in Kombination mit adressierbaren 24V-LEDs. Es erlaubt, die 24V-LED-Streifen im Aus-Zustand durch Relais abzuschalten. Das spart Energie, erhöht die Lebensdauer von LED-Streifen und bringt zusätzliche Sicherheit. Zwei Pfade ermöglichen zwei separate Steuerungen oder z.B. zwei Einspeisungen zu kontrollieren.",
+      "descriptionShort": "für 24V-LEDs"
     },
     "AUDIO_SOURCE": {
       "name": "Audioquelle",
@@ -1817,7 +1930,7 @@
     },
     "IRLZ44N": {
       "name": "IRLZ44N",
-      "description": "MOSFET. Dieser Typ ist für die Verwendung mit WLED empfohlen und kann für die Ansteuerung von analogen LED Streifen verwendet werden.",
+      "description": "MOSFET. Dieser Typ ist für die Verwendung mit WLED empfohlen und kann für die Ansteuerung von analogen LED-Streifen verwendet werden.",
       "descriptionShort": "N-Kanal MOSFET"
     },
     "DCDC_mini": {
@@ -1827,82 +1940,82 @@
     },
     "WS2814_24V_60LPM": {
       "name": "WS2814 RGBW",
-      "description": "RGBW LED Streifen, adressierbare LEDs in 6er Gruppen (1 logische LED = 6 physikalische).",
+      "description": "RGBW-LED-Streifen, adressierbare LEDs in 6er-Gruppen (1 logische LED = 6 physikalische).",
       "descriptionShort": "24V, 60 LEDs/m"
     },
     "WS2813_5V_60LPM": {
       "name": "WS2813 RGB",
-      "description": "RGB LED Streifen mit Backup-Line.",
+      "description": "RGB-LED-Streifen mit Backup-Line.",
       "descriptionShort": "5V, 60 LEDs/m"
     },
     "WS2815_12V_30LPM": {
       "name": "WS2815 RGB",
-      "description": "RGB LED Streifen mit Backup-Line.",
+      "description": "RGB-LED-Streifen mit Backup-Line.",
       "descriptionShort": "12V, 30 LEDs/m"
     },
     "WS2815_12V_96LPM": {
       "name": "WS2815 RGB",
-      "description": "RGB LED Streifen mit Backup-Line.",
+      "description": "RGB-LED-Streifen mit Backup-Line.",
       "descriptionShort": "12V, 96 LEDs/m"
     },
     "WS2815_12V_144LPM": {
       "name": "WS2815 RGB",
-      "description": "RGB LED Streifen mit Backup-Line.",
+      "description": "RGB-LED-Streifen mit Backup-Line.",
       "descriptionShort": "12V, 144 LEDs/m"
     },
     "WS2814_12V_30LPM": {
       "name": "WS2814 RGBW",
-      "description": "RGBW LED Streifen, adressierbare LEDs in 3er Gruppen (1 logische LED = 3 physikalische).",
+      "description": "RGBW-LED-Streifen, adressierbare LEDs in 3er-Gruppen (1 logische LED = 3 physikalische).",
       "descriptionShort": "12V, 30 LEDs/m"
     },
     "WS2818_12V_30LPM": {
       "name": "WS2818 RGB",
-      "description": "RGB LED Streifen, adressierbare LEDs in 3er Gruppen (1 logische LED = 3 physikalische).",
+      "description": "RGB-LED-Streifen, adressierbare LEDs in 3er-Gruppen (1 logische LED = 3 physikalische).",
       "descriptionShort": "12V, 30 LEDs/m"
     },
     "FCOB_12V_720LPM": {
       "name": "FCOB RGB",
-      "description": "FCOB RGB LED Streifen, 720 LEDs/m (240 LEDs jeder Farbe pro Meter, 20 logische LEDs/m)",
+      "description": "FCOB-RGB-LED-Streifen, 720 LEDs/m (240 LEDs jeder Farbe pro Meter, 20 logische LEDs/m)",
       "descriptionShort": "12V, 720 LEDs/m"
     },
     "FCOB_24V_720LPM": {
       "name": "FCOB RGB",
-      "description": "FCOB RGB LED Streifen, 720 LEDs/m (240 LEDs jeder Farbe pro Meter, 20 logische LEDs/m)",
+      "description": "FCOB-RGB-LED-Streifen, 720 LEDs/m (240 LEDs jeder Farbe pro Meter, 20 logische LEDs/m)",
       "descriptionShort": "24V, 720 LEDs/m"
     },
     "FCOB_24V_784LPM": {
       "name": "FCOB RGBW",
-      "description": "FCOB RGBW LED Streifen, 784 LEDs/m (196 LEDs jeder Farbe pro Meter, 14 logische LEDs/m)",
+      "description": "FCOB-RGBW-LED-Streifen, 784 LEDs/m (196 LEDs jeder Farbe pro Meter, 14 logische LEDs/m)",
       "descriptionShort": "24V, 784 LEDs/m"
     },
     "APA102_5V_30LPM": {
       "name": "APA102 RGB",
-      "description": "APA102 LED Streifen mit Clock Signal, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
+      "description": "APA102-LED-Streifen mit Clock-Signal, 5V, 30 LEDs/Meter, einzeln adressierbare LEDs.",
       "descriptionShort": "5V, 30 LEDs/m"
     },
     "AN_WHITE_24V_240LPM": {
-      "name": "Analog. Weiss",
-      "description": "Analoges LED Streifen (Weisse 2835 LEDs), 24V, 240 LEDs/Meter, teilbar in 2,5 cm (6 LEDs)",
-      "descriptionShort": "24V, 240 weisse LEDs/m"
+      "name": "Analog Weiß",
+      "description": "Analoger LED-Streifen (weiße 2835-LEDs), 24V, 240 LEDs/Meter, teilbar in 2,5 cm (6 LEDs)",
+      "descriptionShort": "24V, 240 weiße LEDs/m"
     },
     "AN_RGB_CCT_48V_90LPM": {
-      "name": "Anal. RGB CCT",
-      "description": "Analoges RGB CCT LED Streifen (5050 LEDs), 48V, 90 LEDs/Meter, teilbar in 16.65 cm (15 LEDs)",
+      "name": "Analog RGB CCT",
+      "description": "Analoger RGB-CCT-LED-Streifen (5050-LEDs), 48V, 90 LEDs/Meter, teilbar in 16,65 cm (15 LEDs)",
       "descriptionShort": "48V, 90 LEDs/m"
     },
     "AN_RGB_24V_120LPM": {
-      "name": "Anal. RGB ",
-      "description": "Analoges RGB LED Streifen (2835 LEDs), 24V, 120 LEDs/Meter, teilbar in 5 cm (6 LEDs)",
+      "name": "Analog RGB",
+      "description": "Analoger RGB-LED-Streifen (2835-LEDs), 24V, 120 LEDs/Meter, teilbar in 5 cm (6 LEDs)",
       "descriptionShort": "24V, 120 LEDs/m"
     },
     "WS2805_24V_60LPM": {
       "name": "WS2805 RGBW CCT",
-      "description": "RGBW CCT LED Streifen (digital), adressierbare LEDs in 36r Gruppen (1 logische LED = 6 physikalische).",
+      "description": "RGBW-CCT-LED-Streifen (digital), adressierbare LEDs in 6er-Gruppen (1 logische LED = 6 physikalische).",
       "descriptionShort": "24V, 60 LEDs/m"
     },
     "WS2805_12V_60LPM": {
       "name": "WS2805 RGBW CCT",
-      "description": "RGBW CCT LED Streifen (digital), adressierbare LEDs in 36r Gruppen (1 logische LED = 6 physikalische).",
+      "description": "RGBW-CCT-LED-Streifen (digital), adressierbare LEDs in 6er-Gruppen (1 logische LED = 6 physikalische).",
       "descriptionShort": "12V, 60 LEDs/m"
     }
   }

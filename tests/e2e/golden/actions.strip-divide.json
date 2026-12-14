@@ -1,0 +1,72 @@
+{
+ "removedNodes": [],
+ "removedWires": [],
+ "nodes": {
+  "0.8850860392176216": {
+   "technicalID": "WS2814_24V_60LPM",
+   "position": {
+    "x": 68,
+    "y": 689
+   },
+   "rotation": 0,
+   "nodeLength": 4,
+   "physLengths": [
+    {
+     "startIndex": 0,
+     "length": 5
+    },
+    {
+     "startIndex": 1,
+     "length": 5
+    },
+    {
+     "startIndex": 2,
+     "length": 10
+    }
+   ],
+   "repeatedPins": [
+    "24V_middle_1",
+    "DATA_middle_1",
+    "GND_middle_1",
+    "24V_middle_2",
+    "DATA_middle_2",
+    "GND_middle_2",
+    "24V_middle_3",
+    "DATA_middle_3",
+    "GND_middle_3"
+   ]
+  }
+ },
+ "wires": {
+  "new-wire-0": {
+   "from": "0.4352990362098714|GND3",
+   "to": "0.8850860392176216|DATA_middle_1",
+   "edgePoints": [
+    {
+     "x": 379,
+     "y": 35
+    },
+    {
+     "x": 379,
+     "y": 158
+    },
+    {
+     "x": 191.5,
+     "y": 158
+    },
+    {
+     "x": 191.5,
+     "y": 612
+    },
+    {
+     "x": 323,
+     "y": 612
+    }
+   ],
+   "color": "black",
+   "width": 3,
+   "physLength": 0.1,
+   "physCrosssection": 0.5
+  }
+ }
+}

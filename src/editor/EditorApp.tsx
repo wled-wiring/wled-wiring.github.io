@@ -103,13 +103,16 @@ import type {
 } from '../simulation/simulationTypes';
 import { LED_STRIP_RESISTANCE_OPTIONS, LED_STRIP_CURRENT_CURVE_OPTIONS } from '../simulation/ledStripSimulationOptions';
 import { ANALOG_LED_CURRENT_CURVE_OPTIONS } from '../simulation/analogLedSimulationOptions';
+import { ComponentMessageContext } from '../components/general/componentMessage.ts';
 
 const LOCAL_STORAGE_KEY = 'wled-wiring-component-editor-drafts-v1';
+// Margin around the component in the editor preview (see the fitView calls).
+const PREVIEW_FIT_PADDING = '8.3334%';
 
 const { TextArea } = Input;
 
 type PreviewFlowControls = {
-  fitView: (options?: {padding?: number; duration?: number}) => Promise<boolean>;
+  fitView: (options?: {padding?: `${number}%`; duration?: number}) => Promise<boolean>;
 };
 
 const HANDLE_TYPE_OPTIONS = ['source', 'target'].map((value) => ({value, label: value}));
@@ -2488,14 +2491,6 @@ const RuntimeEditor = ({runtime, onChange}: RuntimeEditorProps) => {
           />
         </Form.Item>
       </Flex>
-      <Space wrap>
-        <EditorCheckbox
-          checked={Boolean(data.correspondingWireSelected)}
-          onChange={(event) => update({correspondingWireSelected: event.target.checked || undefined})}
-        >
-          {t('componentEditor.fields.correspondingWireSelected')}
-        </EditorCheckbox>
-      </Space>
     </Form>
   );
 };
@@ -3580,6 +3575,10 @@ const ComponentEditorContent = () => {
 
   const undoRedo = useUndoRedoController<{componentPackage: ComponentPackage}>({
     getSnapshot: useCallback(() => ({componentPackage: structuredClone(componentPackage)}), [componentPackage]),
+    // Copies, so only the content tells whether something changed.
+    isSameSnapshot: useCallback((a: {componentPackage: ComponentPackage}, b: {componentPackage: ComponentPackage}) => (
+      JSON.stringify(a) === JSON.stringify(b)
+    ), []),
     restoreSnapshot: useCallback((snapshot: {componentPackage: ComponentPackage}) => {
       const next = snapshot.componentPackage.component;
 
@@ -4195,7 +4194,8 @@ const ComponentEditorContent = () => {
   useEffect(() => {
     if (!previewFlowRef.current || previewNodes.length === 0) return;
     window.requestAnimationFrame(() => {
-      previewFlowRef.current?.fitView({padding: 0.2, duration: 200});
+      // React Flow 13 reads plain numbers as pixels. The former ratio 0.2 left (1 - 1/1.2) / 2 = 8.3333 % on each side (React Flow rounds down; 8.3334 % gives the same pixels as before for all sizes up to 6000 px).
+      previewFlowRef.current?.fitView({padding: PREVIEW_FIT_PADDING, duration: 200});
     });
   }, [previewFitNonce, previewNodes.length]);
 
@@ -5063,23 +5063,26 @@ const ComponentEditorContent = () => {
           <aside className="component-editor-preview">
             <Typography.Title level={4}>{t('componentEditor.preview.title')}</Typography.Title>
             <div className="component-editor-flow" style={{borderColor: token.colorBorder}}>
-              <ReactFlow
-                nodes={previewNodes}
-                edges={[]}
-                nodeTypes={nodeTypes}
-                edgeTypes={edgeTypes}
-                fitView
-                onInit={(instance) => {
-                  previewFlowRef.current = instance;
-                  instance.fitView({padding: 0.2});
-                }}
-                nodesDraggable={false}
-                nodesConnectable={false}
-                elementsSelectable={false}
-              >
-                <Background variant={BackgroundVariant.Dots} gap={16} />
-                <Controls />
-              </ReactFlow>
+              <ComponentMessageContext.Provider value={messageApi}>
+                <ReactFlow
+                  nodes={previewNodes}
+                  edges={[]}
+                  nodeTypes={nodeTypes}
+                  edgeTypes={edgeTypes}
+                  fitView
+                  forceColorMode="light"
+                  onInit={(instance) => {
+                    previewFlowRef.current = instance;
+                    instance.fitView({padding: PREVIEW_FIT_PADDING});
+                  }}
+                  nodesDraggable={false}
+                  nodesConnectable={false}
+                  elementsSelectable={false}
+                >
+                  <Background variant={BackgroundVariant.Dots} gap={16} />
+                  <Controls />
+                </ReactFlow>
+              </ComponentMessageContext.Provider>
             </div>
             <Divider />
             <Typography.Title level={4}>{t('componentEditor.validation.title')}</Typography.Title>

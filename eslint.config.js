@@ -11,7 +11,7 @@ const cleanGlobals = (source) => Object.fromEntries(
 
 export default [
   {
-    ignores: ['dist', '.eslintrc.cjs'],
+    ignores: ['dist', 'playwright-report', 'test-results', 'diagram-check-regression-tmp', 'ltspice-regression-tmp', '.tmp', 'api'],
   },
   {
     files: ['**/*.{ts,tsx}'],

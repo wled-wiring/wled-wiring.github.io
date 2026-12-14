@@ -3,6 +3,8 @@ import { Button, Card, Input, message, Modal, Space, Tooltip, Popover, Table } f
 import { PlusOutlined, UploadOutlined, ImportOutlined, EditOutlined, DeleteOutlined, InfoCircleOutlined, ShareAltOutlined, CopyOutlined, CloudDownloadOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useReactFlow, type Node } from '@xyflow/react';
+import { createElementId } from '../utils/elementIds';
+import { useViewportFitRequestStore } from '../utils/viewportFitRequestStore';
 
 import { ComponentDataType } from '../types';
 import { DragableComponent } from './DragableComponent';
@@ -14,6 +16,7 @@ import { ENABLE_SIMULATION_CONTROLS } from '../simulation/simulationFeatureFlags
 import { initializeLedSimulationOptionValues } from '../simulation/ledStripSimulationOptions';
 import { initializeAnalogLedSimulationValues } from '../simulation/analogLedSimulationOptions';
 import { useUndoRedo } from '../utils/undoRedo';
+import { addComponent } from '../diagram/diagramActions';
 import { getAddToDiagramPlacement } from '../utils/diagramPlacement';
 import { refreshComponentList } from '../components/ComponentList';
 import SimulationIcon from '../icons/simulation.svg?react';
@@ -578,14 +581,18 @@ export const LocalComponentPage = () => {
                             const {position, shouldCenterAfterAdd}=getAddToDiagramPlacement(reactFlowInstance, compData);
                             const type='general-component-type';
                             const newNode = {
-                              id: String(Math.random()),
+                              id: createElementId(),
                               type,
                               position,
                               data: initializeAnalogLedSimulationValues(initializeLedSimulationOptionValues(structuredClone(compData))),
                             };
+                            // The first component on an empty canvas is fitted (as when dropping it), otherwise centered if needed.
+                            const canvasWasEmpty = reactFlowInstance.getNodes().length === 0;
                             takeSnapshot('add component');
-                            reactFlowInstance.setNodes((nds) => nds.concat(newNode));
-                            if(shouldCenterAfterAdd) {
+                            addComponent(newNode);
+                            if(canvasWasEmpty) {
+                              useViewportFitRequestStore.getState().requestViewportFit([newNode.id], 'always');
+                            } else if(shouldCenterAfterAdd) {
                               window.requestAnimationFrame(() => {
                                 reactFlowInstance.setCenter(
                                   position.x + (compData.image?.width || 0) / 2,

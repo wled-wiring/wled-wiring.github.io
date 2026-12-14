@@ -15,6 +15,7 @@ import type {
   SimulationCircuitNode,
   SimulationComponent,
   SimulationElement,
+  SimulationIssueMessage,
   SimulationModel,
   SimulationNetClassification,
   SimulationParameterPrimitive,
@@ -269,17 +270,32 @@ const getSelectFieldValue = (
   node.data.selectFields?.find((field) => field.technicalID === technicalID)?.selectedValue
 );
 
+type IssueText = string | SimulationIssueMessage;
+
+// Translation key below sidebar.simulation.issues; the UI translates it in the language it shows.
+const text = (key: string, options?: SimulationIssueMessage["options"]): SimulationIssueMessage => ({
+  key: `sidebar.simulation.issues.${key}`,
+  options,
+});
+
+// English fallback for plain-text consumers (tests, logs). Fixed language: the simulation runs in a worker.
+const englishText = (value: IssueText) => (
+  typeof value === "string" ? value : String(i18next.getFixedT("en", "main")(value.key, value.options))
+);
+
 const issue = (
   id: string,
-  title: string,
-  description: string,
+  title: IssueText,
+  description: IssueText,
   targets?: SimulationCheckIssue["targets"],
   severity: SimulationCheckIssue["severity"] = "error",
 ): SimulationCheckIssue => ({
   id,
   severity,
-  title,
-  description,
+  title: englishText(title),
+  description: englishText(description),
+  titleMessage: typeof title === "string" ? undefined : title,
+  descriptionMessage: typeof description === "string" ? undefined : description,
   targets,
 });
 
@@ -291,7 +307,7 @@ const resolveParameter = (
   ref: SimulationParameterRef,
   node: Node<ComponentDataType>,
   settings: SimulationSettings,
-): {ok: true; value: SimulationParameterPrimitive} | {ok: false; message: string; issue?: SimulationCheckIssue} => {
+): {ok: true; value: SimulationParameterPrimitive} | {ok: false; message: IssueText; issue?: SimulationCheckIssue} => {
   if(typeof ref === "number" || typeof ref === "string" || typeof ref === "boolean") {
     return {ok: true, value: ref};
   }
@@ -305,7 +321,7 @@ const resolveParameter = (
     if(value !== undefined) return {ok: true, value};
     if(ref.default !== undefined) return {ok: true, value: ref.default};
 
-    return {ok: false, message: `Missing input field value: ${ref.field}.`};
+    return {ok: false, message: text("parameterMissingInput.description", {field: ref.field})};
   }
 
   if("select" in ref) {
@@ -313,7 +329,7 @@ const resolveParameter = (
     if(value !== undefined) return {ok: true, value};
     if(ref.default !== undefined) return {ok: true, value: ref.default};
 
-    return {ok: false, message: `Missing select field value: ${ref.select}.`};
+    return {ok: false, message: text("parameterMissingSelect.description", {select: ref.select})};
   }
 
   if("table" in ref) {
@@ -324,7 +340,7 @@ const resolveParameter = (
     if(value !== undefined) return {ok: true, value};
     if(ref.default !== undefined) return {ok: true, value: ref.default};
 
-    return {ok: false, message: `No table value for selector ${String(selector.value)}.`};
+    return {ok: false, message: text("parameterNoTableValue.description", {value: String(selector.value)})};
   }
 
   if("ledCurve" in ref) {
@@ -361,7 +377,7 @@ const resolveParameter = (
     };
   }
 
-  return {ok: false, message: "Unsupported simulation parameter reference."};
+  return {ok: false, message: text("parameterUnsupported.description")};
 };
 
 const isLedSimulationOptionRef = (ref: SimulationParameterRef | undefined) => (
@@ -393,8 +409,8 @@ const resolveParameters = (
 
       issues.push(issue(
         `simulation-led-options:${node.id}:${element.id}:${key}`,
-        "LED simulation options need an update",
-        "This LED component uses outdated simulation parameters. Please update this component from the current component template.",
+        text("ledOptionsOutdated.title"),
+        text("ledOptionsOutdated.description"),
         [{type: "node", nodeId: node.id}],
       ));
     });
@@ -409,7 +425,7 @@ const resolveParameters = (
 
     issues.push(result.issue ?? issue(
       `simulation-parameter:${node.id}:${element.id}:${key}`,
-      "Simulation parameter could not be resolved",
+      text("parameterUnresolved.title"),
       result.message,
       [{type: "node", nodeId: node.id}],
     ));
@@ -432,8 +448,8 @@ const scaleDigitalLedParameters = (
   if(typeof physLedsPerLogicLed !== "number" || !Number.isFinite(physLedsPerLogicLed) || physLedsPerLogicLed <= 0) {
     issues.push(issue(
       `simulation-led-grouping:${node.id}:${element.id}`,
-      "Invalid LED grouping",
-      "Digital LED simulation needs a positive physLedsPerLogicLed value.",
+      text("ledGroupingInvalid.title"),
+      text("ledGroupingInvalid.description"),
       [{type: "node", nodeId: node.id}],
     ));
     return parameters;
@@ -447,8 +463,8 @@ const scaleDigitalLedParameters = (
   if(typeof ledsPerMeter !== "number" || !Number.isFinite(ledsPerMeter) || ledsPerMeter <= 0) {
     issues.push(issue(
       `simulation-led-density:${node.id}:${element.id}`,
-      "Invalid LED density",
-      "Digital LED simulation needs a positive ledsPerMeter value.",
+      text("ledDensityInvalid.title"),
+      text("ledDensityInvalid.description"),
       [{type: "node", nodeId: node.id}],
     ));
     return parameters;
@@ -507,8 +523,8 @@ const terminalPinIds = (
     hasInvalidTerminal = true;
     issues.push(issue(
       `simulation-terminal:${node.id}:${element.id}:${terminalName}`,
-      "Simulation terminal points to a missing pin",
-      `Element terminal ${terminalName} references missing handle ${handleId}.`,
+      text("terminalMissingPin.title"),
+      text("terminalMissingPin.description", {terminal: terminalName, handle: handleId}),
       [{type: "node", nodeId: node.id}],
     ));
   });
@@ -593,8 +609,8 @@ const collectUsbPowerPairPorts = (
       if(seenPortIds.has(port.id)) {
         issues.push(issue(
           `simulation-port:${node.id}:${port.id}:duplicate`,
-          "Duplicate simulation port id",
-          `Simulation port id ${port.id} is used more than once on this component.`,
+          text("portDuplicate.title"),
+          text("portDuplicate.description", {port: port.id}),
           [{type: "node", nodeId: node.id}],
         ));
         return;
@@ -612,8 +628,8 @@ const collectUsbPowerPairPorts = (
         } else {
           issues.push(issue(
             `simulation-port:${node.id}:${port.id}:handle`,
-            "Simulation port points to a missing pin",
-            `USB power-pair port ${port.id} references missing handle ${port.handle}.`,
+            text("portMissingPin.title"),
+            text("portMissingPin.description", {port: port.id, handle: port.handle}),
             [{type: "node", nodeId: node.id}],
           ));
         }
@@ -623,8 +639,8 @@ const collectUsbPowerPairPorts = (
       if(port.positiveTerminal === port.negativeTerminal) {
         issues.push(issue(
           `simulation-port:${node.id}:${port.id}:terminals`,
-          "Simulation port terminals are invalid",
-          "USB power-pair positive and negative terminals must be different.",
+          text("portTerminalsInvalid.title"),
+          text("portTerminalsInvalid.description"),
           [{type: "node", nodeId: node.id}],
         ));
         return;
@@ -728,8 +744,8 @@ const addVoltageSourceConflictIssues = (
 
     issues.push(issue(
       `simulation-voltage-source-conflict:${key}`,
-      "Conflicting voltage sources",
-      "Multiple voltage sources with different voltages are connected to the same supply/GND system. Parallel source balancing is not simulated.",
+      text("voltageSourceConflict.title"),
+      text("voltageSourceConflict.description"),
       group.map(({element}) => ({type: "element", elementId: element.id})),
     ));
   });
@@ -948,8 +964,8 @@ const collectDigitalLedElementPlans = (
         ) {
           issues.push(issue(
             `simulation-led-segments:${node.id}:${element.id}:parameters`,
-            "LED strip segmentation failed",
-            "Digital LED simulation needs numeric ledsPerMeter and physLedsPerLogicLed parameters.",
+            text("ledSegmentationFailed.title"),
+            text("ledSegmentationFailed.description"),
             [{type: "node", nodeId: node.id}],
           ));
           return;
@@ -971,8 +987,8 @@ const collectDigitalLedElementPlans = (
           if(typeof lengthM !== "number" || !Number.isFinite(lengthM) || lengthM <= 0) {
             issues.push(issue(
               `simulation-led-segments:${node.id}:${element.id}:${physLength.startIndex}:length`,
-              "LED strip segment length is missing",
-              `LED segment starting at index ${physLength.startIndex} needs a positive physical length.`,
+              text("ledSegmentLengthMissing.title"),
+              text("ledSegmentLengthMissing.description", {index: physLength.startIndex}),
               [{type: "node", nodeId: node.id}],
             ));
             return [];
@@ -1109,8 +1125,8 @@ const collectAnalogLedElementPlans = (
         if(colorChannels.length === 0) {
           issues.push(issue(
             `simulation-analog-led:${node.id}:${element.id}:no-colors`,
-            "Analog LED has no color channels",
-            "Analog LED simulation needs at least one color channel terminal.",
+            text("analogLedNoColors.title"),
+            text("analogLedNoColors.description"),
             [{type: "node", nodeId: node.id}],
           ));
           return;
@@ -1120,8 +1136,8 @@ const collectAnalogLedElementPlans = (
         if(typeof segmentsPerMeter !== "number" || !Number.isFinite(segmentsPerMeter) || segmentsPerMeter <= 0) {
           issues.push(issue(
             `simulation-analog-led:${node.id}:${element.id}:segmentsPerMeter`,
-            "Invalid segments per meter",
-            "Analog LED simulation needs a positive segmentsPerMeter value.",
+            text("analogLedSegmentsPerMeterInvalid.title"),
+            text("analogLedSegmentsPerMeterInvalid.description"),
             [{type: "node", nodeId: node.id}],
           ));
           return;
@@ -1131,8 +1147,8 @@ const collectAnalogLedElementPlans = (
         if(typeof ledsInSeriesPerSegmentAndColor !== "number" || !Number.isFinite(ledsInSeriesPerSegmentAndColor) || ledsInSeriesPerSegmentAndColor <= 0) {
           issues.push(issue(
             `simulation-analog-led:${node.id}:${element.id}:ledsInSeries`,
-            "Invalid LEDs in series count",
-            "Analog LED simulation needs a positive ledsInSeriesPerSegmentAndColor value.",
+            text("analogLedLedsInSeriesInvalid.title"),
+            text("analogLedLedsInSeriesInvalid.description"),
             [{type: "node", nodeId: node.id}],
           ));
           return;
@@ -1156,8 +1172,8 @@ const collectAnalogLedElementPlans = (
           if(typeof lengthM !== "number" || !Number.isFinite(lengthM) || lengthM <= 0) {
             issues.push(issue(
               `simulation-analog-led:${node.id}:${element.id}:${physLength.startIndex}:length`,
-              "Analog LED segment length is missing",
-              `Analog LED segment starting at index ${physLength.startIndex} needs a positive physical length.`,
+              text("analogLedSegmentLengthMissing.title"),
+              text("analogLedSegmentLengthMissing.description", {index: physLength.startIndex}),
               [{type: "node", nodeId: node.id}],
             ));
             return [];
@@ -1555,8 +1571,8 @@ export const buildSimulationModel = (
   if(gndNetIds.size > 1) {
     issues.push(issue(
       "simulation-gnd-reference:multiple-islands",
-      "Multiple separate GND nets",
-      `Simulation needs one common GND reference, but ${gndNetIds.size} separate GND nets were found.`,
+      text("gndMultipleIslands.title"),
+      text("gndMultipleIslands.description", {count: gndNetIds.size}),
     ));
   }
 
@@ -1575,8 +1591,8 @@ export const buildSimulationModel = (
 
     issues.push(issue(
       `simulation-component:${node.id}:missing-simdata`,
-      i18next.t("sidebar.simulation.issues.missingSimdata.title", {ns: "main"}),
-      i18next.t("sidebar.simulation.issues.missingSimdata.description", {ns: "main"}),
+      text("missingSimdata.title"),
+      text("missingSimdata.description"),
       [{type: "node", nodeId: node.id}],
     ));
   });
@@ -1585,8 +1601,8 @@ export const buildSimulationModel = (
     if(!edge.sourceHandle || !edge.targetHandle) {
       issues.push(issue(
         `simulation-wire:${edge.id}:missing-handle`,
-        "Wire endpoint is incomplete",
-        "Wire is missing a source or target handle.",
+        text("wireMissingHandle.title"),
+        text("wireMissingHandle.description"),
         [{type: "wire", edgeId: edge.id}],
       ));
       return [];
@@ -1614,8 +1630,8 @@ export const buildSimulationModel = (
     if(!sourceCircuitNodeId || !targetCircuitNodeId) {
       issues.push(issue(
         `simulation-wire:${edge.id}:missing-node`,
-        "Wire endpoint is not part of the simulation model",
-        "Wire references a handle that was not found in the diagram.",
+        text("wireMissingNode.title"),
+        text("wireMissingNode.description"),
         [{type: "wire", edgeId: edge.id}],
       ));
       return [];
@@ -1624,8 +1640,8 @@ export const buildSimulationModel = (
     if(!edge.data) {
       issues.push(issue(
         `simulation-wire:${edge.id}:missing-data`,
-        "Wire data is missing",
-        "Wire has no physical data for length and cross section.",
+        text("wireMissingData.title"),
+        text("wireMissingData.description"),
         [{type: "wire", edgeId: edge.id}],
       ));
       return [];
@@ -1636,8 +1652,11 @@ export const buildSimulationModel = (
     if(!resistance.ok) {
       issues.push(issue(
         `simulation-wire:${edge.id}:${resistance.reason}`,
-        "Wire resistance could not be calculated",
-        resistance.message,
+        text("wireResistanceFailed.title"),
+        text(`wireResistance.${resistance.reason}`, {
+          value: String(edge.data?.physCrosssection ?? ""),
+          unit: String(edge.data?.physCrosssectionUnit ?? ""),
+        }),
         [{type: "wire", edgeId: edge.id}],
       ));
       return [];
@@ -1654,8 +1673,8 @@ export const buildSimulationModel = (
       if(!vbusSourceCircuitNodeId || !vbusTargetCircuitNodeId || !gndSourceCircuitNodeId || !gndTargetCircuitNodeId) {
         issues.push(issue(
           `simulation-wire:${edge.id}:usb-port-node`,
-          "USB wire endpoint is not part of the simulation model",
-          "USB power-pair wire references a virtual terminal that was not found in the simulation model.",
+          text("usbWireMissingNode.title"),
+          text("usbWireMissingNode.description"),
           [{type: "wire", edgeId: edge.id}],
         ));
         return [];
@@ -1728,8 +1747,8 @@ export const buildSimulationModel = (
   if(!referenceNodeId) {
     issues.push(issue(
       "simulation-reference-node:missing",
-      "No simulation reference node found",
-      "Simulation needs a GND pin or a voltage source negative terminal as 0 V reference.",
+      text("referenceNodeMissing.title"),
+      text("referenceNodeMissing.description"),
     ));
   }
 

@@ -1,0 +1,44 @@
+{
+  "source": "Measurement",
+  "case": "analog_rgb_cct_1m",
+  "settings": {
+    "brightnessPercent": 100,
+    "ledColorMode": "RGB_WHITE"
+  },
+  "tolerance": {
+    "voltageV": 0.05,
+    "currentA": 0.05,
+    "voltageDropV": 0.05
+  },
+  "expected": {
+    "pins": [
+      {
+        "nodeTechnicalID": "PSU_HP",
+        "handleId": "Vout2",
+        "voltageV": 48.0
+      }
+    ],
+    "wires": [
+      {
+        "edgeId": "38",
+        "currentA": 0.675,
+        "voltageDropV": 0.003
+      },
+      {
+        "edgeId": "39",
+        "currentA": 0.369,
+        "voltageDropV": 0.002
+      },
+      {
+        "edgeId": "40",
+        "currentA": 0.519,
+        "voltageDropV": 0.001
+      },
+      {
+        "edgeId": "41",
+        "currentA": 0.462,
+        "voltageDropV": 0.001
+      }
+    ]
+  }
+}
